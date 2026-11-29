@@ -81,14 +81,20 @@ test("2. Zero verified, multiple unverified → modal on entry + persistent stat
             verifiedCount: state.verifiedCount,
             unverifiedCount: state.unverifiedCount,
             totalConnected: state.totalConnected,
+            unverifiedAccounts: connections.filter((c) => !c.verified),
             onClose: () => {},
         })
     );
     assert.match(modalHtml, /LEADERBOARD ACCESS/);
     assert.match(modalHtml, /Your score is waiting\./);
+    assert.match(modalHtml, /OWNERSHIP STATUS/);
     assert.match(modalHtml, /0 \/ 2/);
     assert.match(modalHtml, /PLATFORMS VERIFIED/);
-    assert.match(modalHtml, /haven&#x27;t been verified yet|haven't been verified yet/);
+    assert.match(modalHtml, /waiting for ownership verification/);
+    assert.match(modalHtml, /AWAITING VERIFICATION/);
+    assert.match(modalHtml, /Ownership pending/);
+    assert.match(modalHtml, /LeetCode/);
+    assert.match(modalHtml, /Codeforces/);
     assert.match(modalHtml, /Verify a platform/);
     assert.doesNotMatch(modalHtml, /Maybe later/);
     assert.match(modalHtml, /aria-label="Close modal"/);
@@ -368,4 +374,45 @@ test("13. ZeroVerificationModal renders dynamic counts accurately (e.g. 0 / 3)",
     assert.match(modalHtml, /0 \/ 3/);
     assert.match(modalHtml, /PLATFORMS VERIFIED/);
     assert.match(modalHtml, /Your score is waiting\./);
+});
+
+test("14. ZeroVerificationModal shows +N more awaiting verification when > 2 accounts are unverified", () => {
+    const accounts = [
+        { portal: "leetcode", username: "lc_coder" },
+        { portal: "codeforces", username: "cf_coder" },
+        { portal: "codechef", username: "cc_coder" },
+        { portal: "atcoder", username: "ac_coder" },
+    ];
+    const modalHtml = renderToStaticMarkup(
+        React.createElement(ZeroVerificationModal, {
+            isOpen: true,
+            hasConnectedPlatforms: true,
+            verifiedCount: 0,
+            unverifiedCount: 4,
+            totalConnected: 4,
+            unverifiedAccounts: accounts,
+            onClose: () => {},
+        })
+    );
+    assert.match(modalHtml, /0 \/ 4/);
+    assert.match(modalHtml, /AWAITING VERIFICATION/);
+    assert.match(modalHtml, /LeetCode/);
+    assert.match(modalHtml, /Codeforces/);
+    assert.doesNotMatch(modalHtml, /CodeChef/); // sliced at 2
+    assert.match(modalHtml, /\+2 more awaiting verification/);
+});
+
+test("15. ZeroVerificationModal gracefully omits account list when unverifiedAccounts is empty or omitted", () => {
+    const modalHtml = renderToStaticMarkup(
+        React.createElement(ZeroVerificationModal, {
+            isOpen: true,
+            hasConnectedPlatforms: true,
+            verifiedCount: 0,
+            unverifiedCount: 2,
+            totalConnected: 2,
+            onClose: () => {},
+        })
+    );
+    assert.match(modalHtml, /0 \/ 2/);
+    assert.doesNotMatch(modalHtml, /AWAITING VERIFICATION/);
 });

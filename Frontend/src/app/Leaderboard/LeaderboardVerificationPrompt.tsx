@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector, fetchUserProfile, type User } from "../../store";
 import { useToast } from "../../context/ToastContext";
 import { useModalDismiss } from "../../hooks/useModalDismiss";
+import { detectPlatform, getPlatformIcon } from "../../utils/platformLinks";
 import {
     getVerificationConnections,
     calculateVerificationCounts,
@@ -69,6 +70,7 @@ export interface ZeroVerificationModalProps {
     verifiedCount?: number;
     unverifiedCount?: number;
     totalConnected?: number;
+    unverifiedAccounts?: Array<{ portal: string; username?: string }>;
     onClose: () => void;
     onVerifyClick?: () => void;
 }
@@ -79,6 +81,7 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
     verifiedCount,
     unverifiedCount,
     totalConnected,
+    unverifiedAccounts,
     onClose,
     onVerifyClick,
 }) => {
@@ -107,12 +110,17 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
         };
     }, [isOpen]);
 
-    if (!isOpen) return null;
-
     const displayVerified = verifiedCount ?? 0;
     const displayTotal =
         totalConnected ??
         (displayVerified + (unverifiedCount ?? (hasConnectedPlatforms ? 2 : 0)));
+
+    const segmentCount = Math.min(Math.max(displayTotal, 0), 10);
+    const segments = useMemo(() => {
+        return Array.from({ length: segmentCount }, (_, i) => i < displayVerified);
+    }, [segmentCount, displayVerified]);
+
+    if (!isOpen) return null;
 
     const handlePrimaryClick = () => {
         if (onVerifyClick) {
@@ -153,25 +161,89 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
                     }
                 }}
             >
-                {/* Left Panel: Verification Status (approx 30-35% on desktop, stacked on mobile) */}
-                <div className="w-full md:w-[35%] bg-[#FFE566] border-b-2 md:border-b-0 md:border-r-2 border-black p-5 sm:p-6 md:p-8 flex flex-col items-center justify-center text-center gap-3 shrink-0">
-                    <div className="w-12 h-12 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
-                        <ShieldAlert className="w-6 h-6 text-black stroke-[2.5]" />
-                    </div>
-                    <div className="space-y-0.5">
-                        <div
-                            className="text-3xl sm:text-4xl font-mono font-black text-black tracking-tight"
-                            data-testid="verification-count-ratio"
-                        >
-                            {displayVerified} / {displayTotal}
+                {/* Left Panel: Verification Status Module (34-38% on desktop, stacked on mobile) */}
+                <div className="w-full md:w-[36%] bg-[#FFE566] border-b-2 md:border-b-0 md:border-r-2 border-black p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-3 shrink-0 relative overflow-hidden">
+                    {/* Subtle dot-grid texture overlay */}
+                    <div className="absolute inset-0 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:12px_12px] opacity-[0.07] pointer-events-none" />
+
+                    <div className="relative z-10 w-full flex flex-col items-center gap-3">
+                        {/* Top Label */}
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-black bg-white/60 shadow-[1px_1px_0px_#000] text-[10px] font-mono font-black uppercase tracking-wider text-black">
+                            <ShieldAlert className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                            <span>OWNERSHIP STATUS</span>
                         </div>
-                        <div className="text-[10px] sm:text-xs font-black tracking-wider text-black uppercase">
-                            PLATFORMS VERIFIED
+
+                        {/* Main Metric & Metric Label */}
+                        <div className="space-y-0.5 text-center">
+                            <div
+                                className="text-3xl sm:text-4xl font-mono font-black text-black tracking-tight"
+                                data-testid="verification-count-ratio"
+                            >
+                                {displayVerified} / {displayTotal}
+                            </div>
+                            <div className="text-[10px] sm:text-xs font-black tracking-wider text-black uppercase">
+                                PLATFORMS VERIFIED
+                            </div>
                         </div>
+
+                        {/* Segmented Completion Indicator */}
+                        {segmentCount > 0 && (
+                            <div
+                                className="w-full max-w-[170px] flex items-center gap-1.5 pt-0.5"
+                                data-testid="verification-progress-segments"
+                            >
+                                {segments.map((isVerified, idx) => (
+                                    <div
+                                        key={idx}
+                                        className={`h-2 flex-1 rounded-sm border-2 border-black ${
+                                            isVerified ? "bg-black" : "bg-white"
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Account List: Awaiting Verification */}
+                        {unverifiedAccounts && unverifiedAccounts.length > 0 && (
+                            <div className="w-full pt-1 flex flex-col items-center gap-1.5">
+                                <div className="text-[10px] font-mono font-black uppercase tracking-wider text-black/75">
+                                    AWAITING VERIFICATION
+                                </div>
+                                <div className="w-full flex flex-col gap-1.5">
+                                    {unverifiedAccounts.slice(0, 2).map((acc, idx) => {
+                                        const platformDef = detectPlatform(acc.portal);
+                                        const platformName = platformDef?.name || acc.portal;
+                                        return (
+                                            <div
+                                                key={`${acc.portal}-${idx}`}
+                                                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_#000]"
+                                            >
+                                                <div className="w-6 h-6 rounded-md bg-neutral-100 border border-black flex items-center justify-center shrink-0">
+                                                    {getPlatformIcon(acc.portal, "w-3.5 h-3.5")}
+                                                </div>
+                                                <div className="min-w-0 flex-1 text-left">
+                                                    <div className="text-xs font-black text-black truncate leading-tight">
+                                                        {platformName}
+                                                    </div>
+                                                    <div className="text-[10px] font-semibold text-neutral-600 leading-tight">
+                                                        Ownership pending
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                {unverifiedAccounts.length > 2 && (
+                                    <div className="text-[10px] font-black text-black/80 tracking-wide">
+                                        +{unverifiedAccounts.length - 2} more awaiting verification
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {/* Right Panel: Message, Close control, and Action */}
+                {/* Right Panel: Refined Content, Close control, and Action */}
                 <div className="flex-1 bg-white p-5 sm:p-6 md:p-7 flex flex-col justify-between relative">
                     {/* Close Button in upper-right corner */}
                     <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
@@ -201,7 +273,7 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
                     {/* Description & Supporting Text */}
                     <div className="mt-3 space-y-2">
                         <p id="zeroVerificationModalDesc" className="text-xs sm:text-sm text-neutral-800 font-medium leading-relaxed">
-                            Your connected coding-platform accounts haven&apos;t been verified yet. Prove ownership of at least one account to make its statistics count toward your Orbix Score.
+                            Your connected coding accounts are waiting for ownership verification. Verify at least one account to make its statistics count toward your Orbix Score.
                         </p>
                         <p className="text-[11px] sm:text-xs text-neutral-600 font-medium leading-relaxed">
                             You can still explore the leaderboard. Your competitive score contribution will remain zero until an account is verified.
@@ -385,6 +457,10 @@ export function LeaderboardVerificationPrompt({
     // Synchronously compute connections and counts
     const connections = useMemo(() => getVerificationConnections(activePlatforms), [activePlatforms]);
     const { verifiedCount, unverifiedCount } = useMemo(() => calculateVerificationCounts(connections), [connections]);
+    const unverifiedConnections = useMemo(
+        () => connections.filter((c) => !c.verified).map((c) => ({ portal: c.portal, username: c.username })),
+        [connections]
+    );
 
     // Dismissed state is scoped to the current visit of LeaderboardPage
     const [isDismissed, setIsDismissed] = useState<boolean>(false);
@@ -443,6 +519,7 @@ export function LeaderboardVerificationPrompt({
                     verifiedCount={uiState.verifiedCount}
                     unverifiedCount={uiState.unverifiedCount}
                     totalConnected={uiState.totalConnected}
+                    unverifiedAccounts={unverifiedConnections}
                     onClose={() => setIsDismissed(true)}
                     onVerifyClick={onNavigateToPlatforms}
                 />
