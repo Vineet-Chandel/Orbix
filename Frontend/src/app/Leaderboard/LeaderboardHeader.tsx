@@ -18,6 +18,7 @@ interface LeaderboardHeaderProps {
     onOpenMobileSidebar?: () => void;
     onCounterClick?: () => void;
     onOpenAlgorithm?: () => void;
+    verificationSlot?: React.ReactNode;
 }
 
 export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
@@ -36,6 +37,7 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
     onOpenMobileSidebar,
     onCounterClick: _onCounterClick,
     onOpenAlgorithm,
+    verificationSlot,
 }) => {
     return (
         <div className="space-y-6">
@@ -95,6 +97,9 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
                     </button>
                 </div>
             </div>
+
+            {/* Persistent Verification Awareness Status Row (compact, between top heading and search controls) */}
+            {verificationSlot}
 
             {/* Search Box on Left, Global Leaderboard / College League Toggle on Right (Flex Between) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -26,6 +26,14 @@ export const DEV_AUTH_FIXTURES: Record<string, { user: User; platforms: Array<Re
             { portal: "codeforces", portalUsername: "cf_coder", ownershipStatus: "PENDING" },
         ],
     },
+    zero_unverified_3: {
+        user: { id: "dev-user-2b", username: "developer", firstName: "Developer", lastName: "User", gmail: "dev@orbix.test" },
+        platforms: [
+            { portal: "leetcode", portalUsername: "coder", ownershipStatus: "CONNECTED_UNVERIFIED" },
+            { portal: "codeforces", portalUsername: "cf_coder", ownershipStatus: "PENDING" },
+            { portal: "codechef", portalUsername: "cc_coder", ownershipStatus: "CONNECTED_UNVERIFIED" },
+        ],
+    },
     partial: {
         user: { id: "dev-user-3", username: "developer", firstName: "Developer", lastName: "User", gmail: "dev@orbix.test" },
         platforms: [
@@ -53,18 +61,24 @@ export const DEV_AUTH_FIXTURES: Record<string, { user: User; platforms: Array<Re
 };
 
 // ============================================================================
-// State A: Zero-Verification Modal
+// State A: Zero-Verification Modal (Asymmetric Split Layout)
 // ============================================================================
 export interface ZeroVerificationModalProps {
     isOpen: boolean;
-    hasConnectedPlatforms: boolean;
+    hasConnectedPlatforms?: boolean;
+    verifiedCount?: number;
+    unverifiedCount?: number;
+    totalConnected?: number;
     onClose: () => void;
     onVerifyClick?: () => void;
 }
 
 export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
     isOpen,
-    hasConnectedPlatforms,
+    hasConnectedPlatforms = true,
+    verifiedCount,
+    unverifiedCount,
+    totalConnected,
     onClose,
     onVerifyClick,
 }) => {
@@ -95,6 +109,11 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
 
     if (!isOpen) return null;
 
+    const displayVerified = verifiedCount ?? 0;
+    const displayTotal =
+        totalConnected ??
+        (displayVerified + (unverifiedCount ?? (hasConnectedPlatforms ? 2 : 0)));
+
     const handlePrimaryClick = () => {
         if (onVerifyClick) {
             onVerifyClick();
@@ -116,7 +135,7 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
                 aria-modal="true"
                 aria-labelledby="zeroVerificationModalTitle"
                 aria-describedby="zeroVerificationModalDesc"
-                className="w-full max-w-lg rounded-2xl border-2 border-black bg-white p-6 sm:p-7 shadow-[6px_6px_0px_#000] text-black outline-none"
+                className="w-full max-w-2xl rounded-2xl border-2 sm:border-3 border-black bg-white shadow-[6px_6px_0px_#000] text-black outline-none overflow-hidden flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-200"
                 onKeyDown={(event) => {
                     if (event.key !== "Tab") return;
                     const elements = dialogRef.current?.querySelectorAll<HTMLElement>(
@@ -134,53 +153,72 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
                     }
                 }}
             >
-                {/* Header Row */}
-                <div className="flex items-start justify-between gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
+                {/* Left Panel: Verification Status (approx 30-35% on desktop, stacked on mobile) */}
+                <div className="w-full md:w-[35%] bg-[#FFE566] border-b-2 md:border-b-0 md:border-r-2 border-black p-5 sm:p-6 md:p-8 flex flex-col items-center justify-center text-center gap-3 shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                         <ShieldAlert className="w-6 h-6 text-black stroke-[2.5]" />
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close modal"
-                        className="p-1.5 shrink-0 border-2 border-black rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
-                    >
-                        <X className="w-5 h-5 text-black" />
-                    </button>
+                    <div className="space-y-0.5">
+                        <div
+                            className="text-3xl sm:text-4xl font-mono font-black text-black tracking-tight"
+                            data-testid="verification-count-ratio"
+                        >
+                            {displayVerified} / {displayTotal}
+                        </div>
+                        <div className="text-[10px] sm:text-xs font-black tracking-wider text-black uppercase">
+                            PLATFORMS VERIFIED
+                        </div>
+                    </div>
                 </div>
 
-                {/* Title & Copy */}
-                <div className="mt-4">
-                    <h2 id="zeroVerificationModalTitle" className="text-xl sm:text-2xl font-black text-black tracking-tight">
-                        You&apos;re not leaderboard-eligible yet!
-                    </h2>
-                    <p id="zeroVerificationModalDesc" className="mt-3 text-sm text-neutral-800 font-medium leading-relaxed">
-                        {hasConnectedPlatforms
-                            ? "You haven't verified ownership of any connected coding-platform account yet. Verify at least one platform to make its statistics eligible for leaderboard scoring."
-                            : "You haven't connected or verified any coding-platform accounts yet. Connect a platform and verify ownership to start contributing to the Orbix leaderboard."}
-                    </p>
-                    <p className="mt-2 text-xs text-neutral-600 font-medium leading-relaxed">
-                        You can still explore the leaderboard. Your competitive score contribution will remain zero until at least one platform is verified.
-                    </p>
-                </div>
+                {/* Right Panel: Message, Close control, and Action */}
+                <div className="flex-1 bg-white p-5 sm:p-6 md:p-7 flex flex-col justify-between relative">
+                    {/* Close Button in upper-right corner */}
+                    <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close modal"
+                            className="p-1.5 sm:p-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none transition-all cursor-pointer shrink-0"
+                        >
+                            <X className="w-4 h-4 sm:w-5 sm:h-5 text-black stroke-[2.5]" />
+                        </button>
+                    </div>
 
-                {/* Actions */}
-                <div className="mt-6 pt-5 border-t-2 border-black/10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border-2 border-black bg-white px-5 py-2.5 text-sm font-black text-black hover:bg-neutral-100 transition-colors cursor-pointer"
-                    >
-                        Maybe later
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handlePrimaryClick}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-2 border-black bg-[#FFE566] px-5 py-2.5 text-sm font-black text-black shadow-[3px_3px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer"
-                    >
-                        <span>Verify a platform</span>
-                        <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                    </button>
+                    {/* Header Eyebrow & Title */}
+                    <div className="pr-12">
+                        <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider text-neutral-500 block">
+                            LEADERBOARD ACCESS
+                        </span>
+                        <h2
+                            id="zeroVerificationModalTitle"
+                            className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight mt-1"
+                        >
+                            Your score is waiting.
+                        </h2>
+                    </div>
+
+                    {/* Description & Supporting Text */}
+                    <div className="mt-3 space-y-2">
+                        <p id="zeroVerificationModalDesc" className="text-xs sm:text-sm text-neutral-800 font-medium leading-relaxed">
+                            Your connected coding-platform accounts haven&apos;t been verified yet. Prove ownership of at least one account to make its statistics count toward your Orbix Score.
+                        </p>
+                        <p className="text-[11px] sm:text-xs text-neutral-600 font-medium leading-relaxed">
+                            You can still explore the leaderboard. Your competitive score contribution will remain zero until an account is verified.
+                        </p>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="mt-5 sm:mt-6 pt-4 border-t-2 border-black/10 flex justify-end">
+                        <button
+                            type="button"
+                            onClick={handlePrimaryClick}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-2 border-black bg-[#FFE566] px-5 py-2.5 text-sm font-black text-black shadow-[3px_3px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer"
+                        >
+                            <span>Verify a platform</span>
+                            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -193,18 +231,18 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
 };
 
 // ============================================================================
-// State B: Partial-Verification Banner
+// State B: Compact Verification Status Row
 // ============================================================================
-export interface PartialVerificationBannerProps {
+export interface VerificationStatusRowProps {
     verifiedCount: number;
     unverifiedCount: number;
-    onVerifyClick?: () => void;
+    onReviewClick?: () => void;
 }
 
-export const PartialVerificationBanner: React.FC<PartialVerificationBannerProps> = ({
+export const VerificationStatusRow: React.FC<VerificationStatusRowProps> = ({
     verifiedCount,
     unverifiedCount,
-    onVerifyClick,
+    onReviewClick,
 }) => {
     let navigate: ReturnType<typeof useNavigate> | null = null;
     try {
@@ -213,9 +251,11 @@ export const PartialVerificationBanner: React.FC<PartialVerificationBannerProps>
         // Safe fallback in test environments outside a Router
     }
 
-    const handlePrimaryClick = () => {
-        if (onVerifyClick) {
-            onVerifyClick();
+    const totalConnected = verifiedCount + unverifiedCount;
+
+    const handleActionClick = () => {
+        if (onReviewClick) {
+            onReviewClick();
         } else if (navigate) {
             navigate("/onboarding");
         }
@@ -225,36 +265,53 @@ export const PartialVerificationBanner: React.FC<PartialVerificationBannerProps>
         <div
             role="region"
             aria-label="Platform verification status"
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#FFF8D6] border-2 border-black shadow-[3px_3px_0px_#000] text-black"
+            data-testid="verification-status-row"
+            className="w-full rounded-xl border-2 border-black bg-white px-3.5 py-2.5 sm:px-4 sm:py-2.5 shadow-[2px_2px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-all text-black"
         >
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#FFE566] border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                    <ShieldAlert className="w-5 h-5 text-black stroke-[2.5]" />
+            {/* Left Section: Small yellow square status icon + Heading + Accurate count + Supporting explanation */}
+            <div className="flex items-center gap-3 min-w-0">
+                <div
+                    aria-hidden="true"
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFE566] border-2 border-black shadow-[1px_1px_0px_#000] flex items-center justify-center shrink-0"
+                >
+                    <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-sm font-black text-black">Not all your platforms are verified</h4>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-black shadow-[1px_1px_0px_#000] text-xs font-mono font-black text-black">
-                            {verifiedCount} verified · {unverifiedCount} unverified
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span className="text-xs sm:text-sm font-black text-black">
+                            Verification incomplete
+                        </span>
+                        <span className="text-[11px] sm:text-xs font-semibold text-neutral-600">
+                            • {verifiedCount} of {totalConnected} connected {totalConnected === 1 ? "platform" : "platforms"} verified
                         </span>
                     </div>
-                    <p className="text-xs text-neutral-800 font-medium mt-1">
-                        Some of your connected coding-platform accounts haven&apos;t been verified yet. Only verified platforms contribute to your leaderboard score.
+                    <p className="text-[11px] sm:text-xs text-neutral-500 font-medium leading-tight">
+                        Unverified accounts don&apos;t contribute to your score.
                     </p>
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={handlePrimaryClick}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-black px-4 py-2 bg-[#FFE566] text-xs sm:text-sm font-black text-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer"
-            >
-                <span>Verify remaining platforms</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-            </button>
+            {/* Right Section: Compact status indicator (e.g. 2 pending) + Simple text action (Review →) */}
+            <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+                <span className="px-2 py-0.5 rounded-md border border-black bg-[#FFE566] text-black text-[11px] font-black shadow-[1px_1px_0px_#000]">
+                    {unverifiedCount} pending
+                </span>
+                <button
+                    type="button"
+                    onClick={handleActionClick}
+                    className="inline-flex items-center gap-1 text-xs font-black text-black hover:underline underline-offset-2 transition-colors cursor-pointer"
+                >
+                    <span>Review</span>
+                    <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </button>
+            </div>
         </div>
     );
 };
+
+// Backwards-compatible alias for existing imports / test suites
+export const PartialVerificationBanner = VerificationStatusRow;
+export type PartialVerificationBannerProps = VerificationStatusRowProps;
 
 // ============================================================================
 // Combined Container: LeaderboardVerificationPrompt
@@ -379,19 +436,22 @@ export function LeaderboardVerificationPrompt({
 
     return (
         <>
-            {uiState.type === "modal" && (
+            {uiState.showModal && (
                 <ZeroVerificationModal
                     isOpen={!isDismissed}
-                    hasConnectedPlatforms={uiState.hasConnectedPlatforms}
+                    hasConnectedPlatforms={uiState.totalConnected > 0}
+                    verifiedCount={uiState.verifiedCount}
+                    unverifiedCount={uiState.unverifiedCount}
+                    totalConnected={uiState.totalConnected}
                     onClose={() => setIsDismissed(true)}
                     onVerifyClick={onNavigateToPlatforms}
                 />
             )}
-            {uiState.type === "banner" && (
-                <PartialVerificationBanner
+            {uiState.showStatusRow && (
+                <VerificationStatusRow
                     verifiedCount={uiState.verifiedCount}
                     unverifiedCount={uiState.unverifiedCount}
-                    onVerifyClick={onNavigateToPlatforms}
+                    onReviewClick={onNavigateToPlatforms}
                 />
             )}
         </>

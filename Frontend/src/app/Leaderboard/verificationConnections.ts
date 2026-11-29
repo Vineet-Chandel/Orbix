@@ -10,30 +10,14 @@ export interface PlatformVerificationCounts {
     totalConnected: number;
 }
 
-export type LeaderboardVerificationUIState =
-    | {
-          type: "modal";
-          hasConnectedPlatforms: boolean;
-          verifiedCount: 0;
-          unverifiedCount: number;
-          title: string;
-          message: string;
-          supportingText: string;
-      }
-    | {
-          type: "banner";
-          verifiedCount: number;
-          unverifiedCount: number;
-          title: string;
-          message: string;
-          countSummary: string;
-      }
-    | {
-          type: "none";
-          verifiedCount?: number;
-          unverifiedCount?: number;
-          reason?: "loading" | "error" | "all_verified";
-      };
+export interface LeaderboardVerificationUIState {
+    showModal: boolean;
+    showStatusRow: boolean;
+    verifiedCount: number;
+    unverifiedCount: number;
+    totalConnected: number;
+    reason?: "loading" | "error" | "all_verified" | "no_connected_accounts";
+}
 
 /** Ownership must come from the server's explicit status, never a profile sync flag. */
 export function getVerificationConnections(platforms: Array<Record<string, unknown>> = []): VerificationConnection[] {
@@ -88,12 +72,13 @@ export function calculateVerificationCounts(connections: VerificationConnection[
 
 /**
  * Determines the authoritative leaderboard verification awareness UI state.
- * Mutually exclusive states:
- * - 0 verified, 0 unverified  -> modal (no connected accounts message)
- * - 0 verified, 1+ unverified -> modal (unverified connected accounts message)
- * - 1+ verified, 1+ unverified -> persistent banner
- * - 1+ verified, 0 unverified -> none
- * Loading and error states safely suppress modal and banner.
+ *
+ * Rules:
+ * - 0 connected accounts -> showModal: false, showStatusRow: false (neither component)
+ * - unverifiedCount > 0 -> showStatusRow: true (persistent status row visible)
+ * - unverifiedCount > 0 && verifiedCount === 0 -> showModal: true (initial entry modal)
+ * - unverifiedCount === 0 && totalConnected > 0 -> all verified, showModal: false, showStatusRow: false
+ * - loading or error -> both components safely suppressed
  */
 export function determineLeaderboardVerificationUIState(params: {
     verifiedCount: number;
@@ -101,47 +86,58 @@ export function determineLeaderboardVerificationUIState(params: {
     loading?: boolean;
     error?: boolean;
 }): LeaderboardVerificationUIState {
-    if (params.loading) {
-        return { type: "none", reason: "loading" };
-    }
-    if (params.error) {
-        return { type: "none", reason: "error" };
-    }
+    const { verifiedCount, unverifiedCount, loading, error } = params;
+    const totalConnected = (verifiedCount || 0) + (unverifiedCount || 0);
 
-    const { verifiedCount, unverifiedCount } = params;
-
-    if (verifiedCount === 0) {
-        const hasConnectedPlatforms = unverifiedCount > 0;
+    if (loading) {
         return {
-            type: "modal",
-            hasConnectedPlatforms,
+            showModal: false,
+            showStatusRow: false,
             verifiedCount: 0,
-            unverifiedCount,
-            title: "You're not leaderboard-eligible yet!",
-            message: hasConnectedPlatforms
-                ? "You haven't verified ownership of any connected coding-platform account yet. Verify at least one platform to make its statistics eligible for leaderboard scoring."
-                : "You haven't connected or verified any coding-platform accounts yet. Connect a platform and verify ownership to start contributing to the Orbix leaderboard.",
-            supportingText:
-                "You can still explore the leaderboard. Your competitive score contribution will remain zero until at least one platform is verified.",
+            unverifiedCount: 0,
+            totalConnected: 0,
+            reason: "loading",
         };
     }
-
-    if (unverifiedCount > 0) {
+    if (error) {
         return {
-            type: "banner",
-            verifiedCount,
-            unverifiedCount,
-            title: "Not all your platforms are verified",
-            message:
-                "Some of your connected coding-platform accounts haven't been verified yet. Only verified platforms contribute to your leaderboard score.",
-            countSummary: `${verifiedCount} verified · ${unverifiedCount} unverified`,
+            showModal: false,
+            showStatusRow: false,
+            verifiedCount: 0,
+            unverifiedCount: 0,
+            totalConnected: 0,
+            reason: "error",
         };
     }
 
+    if (totalConnected === 0) {
+        return {
+            showModal: false,
+            showStatusRow: false,
+            verifiedCount: 0,
+            unverifiedCount: 0,
+            totalConnected: 0,
+            reason: "no_connected_accounts",
+        };
+    }
+
+    if (unverifiedCount === 0) {
+        return {
+            showModal: false,
+            showStatusRow: false,
+            verifiedCount,
+            unverifiedCount: 0,
+            totalConnected,
+            reason: "all_verified",
+        };
+    }
+
+    // unverifiedCount > 0
     return {
-        type: "none",
+        showModal: verifiedCount === 0,
+        showStatusRow: true,
         verifiedCount,
-        unverifiedCount: 0,
-        reason: "all_verified",
+        unverifiedCount,
+        totalConnected,
     };
 }

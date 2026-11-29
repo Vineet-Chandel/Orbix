@@ -292,16 +292,17 @@ export const LeaderboardPage: React.FC = () => {
                             isSyncing={isSyncing}
                             onCounterClick={() => handleTabChange("college")}
                             onOpenAlgorithm={() => setIsAlgorithmModalOpen(true)}
+                            verificationSlot={
+                                user ? (
+                                    <LeaderboardVerificationPrompt
+                                        key={user.id || currentUsername || "authenticated-user"}
+                                        user={user}
+                                        platforms={platforms}
+                                        onVerified={handleSyncNow}
+                                    />
+                                ) : undefined
+                            }
                         />
-
-                        {user && (
-                            <LeaderboardVerificationPrompt
-                                key={user.id || currentUsername || "authenticated-user"}
-                                user={user}
-                                platforms={platforms}
-                                onVerified={handleSyncNow}
-                            />
-                        )}
 
                         {/* ========================================================================= */}
                         {/* COLLEGE LEAGUE CONTROLS: Autocomplete Selector */}
