@@ -24,23 +24,49 @@ import { LeaderboardPagination } from "./LeaderboardPagination";
 import { AlgorithmModal } from "./AlgorithmModal";
 import type { ParticipatingCollege } from "./types";
 import { Trophy, Sparkles, ArrowUpRight, Building2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SectionBottomIllustration } from "../common/SectionBottomIllustration";
+import { DEV_AUTH_FIXTURES } from "./LeaderboardVerificationPrompt";
 
 export const LeaderboardPage: React.FC = () => {
     const toast = useToast();
     const dispatch = useAppDispatch();
 
-    const { user } = useAppSelector((state) => state.user);
-    const storedUsername = useMemo(() => {
-        try {
-            const raw = localStorage.getItem("orbix_user");
-            return raw ? JSON.parse(raw)?.username || null : null;
-        } catch {
-            return null;
+    const { user: reduxUser } = useAppSelector((state) => state.user);
+    const [localUser, setLocalUser] = useState<any>(() => {
+        if (typeof window !== "undefined") {
+            try {
+                const raw = localStorage.getItem("orbix_user");
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
         }
+        return null;
+    });
+
+    useEffect(() => {
+        const handleStorage = () => {
+            try {
+                const raw = localStorage.getItem("orbix_user");
+                setLocalUser(raw ? JSON.parse(raw) : null);
+            } catch {}
+        };
+        window.addEventListener("storage", handleStorage);
+        window.addEventListener("orbix:user_updated", handleStorage);
+        return () => {
+            window.removeEventListener("storage", handleStorage);
+            window.removeEventListener("orbix:user_updated", handleStorage);
+        };
     }, []);
-    const currentUsername = user?.username || storedUsername || null;
+
+    const [searchParams] = useSearchParams();
+    const devAuthState = searchParams.get("mockAuthState") || searchParams.get("devAuthState");
+    const devFixture = devAuthState ? DEV_AUTH_FIXTURES[devAuthState] : null;
+
+    const user = devFixture?.user || reduxUser || localUser || null;
+    const currentUsername = user?.username || (localUser?.username ?? null);
+    const platforms = devFixture?.platforms || user?.platforms || [];
 
     // Algorithm modal state
     const [isAlgorithmModalOpen, setIsAlgorithmModalOpen] = useState<boolean>(false);
@@ -268,7 +294,14 @@ export const LeaderboardPage: React.FC = () => {
                             onOpenAlgorithm={() => setIsAlgorithmModalOpen(true)}
                         />
 
-                        {user && <LeaderboardVerificationPrompt key={user.id || currentUsername} onVerified={handleSyncNow} />}
+                        {user && (
+                            <LeaderboardVerificationPrompt
+                                key={user.id || currentUsername || "authenticated-user"}
+                                user={user}
+                                platforms={platforms}
+                                onVerified={handleSyncNow}
+                            />
+                        )}
 
                         {/* ========================================================================= */}
                         {/* COLLEGE LEAGUE CONTROLS: Autocomplete Selector */}
