@@ -43,12 +43,31 @@ test("public lookups and pagination share eligibility and deterministic cursor o
     assert.equal(await findPublicEducator("invalid", lookup), null);
     assert.equal(calls, 0);
     assert.equal((await findPublicEducator(id, lookup))?.publicId, id);
-    const first = await listPublicEducators(undefined, lookup);
+    const first = await listPublicEducators(undefined, undefined, lookup);
     assert.equal(first.educators.length, 10);
     assert.ok(first.nextCursor);
-    assert.deepEqual(await listPublicEducators(first.nextCursor, lookup), { educators: [], nextCursor: null });
+    assert.deepEqual(await listPublicEducators(first.nextCursor, undefined, lookup), { educators: [], nextCursor: null });
     assert.deepEqual(cursorArgs, [row.published_at.toISOString(), id]);
-    await assert.rejects(listPublicEducators("not+a-cursor", lookup), { code: "INVALID_CURSOR" });
+    await assert.rejects(listPublicEducators("not+a-cursor", undefined, lookup), { code: "INVALID_CURSOR" });
+});
+
+test("educator search uses public fields and keeps the search term on subsequent pages", async () => {
+    const term = "Science 100%";
+    const first = await listPublicEducators(undefined, ` ${term} `, async (sql, params) => {
+        assert.match(sql, /p\.visible IS TRUE/);
+        assert.match(sql, /strpos\(lower\(e\.creator_name\), lower\(\$1\)\)/);
+        assert.match(sql, /strpos\(lower\(e\.category\), lower\(\$1\)\)/);
+        assert.match(sql, /strpos\(lower\(p\.bio\), lower\(\$1\)\)/);
+        assert.deepEqual(params, [term]);
+        return { rows: Array.from({ length: 11 }, () => row) };
+    });
+    assert.ok(first.nextCursor);
+    await listPublicEducators(first.nextCursor, term, async (sql, params) => {
+        assert.match(sql, /\(p\.published_at, p\.public_id\) < \(\$1::timestamptz, \$2::uuid\)/);
+        assert.match(sql, /strpos\(lower\(e\.creator_name\), lower\(\$3\)\)/);
+        assert.deepEqual(params, [row.published_at.toISOString(), id, term]);
+        return { rows: [] };
+    });
 });
 
 test("private profiles suppress platform links and validate explicit choices", () => {

@@ -40,8 +40,14 @@ export const educatorApi = createApi({
         educatorAnalytics: builder.query<EducatorAnalytics, EducatorAnalyticsRange>({
             query: days => ({ path: `/analytics?days=${days}` }), keepUnusedDataFor: 0,
         }),
-        educatorDirectory: builder.infiniteQuery<EducatorDirectoryPage, void, string | null>({
-            query: ({ pageParam }) => ({ path: pageParam ? `/public?cursor=${encodeURIComponent(pageParam)}` : "/public" }),
+        educatorDirectory: builder.infiniteQuery<EducatorDirectoryPage, string, string | null>({
+            query: ({ queryArg: search, pageParam }) => {
+                const params = new URLSearchParams();
+                if (search) params.set("search", search);
+                if (pageParam) params.set("cursor", pageParam);
+                const query = params.toString();
+                return { path: query ? `/public?${query}` : "/public" };
+            },
             infiniteQueryOptions: { initialPageParam: null, getNextPageParam: lastPage => lastPage.nextCursor ?? undefined },
             keepUnusedDataFor: 0,
         }),

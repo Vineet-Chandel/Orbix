@@ -43,6 +43,7 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 import { buildApiUrl } from "../../api/apiClient";
 import type { ConnectedUserItem } from "../../api/relationshipApi";
 import { educatorRequest } from "../../api/educatorApi";
+import { ConnectionRequestsPanel } from "./ConnectionRequestsPanel";
 import { HelpCenterView } from "./HelpCenterView";
 import { ManageAccountView } from "./ManageAccountView";
 import { YourActivityView } from "./YourActivityView";
@@ -81,6 +82,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     const [unblockingId, setUnblockingId] = useState<string | null>(null);
     const [disconnectTarget, setDisconnectTarget] = useState<ConnectedUserItem | null>(null);
     const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
+    const [connectionsTab, setConnectionsTab] = useState<"connections" | "requests">("connections");
     const [connectionsQuery, setConnectionsQuery] = useState("");
     const [connMenuId, setConnMenuId] = useState<string | null>(null);
     const [blockTarget, setBlockTarget] = useState<ConnectedUserItem | null>(null);
@@ -827,8 +829,25 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             </div>
                         </div>
 
-                        {/* Connections Search & List */}
-                        <div className="space-y-4">
+                        <div role="group" aria-label="Connections settings" className="flex flex-wrap gap-2">
+                            {(["connections", "requests"] as const).map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    aria-pressed={connectionsTab === tab}
+                                    onClick={() => setConnectionsTab(tab)}
+                                    className={`rounded-xl border-2 border-black px-4 py-2 text-sm font-black shadow-[2px_2px_0px_#000] focus-visible:outline focus-visible:outline-offset-4 ${connectionsTab === tab ? "bg-black text-[#a2ff86]" : "bg-white text-black hover:bg-[#FFE566]"}`}
+                                >
+                                    {tab === "connections" ? "Connections" : "Requests"}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div hidden={connectionsTab !== "requests"}>
+                            <ConnectionRequestsPanel />
+                        </div>
+
+                        <div hidden={connectionsTab !== "connections"} className="space-y-4">
                             <div className="relative">
                                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 stroke-[2.5]" />
                                 <input

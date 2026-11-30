@@ -54,11 +54,20 @@ function decodeCursor(value: unknown): [string, string] | null {
     throw new EducatorError(400, "INVALID_CURSOR", "Refresh the educator list and try again.");
 }
 
-export async function listPublicEducators(value: unknown, query: Query = liveQuery): Promise<EducatorDirectoryPage> {
+export async function listPublicEducators(value: unknown, searchValue?: unknown, query: Query = liveQuery): Promise<EducatorDirectoryPage> {
     const cursor = decodeCursor(value);
+    const search = typeof searchValue === "string" ? searchValue.trim() : "";
+    if (search.includes("\0")) throw new EducatorError(400, "INVALID_SEARCH", "Enter a valid search term.");
+    const params: string[] = cursor ? [...cursor] : [];
+    const searchIndex = search ? params.push(search) : 0;
     const { rows } = await query(`${publicSelect}
         ${cursor ? "AND (p.published_at, p.public_id) < ($1::timestamptz, $2::uuid)" : ""}
-        ORDER BY p.published_at DESC, p.public_id DESC LIMIT ${pageSize + 1}`, cursor || []);
+        ${searchIndex ? `AND (
+            strpos(lower(e.creator_name), lower($${searchIndex})) > 0
+            OR strpos(lower(e.category), lower($${searchIndex})) > 0
+            OR strpos(lower(p.bio), lower($${searchIndex})) > 0
+        )` : ""}
+        ORDER BY p.published_at DESC, p.public_id DESC LIMIT ${pageSize + 1}`, params);
     const last = rows[pageSize - 1];
     return {
         educators: rows.slice(0, pageSize).map(publicEducator),

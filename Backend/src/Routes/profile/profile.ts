@@ -1322,7 +1322,7 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
         }
         const offset = explicitOffset ?? (pageNum - 1) * limitNum;
 
-        const whereClauses: string[] = ["u.is_public IS TRUE"];
+        const whereClauses: string[] = ["u.is_public IS TRUE", "u.account_type = 'personal'"];
         const queryParams: any[] = [];
 
         // Exclude current authenticated self ID, blocked users, active connections, and pending requests
@@ -1421,9 +1421,10 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
             const result = await query(`SELECT COUNT(*) AS total FROM users u WHERE ${whereSql};`, countParams);
             return parseInt(result.rows[0]?.total || "0", 10);
         });
-        const collegesPromise = cachedExploreMetadata<string[]>("explore:v2:colleges", 300, async () => {
+        const collegesPromise = cachedExploreMetadata<string[]>("explore:v3:colleges", 300, async () => {
             const result = await query(`SELECT DISTINCT TRIM(college) AS college FROM users
-                WHERE is_public IS TRUE AND college IS NOT NULL AND TRIM(college) != '' ORDER BY college;`);
+                WHERE is_public IS TRUE AND account_type = 'personal'
+                  AND college IS NOT NULL AND TRIM(college) != '' ORDER BY college;`);
             return result.rows.map((row: any) => row.college).filter(Boolean);
         }).catch(() => [] as string[]);
 

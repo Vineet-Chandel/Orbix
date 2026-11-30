@@ -1309,6 +1309,7 @@ export async function getPendingRequests(
         SELECT
             r.id AS relationship_id,
             r.created_at AS requested_at,
+            to_char(r.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time,
             CASE WHEN r.requested_by = $1 THEN 'outgoing' ELSE 'incoming' END AS request_type,
             u.id AS peer_id,
             u.username,
@@ -1336,19 +1337,24 @@ export async function getPendingRequests(
     }
 
     if (cursor) {
-        params.push(cursor);
-        dataSql += ` AND r.created_at < $${params.length}::timestamptz`;
+        const [timestamp, relationshipId] = cursor.split("|");
+        params.push(timestamp);
+        if (relationshipId) {
+            params.push(relationshipId);
+            dataSql += ` AND (r.created_at, r.id) < ($${params.length - 1}::timestamptz, $${params.length}::uuid)`;
+        } else {
+            dataSql += ` AND r.created_at < $${params.length}::timestamptz`;
+        }
     }
 
     params.push(limit + 1);
-    dataSql += ` ORDER BY r.created_at DESC LIMIT $${params.length};`;
+    dataSql += ` ORDER BY r.created_at DESC, r.id DESC LIMIT $${params.length};`;
 
     const res = await query(dataSql, params);
     const hasMore = res.rows.length > limit;
     const items = hasMore ? res.rows.slice(0, limit) : res.rows;
-    const nextCursor = hasMore && items.length > 0
-        ? (items[items.length - 1].requested_at.toISOString ? items[items.length - 1].requested_at.toISOString() : items[items.length - 1].requested_at)
-        : null;
+    const lastItem = items[items.length - 1];
+    const nextCursor = hasMore && lastItem ? `${lastItem.cursor_time}|${lastItem.relationship_id}` : null;
 
     const requests: PendingRequestItem[] = items.map((r) => ({
         relationshipId: r.relationship_id,

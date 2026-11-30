@@ -437,7 +437,8 @@ export interface PendingRequestItem {
 export async function fetchPendingRequests(
     filter: "incoming" | "outgoing" | "all" = "all",
     limit = 20,
-    cursor?: string
+    cursor?: string,
+    signal?: AbortSignal,
 ): Promise<{
     success: boolean;
     requests: PendingRequestItem[];
@@ -453,6 +454,7 @@ export async function fetchPendingRequests(
         method: "GET",
         headers: getRelationshipHeaders(),
         credentials: "include",
+        signal,
     });
 
     if (!res.ok) {

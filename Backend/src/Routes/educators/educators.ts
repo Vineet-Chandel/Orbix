@@ -1166,7 +1166,7 @@ endpoint("post", "/visibility", async (req, res) => {
 });
 
 endpoint("get", "/public", async (req, res) => {
-    res.json(await listPublicEducators(req.query.cursor));
+    res.json(await listPublicEducators(req.query.cursor, req.query.search));
 });
 
 endpoint("get", "/public/:publicId", async (req, res) => {
