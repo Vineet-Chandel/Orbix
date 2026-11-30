@@ -25,6 +25,11 @@ interface ClubMarkdownEditorProps {
     onChange: (value: string) => void;
     placeholder?: string;
     minHeight?: string;
+    rows?: number;
+    label?: string;
+    maxLength?: number;
+    allowRawHtml?: boolean;
+    showPreviewToggle?: boolean;
 }
 
 export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
@@ -32,6 +37,11 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
     onChange,
     placeholder = "Write a rich description about your club, history, initiatives, workshops, flagship hackathons...",
     minHeight = "min-h-[260px]",
+    rows = 12,
+    label,
+    maxLength,
+    allowRawHtml,
+    showPreviewToggle = true,
 }) => {
     const [mode, setMode] = useState<"write" | "preview">("write");
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -47,6 +57,7 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
 
         const replacement = `${prefix}${selectedText}${suffix}`;
         const nextValue = value.substring(0, start) + replacement + value.substring(end);
+        if (maxLength !== undefined && nextValue.length > maxLength) return;
         onChange(nextValue);
 
         setTimeout(() => {
@@ -84,7 +95,7 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
             {/* Toolbar Header */}
             <div className="px-3 py-2 bg-[#FAF6EE] border-b-2 border-black flex flex-wrap items-center justify-between gap-2 select-none">
                 {/* Write / Preview Tab Toggle */}
-                <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-black shadow-[1px_1px_0px_#000]">
+                {showPreviewToggle && <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-black shadow-[1px_1px_0px_#000]">
                     <button
                         type="button"
                         onClick={() => setMode("write")}
@@ -111,7 +122,7 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
                         <Eye className="w-3.5 h-3.5" />
                         <span>Preview</span>
                     </button>
-                </div>
+                </div>}
 
                 {/* Formatting Buttons (visible in Write mode) */}
                 {mode === "write" && (
@@ -242,7 +253,7 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
 
                 {/* Word & Char counter */}
                 <div className="text-[11px] font-mono font-bold text-neutral-600 bg-white px-2 py-0.5 rounded border border-black/20">
-                    {wordCount} words · {charCount} chars
+                    {wordCount} words · {charCount}{maxLength !== undefined ? `/${maxLength}` : ""} chars
                 </div>
             </div>
 
@@ -250,7 +261,9 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
             {mode === "write" ? (
                 <textarea
                     ref={textareaRef}
-                    rows={12}
+                    rows={rows}
+                    aria-label={label}
+                    maxLength={maxLength}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}
@@ -260,7 +273,7 @@ export const ClubMarkdownEditor: React.FC<ClubMarkdownEditorProps> = ({
             ) : (
                 <div className={`p-4 sm:p-6 bg-white overflow-y-auto ${minHeight}`}>
                     <MarkdownErrorBoundary fallbackContent={value}>
-                        <ClubMarkdownRenderer content={value} />
+                        <ClubMarkdownRenderer content={value} allowRawHtml={allowRawHtml} />
                     </MarkdownErrorBoundary>
                 </div>
             )}

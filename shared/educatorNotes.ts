@@ -1,0 +1,62 @@
+export const NOTE_MAX_BYTES = 10 * 1024 * 1024;
+export const NOTE_DESCRIPTION_MIN_LENGTH = 20;
+export const NOTE_DESCRIPTION_MAX_LENGTH = 2000;
+export const NOTE_MIN_PRICE_PAISE = 100;
+export const NOTE_MAX_PRICE_PAISE = 1_000_000;
+export const NOTE_PREVIEW_MAX_PAGES = 4;
+export const notePublicPath = (id: string) => `/notes/${id}`;
+
+export type NoteFormat = "pdf" | "doc" | "docx";
+export type NoteStatus = "draft" | "published" | "unlisted";
+
+export interface NoteDetails {
+    title: string;
+    subject: string;
+    course: string;
+    description: string;
+    sample: string;
+    pricePaise: number;
+}
+
+export interface EducatorNote extends NoteDetails {
+    id: string;
+    revision: number;
+    status: NoteStatus;
+    format: NoteFormat | null;
+    fileSize: number | null;
+    firstPublishedAt: string | null;
+    publishedAt: string | null;
+    updatedAt: string;
+    previewPageCount: number;
+}
+
+export interface PublicNoteListing {
+    id: string;
+    title: string;
+    subject: string;
+    course: string;
+    creatorName: string;
+    pricePaise: number;
+    previewPageCount: number;
+}
+
+export interface PublicNote extends PublicNoteListing, NoteDetails {
+    likeCount: number;
+    liked: boolean;
+}
+
+export const NOTE_LISTING_LIMIT = 100;
+export const OTHER_NOTE_SUBJECT = "Others";
+export const noteFolderSorts = ["name-asc", "name-desc", "newest", "most-notes", "manual"] as const;
+export type NoteFolderSort = typeof noteFolderSorts[number];
+
+export interface NoteCataloguePreferences {
+    sort: NoteFolderSort;
+    folderOrder: string[];
+}
+
+export const defaultNoteCatalogue: NoteCataloguePreferences = { sort: "name-asc", folderOrder: [] };
+
+export function noteFolderKey(subject: string) {
+    return subject.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase().normalize("NFC") || "others";
+}

@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -6,7 +7,6 @@ import {
     Clock,
     MapPin,
     CheckCircle2,
-    Copy,
     Search,
     Ban,
     AlertTriangle,
@@ -53,12 +53,6 @@ export const StudentApplicationsView: React.FC<StudentApplicationsViewProps> = (
     useEffect(() => {
         loadApplications();
     }, []);
-
-    const handleCopyTicket = (code?: string | null) => {
-        if (!code) return;
-        navigator.clipboard.writeText(code);
-        toast.success("Ticket code copied to clipboard!");
-    };
 
     const handleConfirmWithdraw = async () => {
         if (!withdrawTargetApp) return;
@@ -427,14 +421,11 @@ export const StudentApplicationsView: React.FC<StudentApplicationsViewProps> = (
                                                 <span className="text-base sm:text-lg font-mono font-black tracking-wider text-black">
                                                     {app.ticketCode}
                                                 </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCopyTicket(app.ticketCode)}
+                                                <CopyCodeButton
+                                                    text={app.ticketCode}
+                                                    label="Copy ticket code"
                                                     className="px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-100 border border-black text-xs font-black shadow-[1px_1px_0px_#000] flex items-center gap-1 cursor-pointer"
-                                                >
-                                                    <Copy className="w-3 h-3" />
-                                                    <span>Copy</span>
-                                                </button>
+                                                />
                                             </div>
                                         ) : app.status === "pending" ? (
                                             <div className="text-amber-900 font-bold text-xs py-1 flex items-center gap-1.5">

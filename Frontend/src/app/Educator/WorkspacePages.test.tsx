@@ -1,0 +1,337 @@
+import { EducatorNavigation } from "./EducatorNavigation";
+import EducatorSettings from "./EducatorSettings";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { EDUCATOR_WORKSPACE_PATH } from "../../../../shared/educatorWorkspace";
+import { EducatorContent, EducatorContentType } from "./WorkspacePages";
+import { NotesCatalogue } from "./NotesCatalogue";
+import { NoteBuyerView } from "./NoteBuyerView";
+import { buildNoteFolders } from "./noteCatalogue";
+import { defaultNoteCatalogue } from "../../../../shared/educatorNotes";
+import type { EducatorNote } from "../../../../shared/educatorNotes";
+import { PublicEducatorIdentity, PublicEducatorTags } from "./PublicEducatorIdentity";
+import EducatorProfile from "./EducatorProfile";
+import { Provider } from "react-redux";
+import { store } from "../../store";
+import { educatorApi } from "../../store/educatorApi";
+import { ToastProvider } from "../../context/ToastContext";
+import EducatorStatusPage from "../../LandingPages/Auth-Pages/Educator/EducatorStatusPage";
+import { EducatorPlatformProof } from "../../LandingPages/Auth-Pages/Educator/EducatorAuthForms";
+import type { EducatorStatus } from "../../../../shared/educatorPlatforms";
+
+test("workspace opens the Notes manager and keeps Roadmaps and Blogs as coming soon", () => {
+    const index = renderToStaticMarkup(<MemoryRouter><EducatorContent /></MemoryRouter>);
+    assert.equal((index.match(/Coming soon/g) || []).length, 2);
+    for (const kind of ["notes", "roadmaps", "blogs"]) {
+        const path = `${EDUCATOR_WORKSPACE_PATH}/content/${kind}`;
+        assert.ok(index.includes(`href="${path}"`));
+        const page = renderToStaticMarkup(<ToastProvider><MemoryRouter initialEntries={[path]}><Routes>
+            <Route path="/educator/content/:type" element={<EducatorContentType />} />
+        </Routes></MemoryRouter></ToastProvider>);
+        if (kind === "notes") {
+            assert.match(page, /<h1[^>]*>Notes Catalog<\/h1>/);
+            const newNote = page.match(/<button[^>]*>[^]*?New Note[^]*?<\/button>/)?.[0];
+            assert.ok(newNote);
+            assert.match(newNote, /lucide-plus/);
+            assert.doesNotMatch(newNote, /lucide-arrow-right/);
+            assert.doesNotMatch(page, /Coming soon/);
+        } else {
+            assert.match(page, /Coming soon/);
+            assert.doesNotMatch(page, /<form|<input|<textarea|<button/);
+        }
+        assert.equal(page.includes('href="/blogs"'), kind === "blogs");
+    }
+});
+
+test("public labels show ownership only for an opted-in, verified platform", () => {
+    const profile = { publicId: "public-id", creatorName: "Ada", bio: "", category: "Academics", platform: null };
+    const plain = renderToStaticMarkup(<PublicEducatorTags profile={profile} />);
+    assert.doesNotMatch(plain, /YouTube|Ownership verified/);
+    const platform = { name: "youtube", url: "https://www.youtube.com/@ada", verifiedAt: null } as const;
+    assert.doesNotMatch(renderToStaticMarkup(<PublicEducatorTags profile={{ ...profile, platform }} />), /Ownership verified/);
+    assert.match(renderToStaticMarkup(<PublicEducatorTags profile={{ ...profile, platform: { ...platform, verifiedAt: "2026-11-28" } }} />), /Ownership verified/);
+});
+
+test("profile verification provides a single platform preview and keeps verification controls", async () => {
+    const account: EducatorStatus = {
+        id: "account", firstName: "Ada", lastName: "Teacher", email: "ada@example.com",
+        creatorName: "Ada", category: "Academics", emailVerifiedAt: "2026-11-28",
+        platform: { id: "channel", platform: "youtube", reference: "@ada", verifiedAt: null, canonicalUrl: null },
+        capabilities: { youtube: true, instagram: false, twitch: false, facebook: false },
+    };
+    function render(status: EducatorStatus) {
+        return renderToStaticMarkup(<Provider store={store}><ToastProvider>
+            <MemoryRouter initialEntries={["/educator/status"]}>
+                <Routes><Route element={<Outlet context={status} />}>
+                    <Route path="/educator/status" element={<EducatorStatusPage />} />
+                </Route></Routes>
+            </MemoryRouter>
+        </ToastProvider></Provider>);
+    }
+    const status = render(account);
+    assert.match(status, /Verify a primary platform to open your educator workspace/);
+    assert.match(status, /Verify primary account/);
+    const channelUrl = "https://www.youtube.com/@ada";
+    const verifiedAccount = { ...account, platform: { ...account.platform!, canonicalUrl: channelUrl, verifiedAt: "2026-11-28" } };
+    const fallback = render(verifiedAccount);
+    assert.equal((fallback.match(/href="https:\/\/www.youtube.com\/@ada"/g) || []).length, 1);
+
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorSavedPreview", "channel", {
+        profile: { name: "Ada's channel", handle: "@ada", url: channelUrl, avatar: null, count: 843,
+            metric: "subscribers", countStatus: "approximate", syncedAt: "2026-11-29T09:00:00Z" },
+    }));
+    const verified = render(verifiedAccount);
+    assert.doesNotMatch(verified, /Change primary account|Verify primary account/);
+    assert.match(verified, /aria-label="YouTube platform actions for [^"]+"[\s\S]*Edit platform[\s\S]*aria-label="Refresh YouTube platform for [^"]+"/);
+    assert.doesNotMatch(verified, /Make primary/);
+    assert.doesNotMatch(verified, /Refresh now|Current password|sm:aspect-square/);
+    assert.match(verified, /Last synced/);
+    assert.match(verified, /lucide-crown/);
+    assert.match(verified, /grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2/);
+    assert.doesNotMatch(verified, /Sign out/);
+    assert.match(verified, /843/);
+    assert.equal((verified.match(/href="https:\/\/www.youtube.com\/@ada"/g) || []).length, 1);
+    assert.equal((verified.match(/>@ada</g) || []).length, 1);
+    assert.doesNotMatch(verified, /Ownership verified|View verified platform|Remove link|Revoke verification/);
+
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorPlatforms", undefined, {
+        platforms: [
+            { ...verifiedAccount.platform, isPrimary: true },
+            { ...verifiedAccount.platform, id: "social", platform: "instagram", reference: "@ada_social", canonicalUrl: null, isPrimary: false },
+        ],
+    }));
+    const withAdditional = render(verifiedAccount);
+    assert.match(withAdditional, /aria-label="Instagram platform actions for @ada_social"[\s\S]*Make primary[\s\S]*aria-label="Refresh Instagram platform for @ada_social"/);
+    assert.equal((withAdditional.match(/Make primary/g) || []).length, 1);
+
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorPlatforms", undefined, {
+        platforms: [
+            { ...verifiedAccount.platform, id: "social", platform: "instagram", reference: "@ada_social", canonicalUrl: null, isPrimary: true },
+            { ...verifiedAccount.platform, isPrimary: false },
+        ],
+    }));
+    const switched = render(verifiedAccount);
+    assert.match(switched, /Instagram<span[^>]*>[\s\S]*?> Primary<\/span>/);
+    assert.match(switched, /aria-label="YouTube platform actions for [^"]+"[\s\S]*Make primary[\s\S]*aria-label="Refresh YouTube platform for [^"]+"/);
+    assert.equal((switched.match(/> Primary<\/span>/g) || []).length, 1);
+    assert.equal((switched.match(/Make primary/g) || []).length, 1);
+
+    const retired = { ...verifiedAccount.platform, platform: "x" as const, canonicalUrl: "https://x.com/ada" };
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorPlatforms", undefined, {
+        platforms: [{ ...retired, isPrimary: true }],
+    }));
+    const legacy = render({ ...verifiedAccount, platform: retired });
+    assert.match(legacy, /Choose Make primary on a linked platform/);
+    assert.doesNotMatch(legacy, /X \/ Twitter|https:\/\/x\.com/);
+});
+
+test("creator profile verification waits for a successful lookup on each handle-based platform", async (testContext) => {
+    testContext.after(() => { store.dispatch(educatorApi.util.resetApiState()); });
+    const capabilities = { youtube: true, instagram: true, facebook: false, twitch: false };
+    const render = (platform: "youtube" | "instagram" | "twitch" | "facebook", reference = "example") => renderToStaticMarkup(<Provider store={store}><MemoryRouter>
+        <EducatorPlatformProof isAdditional submitLabel="Add platform" onComplete={async () => {}}
+            initialAccount={{ id: "platform-account", platform, reference, verifiedAt: null, canonicalUrl: null }} />
+    </MemoryRouter></Provider>);
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorCapabilities", undefined, capabilities));
+    const disabledTwitch = render("twitch");
+    assert.match(disabledTwitch, /Twitch verification needs to be enabled by Orbix/);
+    assert.doesNotMatch(disabledTwitch, /Finding Twitch profile/);
+
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorCapabilities", undefined, { ...capabilities, twitch: true, facebook: true }));
+    for (const [platform, label] of [["youtube", "YouTube"], ["instagram", "Instagram"], ["twitch", "Twitch"]] as const) {
+        const enabled = render(platform);
+        assert.doesNotMatch(enabled, /verification needs to be enabled by Orbix/);
+        assert.match(enabled, new RegExp(`Finding ${label} profile`));
+        assert.match(enabled, /<button[^>]*disabled=""[^>]*>Verify Profile/);
+        assert.doesNotMatch(render(platform, "  "), /Finding /);
+    }
+
+    assert.match(render("facebook"), /Prepare Facebook connection/);
+    assert.doesNotMatch(render("facebook"), /Finding /);
+});
+
+test("educator settings reuse the account hub and show educator security and support controls", () => {
+    const account = {id:"fixture",creatorName:"Digital Lab",email:"teacher@example.org",firstName:"Ada",lastName:"Teacher",
+        category:"Technology",loginOtp:true,emailVerifiedAt:"2026-11-29",platform:null};
+    const render = (query = "") => renderToStaticMarkup(<Provider store={store}><ToastProvider>
+        <MemoryRouter initialEntries={[`/educator/settings${query}`]}><Routes><Route element={<Outlet context={account} />}>
+            <Route path="/educator/settings" element={<EducatorSettings />} />
+        </Route></Routes></MemoryRouter>
+    </ToastProvider></Provider>);
+    const hub = render();
+    assert.match(hub, /Verify account/);
+    assert.match(hub, /Account &amp; Privacy/);
+    assert.match(hub, /Manage Account/);
+    assert.match(hub, /Password and Security/);
+    assert.match(hub, /More info and support/);
+    assert.doesNotMatch(hub, /How you use Orbix|Notifications|Your activity|Blocked|Connections|Comments|>Saved</);
+    assert.match(render("?section=profile"), /Digital Lab/);
+    assert.match(render("?view=verify-account"), /Email verified/);
+    assert.match(render("?view=password-security"), /Disable sign-in codes/);
+    assert.match(render("?view=password-security"), /Where you’re logged in/);
+    assert.match(render("?view=manage-account"), /Download account data/);
+    assert.match(render("?view=manage-account"), /Deactivate account/);
+    assert.match(render("?view=help"), /Help Center[\s\S]*My Tickets[\s\S]*teacher@example.org/);
+    assert.match(render("?view=privacy-center"), /Full Privacy Policy/);
+    assert.match(render("?view=account-status"), /Account Standing/);
+    assert.match(render("?view=about"), /Orbix Platform/);
+});
+
+test("educator sidebar identifies the person instead of the channel", () => {
+    const account: EducatorStatus = {
+        id: "educator", firstName: "Ada", lastName: "Teacher", email: "ada@example.org",
+        creatorName: "Digital Lab", category: "Technology", emailVerifiedAt: "2026-11-29", platform: null,
+        capabilities: { youtube: true, instagram: false, twitch: false, facebook: false },
+    };
+    const html = renderToStaticMarkup(<Provider store={store}><ToastProvider>
+        <MemoryRouter initialEntries={["/educator"]}>
+            <EducatorNavigation account={account} currentPath="/educator" />
+        </MemoryRouter>
+    </ToastProvider></Provider>);
+    assert.match(html, /Ada Teacher/);
+    assert.match(html, /ada@example\.org/);
+    assert.doesNotMatch(html, /Digital Lab/);
+});
+
+test("educator sidebar links directly to each content page and highlights its own link", () => {
+    const destinations = [
+        ["Notes", "/educator/content/notes"],
+        ["Roadmaps", "/educator/content/roadmaps"],
+        ["Blogs", "/educator/content/blogs"],
+    ];
+    for (const [, currentPath] of destinations) {
+        const html = renderToStaticMarkup(<Provider store={store}><ToastProvider>
+            <MemoryRouter initialEntries={[currentPath]}>
+                <EducatorNavigation currentPath={currentPath} />
+            </MemoryRouter>
+        </ToastProvider></Provider>);
+        assert.doesNotMatch(html, /aria-label="My Content"/);
+        for (const [label, path] of destinations) {
+            const link = html.match(new RegExp(`<a(?= [^>]*aria-label="${label}")[^>]*>`))?.[0];
+            assert.ok(link);
+            assert.ok(link.includes(`href="${path}"`));
+            assert.equal(link.includes('aria-current="page"'), currentPath === path);
+        }
+    }
+});
+
+test("educators can preview and publish a private profile without displaying private fields to visitors", async t => {
+    const account: EducatorStatus = {
+        id: "educator", firstName: "Ada", lastName: "Teacher", email: "ada@example.org",
+        creatorName: "Digital Lab", category: "Technology", emailVerifiedAt: "2026-11-29",
+        platform: { id: "channel", platform: "youtube", reference: "@lab", verifiedAt: "2026-11-29", canonicalUrl: "https://www.youtube.com/@lab" },
+        capabilities: { youtube: true, instagram: false, twitch: false, facebook: false },
+    };
+    t.after(() => { store.dispatch(educatorApi.util.resetApiState()); });
+    const draft = { publicId: "draft-id", bio: "I teach **web development**.\n\n<script>unsafe()</script>",
+        bannerUrl: "/educators/visibility/banner/banner-id", visible: false, showPlatform: true, platformId: "channel" };
+    await store.dispatch(educatorApi.util.upsertQueryData("educatorVisibility", undefined, draft));
+    const editor = renderToStaticMarkup(<Provider store={store}><ToastProvider>
+        <MemoryRouter initialEntries={["/educator/status"]}><Routes>
+            <Route element={<Outlet context={account} />}><Route path="/educator/status" element={<EducatorProfile />} /></Route>
+        </Routes></MemoryRouter>
+    </ToastProvider></Provider>);
+    assert.doesNotMatch(editor, /Save private draft|>Publishing</);
+    assert.match(editor, /Publish profile/);
+    assert.match(editor, /Preview profile/);
+    assert.match(editor, /Replace banner/);
+    assert.match(editor, /Remove banner/);
+    assert.match(editor, /<textarea[^>]*aria-label="About you"[^>]*maxLength="6500"/i);
+    assert.match(editor, /src="\/api\/educators\/visibility\/banner\/banner-id"/);
+    assert.match(editor, /<strong[^>]*>web development<\/strong>/);
+    assert.match(editor, /Connected platforms/);
+    assert.doesNotMatch(editor, /View public profile/);
+
+    const publicPage = renderToStaticMarkup(<MemoryRouter><PublicEducatorIdentity profile={{
+        publicId: draft.publicId, bio: draft.bio, category: account.category, creatorName: account.creatorName, platform: null,
+        bannerUrl: "/educators/public/draft-id/banner/banner-id",
+    }} /></MemoryRouter>);
+    assert.match(publicPage, /<h1[^>]*>Digital Lab<\/h1>/);
+    assert.match(publicPage, /<strong[^>]*>web development<\/strong>/);
+    assert.match(publicPage, /src="\/api\/educators\/public\/draft-id\/banner\/banner-id"/);
+    assert.doesNotMatch(publicPage, /unsafe\(\)|\/visibility\/banner\//);
+    assert.match(publicPage, /Share profile/);
+    assert.doesNotMatch(publicPage, /ada@example|Ada Teacher|Connected platforms|Find me online/);
+});
+
+test("profile banner uploads use multipart and profile-only edits use JSON", async t => {
+    const profile = { bio: "**Markdown**", visible: false, showPlatform: false, platformId: null };
+    const banner = new File(["banner"], "banner.webp", { type: "image/webp" });
+    const requests: RequestInit[] = [];
+    t.after(() => { store.dispatch(educatorApi.util.resetApiState()); });
+    t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+        assert.equal(url, "/api/educators/visibility");
+        requests.push(options);
+        return Response.json({ ...profile, publicId: "profile-id" });
+    });
+    await store.dispatch(educatorApi.endpoints.updateEducatorVisibility.initiate({ ...profile, banner })).unwrap();
+    await store.dispatch(educatorApi.endpoints.updateEducatorVisibility.initiate({ ...profile, removeBanner: true })).unwrap();
+
+    const [upload, removal] = requests;
+    assert.ok(upload?.body instanceof FormData);
+    assert.equal(upload.credentials, "include");
+    assert.equal(new Headers(upload.headers).get("X-Orbix-Educator"), "1");
+    assert.equal(new Headers(upload.headers).get("Content-Type"), null);
+    assert.equal(upload.body.get("profile"), JSON.stringify(profile));
+    const uploadedBanner = upload.body.get("banner");
+    assert.ok(uploadedBanner instanceof File);
+    assert.equal(uploadedBanner.name, banner.name);
+    assert.equal(await uploadedBanner.text(), "banner");
+    assert.equal(new Headers(removal?.headers).get("Content-Type"), "application/json");
+    assert.equal(removal?.body, JSON.stringify({ ...profile, removeBanner: true }));
+});
+
+test("notes catalogue limits latest publications and opens the complete subject folder", () => {
+    const notes: EducatorNote[] = Array.from({ length: 8 }, (_, index) => {
+        const publishedAt = `2026-11-0${index + 1}T00:00:00.000Z`;
+        return { id: String(index), title: `Listing ${index}`, subject: index % 2 ? "Math" : " MATH ", course: "",
+            description: "", sample: "", pricePaise: 10000, revision: 1, status: "published",
+            format: "pdf", fileSize: 100, firstPublishedAt: publishedAt, publishedAt, updatedAt: publishedAt, previewPageCount: 0 };
+    });
+    const draft: EducatorNote = { ...notes[0]!, id: "draft", title: "Unpublished listing", subject: "",
+        status: "draft", firstPublishedAt: null, publishedAt: null, updatedAt: "2026-11-29T00:00:00.000Z" };
+    const unlisted: EducatorNote = { ...notes[7]!, id: "unlisted", title: "Hidden listing", status: "unlisted" };
+    const items = [...notes, draft, unlisted];
+    const render = (folderKey: string | null, notesToRender = items) => renderToStaticMarkup(<NotesCatalogue notes={notesToRender} preferences={defaultNoteCatalogue}
+        folderKey={folderKey} onFolder={() => {}} onEdit={() => {}} onNew={() => {}} onPreferences={() => {}} onRefresh={() => {}} />);
+    const catalogue = render(null);
+    assert.equal((catalogue.match(/aria-label="Edit Listing /g) ?? []).length, 6);
+    assert.ok(catalogue.indexOf("Listing 7") < catalogue.indexOf("Listing 6"));
+    assert.doesNotMatch(catalogue, /Listing 1|Listing 0|Unpublished listing|Hidden listing/);
+    assert.match(catalogue, /Others/);
+    const emptyCatalogue = render(null, []);
+    assert.match(emptyCatalogue, /Empty folder/);
+    assert.doesNotMatch(emptyCatalogue, /Latest Published/);
+    assert.doesNotMatch(render(null, [draft, unlisted]), /Latest Published/);
+    assert.match(catalogue, /Latest Published/);
+    assert.equal((emptyCatalogue.match(/class="note-folder-sheet"/g) ?? []).length, 3);
+    assert.doesNotMatch(catalogue, /data-open="true"/);
+    const othersFolder = render("others");
+    assert.match(othersFolder, /Unpublished listing/);
+    assert.equal((othersFolder.match(/class="note-folder-sheet"/g) ?? []).length, 3);
+    const mathFolder = render("math");
+    assert.match(mathFolder, /data-open="true"/);
+    assert.equal((mathFolder.match(/class="note-folder-sheet"/g) ?? []).length, 3);
+    assert.equal((mathFolder.match(/aria-label="Edit Listing /g) ?? []).length, 8);
+    assert.match(mathFolder, /Hidden listing/);
+    assert.deepEqual(buildNoteFolders(items, { sort: "manual", folderOrder: ["others", "previously-deleted"] }).map(folder => folder.key), ["others", "math"]);
+    assert.deepEqual(buildNoteFolders(items, { sort: "most-notes", folderOrder: [] }).map(folder => folder.key), ["math", "others"]);
+    assert.deepEqual(buildNoteFolders(items, { sort: "newest", folderOrder: [] }).map(folder => folder.key), ["math", "others"]);
+});
+
+test("buyer view displays note details, formatted content and the supplied sample pages", () => {
+    const html = renderToStaticMarkup(<NoteBuyerView note={{ title: "Operating Systems", subject: "Systems", course: "B.Tech",
+        description: "**Process scheduling** and memory management.", sample: "", pricePaise: 14950 }}
+        creatorName="Digital Lab" previewPageCount={4} pageUrl={page => `/preview/${page}`}
+        liked likeCount={2} onLike={() => {}} onShare={() => {}} />);
+    assert.match(html, /<h1[^>]*>Operating Systems<\/h1>/);
+    assert.match(html, /B\.Tech/);
+    assert.match(html, /<strong[^>]*>Process scheduling<\/strong>/);
+    assert.match(html, /₹149\.50/);
+    assert.match(html, /Liked · 2/);
+    assert.match(html, /Share/);
+    assert.equal((html.match(/alt="Note preview page /g) ?? []).length, 4);
+    assert.doesNotMatch(html, /\/preview\/5/);
+});

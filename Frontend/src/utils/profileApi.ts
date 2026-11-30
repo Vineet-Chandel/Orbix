@@ -1053,6 +1053,7 @@ export interface ExploreQueryParams {
     page?: number;
     limit?: number;
     excludeUsername?: string;
+    offset?: number;
 }
 
 export interface ExploreResponse {
@@ -1061,6 +1062,7 @@ export interface ExploreResponse {
     page: number;
     limit: number;
     totalPages: number;
+    nextOffset?: number | null;
     users: ExploreDeveloper[];
     availableColleges?: string[];
 }
@@ -1095,6 +1097,7 @@ export async function fetchExploreProfiles(params: ExploreQueryParams = {}, sign
     if (params.sortBy) query.set("sortBy", params.sortBy);
     if (params.page) query.set("page", String(params.page));
     if (params.limit) query.set("limit", String(params.limit));
+    if (params.offset !== undefined) query.set("offset", String(params.offset));
     if (params.excludeUsername) query.set("excludeUsername", params.excludeUsername);
 
     const qs = query.toString();

@@ -22,6 +22,26 @@ export default defineConfig(({ mode }) => {
   build: { sourcemap: false },
   customLogger: logger,
   plugins: [react()],
+  // The landing previews load the club markdown renderer on demand. Prepare
+  // these dependencies before the browser opens the first lazy preview.
+  optimizeDeps: {
+    include: [
+      'react-markdown',
+      'remark-gfm',
+      'remark-math',
+      'remark-emoji',
+      'rehype-raw',
+      'rehype-katex',
+      'dompurify',
+      'mermaid',
+      'prismjs',
+      ...[
+        'javascript', 'typescript', 'jsx', 'tsx', 'python', 'c', 'cpp', 'java',
+        'markup', 'css', 'json', 'bash', 'sql', 'yaml', 'markdown', 'docker',
+        'go', 'rust', 'diff',
+      ].map((language) => `prismjs/components/prism-${language}`),
+    ],
+  },
   assetsInclude: ['**/*.md'],
   server: {
     proxy: {

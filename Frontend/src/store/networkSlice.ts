@@ -22,13 +22,14 @@ import {
 } from "../api/relationshipApi";
 
 export interface NetworkState {
-    activeTab: "explore" | "connections" | "requests";
+    activeTab: "explore" | "educators" | "connections" | "requests";
     explore: {
         items: ExploreDeveloper[];
         requestId?: string;
         queryKey?: string;
         total: number;
         page: number;
+        nextOffset: number | null;
         hasMore: boolean;
         isLoading: boolean;
         isLoadingMore: boolean;
@@ -66,6 +67,7 @@ const initialState: NetworkState = {
         items: [],
         total: 0,
         page: 1,
+        nextOffset: null,
         hasMore: false,
         isLoading: false,
         isLoadingMore: false,
@@ -112,6 +114,7 @@ export const fetchExploreDevelopersThunk = createAsyncThunk(
             sortBy?: "score" | "solved" | "contests" | "streak" | "recent" | "name";
             page?: number;
             limit?: number;
+            offset?: number;
             isInitial?: boolean;
         },
         { rejectWithValue, signal }
@@ -129,6 +132,7 @@ export const fetchExploreDevelopersThunk = createAsyncThunk(
                 total: res.total,
                 page: res.page,
                 totalPages: res.totalPages,
+                ...(res.nextOffset === undefined ? {} : { nextOffset: res.nextOffset }),
                 availableColleges: res.availableColleges || [],
                 isInitial: params.isInitial ?? false,
             };
@@ -374,7 +378,7 @@ export const networkSlice = createSlice({
     reducers: {
         setActiveNetworkTab: (
             state,
-            action: PayloadAction<"explore" | "connections" | "requests">
+            action: PayloadAction<"explore" | "educators" | "connections" | "requests">
         ) => {
             state.activeTab = action.payload;
         },
@@ -398,6 +402,7 @@ export const networkSlice = createSlice({
             state.explore.items = [];
             state.explore.total = 0;
             state.explore.page = 1;
+            state.explore.nextOffset = null;
             state.explore.hasMore = false;
             state.explore.error = null;
         },
@@ -412,7 +417,11 @@ export const networkSlice = createSlice({
             .addCase(fetchExploreDevelopersThunk.pending, (state, action) => {
                 const { search, college, openToWork, verifiedOnly, sortBy } = action.meta.arg;
                 const queryKey = JSON.stringify([search, college, openToWork, verifiedOnly, sortBy]);
-                if (action.meta.arg.isInitial && state.explore.queryKey !== queryKey) state.explore.items = [];
+                if (action.meta.arg.isInitial && state.explore.queryKey !== queryKey) {
+                    state.explore.items = [];
+                    state.explore.nextOffset = null;
+                    state.explore.hasMore = false;
+                }
                 state.explore.queryKey = queryKey;
                 state.explore.requestId = action.meta.requestId;
                 if (action.meta.arg.isInitial) {
@@ -439,12 +448,19 @@ export const networkSlice = createSlice({
                     state.explore.total = total;
                 } else {
                     const existingIds = new Set(state.explore.items.map((u) => u.id || u.username));
-                    const newItems = users.filter((u) => !existingIds.has(u.id || u.username));
+                    const newItems = users.filter((user) => {
+                        const key = user.id || user.username;
+                        if (existingIds.has(key)) return false;
+                        existingIds.add(key);
+                        return true;
+                    });
                     state.explore.items = [...state.explore.items, ...newItems];
                 }
 
                 state.explore.page = page;
-                state.explore.hasMore = page < totalPages && users.length > 0;
+                state.explore.nextOffset = action.payload.nextOffset ?? null;
+                state.explore.hasMore = action.payload.nextOffset === undefined
+                    ? page < totalPages && users.length > 0 : action.payload.nextOffset !== null;
             })
             .addCase(fetchExploreDevelopersThunk.rejected, (state, action) => {
                 if (state.explore.requestId !== action.meta.requestId) return;

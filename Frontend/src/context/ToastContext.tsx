@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useRef, useMemo } from "react";
+import { createContext, useContext, useState, useCallback, useRef, useMemo, useEffect } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -131,6 +131,17 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     // Newest toast is at index 0 (front of the stack)
     const [toasts, setToasts] = useState<ToastItem[]>([]);
     const [actionSlot, setActionSlot] = useState<HTMLDivElement | null>(null);
+    const [dialogHost, setDialogHost] = useState<HTMLDialogElement | null>(null);
+    useEffect(() => {
+        const updateHost = () => {
+            const dialogs = document.querySelectorAll<HTMLDialogElement>("dialog[data-toast-host][open]");
+            setDialogHost(dialogs[dialogs.length - 1] ?? null);
+        };
+        const observer = new MutationObserver(updateHost);
+        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+        updateHost();
+        return () => observer.disconnect();
+    }, []);
     const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
     const dismiss = useCallback((id: string) => {
@@ -267,7 +278,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                     })}
                 </AnimatePresence>
             </div>
-            <div ref={setActionSlot} className="w-full flex justify-center mt-2 empty:hidden" />
+            <div ref={setActionSlot} hidden={Boolean(dialogHost)} className="w-full justify-center mt-2 empty:hidden not-hidden:flex" />
         </div>
     );
 
@@ -276,7 +287,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             <ToastActionSlotContext.Provider value={actionSlot}>
                 {children}
             </ToastActionSlotContext.Provider>
-            {typeof document !== "undefined" ? createPortal(toastPortal, document.body) : toastPortal}
+            {typeof document !== "undefined" ? createPortal(toastPortal, dialogHost ?? document.body) : toastPortal}
         </ToastContext.Provider>
     );
 };
@@ -288,3 +299,12 @@ export const useToast = () => {
     }
     return context;
 };
+
+/** Show request feedback that arrives through query or form state. */
+export function ToastFeedback({ message, type = "error" }: { message?: string; type?: ToastType }) {
+    const { show } = useToast();
+    useEffect(() => {
+        if (message) show(type, message);
+    }, [message, show, type]);
+    return null;
+}

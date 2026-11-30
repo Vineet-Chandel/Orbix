@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../ui/button/SquarePressAction";
 import React from "react";
 import {
     Sparkles,
@@ -80,33 +81,36 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                         </p>
                     </div>
                     <div className="pt-5 mt-4 border-t-2 border-black/10 flex flex-col gap-2">
-                        <button
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={onUseAsIs}
-                            className="w-full py-2 px-3 bg-neutral-100 hover:bg-neutral-200 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 transition-all"
+                            className="w-full py-2 px-3 bg-neutral-100 hover:bg-neutral-200 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                         >
                             <Eye className="w-3.5 h-3.5" />
                             Use As Is (Continue to Showcase Summary)
-                        </button>
+                        </SquarePressButton>
                         <div className="flex gap-2">
-                            <button
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={onSaveDraft}
                                 disabled={isSaving}
-                                className="flex-1 py-2 px-3 bg-[#FAF6EE] hover:bg-neutral-200 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 transition-all"
+                                className="flex-1 py-2 px-3 bg-[#FAF6EE] hover:bg-neutral-200 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Save className="w-3.5 h-3.5" />
                                 Save Draft
-                            </button>
-                            <button
+                            </SquarePressButton>
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={onPublish}
                                 disabled={isSaving}
-                                className="flex-1 py-2 px-3 bg-[#a2ff86] hover:bg-[#8ee673] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 transition-all"
+                                className="flex-1 py-2 px-3 bg-[#a2ff86] hover:bg-[#8ee673] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Rocket className="w-3.5 h-3.5" />
                                 Publish Live
-                            </button>
+                            </SquarePressButton>
                         </div>
                     </div>
                 </div>
@@ -125,14 +129,15 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                         </p>
                     </div>
                     <div className="pt-5 mt-4 border-t-2 border-black/10">
-                        <button
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={onReviewAndEdit}
-                            className="w-full py-2.5 px-4 bg-black hover:bg-neutral-800 text-white font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 transition-all"
+                            className="w-full py-2.5 px-4 bg-black hover:bg-neutral-800 text-white font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
                         >
                             <Sliders className="w-4 h-4 text-[#a2ff86]" />
                             Open Full Dynamic Editor
-                        </button>
+                        </SquarePressButton>
                     </div>
                 </div>
             </div>

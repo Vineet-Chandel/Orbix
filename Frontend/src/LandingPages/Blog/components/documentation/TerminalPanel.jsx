@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Terminal, Copy, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { CopyCodeButton } from "../../../../components/CopyCodeButton";
+import React, { } from 'react';
+import { Terminal, } from 'lucide-react';
 
 /**
  * Neo-Brutalist terminal command panel supporting environment distinction
@@ -14,19 +14,8 @@ export function TerminalPanel({
   isSsh = false,
   className = '',
 }) {
-  const [copied, setCopied] = useState(false);
 
   const commandText = Array.isArray(commands) ? commands.join('\n') : String(commands).trim();
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(commandText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy command:', err);
-    }
-  };
 
   let badgeBg = 'bg-[#fde047] text-black';
   if (isLaptop) {
@@ -50,30 +39,10 @@ export function TerminalPanel({
           </span>
         </div>
 
-        <motion.button
-          type="button"
-          onClick={handleCopy}
-          whileHover={{ x: -1, y: -1 }}
-          whileTap={{ x: 1, y: 1 }}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-bold border-2 border-black transition-colors focus:outline-none shrink-0 ${
-            copied
-              ? 'bg-[#a6ff70] text-black shadow-[1.5px_1.5px_0px_#000000]'
-              : 'bg-white text-black shadow-[2px_2px_0px_#000000] hover:bg-slate-100'
-          }`}
-          aria-label={copied ? 'Commands copied to clipboard' : 'Copy terminal commands'}
-        >
-          {copied ? (
-            <>
-              <Check className="w-3 h-3 stroke-[3]" />
-              <span>COPIED!</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3 h-3 stroke-[2.5]" />
-              <span>COPY</span>
-            </>
-          )}
-        </motion.button>
+        <CopyCodeButton
+            text={commandText}
+            label="Copy terminal commands"
+        />
       </div>
 
       {/* Terminal Command Content */}

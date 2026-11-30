@@ -1,3 +1,5 @@
+import { findPublicEducator } from "../services/educators/publicProfiles.js";
+import { educatorPageData } from "../../../shared/seo/metadata.js";
 import { plainText, safeImage } from '../../../shared/seo/site.js';
 import { SITEMAP_PAGE_SIZE, type SitemapItem } from '../../../shared/seo/crawling.js';
 import type { PageData, PublicEntity } from '../../../shared/seo/metadata.js';
@@ -10,6 +12,10 @@ export function createPublicRepository(query: Query = liveQuery, origin: string 
     const eventEntity = (row: Record<string, unknown>): PublicEntity => ({ kind: 'event', path: `/events/${row.id}`, title: String(row.title), description: plainText(row.description || row.summary || `${row.title} is a public event organized by ${row.club_name}. View the schedule and registration requirements.`, 12000), image: safeImage(row.cover_image_url, origin), startsAt: validDate(row.starts_at instanceof Date ? row.starts_at.toISOString() : row.starts_at), endsAt: validDate(row.ends_at instanceof Date ? row.ends_at.toISOString() : row.ends_at), updatedAt: validDate(row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at), locationType: String(row.location_type), venue: plainText(row.venue_or_location, 200), clubName: String(row.club_name), clubPath: `/clubs/${encodeURIComponent(String(row.club_slug))}` });
     return {
         async page(path: string, page = 1): Promise<PageData | null> {
+            if (path.startsWith('/educators/')) {
+                const profile = await findPublicEducator(path.slice('/educators/'.length), query);
+                return profile ? educatorPageData(profile) : null;
+            }
             if (path === '/clubs') {
                 const result = await query(`SELECT vc.name, vc.short_description, vc.about, vc.cover_image_url, COALESCE(u.username,vc.slug) AS slug FROM verified_clubs vc LEFT JOIN users u ON u.id = vc.auth_user_id WHERE ${PUBLIC_CLUB_SQL} ORDER BY vc.name,vc.id LIMIT 25 OFFSET $1`, [(page-1)*24]);
                 if (page > 1 && !result.rows.length) return null;

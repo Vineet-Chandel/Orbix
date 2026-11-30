@@ -92,7 +92,7 @@ export default function OtpSegmentedInput({
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     onPaste={handlePaste}
                     aria-label={`Digit ${idx + 1}`}
-                    className="w-10 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl sm:text-2xl font-black rounded-xl bg-[#FAF6EE] border-2 border-black text-black shadow-[2px_2px_0px_#000] focus:bg-white focus:shadow-[4px_4px_0px_#000] focus:scale-105 focus:outline-none transition-all disabled:opacity-50"
+                    className="min-w-0 w-10 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl sm:text-2xl font-black rounded-xl bg-[#FAF6EE] border-2 border-black text-black shadow-[2px_2px_0px_#000] focus:bg-white focus:shadow-[4px_4px_0px_#000] focus:scale-105 focus:outline-none transition-all disabled:opacity-50"
                 />
             ))}
         </div>

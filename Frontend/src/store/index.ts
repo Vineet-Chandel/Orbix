@@ -1,3 +1,4 @@
+import { setupListeners } from "@reduxjs/toolkit/query";
 import { configureStore } from "@reduxjs/toolkit";
 import { type TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import userReducer from "./userSlice";
@@ -12,6 +13,7 @@ import networkReducer from "./networkSlice";
 import clubReducer from "./clubSlice";
 import clubEventsReducer from "./clubEventsSlice";
 import leaderboardReducer from "./leaderboardSlice";
+import { educatorApi } from "./educatorApi";
 import { personalDataApi } from "./personalDataApi";
 
 export const store = configureStore({
@@ -28,10 +30,13 @@ export const store = configureStore({
         club: clubReducer,
         clubEvents: clubEventsReducer,
         leaderboard: leaderboardReducer,
+        [educatorApi.reducerPath]: educatorApi.reducer,
         [personalDataApi.reducerPath]: personalDataApi.reducer,
     },
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(personalDataApi.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(personalDataApi.middleware, educatorApi.middleware),
 });
+
+setupListeners(store.dispatch);
 
 // Drop private cached responses on logout or identity changes, including pending queries.
 let cachedIdentity = store.getState().user.user?.id || store.getState().user.user?.username;

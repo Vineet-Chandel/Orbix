@@ -53,7 +53,7 @@ export function createSeoWeb(options: WebOptions = {}) {
     router.get('/api/seo/page', noindex, async (req, res) => {
         const requested = String(req.query.path || '');
         const policy = routePolicy(requested);
-        if (!['club','event','events','clubs'].includes(policy.kind)) { res.status(404).json({ success: false, message: 'Page unavailable.' }); return; }
+        if (!['club','event','events','clubs','educator'].includes(policy.kind)) { res.status(404).json({ success: false, message: 'Page unavailable.' }); return; }
         try { const data = await repository.page(policy.path, Math.max(1, Math.min(10000, Math.trunc(Number(req.query.page)) || 1))); res.status(data ? 200 : 404).json(data ? { success: true, data } : { success: false, message: 'Page unavailable.' }); }
         catch { res.status(503).json({ success: false, message: 'Page temporarily unavailable.' }); }
     });
@@ -71,7 +71,16 @@ export function createSeoWeb(options: WebOptions = {}) {
         };
         const policy = routePolicy(req.path);
         if (policy.kind === 'missing' && path.extname(req.path)) { res.status(404).setHeader('X-Robots-Tag', 'noindex'); res.end(); return; }
-        if (policy.redirect) { permanentRedirect(policy.redirect); return; }
+        if (policy.redirect) {
+            if (["/login", "/auth/forgot-password", "/forgot-password"].includes(policy.path)) {
+                const [pathname, fixedQuery] = policy.redirect.split("?");
+                const params = new URLSearchParams(req.url.includes("?") ? req.url.slice(req.url.indexOf("?") + 1) : "");
+                for (const [key, value] of new URLSearchParams(fixedQuery)) params.set(key, value);
+                const search = params.toString();
+                permanentRedirect(`${pathname}${search ? `?${search}` : ""}`);
+            } else permanentRedirect(policy.redirect);
+            return;
+        }
         const rawNormalized = req.path.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
         if (rawNormalized !== req.path) { permanentRedirect(rawNormalized + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')); return; }
         if (env.SEO_ENFORCE_CANONICAL_HOST === 'true' && site.origin && req.get('host') !== new URL(site.origin).host) { permanentRedirect(site.origin + req.originalUrl); return; }
@@ -80,7 +89,7 @@ export function createSeoWeb(options: WebOptions = {}) {
         const sessionDocument = ['club','event','events','clubs'].includes(policy.kind) && Boolean(req.headers.authorization || /(?:^|;\s*)(?:token|refreshToken)=/.test(req.headers.cookie || ''));
         let data: PageData = {};
         let status = policy.status;
-        if (!sessionDocument && ['club','event','events','clubs'].includes(policy.kind)) {
+        if (!sessionDocument && ['club','event','events','clubs','educator'].includes(policy.kind)) {
             try {
                 const page = Math.max(1, Math.min(10000, Math.trunc(Number(req.query.page)) || 1));
                 const result = await repository.page(policy.path, page);

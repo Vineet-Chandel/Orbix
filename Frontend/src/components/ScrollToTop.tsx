@@ -51,6 +51,7 @@ export const ScrollToTop: React.FC = () => {
             "/club": "Club Dashboard — Orbix",
             "/club/dashboard": "Club Dashboard — Orbix",
             "/club/status": "Club Status — Orbix",
+            "/educator/status": "Educator Account — Orbix",
             "/customers": "Customers — Orbix",
             "/pricing": "Pricing — Orbix",
             "/platform": "Platform — Orbix",

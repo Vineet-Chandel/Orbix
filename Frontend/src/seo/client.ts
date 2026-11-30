@@ -1,3 +1,6 @@
+import { educatorPageData } from "../../../shared/seo/metadata";
+import type { PublicEducator } from "../../../shared/educatorWorkspace";
+import { buildApiUrl } from "../api/apiClient";
 import type { PageData } from '../../../shared/seo/metadata';
 import { indexableAtOrigin, type SiteConfig } from '../../../shared/seo/site';
 declare const __PUBLIC_SITE_CONFIG__: SiteConfig;
@@ -17,8 +20,14 @@ export function loadPublicData(path: string, page = 1): Promise<PublicDataResult
     if (existing) return existing;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    const request = fetch(`/api/seo/page?path=${encodeURIComponent(path)}&page=${page}`, { credentials: 'omit', signal: controller.signal })
-        .then(async response => { const payload = await response.json() as { data?: PageData }; return { status: response.status, data: payload.data }; })
+    const publicId = path.startsWith("/educators/") ? path.slice("/educators/".length) : null;
+    const endpoint = publicId ? buildApiUrl(`/educators/public/${encodeURIComponent(publicId)}`) : `/api/seo/page?path=${encodeURIComponent(path)}&page=${page}`;
+    const request = fetch(endpoint, { credentials: 'omit', signal: controller.signal })
+        .then(async response => {
+            const payload = await response.json();
+            const data = publicId ? response.ok ? educatorPageData(payload as PublicEducator) : undefined : payload.data as PageData | undefined;
+            return data ? { status: response.status, data } : { status: response.status };
+        })
         .finally(() => { clearTimeout(timeout); pending.delete(key); });
     pending.set(key,request);
     return request;

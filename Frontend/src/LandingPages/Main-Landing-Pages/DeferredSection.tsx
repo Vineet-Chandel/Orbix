@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import OrbixErrorBoundary from '../../components/ui/error/OrbixErrorBoundary';
 
 /** Cache real layout before skipping offscreen paint; visible modals keep normal positioning. */
 function ShowcaseContent({ children }: { children: ReactNode }) {
@@ -39,5 +40,15 @@ export function DeferredSection({ children, height = 700 }: { children: ReactNod
     };
   }, []);
   const placeholder = <div style={{ height }} aria-hidden="true" />;
-  return <div ref={ref} className="w-full">{ready ? <Suspense fallback={placeholder}><ShowcaseContent>{children}</ShowcaseContent></Suspense> : placeholder}</div>;
+  return (
+    <div ref={ref} className="w-full">
+      {ready ? (
+        <OrbixErrorBoundary level="section">
+          <Suspense fallback={placeholder}>
+            <ShowcaseContent>{children}</ShowcaseContent>
+          </Suspense>
+        </OrbixErrorBoundary>
+      ) : placeholder}
+    </div>
+  );
 }

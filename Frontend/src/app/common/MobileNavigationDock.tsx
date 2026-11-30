@@ -10,6 +10,7 @@ export interface DockItem {
     icon: ReactNode;
     path?: string;
     action?: () => void;
+    disabled?: boolean;
     badge?: string | number;
     badgeVariant?: "danger" | "default";
     color: string;
@@ -156,15 +157,15 @@ export function MobileNavigationDock({
                                 return item.path ? (
                                     <Link key={item.id} to={item.path} {...itemProps}>{content}</Link>
                                 ) : (
-                                    <button key={item.id} type="button" {...itemProps}>{content}</button>
+                                    <button key={item.id} type="button" disabled={item.disabled} {...itemProps}>{content}</button>
                                 );
                             })}
                         </motion.div>
                     )}
                 </AnimatePresence>
 
-                {/* Main 5-Option Toggle Dock Bar with Moving Shader */}
-                <div className="grid h-[var(--mobile-dock-height)] grid-cols-5 gap-1 rounded-2xl border-2 border-black bg-[#FAF6EE] p-1.5 shadow-[4px_4px_0px_#000]">
+                {/* Main Toggle Dock Bar with Moving Shader */}
+                <div style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="grid h-[var(--mobile-dock-height)] gap-1 rounded-2xl border-2 border-black bg-[#FAF6EE] p-1.5 shadow-[4px_4px_0px_#000]">
                     {tabs.map((tab) => {
                         const isActive = highlightedTab === tab.id;
                         return (

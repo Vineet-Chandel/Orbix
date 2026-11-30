@@ -1,6 +1,17 @@
 // Frontend/src/api/helpApi.ts
 
+import { buildApiUrl } from "./apiClient";
+
 const API_BASE = "/api";
+export type HelpAudience = "educator" | "default";
+
+function helpAccountRequest(path: string, audience: HelpAudience, options: RequestInit) {
+    return fetch(audience === "educator" ? buildApiUrl(`/help${path}`) : `${API_BASE}/help${path}`, {
+        ...options,
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...(audience === "educator" ? { "X-Orbix-Educator": "1" } : {}) },
+    });
+}
 
 export type HelpTicketCategory =
     | "bug_report"
@@ -129,15 +140,13 @@ export function extractClientSystemInfo(): SystemDiagnosticInfo {
 /**
  * Create a new help ticket
  */
-export async function createHelpTicket(payload: CreateTicketPayload): Promise<{
+export async function createHelpTicket(payload: CreateTicketPayload, audience: HelpAudience = "default"): Promise<{
     success: boolean;
     message: string;
     ticket: HelpTicketItem;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets`, {
+    const res = await helpAccountRequest(`/tickets`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(payload),
     });
 
@@ -152,15 +161,13 @@ export async function createHelpTicket(payload: CreateTicketPayload): Promise<{
 /**
  * List all tickets for current authenticated user
  */
-export async function fetchUserHelpTickets(): Promise<{
+export async function fetchUserHelpTickets(audience: HelpAudience = "default"): Promise<{
     success: boolean;
     stats: { total: number; open: number; resolved: number };
     tickets: HelpTicketItem[];
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets`, {
+    const res = await helpAccountRequest(`/tickets`, audience, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
@@ -174,14 +181,12 @@ export async function fetchUserHelpTickets(): Promise<{
 /**
  * Get ticket details with discussion messages
  */
-export async function fetchHelpTicketDetail(ticketId: string): Promise<{
+export async function fetchHelpTicketDetail(ticketId: string, audience: HelpAudience = "default"): Promise<{
     success: boolean;
     ticket: HelpTicketDetail;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets/${encodeURIComponent(ticketId)}`, {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}`, audience, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
@@ -197,16 +202,15 @@ export async function fetchHelpTicketDetail(ticketId: string): Promise<{
  */
 export async function sendTicketReply(
     ticketId: string,
-    message: string
+    message: string,
+    audience: HelpAudience = "default"
 ): Promise<{
     success: boolean;
     message: string;
     reply: HelpTicketMessage;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets/${encodeURIComponent(ticketId)}/messages`, {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/messages`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ message }),
     });
 
@@ -314,11 +318,9 @@ export interface HelpUploadConfig {
 /**
  * Step A: Request signed upload configuration for Help Center screenshot attachments
  */
-export async function requestHelpUploadSignature(): Promise<HelpUploadConfig> {
-    const res = await fetch(`${API_BASE}/help/upload-signature`, {
+export async function requestHelpUploadSignature(audience: HelpAudience = "default"): Promise<HelpUploadConfig> {
+    const res = await helpAccountRequest(`/upload-signature`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
@@ -332,7 +334,7 @@ export async function requestHelpUploadSignature(): Promise<HelpUploadConfig> {
 /**
  * Fallback: Upload screenshot directly via backend proxy
  */
-export async function uploadHelpScreenshotDirect(file: File): Promise<{
+export async function uploadHelpScreenshotDirect(file: File, audience: HelpAudience = "default"): Promise<{
     secureUrl: string;
     url: string;
     publicId: string;
@@ -344,10 +346,8 @@ export async function uploadHelpScreenshotDirect(file: File): Promise<{
         reader.readAsDataURL(file);
     });
 
-    const res = await fetch(`${API_BASE}/help/upload`, {
+    const res = await helpAccountRequest(`/upload`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ image: base64Data }),
     });
 
@@ -364,10 +364,11 @@ export async function uploadHelpScreenshotDirect(file: File): Promise<{
  */
 export async function uploadHelpScreenshot(
     file: File,
-    onProgress?: (percent: number) => void
+    onProgress?: (percent: number) => void,
+    audience: HelpAudience = "default"
 ): Promise<{ secureUrl: string; publicId: string }> {
     try {
-        const config = await requestHelpUploadSignature();
+        const config = await requestHelpUploadSignature(audience);
 
         return await new Promise((resolve, reject) => {
             const xhr = new XMLHttpRequest();
@@ -412,7 +413,7 @@ export async function uploadHelpScreenshot(
     } catch (directErr) {
         console.warn("[Help Cloudinary] Direct upload failed, falling back to backend upload:", directErr);
         if (onProgress) onProgress(50);
-        const result = await uploadHelpScreenshotDirect(file);
+        const result = await uploadHelpScreenshotDirect(file, audience);
         if (onProgress) onProgress(100);
         return { secureUrl: result.secureUrl, publicId: result.publicId };
     }

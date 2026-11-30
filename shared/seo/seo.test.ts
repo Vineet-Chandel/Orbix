@@ -31,7 +31,7 @@ test('every indexable registry entry has unique meaningful metadata and valid JS
 });
 test('auth, dashboard, personal, certificate and unknown routes never enter static sitemaps', () => {
     const xml = sitemapXml(INDEXABLE_PAGES, site);
-    for (const path of ['/auth/signin','/dashboard','/profile/u/alice','/verify/certificate/id','/club/dashboard','/settings','/made-up']) {
+    for (const path of ['/auth/signin','/educator/status','/dashboard','/profile/u/alice','/verify/certificate/id','/club/dashboard','/settings','/made-up']) {
         assert.equal(metadataFor(path, site).indexable, false); assert.equal(metadataFor(path, site).schema.length, 0); assert.ok(!xml.includes(`<loc>${site.origin}${path}</loc>`));
     }
 });
@@ -134,4 +134,16 @@ test('synthetic club demos remain reachable but never become real indexed organi
     assert.equal(routePolicy('/clubs/aws-swg-psit').status,200);
     assert.equal(metadataFor('/clubs/aws-swg-psit',site).indexable,false);
     assert.ok(!sitemapXml([{path:'/clubs/aws-swg-psit'}],site).includes('<url>'));
+});
+
+test("educator metadata is indexable only for a resolved public profile and does not change workbook routes", () => {
+    const path = "/educators/16bd34e7-df84-4c27-aad2-abcdef012345";
+    const entity = { kind: "educator" as const, title: "Science educator", description: "Applied physics", path };
+    assert.equal(routePolicy(path).kind, "educator");
+    assert.equal(metadataFor(path, site).indexable, false);
+    assert.equal(metadataFor(path, site, { entity }).indexable, true);
+    assert.equal(metadataFor(path, site, { entity }, 404).indexable, false);
+    assert.equal(metadataFor("/educator", site, { entity }).indexable, false);
+    assert.equal(routePolicy("/blog").redirect, "/blogs");
+    assert.equal(routePolicy("/blog/aws-sbg-psit/aws-launchpad-2026").indexable, true);
 });

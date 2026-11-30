@@ -1,10 +1,11 @@
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
+import { NeoCheckbox } from "../../../components/NeoCheckbox";
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChapterHeader } from '../components/documentation/ChapterHeader';
 import { ChapterPagination } from '../components/documentation/ChapterPagination';
 import {
   ExternalLink,
-  Copy,
   Check,
   Terminal,
   FolderGit2,
@@ -23,7 +24,6 @@ export const PAGE_4_HEADINGS = [
 ];
 
 export function PreflightPage({ onNavigate = () => {} }) {
-  const [copied, setCopied] = useState(false);
   const [checkedItems, setCheckedItems] = useState({
     laptop: false,
     login: false,
@@ -80,17 +80,6 @@ export function PreflightPage({ onNavigate = () => {} }) {
       statusColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400',
     },
   ];
-
-  const handleCopyCommands = async () => {
-    const text = 'git --version\nssh -V';
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const allChecked = Object.values(checkedItems).every(Boolean);
 
@@ -162,24 +151,11 @@ export function PreflightPage({ onNavigate = () => {} }) {
                 RUN ON YOUR LAPTOP
               </span>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyCommands}
-              className="flex items-center gap-1.5 px-2 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors focus:outline-none"
-              aria-label="Copy terminal commands"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-[11px] text-emerald-400 font-mono">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span className="text-[11px] font-mono">Copy</span>
-                </>
-              )}
-            </button>
+            <CopyCodeButton
+              text={'git --version\nssh -V'}
+              label="Copy terminal commands"
+              className="inline-flex items-center justify-center rounded px-2 py-1 text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+            />
           </div>
 
           <div className="p-4 font-mono text-sm leading-relaxed space-y-2">
@@ -353,21 +329,10 @@ export function PreflightPage({ onNavigate = () => {} }) {
                       : 'bg-white dark:bg-zinc-900 shadow-[2px_2px_0px_#000000] dark:shadow-[2px_2px_0px_#ffffff] hover:bg-zinc-50'
                   }`}
                 >
-                  <input
-                    type="checkbox"
+                  <NeoCheckbox insideLabel boxClassName="dark:border-white"
                     checked={isChecked}
                     onChange={() => toggleCheck(item.key)}
-                    className="sr-only"
-                  />
-                  <div
-                    className={`mt-0.5 w-5 h-5 flex items-center justify-center shrink-0 border-2 border-black dark:border-white transition-all ${
-                      isChecked
-                        ? 'bg-[#a6ff70] text-black shadow-[1.5px_1.5px_0px_#000000]'
-                        : 'bg-white dark:bg-zinc-800 text-transparent'
-                    }`}
-                  >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  </div>
+                />
                   <span className={`text-xs sm:text-sm font-medium leading-relaxed ${isChecked ? 'line-through decoration-black dark:decoration-white decoration-2 text-zinc-500 dark:text-zinc-400' : 'text-black dark:text-white'}`}>
                     {item.text}
                   </span>

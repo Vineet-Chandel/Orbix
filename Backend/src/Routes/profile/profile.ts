@@ -1310,11 +1310,17 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
             page = "1",
             limit = "24",
             excludeUsername = "",
+            offset: requestedOffset,
         } = req.query;
 
         const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
         const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 24));
-        const offset = (pageNum - 1) * limitNum;
+        const explicitOffset = requestedOffset === undefined ? null : Number(requestedOffset);
+        if (explicitOffset !== null && (typeof requestedOffset !== "string" || !/^\d+$/.test(requestedOffset)
+            || !Number.isSafeInteger(explicitOffset) || explicitOffset < 0 || explicitOffset > 2_147_483_647)) {
+            return res.status(400).json({ success: false, message: "Invalid Explore page offset." });
+        }
+        const offset = explicitOffset ?? (pageNum - 1) * limitNum;
 
         const whereClauses: string[] = ["u.is_public IS TRUE"];
         const queryParams: any[] = [];
@@ -1422,7 +1428,7 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
         }).catch(() => [] as string[]);
 
         // Fetch users query
-        queryParams.push(limitNum);
+        queryParams.push(limitNum + (explicitOffset === null ? 0 : 1));
         const limitIdx = queryParams.length;
         queryParams.push(offset);
         const offsetIdx = queryParams.length;
@@ -1473,19 +1479,21 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
 
         const [usersRes, total, availableColleges] = await Promise.all([usersPromise, countPromise, collegesPromise]);
 
+        const pageRows = usersRes.rows.slice(0, limitNum);
+
         // Pre-resolve relationship states for all returned developers in ONE single batch query
         // This eliminates the N+1 API call storm on the client when browsing explore
         let relationshipMap: Record<string, any> = {};
-        if (authUser?.id && usersRes.rows.length > 0) {
+        if (authUser?.id && pageRows.length > 0) {
             try {
-                const targetIds = usersRes.rows.map((r: any) => r.id).filter(Boolean);
+                const targetIds = pageRows.map((r: any) => r.id).filter(Boolean);
                 relationshipMap = await resolveRelationshipStatesBatch(authUser.id, targetIds);
             } catch (relErr) {
                 console.error("Explore batch relationship resolution error:", relErr);
             }
         }
 
-        const users = usersRes.rows.map((row: any) => {
+        const users = pageRows.map((row: any) => {
             const fullName = `${row.firstName || ""} ${row.lastName || ""}`.trim();
             const displayName = fullName || row.username;
             const canonicalAvatar = row.photoUrl || row.avatarUrl || null;
@@ -1531,6 +1539,7 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
             page: pageNum,
             limit: limitNum,
             totalPages: Math.ceil(total / limitNum) || 1,
+            ...(explicitOffset === null ? {} : { nextOffset: usersRes.rows.length > limitNum ? offset + limitNum : null }),
             users,
             availableColleges,
         });

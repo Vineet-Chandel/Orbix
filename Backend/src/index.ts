@@ -8,6 +8,7 @@ if (typeof process.loadEnvFile === 'function' && process.env.NODE_ENV !== 'test'
 import { startAnnouncementWorker, stopAnnouncementWorker } from './workers/announcementWorker.js';
 import express, { type Express, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
+import { educatorRouter } from './Routes/educators/educators.js';
 import authRouter from './Routes/auth/auth.js';
 import { oauthRouter } from './Routes/auth/oauthRoutes.js';
 import portalsRouter from './Routes/portals/portals.js';
@@ -38,7 +39,8 @@ import { clubCredibilityRouter } from './Routes/club/clubCredibilityRoutes.js';
 import projectRouter from './Routes/projects/projectRoutes.js';
 import { workspaceRouter } from './Routes/workspace/workspaceRoutes.js';
 import { emailMonitoringRouter } from './Routes/admin/emailMonitoringRoutes.js';
-import { testDatabaseConnection, pool } from './database/client.js';
+import { activeDbConfig, testDatabaseConnection, pool } from './database/client.js';
+import { runMigrations } from './database/run_migration.js';
 import { startAccountPurgeWorker, stopAccountPurgeWorker } from './services/account/accountPurgeService.js';
 import { startEmailWorkers, stopEmailWorkers } from './workers/emailWorker.js';
 import { startCampaignFanoutWorker, stopCampaignFanoutWorker } from './workers/emailCampaignFanoutWorker.js';
@@ -95,6 +97,7 @@ apiRouter.get('/', (req: Request, res: Response) => {
 // Authentication & OAuth
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/auth', oauthRouter);
+apiRouter.use('/educators', educatorRouter);
 
 // Profile, Users & Portals
 apiRouter.use('/profile', profileRouter);
@@ -204,13 +207,18 @@ const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     try {
-        app.listen(Number(PORT), '0.0.0.0', () => {
+        await testDatabaseConnection({ connectionOnly: true });
+        if (process.env.DB_MIGRATE_ON_STARTUP !== "false") {
+            const result = await runMigrations({ startup: true, target: activeDbConfig.environment, poolOverride: pool });
+            console.log(`Database migrations ready. Applied ${result.applied.length}, already recorded ${result.skipped.length}.`);
+        }
+
+        const server = app.listen(Number(PORT), '0.0.0.0', () => {
             console.log(`Server running on port ${PORT}`);
         });
-
-        // Initialize and verify primary database connection pool
-        await testDatabaseConnection().catch((error) => {
-            console.warn("⚠️ Database connection check warning:", error.message || error);
+        server.once('error', (error) => {
+            console.error("Server listen failed:", error);
+            process.exit(1);
         });
 
         // Start background workers after database is responsive
@@ -233,6 +241,7 @@ const startServer = async () => {
         }
     } catch (error) {
         console.error("Server startup failed:", error);
+        process.exit(1);
     }
 };
 

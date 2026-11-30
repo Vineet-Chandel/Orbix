@@ -16,6 +16,7 @@ import { OwnershipVerificationModal } from "../../components/verification/Owners
 import { isPlatformVerificationSupported } from "../../utils/platformVerificationSupport";
 import type { OwnershipStatus } from "../../types/platformVerification";
 import { normalizePortalError, type NormalizedPortalError } from "../../LandingPages/Auth-Pages/portalErrorMapping";
+import { debounceProfileLookup } from "../../utils/debounceProfileLookup";
 
 export interface PortalProfileData {
     success: boolean;
@@ -548,19 +549,16 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
         const username = judgment.username;
         const portalId = connectingPortalId;
 
-        let isMounted = true;
-        const controller = new AbortController();
-
         setIsVerifying(true);
         setConnectError(null);
 
-        const timer = setTimeout(async () => {
+        return debounceProfileLookup(async signal => {
             const endpoint = buildApiUrl(`/api/portals/fetch?portal=${encodeURIComponent(portalId)}&username=${encodeURIComponent(username)}`);
             let data: PortalProfileData | null = null;
             let normalizedError: NormalizedPortalError | null = null;
 
             try {
-                const res = await fetch(endpoint, { signal: controller.signal });
+                const res = await fetch(endpoint, { signal });
                 if (res.ok) {
                     const json = await res.json();
                     if (json && json.success) {
@@ -575,7 +573,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                 normalizedError = normalizePortalError(0, { message: err?.message }, config.name);
             }
 
-            if (!isMounted) return;
+            if (signal.aborted) return;
 
             setIsVerifying(false);
             if (data && data.success) {
@@ -585,13 +583,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                 setVerifiedProfile(null);
                 setConnectError(normalizedError || normalizePortalError(404, null, config.name));
             }
-        }, 400);
-
-        return () => {
-            isMounted = false;
-            clearTimeout(timer);
-            controller.abort();
-        };
+        });
     }, [connectingPortalId, inputValue]);
 
     // Handle Opening Connect Modal

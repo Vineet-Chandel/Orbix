@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../../../../components/ui/button/SquarePressAction";
 import { BlogLikeButton } from '../ui/BlogLikeButton';
 import React from 'react';
 import { Menu, X, Sun, Moon, Search, Terminal } from 'lucide-react';
@@ -24,17 +25,16 @@ export function AppHeader({
       <div className="flex h-full items-center justify-between px-3 sm:px-6 lg:px-8 w-full">
         {/* Left Section: Mobile Menu + Neo-Brutalist Brand Logo */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <motion.button
+          <SquarePressButton
+            pressDepth={2}
             type="button"
             onClick={onToggleSidebar}
-            whileHover={{ x: -1, y: -1, boxShadow: '3px 3px 0px #000000' }}
-            whileTap={{ x: 1, y: 1, boxShadow: '0px 0px 0px #000000' }}
             className="p-1.5 rounded-none border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-black dark:text-white shadow-[2px_2px_0px_#000000] dark:shadow-[2px_2px_0px_#ffffff] lg:hidden focus:outline-none"
             aria-label={isSidebarOpen ? 'Close navigation drawer' : 'Open navigation drawer'}
             aria-expanded={isSidebarOpen}
           >
             {isSidebarOpen ? <X className="w-5 h-5 stroke-[2.5]" /> : <Menu className="w-5 h-5 stroke-[2.5]" />}
-          </motion.button>
+          </SquarePressButton>
 
           <motion.button
             type="button"
@@ -59,11 +59,10 @@ export function AppHeader({
 
         {/* Center: Neo-Brutalist Search Trigger */}
         <div className="flex-1 max-w-md mx-4 hidden md:block">
-          <motion.button
+          <SquarePressButton
+            pressDepth={2}
             type="button"
             onClick={onOpenSearch}
-            whileHover={{ x: -1, y: -1, boxShadow: '3.5px 3.5px 0px #000000' }}
-            whileTap={{ x: 2, y: 2, boxShadow: '0px 0px 0px #000000' }}
             className="w-full flex items-center justify-between h-9 px-3 border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 shadow-[2px_2px_0px_#000000] dark:shadow-[2px_2px_0px_#ffffff] text-xs focus:outline-none select-none"
             aria-label="Search documentation"
           >
@@ -74,7 +73,7 @@ export function AppHeader({
             <kbd className="text-[10px] font-mono font-bold bg-[#f4f3ee] dark:bg-zinc-800 px-1.5 py-0.5 border border-black dark:border-zinc-700 text-black dark:text-white">
               ⌘K
             </kbd>
-          </motion.button>
+          </SquarePressButton>
         </div>
 
         {/* Right Section: Mobile Search & Theme Toggle */}
@@ -87,23 +86,21 @@ export function AppHeader({
           />
 
           {/* Mobile Search Icon */}
-          <motion.button
+          <SquarePressButton
+            pressDepth={2}
             type="button"
             onClick={onOpenSearch}
-            whileHover={{ x: -1, y: -1, boxShadow: '3px 3px 0px #000000' }}
-            whileTap={{ x: 1, y: 1, boxShadow: '0px 0px 0px #000000' }}
             className="p-1.5 border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-black dark:text-white shadow-[2px_2px_0px_#000000] md:hidden focus:outline-none"
             aria-label="Search"
           >
             <Search className="w-4 h-4 stroke-[2.5]" />
-          </motion.button>
+          </SquarePressButton>
 
           {/* Theme Toggle Button */}
-          <motion.button
+          <SquarePressButton
+            pressDepth={2}
             type="button"
             onClick={onToggleTheme}
-            whileHover={{ x: -1, y: -1, boxShadow: '3px 3px 0px #000000' }}
-            whileTap={{ x: 1, y: 1, boxShadow: '0px 0px 0px #000000' }}
             className="p-1.5 border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-black dark:text-white shadow-[2px_2px_0px_#000000] dark:shadow-[2px_2px_0px_#ffffff] transition-colors focus:outline-none"
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
@@ -112,7 +109,7 @@ export function AppHeader({
             ) : (
               <Moon className="w-4 h-4 text-black stroke-[2.5]" />
             )}
-          </motion.button>
+          </SquarePressButton>
         </div>
       </div>
     </header>

@@ -29,6 +29,7 @@ import { OrbixLoader, OrbixLoaderIcon, OrbixButton } from "../../components/ui/l
 import { type ExploreDeveloper } from "../../utils/profileApi";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 const PublicProfilePage = lazyWithRetry(() => import("../Profile/PublicProfilePage"));
+import { EducatorDirectory } from "./EducatorDirectory";
 import { RecentDevelopersCarousel } from "./RecentDevelopersCarousel";
 import { useToast } from "../../context/ToastContext";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -56,7 +57,8 @@ interface ExploreViewProps {
     onOpenMobileSidebar?: () => void;
 }
 
-const PAGE_SIZE = 24;
+const FIRST_PAGE_SIZE = 10;
+const NEXT_PAGE_SIZE = 20;
 const ERROR_COOLDOWN_MS = 4000; // 4-second minimum backoff cooldown after fetch failure
 
 export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar }) => {
@@ -112,13 +114,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
     // References to control scroll container, observer sentinel, and fetch lock
     const containerRef = useRef<HTMLElement | null>(null);
-    const sentinelRef = useRef<HTMLDivElement | null>(null);
     const isFetchingRef = useRef<boolean>(false);
     const activeRequest = useRef<{ abort: () => void } | null>(null);
     const requestSequence = useRef(0);
     useEffect(() => () => { activeRequest.current?.abort(); }, []);
     const lastErrorTimeRef = useRef<number>(0);
-    const scrollThrottleRef = useRef<number | null>(null);
 
     // Debounce search query input (300ms) to avoid over-fetching
     useEffect(() => {
@@ -190,7 +190,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     // Fetch Explore Page
     // -------------------------------------------------------------------------
     const fetchPage = useCallback(
-        async (pageToFetch: number, isInitial = false) => {
+        async (offset: number, isInitial = false) => {
             // Strict offline guard: do NOT fire network calls when offline
             if (typeof navigator !== "undefined" && !navigator.onLine) {
                 setIsRefreshing(false);
@@ -213,8 +213,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                         search: debouncedSearchQuery.trim() || undefined,
                         college: selectedCollege !== "all" ? selectedCollege : undefined,
                         sortBy,
-                        page: pageToFetch,
-                        limit: PAGE_SIZE,
+                        offset,
+                        limit: isInitial ? FIRST_PAGE_SIZE : NEXT_PAGE_SIZE,
                         isInitial,
                     })
                 );
@@ -244,7 +244,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     useEffect(() => {
         if (activeTab === "explore") {
             lastErrorTimeRef.current = 0;
-            fetchPage(1, true);
+            fetchPage(0, true);
 
             if (containerRef.current) {
                 containerRef.current.scrollTop = 0;
@@ -263,7 +263,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     useEffect(() => {
         const reconnected = isOnline && !wasOnline.current;
         wasOnline.current = isOnline;
-        if (reconnected && activeTab === "explore") void fetchPage(1, true);
+        if (reconnected && activeTab === "explore") void fetchPage(0, true);
     }, [isOnline, activeTab, fetchPage]);
 
     // -------------------------------------------------------------------------
@@ -277,14 +277,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
             (typeof navigator !== "undefined" && !navigator.onLine) ||
             explore.error ||
             Date.now() - lastErrorTimeRef.current < ERROR_COOLDOWN_MS ||
-            explore.items.length === 0 ||
+            explore.nextOffset === null ||
             !explore.hasMore ||
             explore.isLoading ||
             explore.isLoadingMore
         ) {
             return;
         }
-        fetchPage(explore.page + 1, false);
+        void fetchPage(explore.nextOffset);
     }, [
         activeTab,
         isOnline,
@@ -292,89 +292,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         explore.hasMore,
         explore.isLoading,
         explore.isLoadingMore,
-        explore.items.length,
-        explore.page,
+        explore.nextOffset,
         fetchPage,
     ]);
-
-    // IntersectionObserver to automatically trigger loadMore when sentinel enters viewport
-    useEffect(() => {
-        if (
-            selectedUsername ||
-            activeTab !== "explore" ||
-            !isOnline ||
-            explore.error ||
-            !explore.hasMore ||
-            explore.items.length === 0
-        ) {
-            return;
-        }
-        const sentinel = sentinelRef.current;
-        const container = containerRef.current;
-        if (!sentinel) return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const [first] = entries;
-                if (first && first.isIntersecting) {
-                    handleLoadMore();
-                }
-            },
-            {
-                root: container,
-                rootMargin: "250px",
-                threshold: 0,
-            }
-        );
-
-        observer.observe(sentinel);
-        return () => {
-            observer.disconnect();
-        };
-    }, [
-        selectedUsername,
-        activeTab,
-        isOnline,
-        explore.error,
-        explore.hasMore,
-        explore.items.length,
-        handleLoadMore,
-    ]);
-
-    // Container onScroll fallback handler with strict throttling and empty-list protection
-    const handleContainerScroll = useCallback(
-        (e: React.UIEvent<HTMLElement>) => {
-            if (selectedUsername || activeTab !== "explore") return;
-
-            // Immediately abort if offline, in error state, list is empty, or no more items
-            if (!isOnline || (typeof navigator !== "undefined" && !navigator.onLine)) return;
-            if (explore.items.length === 0 || !explore.hasMore || explore.error) return;
-            if (isFetchingRef.current || explore.isLoading || explore.isLoadingMore) return;
-
-            // Throttle scroll checks to 150ms window to prevent firing on every scroll tick
-            if (scrollThrottleRef.current) return;
-            scrollThrottleRef.current = window.setTimeout(() => {
-                scrollThrottleRef.current = null;
-            }, 150);
-
-            const target = e.currentTarget;
-            const remainingScroll = target.scrollHeight - target.scrollTop - target.clientHeight;
-            if (remainingScroll < 350) {
-                handleLoadMore();
-            }
-        },
-        [
-            selectedUsername,
-            activeTab,
-            isOnline,
-            explore.items.length,
-            explore.hasMore,
-            explore.error,
-            explore.isLoading,
-            explore.isLoadingMore,
-            handleLoadMore,
-        ]
-    );
 
     const handleRefresh = async () => {
         if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -385,7 +305,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         lastErrorTimeRef.current = 0;
         dispatch(clearExploreError());
         if (activeTab === "explore") {
-            await fetchPage(1, true);
+            await fetchPage(0, true);
             toast.success("Public profiles updated", { title: "Refreshed" });
         } else if (activeTab === "connections") {
             await dispatch(fetchConnectionsThunk({ limit: 50, isInitial: true }));
@@ -734,7 +654,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     return (
         <section
             ref={containerRef}
-            onScroll={handleContainerScroll}
             aria-label="Orbix Explore Developers"
             className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
         >
@@ -763,7 +682,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                 <Compass className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
-                                Explore Developers
+                                Explore
                             </h1>
                             {!isOnline && (
                                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE566] text-black border-2 border-black text-xs font-mono font-black shadow-[2px_2px_0px_#000]">
@@ -773,11 +692,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             )}
                         </div>
                         <p className="text-xs sm:text-sm font-bold text-neutral-700">
-                            Discover public profiles, review verified multi-platform analytics, and manage peer connections.
+                            Discover developers and educators, and manage your peer connections.
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    {activeTab !== "educators" && <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={handleRefresh}
@@ -794,7 +713,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                 )}
                             </div>
                         </button>
-                    </div>
+                    </div>}
                 </header>
 
                 {/* ========================================================================= */}
@@ -900,6 +819,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                 >
                                     {explore.total}
                                 </span>
+                            </button>
+
+                            <button type="button" aria-pressed={activeTab === "educators"}
+                                onClick={() => {
+                                    dispatch(setActiveNetworkTab("educators"));
+                                    containerRef.current?.scrollTo(0, 0);
+                                }}
+                                className={`shrink-0 rounded-xl border-2 border-black px-4 py-2.5 text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_#000] focus-visible:outline focus-visible:outline-offset-4 ${activeTab === "educators" ? "bg-black text-[#a2ff86]" : "bg-white hover:bg-neutral-100"}`}>
+                                Educators
                             </button>
 
                             <button
@@ -1039,7 +967,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                             onClick={() => {
                                                 lastErrorTimeRef.current = 0;
                                                 dispatch(clearExploreError());
-                                                fetchPage(1, true);
+                                                fetchPage(0, true);
                                             }}
                                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-black text-[#a2ff86] font-black text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#000] hover:translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 cursor-pointer transition-all"
                                         >
@@ -1251,7 +1179,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                 onClick={() => {
                                                     lastErrorTimeRef.current = 0;
                                                     dispatch(clearExploreError());
-                                                    fetchPage(explore.page + 1, false);
+                                                    void fetchPage(explore.nextOffset ?? 0, explore.nextOffset === null);
                                                 }}
                                                 className="ml-2 px-3 py-1 rounded-lg bg-black text-[#a2ff86] text-xs font-black hover:bg-neutral-800 transition-colors cursor-pointer"
                                             >
@@ -1261,12 +1189,19 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     </div>
                                 )}
 
-                                {/* IntersectionObserver Sentinel (Only rendered when there are items, more to load, online, and not in error) */}
-                                {explore.items.length > 0 && explore.hasMore && !explore.error && isOnline && (
-                                    <div ref={sentinelRef} className="h-8 w-full pointer-events-none" />
+                                {explore.hasMore && !explore.error && (
+                                    <div className="flex justify-center pb-2">
+                                        <button type="button" disabled={!isOnline || explore.isLoading || explore.isLoadingMore || searchQuery !== debouncedSearchQuery}
+                                            onClick={handleLoadMore}
+                                            className="rounded-xl border-2 border-black bg-white px-5 py-2.5 text-sm font-black shadow-[2px_2px_0_#000] hover:bg-[#FFE566] focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50">
+                                            {explore.isLoadingMore ? "Loading developers…" : "Show more"}
+                                        </button>
+                                    </div>
                                 )}
                             </>
                         )}
+
+                        {activeTab === "educators" && <EducatorDirectory isOnline={isOnline} />}
 
                         {/* ================================================================= */}
                         {/* TAB 2: CONNECTIONS (ACTIVE PEER CONNECTIONS)                      */}

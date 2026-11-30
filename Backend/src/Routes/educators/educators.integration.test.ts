@@ -1,0 +1,763 @@
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { createServer, type AddressInfo } from "node:net";
+import { PassThrough } from "node:stream";
+import { test } from "node:test";
+import type { UploadApiErrorResponse, UploadApiOptions, UploadApiResponse } from "cloudinary";
+import express from "express";
+import cookieParser from "cookie-parser";
+import jwt from "jsonwebtoken";
+
+const dbUrl = process.env.EDUCATOR_TEST_DATABASE_URL;
+const redisUrl = process.env.EDUCATOR_TEST_REDIS_URL;
+
+test("educator signup, recovery, session isolation and transactional ownership", {
+    skip: !dbUrl || !redisUrl ? "Requires disposable local PostgreSQL and Redis" : false,
+    timeout: 30_000,
+}, async t => {
+    const db = new URL(dbUrl!);
+    const redis = new URL(redisUrl!);
+    assert.ok(["localhost", "127.0.0.1"].includes(db.hostname) && db.pathname === "/orbix_educator_test");
+    assert.ok(["localhost", "127.0.0.1"].includes(redis.hostname) && redis.pathname === "/14");
+    Object.assign(process.env, {
+        NODE_ENV: "test", DATABASE_URL: dbUrl, SUPABASE_DB_URL: dbUrl, REDIS_URL: redisUrl,
+        REDIS_CACHE_URL: redisUrl, REDIS_RATELIMIT_URL: redisUrl, JWT_SECRET: "educator-integration-test-only",
+        EDUCATOR_YOUTUBE_API_KEY: "test-key", EDUCATOR_INSTAGRAM_ACCESS_TOKEN: "", EDUCATOR_TWITCH_CLIENT_ID: "twitch-test-client", EDUCATOR_TWITCH_CLIENT_SECRET: "twitch-test-secret",
+        EDUCATOR_META_API_VERSION: "v27.0", EDUCATOR_FACEBOOK_APP_ID: "42", EDUCATOR_FACEBOOK_APP_SECRET: "mock-meta-secret",
+        EDUCATOR_FACEBOOK_REDIRECT_URI: "https://app.example.invalid/api/educators/signup/facebook/callback",
+        RESEND_API_KEY: "re_test_educator", RESEND_BASE_URL: "https://resend.example.invalid",
+        EMAIL_PROVIDER: "resend", EMAIL_QUEUE_ENABLED: "false", SMTP_USER: "", SMTP_HOST: "",
+        CLOUDINARY_CLOUD_NAME: "educator-test", CLOUDINARY_API_KEY: "test-key", CLOUDINARY_API_SECRET: "test-secret",
+    });
+    const channelId = "UC" + randomBytes(16).toString("base64url");
+    const substituteId = "UC" + randomBytes(16).toString("base64url");
+    let returnedChannel = channelId;
+    let description = "";
+    const twitchId = Date.now();
+    let customUrl = "@science";
+    let title = "Demo science";
+    let avatar = "https://yt3.ggpht.com/first";
+    let failYouTube = false;
+    let statistics: { hiddenSubscriberCount?: boolean; subscriberCount?: string } = { hiddenSubscriberCount: true };
+    let failMail = false;
+    const messages = new Map<string, string>();
+    const banners = new Set<string>();
+    const webp = Buffer.from("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEAAUAmJaQAA3AA/v89WAAAAA==", "base64");
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aOeUAAAAASUVORK5CYII=", "base64");
+    const { cloudinary } = await import("../../config/cloudinary.js");
+    t.mock.method(cloudinary.uploader, "upload_stream", (options: UploadApiOptions, callback: (error?: UploadApiErrorResponse, result?: UploadApiResponse) => void) => {
+        assert.equal(options?.type, "authenticated");
+        assert.equal(options?.format, "webp");
+        const id = options?.public_id;
+        assert.ok(id && id.startsWith("orbix/educator_banners/"));
+        const stream = new PassThrough();
+        const chunks: Buffer[] = [];
+        stream.on("data", chunk => chunks.push(chunk));
+        stream.once("finish", () => {
+            assert.deepEqual(Buffer.concat(chunks), png);
+            banners.add(id);
+            callback(undefined, { format: "webp" } as UploadApiResponse);
+        });
+        return stream;
+    });
+    t.mock.method(cloudinary.uploader, "destroy", async (id: string, options: { type?: string }) => {
+        assert.equal(options?.type, "authenticated");
+        return { result: banners.delete(id) ? "ok" : "not found" };
+    });
+    const nativeFetch = fetch;
+    t.mock.method(globalThis, "fetch", async (input: string | URL | Request, options?: RequestInit) => {
+        const url = new URL(String(input));
+        if (url.hostname === "res.cloudinary.com") {
+            const match = url.pathname.match(/^\/educator-test\/image\/authenticated\/s--[\w-]+--\/(?:v\d+\/)?(orbix\/educator_banners\/[\w-]+)\.webp$/);
+            assert.ok(match, "Banner delivery must use a signed authenticated Cloudinary URL");
+            return banners.has(match[1]!) ? new Response(webp, { headers: { "Content-Type": "image/webp" } }) : new Response(null, { status: 404 });
+        }
+        if (url.hostname === "resend.example.invalid") {
+            if (failMail) return Response.json({ error: "mock delivery failure" }, { status: 400 });
+            const payload = JSON.parse(String(options?.body));
+            const otp = /(?:one-time code|security code|email change code) is (\d{6})/.exec(payload.text)?.[1];
+            if (payload.subject === "Verify your Orbix educator email") {
+                assert.match(payload.html, /src="https:\/\/theorbix.world\/orbix-email-logo.png"/);
+                assert.equal(payload.attachments, undefined);
+            }
+            if (payload.subject === "Welcome to Orbix for educators") {
+                assert.match(payload.html, /Open educator workspace/);
+                assert.match(payload.html, /orbix-email-logo\.png/);
+            }
+            if (otp) messages.set([payload.to].flat()[0], otp);
+            return Response.json({ id: "mock-delivery" });
+        }
+        if (url.hostname === "graph.facebook.com") {
+            if (url.pathname.endsWith("/oauth/access_token")) {
+                assert.equal(url.searchParams.get("code"), "authorized-test-code");
+                return Response.json({ access_token: "mock-meta-user-token" });
+            }
+            assert.equal(url.pathname, "/v27.0/me/accounts");
+            assert.equal(new Headers(options?.headers).get("Authorization"), "Bearer mock-meta-user-token");
+            return Response.json({ data: [{ id: String(Date.now()), name: "Test Page", tasks: ["PROFILE_PLUS_FULL_CONTROL"] },
+                { id: "2", name: "Ineligible page", tasks: ["ANALYZE"] }] });
+        }
+        if (url.hostname === "id.twitch.tv") return Response.json({ access_token: "mock-twitch-token", expires_in: 3600 });
+        if (url.hostname === "api.twitch.tv") {
+            assert.equal(url.pathname, "/helix/users");
+            assert.equal(new Headers(options?.headers).get("Client-Id"), "twitch-test-client");
+            return Response.json({ data: [{ id: String(twitchId), login: "orbix_teacher", display_name: "Orbix Teacher", description }] });
+        }
+        assert.equal(url.hostname, "www.googleapis.com", "External providers must be mocked");
+        if (failYouTube) return Response.json({}, {status: 503});
+        return Response.json({ items: [{ id: returnedChannel, snippet: { title, description, customUrl, thumbnails: { default: {url: avatar} } },
+            statistics }] });
+    });
+
+    const { pool } = await import("../../database/client.js");
+    t.after(() => pool.end());
+    await pool.query(await readFile(new URL("../../database/migrations/073_educator_accounts.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/085_educator_visibility_schema.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/075_educator_signup_attempts.sql", import.meta.url), "utf8"));
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_accounts' AND column_name='primary_platform_id'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/076_educator_primary_account.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='verified_educator_platforms' AND column_name='profile_metadata'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/077_educator_platform_metadata.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_signup_attempts' AND column_name='platform_intent'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/078_educator_connected_platforms.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_signup_attempts' AND column_name='target_platform_id'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/079_educator_platform_edit_target.sql", import.meta.url), "utf8"));
+    }
+    await pool.query(`CREATE TABLE IF NOT EXISTS public.users (
+        id uuid PRIMARY KEY, email text NOT NULL, account_type text NOT NULL DEFAULT 'personal'
+    )`);
+    await pool.query(`ALTER TABLE public.users ADD COLUMN IF NOT EXISTS firstname text,
+        ADD COLUMN IF NOT EXISTS middlename text, ADD COLUMN IF NOT EXISTS lastname text,
+        ADD COLUMN IF NOT EXISTS username text, ADD COLUMN IF NOT EXISTS termsaccepted boolean DEFAULT false`);
+    await pool.query(await readFile(new URL("../../database/migrations/007_help_center_tickets.sql", import.meta.url), "utf8"));
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='help_tickets' AND column_name='source_account_id'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/080_help_ticket_account_source.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_accounts' AND column_name='anonymous_telemetry'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/081_educator_account_preferences.sql", import.meta.url), "utf8"));
+    }
+    await pool.query(await readFile(new URL("../../database/migrations/082_educator_twitch_signup_attempts.sql", import.meta.url), "utf8"));
+    if (!(await pool.query("SELECT to_regclass('public.educator_notes') AS table")).rows[0].table) {
+        await pool.query(await readFile(new URL("../../database/migrations/083_educator_notes.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_accounts' AND column_name='note_folder_sort'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/084_educator_note_catalogue.sql", import.meta.url), "utf8"));
+    }
+    await pool.query(await readFile(new URL("../../database/migrations/086_educator_profile_branding.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/087_educator_note_marketplace.sql", import.meta.url), "utf8"));
+    const { educatorRouter } = await import("./educators.js");
+    const { helpRouter } = await import("../help/helpRoutes.js");
+    const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
+    const { safeUnhandledError } = await import("../../middlewares/responsePrivacy.middleware.js");
+    const app = express();
+    app.set("trust proxy", 1);
+    app.use(cookieParser(), express.json());
+    app.use("/api/educators", educatorRouter);
+    app.use("/api/help", helpRouter);
+    app.get("/api/club-fixture", authenticate, requireClubAccount, (_req, res) => { res.sendStatus(204); });
+    app.use(safeUnhandledError);
+    const server = app.listen(0, "127.0.0.1");
+    t.after(() => { server.close(); });
+    await new Promise<void>((resolve, reject) => { server.once("listening", resolve); server.once("error", reject); });
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const runId = Date.now();
+    const ip = `198.18.${Math.floor(runId / 250) % 250}.${runId % 250 + 1}`;
+    const passwords = { password: "Z62*MaKxR", passwordConfirm: "Z62*MaKxR" };
+    async function api(path: string, body?: object, cookie?: string, expected = 200, requestIp = ip) {
+        const result = await nativeFetch(`${base}/api/educators${path}`, {
+            headers: { "X-Forwarded-For": requestIp, ...(cookie ? { Cookie: cookie } : {}), ...(body ? { "Content-Type": "application/json", "X-Orbix-Educator": "1" } : {}) },
+            ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+        });
+        const data = await result.json();
+        assert.equal(result.status, expected, `${path}: ${data.code || ""}`);
+        return { data, cookie: result.headers.get("set-cookie")?.split(";")[0] };
+    }
+    const details = (email: string) => ({ ...passwords, email, firstName: "Demo", lastName: "Teacher", creatorName: "Science class",
+        category: "Academics", platform: "youtube", reference: "@science", termsAccepted: true, privacyPolicyAccepted: true, isAgeConfirmed: true });
+    async function start(email: string) {
+        const { cookie } = await api("/signup/code", { email });
+        assert.ok(cookie);
+        const rightCode = messages.get(email);
+        assert.match(rightCode || "", /^\d{6}$/);
+        await api("/signup", details(email), cookie, 409);
+        await api("/signup/email", { code: rightCode === "000000" ? "999999" : "000000" }, cookie, 400);
+        await api("/signup/email", { code: rightCode }, cookie);
+        await api("/signup/email", { code: rightCode }, cookie, 400);
+        await api("/status", undefined, cookie, 401);
+        return cookie;
+    }
+    async function register(email: string, otherAttempt?: string) {
+        const cookie = await start(email);
+        const form = details(email);
+        await api("/signup", { ...form, verified: true }, cookie, 409);
+        await api("/signup/platform/challenge", { ...form, platform: "x", reference: "@science" }, cookie, 400);
+        const { data: abandoned } = await api("/signup/platform/challenge", form, cookie);
+        await api("/signup/platform/reset", {}, cookie);
+        await api("/signup/platform/verify", { challengeId: abandoned.challengeId }, cookie, 409);
+        const { data: challenge } = await api("/signup/platform/challenge", form, cookie);
+        if (otherAttempt) await api("/signup/platform/verify", { challengeId: challenge.challengeId }, otherAttempt, 409);
+        await api("/signup/platform/verify", { challengeId: challenge.challengeId }, cookie, 422);
+        description = challenge.code;
+        const original = returnedChannel;
+        returnedChannel = original === channelId ? substituteId : channelId;
+        await api("/signup/platform/verify", { challengeId: challenge.challengeId }, cookie, 409);
+        returnedChannel = original;
+        await api("/signup/platform/verify", { challengeId: challenge.challengeId }, cookie);
+        await api("/signup/platform/verify", { challengeId: challenge.challengeId }, cookie, 409);
+        await api("/signup", { ...form, email: "changed@example.org" }, cookie, 409);
+        await api("/signup", { ...form, reference: "@different" }, cookie, 409);
+        const signup = await api("/signup", form, cookie, 201);
+        assert.ok(signup.cookie);
+        await api("/signup", form, cookie, 409);
+        return signup.cookie;
+    }
+
+    await api("/status", undefined, "token=personal-session", 401);
+    const missingHeader = await nativeFetch(`${base}/api/educators/signin`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    assert.equal(missingHeader.status, 403);
+
+    const email = `teacher-${runId}@example.org`;
+    const fbEmail = `facebook-${runId}@example.org`;
+    const fbAttempt = await start(fbEmail);
+    for (const field of ["termsAccepted", "privacyPolicyAccepted", "isAgeConfirmed"]) {
+        const { data } = await api("/signup", { ...details(fbEmail), [field]: false }, fbAttempt, 400, ip.replace("198.18.", "198.19."));
+        assert.equal(data.code, "CONSENT_REQUIRED");
+    }
+    const { data: fb } = await api("/signup/facebook/start", {}, fbAttempt);
+    const state = new URL(fb.url).searchParams.get("state");
+    const callback = (state: string, cookie?: string) => nativeFetch(`${base}/api/educators/signup/facebook/callback?state=${state}&code=authorized-test-code`,
+        { headers: cookie ? { Cookie: cookie } : {} });
+    assert.equal((await callback(state!)).status, 400);
+    assert.equal((await callback("a".repeat(43), fbAttempt)).status, 400);
+    assert.equal((await callback(state!, fbAttempt)).status, 200);
+    assert.equal((await callback(state!, fbAttempt)).status, 400);
+    const { data: pageOptions } = await api("/signup/facebook/pages", undefined, fbAttempt);
+    assert.equal(pageOptions.pages.length, 1);
+    await api("/signup/facebook/select", { id: "2" }, fbAttempt, 409);
+    const { data: selection } = await api("/signup/facebook/select", { id: pageOptions.pages[0].id }, fbAttempt);
+    await api("/signup", { ...details(fbEmail), platform: "facebook", reference: selection.reference }, fbAttempt, 201);
+
+    failMail = true;
+    assert.equal((await api("/signup/code", { email: `fail-${runId}@example.org` }, undefined, 503)).cookie, undefined);
+    failMail = false;
+    const expiredEmail = `expired-${runId}@example.org`;
+    const expiredAttempt = await start(expiredEmail);
+    await api("/signup/code", { email: expiredEmail }, expiredAttempt, 429);
+    const educator = await register(email, expiredAttempt);
+    await pool.query("UPDATE public.educator_signup_attempts SET expires_at = now() WHERE email = $1", [expiredEmail]);
+    await api("/signup", details(expiredEmail), expiredAttempt, 409);
+    const otpExpiredEmail = `otp-expired-${runId}@example.org`;
+    const { cookie: expiredOtp } = await api("/signup/code", { email: otpExpiredEmail });
+    await pool.query("UPDATE public.educator_email_challenges SET expires_at = now() WHERE email = $1", [otpExpiredEmail]);
+    await api("/signup/email", { code: messages.get(otpExpiredEmail) }, expiredOtp, 400);
+    returnedChannel = substituteId;
+    const second = await register(`creator-${runId}@example.org`);
+    returnedChannel = channelId;
+    await t.test("creator notes enforce ownership, scanning and publication lifecycle", async t => {
+        const notes = "/workspace/notes";
+        const id = randomUUID();
+        const { PDFDocument } = createRequire(import.meta.url)("pdf-lib") as typeof import("pdf-lib");
+        const pdf = await PDFDocument.create();
+        for (let page = 1; page <= 6; page++) pdf.addPage().drawText(`Test notes page ${page}`, { x: 72, y: 700 });
+        const document = Buffer.from(await pdf.save());
+        const market = "/marketplace/notes";
+        const preview = (path: string, cookie?: string) => nativeFetch(`${base}/api/educators${path}`, cookie ? { headers: { Cookie: cookie } } : {});
+        const listing = {
+            id, title: "Network fundamentals", subject: "Computer Networks", course: "B.Tech", pricePaise: 14950,
+            description: "Notes on TCP flow control and socket programming.",
+            sample: "",
+        };
+        let verdict = "stream: Eicar-Test-Signature FOUND\0";
+        const scanner = createServer(socket => {
+            let request = Buffer.alloc(0);
+            socket.on("data", chunk => {
+                request = Buffer.concat([request, typeof chunk === "string" ? Buffer.from(chunk) : chunk]);
+                if (request.length < document.length + 18) return;
+                assert.equal(request.subarray(0, 9).toString(), "zINSTREAM");
+                assert.equal(request.readUInt32BE(10), document.length);
+                assert.deepEqual(request.subarray(14, -4), document);
+                assert.equal(request.readUInt32BE(request.length - 4), 0);
+                socket.end(verdict);
+            });
+        });
+        await new Promise<void>((resolve, reject) => {
+            scanner.once("error", reject);
+            scanner.listen(0, "127.0.0.1", () => resolve());
+        });
+        t.after(() => {
+            scanner.close();
+            delete process.env.NOTES_CLAMD_HOST;
+            delete process.env.NOTES_CLAMD_PORT;
+        });
+        delete process.env.NOTES_CLAMD_HOST;
+        async function upload(cookie: string, revision: number, expected: number, format = "pdf") {
+            const response = await nativeFetch(`${base}/api/educators${notes}/${id}/source`, {
+                method: "POST", body: document, headers: {
+                    Cookie: cookie, "Content-Type": "application/octet-stream", "X-Orbix-Educator": "1",
+                    "X-Orbix-Note-Format": format, "X-Orbix-Note-Revision": String(revision),
+                },
+            });
+            const body = await response.json();
+            assert.equal(response.status, expected, body.code);
+            return body;
+        }
+
+        await api(notes, undefined, undefined, 401);
+        await api(notes, { ...listing, pricePaise: 149.5 }, educator, 400);
+        const { data: { note: draft } } = await api(notes, listing, educator);
+        assert.equal(draft.status, "draft");
+        assert.equal(draft.pricePaise, listing.pricePaise);
+        assert.equal((await api(notes, listing, educator)).data.note.revision, draft.revision);
+        assert.deepEqual((await api(notes, undefined, second)).data.notes, []);
+        await api(`${notes}/catalogue`, { sort: "manual", folderOrder: ["others", "computer networks"] }, second, 409);
+        const order = { sort: "manual", folderOrder: ["computer networks", "others"] };
+        assert.deepEqual((await api(`${notes}/catalogue`, order, educator)).data.catalogue, order);
+        await api(`${notes}/catalogue`, { sort: "newest" }, educator);
+        assert.deepEqual((await api(notes, undefined, educator)).data.catalogue, { ...order, sort: "newest" });
+        assert.deepEqual((await api(notes, undefined, second)).data.catalogue, { sort: "name-asc", folderOrder: [] });
+        await api(`${notes}/${id}/details`, { ...listing, revision: draft.revision }, second, 404);
+        await api(`${notes}/${id}/status`, { action: "publish", rights: true, revision: draft.revision }, educator, 409);
+        assert.equal((await upload(second, draft.revision, 404)).code, "NOTE_NOT_FOUND");
+        assert.equal((await upload(educator, draft.revision, 422, "docx")).code, "NOTE_INVALID_DOCUMENT");
+        assert.equal((await upload(educator, draft.revision, 503)).code, "NOTE_SCANNER_UNAVAILABLE");
+        process.env.NOTES_CLAMD_HOST = "127.0.0.1";
+        process.env.NOTES_CLAMD_PORT = String((scanner.address() as AddressInfo).port);
+        assert.equal((await upload(educator, draft.revision, 422)).code, "NOTE_SCAN_REJECTED");
+        assert.equal((await api(notes, undefined, educator)).data.notes[0].format, null);
+        verdict = "stream: OK\0";
+        const { note: uploaded } = await upload(educator, draft.revision, 200);
+        assert.equal(uploaded.format, "pdf");
+        assert.equal(uploaded.fileSize, document.length);
+        assert.equal(uploaded.previewPageCount, 4);
+        assert.equal((await preview(`${notes}/${id}/preview/1`, educator)).status, 200);
+        assert.equal((await preview(`${notes}/${id}/preview/1`, second)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        assert.equal((await upload(educator, draft.revision, 409)).code, "NOTE_CHANGED");
+        await api(`${notes}/${id}/status`, { action: "publish", revision: uploaded.revision }, educator, 400);
+        const { data: { note: published } } = await api(`${notes}/${id}/status`,
+            { action: "publish", rights: true, revision: uploaded.revision }, educator);
+        assert.equal(published.status, "published");
+        assert.ok(published.firstPublishedAt);
+        assert.equal(published.publishedAt, published.firstPublishedAt);
+        const { data: buyer } = await api(`${market}/${id}`);
+        assert.equal(buyer.course, "B.Tech");
+        assert.equal(buyer.previewPageCount, 4);
+        assert.equal(buyer.likeCount, 0);
+        assert.equal(buyer.liked, false);
+        assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorName", "description", "id", "likeCount", "liked",
+            "previewPageCount", "pricePaise", "sample", "subject", "title"]);
+        assert.ok((await api(market)).data.notes.some((item: { id: string }) => item.id === id));
+        await api(`${market}/${id}/like`, { liked: true }, educator, 401);
+        const buyerId = randomUUID();
+        await pool.query("INSERT INTO public.users (id, email, username) VALUES ($1, $2, $3)",
+            [buyerId, `notes-buyer-${runId}@example.org`, `buyer${runId}`]);
+        t.after(async () => { await pool.query("DELETE FROM public.users WHERE id = $1", [buyerId]); });
+        const buyerCookie = `token=${jwt.sign({ sub: buyerId, accountType: "personal" }, process.env.JWT_SECRET!,
+            { issuer: "orbix", audience: "orbix-users" })}`;
+        for (const liked of [true, true, false]) {
+            const { data } = await api(`${market}/${id}/like`, { liked }, buyerCookie);
+            assert.deepEqual(data, { liked, likeCount: Number(liked) });
+            assert.equal((await api(`${market}/${id}`, undefined, buyerCookie)).data.liked, liked);
+        }
+        const publicPage = await preview(`${market}/${id}/preview/4`);
+        assert.equal(publicPage.headers.get("Content-Type"), "image/jpeg");
+        assert.equal(publicPage.headers.get("Cache-Control"), "private, no-store");
+        assert.deepEqual(Buffer.from(await publicPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
+        assert.equal((await preview(`${market}/${id}/preview/5`)).status, 404);
+        const { data: { note: unlisted } } = await api(`${notes}/${id}/status`,
+            { action: "unlist", revision: published.revision }, educator);
+        assert.equal(unlisted.status, "unlisted");
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        assert.equal((await upload(educator, unlisted.revision, 409)).code, "NOTE_FILE_LOCKED");
+        const { data: { notes: [metadata] } } = await api(notes, undefined, educator);
+        assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "format", "id",
+            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt"]);
+        const { rows: [stored] } = await pool.query("SELECT source_bytes FROM public.educator_note_sources WHERE note_id = $1", [id]);
+        assert.deepEqual(stored.source_bytes, document);
+        const discardId = randomUUID();
+        const { data: { note: discarded } } = await api(notes, { ...listing, id: discardId }, educator);
+        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision }, educator);
+        assert.equal((await api(notes, undefined, educator)).data.notes.length, 1);
+    });
+    const clubProbe = await nativeFetch(`${base}/api/club-fixture`, { headers: { Cookie: educator } });
+    assert.equal(clubProbe.status, 401);
+    messages.delete(email);
+    const existingSignup = await api("/signup/code", { email: email.toUpperCase() }, undefined, 409);
+    assert.equal(existingSignup.data.code, "EDUCATOR_EXISTS");
+    assert.equal(messages.has(email), false);
+    const { data: initial } = await api("/status", undefined, educator);
+    assert.ok(initial.emailVerifiedAt);
+    assert.ok(initial.platform.verifiedAt);
+    assert.equal((await api("/settings/privacy-preferences", undefined, educator)).data.preferences.anonymousTelemetry, false);
+    await api("/settings/privacy-preferences", { anonymousTelemetry: true }, educator);
+    assert.equal((await api("/settings/privacy-preferences", undefined, educator)).data.preferences.anonymousTelemetry, true);
+    const replyTo = `creator-${runId}@example.org`;
+    async function help(path: string, cookie: string, body?: object, expected = 200) {
+        const result = await nativeFetch(`${base}/api/help${path}`, {
+            headers: { Cookie: cookie, "X-Orbix-Educator": "1", "Content-Type": "application/json" },
+            ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+        });
+        assert.equal(result.status, expected);
+        return result.json();
+    }
+    const { ticket } = await help("/tickets", educator, {
+        category: "general_inquiry", subject: "Educator settings test", description: "A support ticket from the educator workspace.",
+        contactEmail: replyTo, sourceAccountType: "club", sourceAccountId: "spoofed",
+    }, 201);
+    const { rows: [source] } = await pool.query(`SELECT source_account_type, source_account_id, source_account_email, contact_email
+        FROM public.help_tickets WHERE id = $1`, [ticket.id]);
+    assert.deepEqual(source, {
+        source_account_type: "educator", source_account_id: initial.id, source_account_email: email, contact_email: replyTo,
+    });
+    assert.equal((await help("/tickets", second)).tickets.length, 0);
+    await help(`/tickets/${ticket.id}`, second, undefined, 403);
+    await help(`/tickets/${ticket.id}/messages`, second, { message: "Denied reply" }, 403);
+    await help(`/tickets/${ticket.id}/messages`, educator, { message: "Owner follow-up" }, 201);
+    assert.equal((await help(`/tickets/${ticket.id}`, educator)).ticket.messages.length, 2);
+    const exportData = (await api("/settings/export",{currentPassword:passwords.password},educator)).data;
+    assert.equal(exportData.profile.email,email);
+    assert.equal(exportData.helpTickets[0].id, ticket.id);
+    assert.doesNotMatch(JSON.stringify(exportData),/password_hash|token_hash|session_hash/);
+    const { data: preview } = await api("/platform/preview", undefined, educator);
+    assert.equal(preview.profile.countStatus, "hidden");
+    const previewPath = `/platform/preview?platformId=${initial.platform.id}`;
+    assert.equal(preview.profile.handle, "@science");
+    async function releaseRefreshLease() {
+        await pool.query("UPDATE public.verified_educator_platforms SET metadata_refresh_after=now() WHERE platform_account_id=$1", [initial.platform.id]);
+    }
+    const manualPath = "/platform/refresh";
+    const body = { platformId: initial.platform.id };
+    customUrl = "https://www.youtube.com/%40newscience";
+    title = "New science";
+    avatar = "https://yt3.ggpht.com/new";
+    statistics = { hiddenSubscriberCount: false, subscriberCount: "123" };
+    assert.equal((await api(previewPath, undefined, educator)).data.profile.handle, "@science");
+    await api(manualPath, body, second, 409);
+    await api(manualPath, body, educator, 429);
+    await releaseRefreshLease();
+    const {data: refreshed} = await api(manualPath, body, educator);
+    assert.equal(refreshed.profile.handle, "@newscience");
+    assert.equal(refreshed.profile.name, title);
+    assert.equal(refreshed.profile.avatar, avatar);
+    assert.equal(refreshed.profile.count, 123);
+    assert.ok(refreshed.profile.syncedAt);
+    assert.deepEqual((await api(previewPath, undefined, educator)).data, refreshed);
+
+    // Automatic refresh picks up later count changes after the freshness window.
+    statistics = { subscriberCount: "124" };
+    await pool.query(`UPDATE public.verified_educator_platforms SET metadata_refresh_after=now(),
+        profile_metadata=jsonb_set(profile_metadata, '{syncedAt}', to_jsonb(now() - interval '3 minutes'))
+        WHERE platform_account_id=$1`, [initial.platform.id]);
+    const {data: automatic} = await api(previewPath, undefined, educator);
+    assert.equal(automatic.profile.count, 124);
+
+    await releaseRefreshLease();
+    failYouTube = true;
+    await api(manualPath, body, educator, 503);
+    failYouTube = false;
+    await releaseRefreshLease();
+    returnedChannel = substituteId;
+    await api(manualPath, body, educator, 409);
+    assert.deepEqual((await api(previewPath, undefined, educator)).data, automatic);
+    returnedChannel = channelId;
+    assert.deepEqual((await api(previewPath, undefined, second)).data, {profile:null});
+    assert.equal((await api("/preview", { platform: "medium", reference: "https://medium.com/@lesson" })).data.profile, null);
+    const duplicateEmail = `duplicate-${runId}@example.org`;
+    const duplicateAttempt = await start(duplicateEmail);
+    const duplicateForm = details(duplicateEmail);
+    const { data: expiredSignupProof } = await api("/signup/platform/challenge", duplicateForm, duplicateAttempt);
+    await pool.query("UPDATE public.educator_signup_attempts SET proof_expires_at = now() WHERE challenge_id = $1", [expiredSignupProof.challengeId]);
+    await api("/signup/platform/verify", { challengeId: expiredSignupProof.challengeId }, duplicateAttempt, 409);
+    const { data: duplicateClaim } = await api("/signup/platform/challenge", duplicateForm, duplicateAttempt);
+    description = duplicateClaim.code;
+    await api("/signup/platform/verify", { challengeId: duplicateClaim.challengeId }, duplicateAttempt);
+    await api("/signup", duplicateForm, duplicateAttempt, 409);
+    assert.equal((await pool.query("SELECT id FROM public.educator_accounts WHERE email = $1", [duplicateEmail])).rowCount, 0);
+
+    await api("/platform", { remove: true }, educator, 409);
+    await api("/platform", { platform: "youtube", reference: "@science", revoke: true }, educator, 409);
+    await assert.rejects(pool.query("DELETE FROM public.verified_educator_platforms WHERE platform_account_id=$1", [initial.platform.id]), {code: "23503"});
+    await api("/settings/profile", { ...details(email), creatorName: "Updated educator" }, educator);
+    assert.equal((await api("/status", undefined, educator)).data.creatorName, "Updated educator");
+    const failedStart = await api("/settings/platform/start", { currentPassword: "wrong", intent: "add" }, educator, 403);
+    assert.ok(!failedStart.cookie);
+    await api("/signup/platform/challenge", { platform: "youtube", reference: "@additional" }, educator, 409);
+    await api("/visibility", undefined, "token=personal-or-club-session", 401);
+    await api("/analytics", undefined, undefined, 401);
+    assert.deepEqual((await api("/visibility", undefined, educator)).data,
+        { publicId: null, bio: "", visible: false, showPlatform: false, platformId: null });
+    const profileFields = { bio: "Science teacher", showPlatform: true, platformId: initial.platform.id,
+        identity: { creatorName: "Orbix Science Lab", category: "Academics" } };
+    const { data: privateDraft } = await api("/visibility", { ...profileFields, visible: false }, educator);
+    assert.equal(privateDraft.platformId, initial.platform.id);
+    await api(`/public/${privateDraft.publicId}`, undefined, undefined, 404);
+    await api("/visibility", { ...profileFields, visible: true, platformId: (await api("/status", undefined, second)).data.platform.id }, educator, 409);
+    const { data: publication } = await api("/visibility", { ...profileFields, visible: true }, educator);
+    assert.equal(publication.publicId, privateDraft.publicId);
+    const publicPath = `/public/${publication.publicId}`;
+    const { data: published } = await api(publicPath);
+    assert.equal(published.bio, "Science teacher");
+    assert.equal(published.creatorName, "Orbix Science Lab");
+    assert.ok(published.platform.verifiedAt);
+    assert.deepEqual(Object.keys(published).sort(), ["bio", "category", "creatorName", "platform", "publicId"]);
+    assert.ok((await api("/public")).data.educators.some((profile: { publicId: string }) => profile.publicId === publication.publicId));
+    assert.equal((await api(`${publicPath}/visit`, {})).data.accepted, false);
+    await pool.query(`INSERT INTO public.educator_profile_daily_visits (educator_id, visit_day, visits)
+        VALUES ($1, (now() AT TIME ZONE 'UTC')::date, 3)`, [initial.id]);
+    assert.equal((await api("/analytics?days=7", undefined, educator)).data.profileVisits, 3);
+    assert.equal((await api("/analytics?days=7", undefined, second)).data.profileVisits, 0);
+    await pool.query("UPDATE public.educator_accounts SET status = 'suspended' WHERE id = $1", [initial.id]);
+    await api(publicPath, undefined, undefined, 404);
+    await api("/analytics", undefined, educator, 401);
+    await pool.query("UPDATE public.educator_accounts SET status = 'active' WHERE id = $1", [initial.id]);
+    const { data: hidden } = await api("/visibility", { visible: false, bio: "Science teacher", showPlatform: true }, educator);
+    assert.equal(hidden.publicId, publication.publicId);
+    assert.equal(hidden.showPlatform, false);
+    await api(publicPath, undefined, undefined, 404);
+
+    const markdownBio = "## Science lessons\n\n" + "**Experiments** and notes for curious learners.\n".repeat(15);
+    const brandingFields = { ...profileFields, bio: markdownBio.trim(), visible: false };
+    const saveBanner = async (file: Blob, visible = false, expected = 200) => {
+        const form = new FormData();
+        form.set("profile", JSON.stringify({ ...brandingFields, visible }));
+        form.set("banner", file, "science-banner.png");
+        const response = await nativeFetch(`${base}/api/educators/visibility`, {
+            method: "POST", headers: { Cookie: educator, "X-Orbix-Educator": "1", "X-Forwarded-For": ip }, body: form,
+        });
+        const data = await response.json();
+        assert.equal(response.status, expected, data.code);
+        return data;
+    };
+    const readBanner = (path: string, cookie?: string) => nativeFetch(`${base}/api${path}`, cookie ? { headers: { Cookie: cookie } } : {});
+    const file = new Blob([png], { type: "image/png" });
+    const brandedDraft = await saveBanner(file);
+    const draftBannerId = brandedDraft.bannerUrl.split("/").at(-1);
+    const draftPublicBanner = `/educators${publicPath}/banner/${draftBannerId}`;
+    assert.equal(brandedDraft.bio, brandingFields.bio);
+    assert.equal((await api("/visibility", undefined, educator)).data.bannerUrl, brandedDraft.bannerUrl);
+    const ownerBanner = await readBanner(brandedDraft.bannerUrl, educator);
+    assert.equal(ownerBanner.status, 200);
+    assert.equal(ownerBanner.headers.get("Content-Type"), "image/webp");
+    assert.equal(ownerBanner.headers.get("Cache-Control"), "private, no-store");
+    assert.deepEqual(Buffer.from(await ownerBanner.arrayBuffer()), webp);
+    assert.equal((await readBanner(brandedDraft.bannerUrl, second)).status, 404);
+    assert.equal((await readBanner(draftPublicBanner)).status, 404);
+    assert.equal((await saveBanner(new Blob(["invalid image"], { type: "image/png" }), true, 400)).code, "INVALID_BANNER");
+    assert.equal((await api("/visibility", undefined, educator)).data.bannerUrl, brandedDraft.bannerUrl);
+    await api("/visibility", { ...brandingFields, visible: true }, educator);
+    const { data: brandedPublic } = await api(publicPath);
+    assert.equal(brandedPublic.bio, brandingFields.bio);
+    assert.equal(brandedPublic.bannerUrl, draftPublicBanner);
+    assert.equal((await readBanner(brandedPublic.bannerUrl)).status, 200);
+    const replaced = await saveBanner(file, true);
+    assert.notEqual(replaced.bannerUrl, brandedDraft.bannerUrl);
+    assert.equal((await readBanner(brandedPublic.bannerUrl)).status, 404);
+    const { data: replacedPublic } = await api(publicPath);
+    assert.equal((await readBanner(replacedPublic.bannerUrl)).status, 200);
+    await api("/visibility", brandingFields, educator);
+    assert.equal((await readBanner(replacedPublic.bannerUrl)).status, 404);
+    assert.equal((await readBanner(replaced.bannerUrl, educator)).status, 200);
+    const { data: removed } = await api("/visibility", { ...brandingFields, removeBanner: true }, educator);
+    assert.equal(removed.bannerUrl, undefined);
+    assert.equal((await readBanner(replaced.bannerUrl, educator)).status, 404);
+    assert.equal(banners.size, 0);
+
+    const attempt = (await api("/settings/platform/start", {currentPassword: passwords.password}, educator)).cookie!;
+    const cookies = educator + "; " + attempt;
+    const replacement = {platform: "youtube", reference: "@replacement"};
+    await api("/settings/platform/confirm", replacement, cookies, 409);
+    returnedChannel = substituteId;
+    await api("/signup/platform/challenge", replacement, attempt, 409);
+    await api("/signup/platform/challenge", replacement, second + "; " + attempt, 409);
+    const {data: duplicate} = await api("/signup/platform/challenge", replacement, cookies);
+    description = duplicate.code;
+    await api("/signup/platform/verify", {challengeId:duplicate.challengeId}, attempt, 409);
+    await api("/signup/platform/verify", {challengeId:duplicate.challengeId}, cookies);
+    await api("/settings/platform/confirm", replacement, second + "; " + attempt, 409);
+    await api("/settings/platform/confirm", replacement, cookies, 409);
+    assert.deepEqual((await api("/status", undefined, educator)).data.platform, initial.platform);
+    returnedChannel = "UC" + randomBytes(16).toString("base64url");
+    const {data: fresh} = await api("/signup/platform/challenge", replacement, cookies);
+    description = fresh.code;
+    await api("/signup/platform/verify", {challengeId:fresh.challengeId}, cookies);
+    await api("/settings/platform/confirm", replacement, cookies);
+    await api("/settings/platform/confirm", replacement, cookies, 409);
+    assert.equal((await api("/status", undefined, educator)).data.platform.reference, replacement.reference);
+
+    const addAttempt = (await api("/settings/platform/start", { currentPassword: passwords.password, intent: "add" }, educator)).cookie!;
+    const addCookies = educator + "; " + addAttempt;
+    const addition = { platform: "youtube", reference: "@additional" };
+    await api("/settings/platform/confirm", addition, addCookies, 409);
+    const existing = await api("/signup/platform/challenge", {
+        platform: "youtube", reference: `https://www.youtube.com/channel/${returnedChannel}`,
+    }, addCookies);
+    assert.equal(existing.data.alreadyLinked, true);
+    assert.equal(existing.data.code, undefined);
+    assert.equal(existing.data.challengeId, undefined);
+    assert.equal((await api("/platforms", undefined, educator)).data.platforms.length, 1);
+    await api("/settings/platform/confirm", replacement, addCookies, 409);
+    returnedChannel = "UC" + randomBytes(16).toString("base64url");
+    const { data: addProof } = await api("/signup/platform/challenge", addition, addCookies);
+    description = addProof.code;
+    await api("/signup/platform/verify", { challengeId: addProof.challengeId }, addCookies);
+    await api("/settings/platform/confirm", addition, addCookies);
+    const { data: linkedPlatforms } = await api("/platforms", undefined, educator);
+    assert.equal(linkedPlatforms.platforms.length, 2);
+    assert.equal(linkedPlatforms.platforms[0].reference, replacement.reference);
+    assert.equal(linkedPlatforms.platforms[0].isPrimary, true);
+    assert.equal(linkedPlatforms.platforms[1].isPrimary, false);
+    assert.equal(linkedPlatforms.platforms[1].reference, addition.reference);
+    assert.equal((await api("/status", undefined, educator)).data.platform.id, linkedPlatforms.platforms[0].id);
+    const additionalPath = `/platform/preview?platformId=${linkedPlatforms.platforms[1].id}`;
+    assert.ok((await api(additionalPath, undefined, educator)).data.profile);
+    assert.equal((await api(additionalPath, undefined, second)).data.profile, null);
+
+    const additionalId = linkedPlatforms.platforms[1].id;
+    await api("/settings/platform/start", { currentPassword: passwords.password, intent: "edit", platformId: additionalId }, second, 404);
+    const editAttempt = (await api("/settings/platform/start", {
+        currentPassword: passwords.password, intent: "edit", platformId: additionalId,
+    }, educator)).cookie!;
+    const editCookies = educator + "; " + editAttempt;
+    const renamed = { ...addition, reference: "@renamed" };
+    const { data: editProof } = await api("/signup/platform/challenge", renamed, editCookies);
+    description = editProof.code;
+    await api("/signup/platform/verify", { challengeId: editProof.challengeId }, editCookies);
+    await api("/settings/platform/confirm", { ...renamed, platformId: linkedPlatforms.platforms[0].id }, editCookies, 409);
+    await api("/settings/platform/confirm", { ...renamed, platformId: additionalId }, editCookies);
+    const { data: edited } = await api("/platforms", undefined, educator);
+    assert.equal(edited.platforms.length, 2);
+    assert.deepEqual(edited.platforms[0], linkedPlatforms.platforms[0]);
+    assert.equal(edited.platforms[1].id, additionalId);
+    assert.equal(edited.platforms[1].reference, renamed.reference);
+
+    const primaryId = edited.platforms[0].id;
+    const primaryEditAttempt = (await api("/settings/platform/start", {
+        currentPassword: passwords.password, intent: "edit", platformId: primaryId,
+    }, educator)).cookie!;
+    const primaryEditCookies = educator + "; " + primaryEditAttempt;
+    const newPrimary = { ...replacement, reference: "@new-primary" };
+    returnedChannel = "UC" + randomBytes(16).toString("base64url");
+    const { data: primaryProof } = await api("/signup/platform/challenge", newPrimary, primaryEditCookies);
+    description = primaryProof.code;
+    await api("/signup/platform/verify", { challengeId: primaryProof.challengeId }, primaryEditCookies);
+    await api("/settings/platform/confirm", { ...newPrimary, platformId: primaryId }, primaryEditCookies);
+    const { data: primaryEdited } = await api("/platforms", undefined, educator);
+    assert.equal(primaryEdited.platforms.length, 2);
+    assert.equal(primaryEdited.platforms[0].reference, newPrimary.reference);
+    assert.deepEqual(primaryEdited.platforms[1], edited.platforms[1]);
+
+    const { cookie: parallelSession } = await api("/signin", { email, password: passwords.password });
+    assert.equal((await api("/settings/sessions", undefined, educator)).data.sessions.length, 2);
+    await api("/settings/sessions/revoke-others", {}, educator);
+    await api("/status", undefined, parallelSession, 401);
+    await api("/settings/password", {...passwords,currentPassword:"wrong"}, educator, 403);
+    const changed = "Z62*MaKxR2";
+    const rotated = (await api("/settings/password", {currentPassword:passwords.password,password:changed,passwordConfirm:changed}, educator)).cookie!;
+    await api("/status", undefined, educator, 401);
+    await api("/status", undefined, rotated);
+    messages.delete(email);
+    const { data: recovery } = await api("/recovery/code", { email });
+    await api("/recovery/code", { email: `absent-${runId}@example.org` });
+    for (let i = 0; i < 25 && !messages.has(email); i++) await new Promise(resolve => setTimeout(resolve, 20));
+    const next = { password: "H82!KoVkJ", passwordConfirm: "H82!KoVkJ" };
+    await api("/recovery/reset", { email, ...next, challengeId: recovery.challengeId, code: messages.get(email) });
+    await api("/status", undefined, rotated, 401);
+    await api("/status", undefined, educator, 401);
+    await api("/signin", { email, password: passwords.password }, undefined, 401);
+    const { cookie: newSession } = await api("/signin", { email, password: next.password });
+    // A pre-migration account without evidence can authenticate for repair only.
+    const legacyEmail = `legacy-${runId}@example.org`;
+    const legacy = (await pool.query(`INSERT INTO public.educator_accounts(id,email,password_hash,first_name,last_name,creator_name,email_verified_at,consent_version,status)
+        SELECT gen_random_uuid(),$2,password_hash,'Legacy','Teacher','Legacy',now(),'v1.0','verification_required'
+        FROM public.educator_accounts WHERE email=$1 RETURNING id`, [email,legacyEmail])).rows[0];
+    const legacySession = (await api("/signin",{email:legacyEmail,password:next.password})).cookie!;
+    assert.equal((await api("/status",undefined,legacySession)).data.platform,null);
+    await api("/visibility",undefined,legacySession,401);
+    await assert.rejects(pool.query("UPDATE public.educator_accounts SET status='active' WHERE id=$1",[legacy.id]), {code:"23514"});
+    const repair = (await api("/settings/platform/start",{currentPassword:next.password},legacySession)).cookie!;
+    const repairCookies = legacySession + "; " + repair;
+    returnedChannel = "UC"+randomBytes(16).toString("base64url");
+    const repairCode = (await api("/signup/platform/challenge",replacement,repairCookies)).data;
+    description = repairCode.code;
+    await api("/signup/platform/verify",{challengeId:repairCode.challengeId},repairCookies);
+    await api("/settings/platform/confirm",replacement,repairCookies);
+    assert.ok((await api("/status",undefined,legacySession)).data.platform.verifiedAt);
+    await api("/visibility",undefined,legacySession);
+
+    const switchPath = "/settings/platform/primary";
+    const switchAdd = await api("/settings/platform/start", { currentPassword: next.password, intent: "add" }, legacySession);
+    const switchCookies = legacySession + "; " + switchAdd.cookie;
+    returnedChannel = "UC" + randomBytes(16).toString("base64url");
+    const twitch = { platform: "twitch", reference: "https://www.twitch.tv/Orbix_Teacher" };
+    const { data: switchProof } = await api("/signup/platform/challenge", twitch, switchCookies);
+    description = switchProof.code;
+    await api("/signup/platform/verify", { challengeId: switchProof.challengeId }, switchCookies);
+    await api("/settings/platform/confirm", twitch, switchCookies);
+    const { data: beforeSwitch } = await api("/platforms", undefined, legacySession);
+    const [original, alternate] = beforeSwitch.platforms;
+    assert.equal(alternate.platform, "twitch");
+    assert.equal(alternate.reference, "orbix_teacher");
+    const switchBody = { currentPassword: next.password, platformId: alternate.id };
+    await api(switchPath, { ...switchBody, currentPassword: "wrong" }, legacySession, 403);
+    await api(switchPath, { ...switchBody, currentPassword: passwords.password }, second, 404);
+    assert.equal((await api("/status", undefined, legacySession)).data.platform.id, original.id);
+    await api(switchPath, switchBody, legacySession);
+    assert.equal((await api("/status", undefined, legacySession)).data.platform.id, alternate.id);
+    assert.deepEqual((await api("/platforms", undefined, legacySession)).data.platforms,
+        [{ ...alternate, isPrimary: true }, { ...original, isPrimary: false }]);
+    await api(switchPath, { ...switchBody, platformId: original.id }, legacySession);
+    assert.deepEqual((await api("/platforms", undefined, legacySession)).data, beforeSwitch);
+
+    const retired = (await pool.query(`INSERT INTO public.educator_platform_accounts (id,educator_id,platform,reference)
+        VALUES (gen_random_uuid(),$1,'x','https://x.com/old_handle') RETURNING id`, [legacy.id])).rows[0];
+    assert.deepEqual((await api("/platforms", undefined, legacySession)).data, beforeSwitch);
+    await api(switchPath, { currentPassword: next.password, platformId: retired.id }, legacySession, 404);
+    const { data: capabilities } = await api("/signup/capabilities");
+    assert.equal(capabilities.twitch, true);
+    assert.equal(capabilities.x, undefined);
+
+    const newEmail = `changed-${runId}@example.org`;
+    const emailChange = (await api("/settings/email/start", {email:newEmail,currentPassword:next.password}, newSession)).data;
+    await api("/settings/email/confirm", {id:emailChange.id,oldCode:"bad",newCode:"bad"},newSession,400);
+    const changedSession = (await api("/settings/email/confirm", {id:emailChange.id,oldCode:messages.get(email),newCode:messages.get(newEmail)},newSession)).cookie!;
+    assert.equal((await api("/status",undefined,changedSession)).data.email,newEmail);
+    await api("/status", undefined, newSession, 401);
+    const security = {enabled:true,currentPassword:next.password};
+    const toggle = (await api("/settings/login-otp",security,changedSession)).data;
+    await api("/settings/login-otp",{...security,challengeId:toggle.challengeId,code:messages.get(newEmail)},changedSession);
+    const login = {email:newEmail,password:next.password};
+    const step = await api("/signin",login);
+    assert.ok(step.data.challengeId);
+    assert.equal(step.cookie,undefined);
+    const verifiedSession = (await api("/signin",{...login,challengeId:step.data.challengeId,code:messages.get(newEmail)})).cookie;
+    assert.ok(verifiedSession);
+    await api("/signout", {}, verifiedSession);
+    await api("/status", undefined, verifiedSession, 401);
+    const { data: publishedBeforeDeactivation } = await api("/visibility", {
+        visible: true, bio: "Temporarily deactivated creator", showPlatform: false,
+    }, changedSession);
+    const reactivationPath = `/public/${publishedBeforeDeactivation.publicId}`;
+    await api(reactivationPath);
+    await api("/settings/deactivate", { currentPassword: next.password }, changedSession);
+    await api("/status", undefined, changedSession, 401);
+    await api(reactivationPath, undefined, undefined, 404);
+    const reactivate = await api("/signin", login);
+    await api(reactivationPath, undefined, undefined, 404);
+    const restored = await api("/signin", { ...login, challengeId: reactivate.data.challengeId, code: messages.get(newEmail) });
+    assert.ok(restored.cookie);
+    await api(reactivationPath);
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+        await api("/signin", { email: `limited-${runId}@example.org`, password: next.password }, undefined, 401);
+    }
+    await api("/signin", { email: `limited-${runId}@example.org`, password: next.password }, undefined, 429);
+});

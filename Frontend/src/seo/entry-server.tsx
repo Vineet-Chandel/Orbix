@@ -24,6 +24,7 @@ import ClubPage from '../app/Club/PublicClubProfilePage';
 import AboutPage from './PublicAnswers';
 import PublicEventPage from './PublicEventPage';
 import EventsIndex from './EventsIndex';
+import { PublicEducatorIdentity } from '../app/Educator/PublicEducatorIdentity';
 
 /** Anonymous request-local state only. Never hydrate HTML with a logged-in user's Redux state. */
 export function renderPublicPage(path: string, data: PageData = {}): Promise<string> {
@@ -36,6 +37,7 @@ export function renderPublicPage(path: string, data: PageData = {}): Promise<str
         <Route path="/blogs" element={<BlogCollectionPage />} /><Route path="/blog/:hoster/:blogName" element={<BlogLanding />} /><Route path="/blog/:hoster/:blogName/:pageId" element={<BlogLanding />} />
         <Route path="/docs" element={<DocsHubPage />} /><Route path="/docs/:slug" element={<DocsViewerPage />} />
         <Route path="/privacy" element={<PrivacyPage />} /><Route path="/terms" element={<TermsPage />} /><Route path="/about" element={<AboutPage />} />
+        {data.entity?.educator && <Route path="/educators/:publicId" element={<PublicEducatorIdentity profile={data.entity.educator} />} />}
         <Route path="/clubs/:slug" element={<ClubPage initialClubData={data.entity?.club} />} />
         <Route path="/events" element={<EventsIndex initialData={data} />} /><Route path="/events/:eventId" element={<PublicEventPage initialData={data} />} />
     </Routes></StaticRouter></ToastProvider></Provider>;

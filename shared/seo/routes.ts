@@ -1,3 +1,4 @@
+import { EDUCATOR_PUBLIC_ID } from "../educatorWorkspace.js";
 import { isDemoClubSlug } from "./demoClub.js";
 import { APP_ROUTE_PATTERNS } from "./appRoutes.js";
 import { ALL_DOC_FILES } from './docs.js';
@@ -27,12 +28,18 @@ export const ROUTE_ALIASES: Record<string, string> = {
     '/orbit': '/platforms', '/event-calendar': '/events-showcase', '/blog': '/blogs',
     ...Object.fromEntries(Object.entries(DOC_ALIASES).filter(([alias, slug]) => alias !== slug).map(([alias, slug]) => [`/docs/${alias}`, `/docs/${slug}`])),
 };
-const PRIVATE_PREFIXES = ['/auth', '/club', '/staff', '/dashboard', '/settings', '/workspace', '/notifications', '/inbox', '/activity', '/applications', '/profile', '/u', '/resume', '/projects', '/reports', '/trends', '/explore', '/college-clubs', '/campus-clubs', '/college-events', '/club-announcements', '/wallet', '/certificates'];
-export interface RoutePolicy { path: string; page?: PageDefinition; redirect?: string | undefined; kind: 'static' | 'club' | 'event' | 'events' | 'clubs' | 'private' | 'utility' | 'missing'; indexable: boolean; status: number }
+const PRIVATE_PREFIXES = ['/auth', '/educator', '/club', '/staff', '/dashboard', '/settings', '/workspace', '/notifications', '/inbox', '/activity', '/applications', '/profile', '/u', '/resume', '/projects', '/reports', '/trends', '/explore', '/college-clubs', '/campus-clubs', '/college-events', '/club-announcements', '/wallet', '/certificates'];
+export interface RoutePolicy { path: string; page?: PageDefinition; redirect?: string | undefined; kind: 'static' | 'club' | 'educator' | 'event' | 'events' | 'clubs' | 'private' | 'utility' | 'missing'; indexable: boolean; status: number }
 export function routePolicy(rawPath: string): RoutePolicy {
     let path: string;
     try { path = decodeURI(rawPath.split('?')[0] || '/').replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/'; } catch { return { path: '/', kind: 'missing', indexable: false, status: 400 }; }
     if (ROUTE_ALIASES[path]) return { path, kind: 'static', redirect: ROUTE_ALIASES[path], indexable: false, status: 308 };
+    if (path.startsWith('/educators/') && EDUCATOR_PUBLIC_ID.test(path.slice('/educators/'.length))) {
+        return { path, kind: 'educator', indexable: false, status: 200 };
+    }
+    if (path === '/notes' || (path.startsWith('/notes/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/'.length)))) {
+        return { path, kind: 'utility', indexable: false, status: 200 };
+    }
     if (path.startsWith('/blogs/')) return { path, kind: 'static', redirect: path.replace('/blogs/', '/blog/'), indexable: false, status: 308 };
     if (path === `${WORKBOOK_BASE}/overview`) return { path, kind: 'static', redirect: WORKBOOK_BASE, indexable: false, status: 308 };
     const nestedDoc = path.match(/^\/docs\/([^/]+)\/([^/]+)$/);

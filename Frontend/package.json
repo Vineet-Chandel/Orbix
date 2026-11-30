@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "npx tsx --test src/app/Club/eventWizardNavigationGuard.test.ts src/app/Club/eventScopePoolSize.test.ts src/app/Club/ApplicationsRoster/teamReadinessFilterSort.test.ts src/data/demoProfileData.test.ts src/api/platformVerificationApi.test.ts src/components/verification/ownershipVerification.test.ts src/app/Leaderboard/verificationConnections.test.ts src/app/Club/CertificateStudio/templateDiscovery.test.ts",
     "preview": "vite preview",
+    "test:partners": "TSX_TSCONFIG_PATH=tsconfig.app.json node --import ../Backend/node_modules/tsx/dist/loader.mjs --test src/LandingPages/Auth-Pages/AccountChoice.test.tsx src/app/Educator/WorkspacePages.test.tsx",
     "test:forms": "npx tsx --test src/api/clubEventFormApi.test.ts src/app/Club/FormBuilder/draftSaveQueue.test.ts",
     "test:announcements": "npx tsx --tsconfig tsconfig.app.json --test src/api/clubAnnouncementsApi.test.ts src/app/Club/Announcements/announcementRendering.test.tsx"
   },

@@ -530,6 +530,16 @@ export class ValidationError extends Error {
     }
 }
 
+export function validateSignupPassword(password: string) {
+    if (!validator.isStrongPassword(password)) {
+        throw new ValidationError("Please enter a stronger password.");
+    }
+
+    if (weakPatterns.some((item) => password.toLowerCase().includes(item.toLowerCase()))) {
+        throw new ValidationError("Password contains a common weak pattern.");
+    }
+}
+
 const SignupValidator = (data: any) => {
     // 1. Strict Type & Presence Checking
     if (typeof data.firstName !== "string" ||
@@ -601,13 +611,7 @@ const SignupValidator = (data: any) => {
         throw new ValidationError(usernamePolicyCheck.reason || "Username is not available.");
     }
 
-    if (!validator.isStrongPassword(password)) {
-        throw new ValidationError("Please enter a stronger password.");
-    }
-
-    if (weakPatterns.some((item) => password.toLowerCase().includes(item.toLowerCase()))) {
-        throw new ValidationError("Password contains a common weak pattern.");
-    }
+    validateSignupPassword(password);
 
     const normalizedCollegeId = data.collegeId.trim();
 

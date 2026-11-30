@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
     QrCode,
@@ -64,7 +65,6 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
     // Verified Attendee state
     const [verifiedResult, setVerifiedResult] = useState<CheckinVerifyResponse | null>(null);
     const [history, setHistory] = useState<VerifiedAttendeeData[]>([]);
-    const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     // Camera Video & Canvas Refs
     const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -540,13 +540,6 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
 
         // Reset input value
         e.target.value = "";
-    };
-
-    const handleCopy = (text: string, key: string) => {
-        navigator.clipboard.writeText(text);
-        setCopiedKey(key);
-        toast.success("Copied to clipboard!");
-        setTimeout(() => setCopiedKey(null), 2000);
     };
 
     const handlePasteClipboard = async () => {
@@ -1209,15 +1202,12 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                             </a>
                                         )}
 
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopy(attendee.ticketCode, "ticket")}
+                                        <CopyCodeButton
+                                            text={attendee.ticketCode}
+                                            label="Copy ticket code"
                                             className="ml-auto text-[10px] font-mono font-black uppercase text-neutral-600 bg-white/80 px-2 py-0.5 rounded border border-black hover:bg-white flex items-center gap-1 cursor-pointer"
-                                            title="Copy Ticket Code"
-                                        >
-                                            <span>Ticket: {attendee.ticketCode}</span>
-                                            <Copy className="w-2.5 h-2.5" />
-                                        </button>
+                                            iconClassName="size-3"
+                                        ><span>Ticket: {attendee.ticketCode}</span></CopyCodeButton>
                                     </div>
                                 </div>
                             </div>
@@ -1323,18 +1313,11 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                             <span className="text-black font-mono font-black block">
                                                 {attendee.ticketCode}
                                             </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCopy(attendee.ticketCode, "ticket-grid")}
+                                            <CopyCodeButton
+                                                text={attendee.ticketCode}
+                                                label="Copy ticket code"
                                                 className="p-1 hover:bg-neutral-200 rounded text-neutral-600 cursor-pointer"
-                                                title="Copy Code"
-                                            >
-                                                {copiedKey === "ticket-grid" ? (
-                                                    <span className="text-[10px] font-black text-emerald-600">Copied!</span>
-                                                ) : (
-                                                    <Copy className="w-3.5 h-3.5" />
-                                                )}
-                                            </button>
+                                            />
                                         </div>
                                     </div>
 

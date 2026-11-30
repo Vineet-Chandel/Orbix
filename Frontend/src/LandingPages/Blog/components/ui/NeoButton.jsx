@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { SquarePressButton } from '../../../../components/ui/button/SquarePressAction';
 
 /**
  * Neo-Brutalist interactive button powered by Framer Motion.
@@ -46,23 +46,13 @@ export function NeoButton({
     lg: 'px-5 py-2.5 text-sm sm:text-base font-bold gap-2.5',
   };
 
+  const Button = variant === 'ghost' ? 'button' : SquarePressButton;
+
   return (
-    <motion.button
+    <Button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      whileHover={{
-        x: -1,
-        y: -1,
-        boxShadow: '4px 4px 0px #000000',
-        transition: { duration: 0.1 },
-      }}
-      whileTap={{
-        x: 2,
-        y: 2,
-        boxShadow: '0px 0px 0px #000000',
-        transition: { duration: 0.05 },
-      }}
       className={`inline-flex items-center justify-center font-sans tracking-tight transition-colors select-none disabled:opacity-50 disabled:cursor-not-allowed ${
         fullWidth ? 'w-full' : ''
       } ${variantStyles[variant] || variantStyles.primary} ${sizeStyles[size] || sizeStyles.md} ${className}`}
@@ -71,6 +61,6 @@ export function NeoButton({
       {Icon && <Icon className="w-4 h-4 shrink-0 stroke-[2.2]" />}
       {children && <span>{children}</span>}
       {IconRight && <IconRight className="w-4 h-4 shrink-0 stroke-[2.2]" />}
-    </motion.button>
+    </Button>
   );
 }

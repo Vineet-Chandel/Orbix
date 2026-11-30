@@ -1,14 +1,20 @@
+import { educatorPublicPath, type PublicEducator } from "../educatorWorkspace.js";
 import { canonicalUrl, escapeHtml, plainText, safeImage, safeJson, type SiteConfig } from './site.js';
 import { routePolicy, type PageDefinition } from './routes.js';
 export interface PublicEntity {
-    kind: 'club' | 'event'; path: string; title: string; description: string; image?: string | undefined;
+    kind: 'club' | 'event' | 'educator'; path: string; title: string; description: string; image?: string | undefined;
     updatedAt?: string | undefined; startsAt?: string | undefined; endsAt?: string | undefined; locationType?: string | undefined; venue?: string | undefined;
-    clubName?: string | undefined; clubPath?: string | undefined; club?: Record<string, unknown>;
+    clubName?: string | undefined; clubPath?: string | undefined; club?: Record<string, unknown>; educator?: PublicEducator;
 }
 export interface PageData { entity?: PublicEntity; events?: PublicEntity[]; clubs?: PublicEntity[]; page?: number; hasNext?: boolean }
+export function educatorPageData(profile: PublicEducator): PageData {
+    return { entity: { kind: "educator", path: educatorPublicPath(profile.publicId), title: profile.creatorName,
+        description: profile.bio || [profile.creatorName, profile.category].filter(Boolean).join(" · "), educator: profile } };
+}
 export interface SeoMetadata { title: string; description: string; canonical: string | null; robots: string; image?: string | undefined; imageAlt: string; type: string; schema: Record<string, unknown>[]; indexable: boolean }
 const PRIVATE_TITLES: Record<string,string> = {
-    '/auth/signin':'Sign In', '/auth/signup':'Create an Account', '/auth/callback':'Completing Sign In',
+    '/educator':'Educator Workspace', '/educator/status':'Educator Profile', '/educator/settings':'Educator Settings',
+    '/educator/analytics':'Educator Analytics', '/educator/content':'My Educator Content', '/auth/signin':'Sign In', '/auth/signup':'Create an Account', '/auth/callback':'Completing Sign In',
     '/onboarding':'Set Up Your Profile', '/auth/profiles':'Connect Your Profiles', '/profile/setup':'Set Up Your Profile',
     '/dashboard':'Developer Dashboard', '/settings':'Account Settings', '/profile':'Edit Your Profile',
     '/club/dashboard':'Club Dashboard', '/club/status':'Club Verification Status', '/club/settings':'Club Settings',
@@ -18,10 +24,10 @@ const PRIVATE_TITLES: Record<string,string> = {
 export function metadataFor(path: string, site: SiteConfig, data?: PageData, status = 200): SeoMetadata {
     const policy = routePolicy(path);
     const candidate = data?.entity;
-    const entity = candidate && candidate.path === policy.path && ((policy.kind === 'club' && candidate.kind === 'club') || (policy.kind === 'event' && candidate.kind === 'event')) ? candidate : undefined;
+    const entity = candidate && candidate.path === policy.path && ((policy.kind === 'club' && candidate.kind === 'club') || (policy.kind === 'event' && candidate.kind === 'event') || (policy.kind === 'educator' && candidate.kind === 'educator')) ? candidate : undefined;
     const page: PageDefinition | undefined = policy.page;
     const indexable = site.indexable && status === 200 && (policy.indexable || !!entity) && !policy.redirect;
-    let title = entity ? `${entity.title} | Orbix ${entity.kind === 'club' ? 'Clubs' : 'Events'}` : page?.title || (status === 404 || policy.kind === 'missing' ? 'Page Not Found | Orbix' : `${PRIVATE_TITLES[policy.path] || 'Account & Application'} | Orbix`);
+    let title = entity ? `${entity.title} | Orbix ${entity.kind === 'club' ? 'Clubs' : entity.kind === 'educator' ? 'Educators' : 'Events'}` : page?.title || (status === 404 || policy.kind === 'missing' ? 'Page Not Found | Orbix' : `${PRIVATE_TITLES[policy.path] || 'Account & Application'} | Orbix`);
     let description = plainText(entity?.description || page?.description || 'Sign in to manage your Orbix account and access application features.', 190);
     if ((data?.page || 1) > 1) { title += ` — Page ${data!.page}`; description += ` Page ${data!.page}.`; }
     let canonical = indexable ? canonicalUrl(site.origin, entity?.path || policy.path) : null;

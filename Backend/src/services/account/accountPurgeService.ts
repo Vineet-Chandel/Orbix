@@ -1,6 +1,6 @@
 // Backend/src/services/account/accountPurgeService.ts
 import crypto from "node:crypto";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
 import redis from "../../redis/client.js";
 import { deleteUserDetailsCache } from "../../redis/cache/cache-auth.js";
 
@@ -192,7 +192,20 @@ export async function processPendingAccountDeletions(): Promise<PurgeResult> {
                 // 7. Permanently delete user row from users table.
                 // Because account_deletion_requests.user_id has ON DELETE SET NULL, the request row remains.
                 // Other dependent tables cascade delete cleanly.
-                await query(`DELETE FROM users WHERE id = $1;`, [targetUserId]);
+                const client = await pool.connect();
+                try {
+                    await client.query("BEGIN");
+                    await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [targetUserId]);
+                    await client.query(`UPDATE help_tickets SET source_account_id = NULL, source_account_email = NULL
+                        WHERE source_account_id = $1 AND source_account_type IN ('personal', 'club')`, [targetUserId]);
+                    await client.query("DELETE FROM users WHERE id = $1", [targetUserId]);
+                    await client.query("COMMIT");
+                } catch (error) {
+                    await client.query("ROLLBACK");
+                    throw error;
+                } finally {
+                    client.release();
+                }
 
                 // 8. Update account_deletion_requests with completed status and compliance audit log
                 const purgeSummary = {

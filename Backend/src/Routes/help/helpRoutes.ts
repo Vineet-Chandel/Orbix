@@ -1,8 +1,8 @@
 // Backend/src/Routes/help/helpRoutes.ts
-import express, { type Request, type Response } from "express";
+import express, { type Request, type RequestHandler, type Response } from "express";
 import crypto from "node:crypto";
 import validator from "../../utils/validation.js";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
 import { authenticate } from "../../middlewares/auth.middleware.js";
 import { requireSupportStaff } from "../../middlewares/staff.middleware.js";
 import {
@@ -10,20 +10,74 @@ import {
     isCloudinaryConfigured,
     cloudinary,
 } from "../../config/cloudinary.js";
-import { sendHelpTicketCreatedEmail } from "../../services/email/resendService.js";
+import { dispatchEmail, sendHelpTicketCreatedEmail } from "../../services/email/resendService.js";
+
+import { educatorSessionHash } from "../../services/educators/session.js";
 
 export const helpRouter = express.Router();
+
+function notifyEducatorTicketUpdate(ticket: { source_account_type: string | null; contact_email: string; ticket_number: string }) {
+    if (ticket.source_account_type !== "educator") return;
+    const text = `Ticket ${ticket.ticket_number} has an update. Sign in to Orbix and open Settings → Help → My Tickets to view it.`;
+    void dispatchEmail({
+        to: ticket.contact_email, subject: `Orbix support ticket ${ticket.ticket_number} updated`,
+        text, html: `<p>${text}</p>`, logContext: "Help ticket update",
+    }).catch(() => console.warn("[Help] Unable to send educator ticket update."));
+}
+
+interface HelpAccount {
+    id: string;
+    type: "personal" | "club" | "educator";
+    email: string;
+    name: string;
+    userId: string | null;
+    username: string | null;
+}
+
+const authenticateHelpAccount: RequestHandler = (req, res, next) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    if (req.get("X-Orbix-Educator") !== "1") {
+        return authenticate(req, res, () => {
+            const user = req.user;
+            if (!user?.id) return res.sendStatus(401);
+            res.locals.helpAccount = {
+                id: user.id,
+                type: user.accountType === "club" ? "club" : "personal",
+                email: user.gmail || user.email || "",
+                name: user.firstName || user.username || "Orbix member",
+                userId: user.id,
+                username: user.username || null,
+            } satisfies HelpAccount;
+            next();
+        });
+    }
+    const token = educatorSessionHash(req);
+    if (!token) return res.status(401).json({ success: false, message: "Sign in to your educator account." });
+    return query(`SELECT e.id, e.email, e.creator_name FROM public.educator_sessions s
+        JOIN public.educator_accounts e ON e.id = s.educator_id
+        WHERE s.token_hash = $1 AND s.expires_at > now() AND e.deactivated_at IS NULL
+            AND e.status IN ('active', 'verification_required')`, [token])
+        .then(({ rows: [account] }) => {
+            if (!account) return res.status(401).json({ success: false, message: "Sign in to your educator account." });
+            res.locals.helpAccount = {
+                id: account.id, type: "educator", email: account.email, name: account.creator_name,
+                userId: null, username: null,
+            } satisfies HelpAccount;
+            next();
+        }).catch(next);
+};
+
+function ownsTicket(account: HelpAccount, ticket: { source_account_id: string | null; source_account_type: string | null }) {
+    return ticket.source_account_id === account.id && ticket.source_account_type === account.type;
+}
 
 /**
  * POST /api/help/upload-signature
  * Generate signed Cloudinary upload credentials for screenshots and attachments.
  */
-helpRouter.post("/upload-signature", authenticate, async (req: Request, res: Response) => {
+helpRouter.post("/upload-signature", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required" });
-        }
+        const account: HelpAccount = res.locals.helpAccount;
 
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
@@ -35,7 +89,7 @@ helpRouter.post("/upload-signature", authenticate, async (req: Request, res: Res
         const { cloudName, apiKey, apiSecret } = assertCloudinaryConfigured();
         const timestamp = Math.round(Date.now() / 1000);
         const randomHex = crypto.randomBytes(6).toString("hex");
-        const safeUserId = (authUser.id || authUser.username || "user").replace(/[^a-zA-Z0-9_-]/g, "");
+        const safeUserId = account.id.replace(/[^a-zA-Z0-9_-]/g, "");
         const folder = "orbix/help_tickets";
         const publicId = `${folder}/ht_${safeUserId}_${timestamp}_${randomHex}`;
 
@@ -73,17 +127,15 @@ helpRouter.post("/upload-signature", authenticate, async (req: Request, res: Res
  * POST /api/help/upload
  * Direct server-side upload fallback using base64 image or data URL.
  */
-helpRouter.post("/upload", authenticate, async (req: Request, res: Response) => {
+helpRouter.post("/upload", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required" });
-        }
+        const account: HelpAccount = res.locals.helpAccount;
 
         const { image, file } = req.body;
         const uploadPayload = image || file;
 
-        if (!uploadPayload || typeof uploadPayload !== "string") {
+        if (typeof uploadPayload !== "string" || uploadPayload.length > 14_000_000
+            || !/^data:image\/(?:jpeg|png|webp|gif|avif);base64,[a-z0-9+/]+=*$/i.test(uploadPayload)) {
             return res.status(400).json({ success: false, message: "Image data is required" });
         }
 
@@ -96,7 +148,7 @@ helpRouter.post("/upload", authenticate, async (req: Request, res: Response) => 
 
         assertCloudinaryConfigured();
 
-        const safeUserId = (authUser.id || authUser.username || "user").replace(/[^a-zA-Z0-9_-]/g, "");
+        const safeUserId = account.id.replace(/[^a-zA-Z0-9_-]/g, "");
         const timestamp = Math.round(Date.now() / 1000);
         const randomHex = crypto.randomBytes(6).toString("hex");
 
@@ -156,12 +208,9 @@ function generateTicketNumber(): string {
  * POST /api/help/tickets
  * Create a new help ticket with auto-extracted diagnostic payload and user details.
  */
-helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) => {
+helpRouter.post("/tickets", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required" });
-        }
+        const account: HelpAccount = res.locals.helpAccount;
 
         const {
             category,
@@ -201,7 +250,7 @@ helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) =>
 
         // Determine user contact email
         const targetEmail = String(
-            contactEmail || authUser.email || authUser.gmail || ""
+            contactEmail || account.email
         ).trim().toLowerCase();
 
         if (!targetEmail || !validator.isEmail(targetEmail)) {
@@ -209,36 +258,6 @@ helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) =>
                 success: false,
                 message: "A valid contact email is required to receive support updates.",
             });
-        }
-
-        // 2. Resolve User ID from users table
-        let resolvedUserId = authUser.id || null;
-        const resolvedUsername = authUser.username || null;
-
-        if (!resolvedUserId && resolvedUsername) {
-            const lookup = await query(
-                `SELECT id FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1;`,
-                [resolvedUsername]
-            );
-            if (lookup.rows[0]) {
-                resolvedUserId = lookup.rows[0].id;
-            }
-        }
-
-        // Rate limiting check: Max 6 open tickets per user in the last 24 hours to prevent spam
-        if (resolvedUserId) {
-            const rateCheck = await query(
-                `SELECT COUNT(*)::int AS count
-                 FROM help_tickets
-                 WHERE user_id = $1 AND created_at > NOW() - INTERVAL '24 hours';`,
-                [resolvedUserId]
-            );
-            if ((rateCheck.rows[0]?.count || 0) >= 10) {
-                return res.status(429).json({
-                    success: false,
-                    message: "You have submitted multiple requests recently. Our team is reviewing them; please allow some time before creating new tickets.",
-                });
-            }
         }
 
         // 3. Auto-populate server environment details into system_info
@@ -251,90 +270,85 @@ helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) =>
 
         const ticketNumber = generateTicketNumber();
 
-        // 4. Insert ticket
-        const insertRes = await query(
-            `INSERT INTO help_tickets (
-                ticket_number,
-                user_id,
-                username,
-                contact_email,
-                category,
-                subject,
-                description,
-                priority,
-                status,
-                system_info,
-                attachment_url,
-                created_at,
-                updated_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'open', $9, $10, NOW(), NOW())
-            RETURNING *;`,
-            [
-                ticketNumber,
-                resolvedUserId,
-                resolvedUsername,
-                targetEmail,
-                category,
-                cleanSubject,
-                cleanDesc,
-                chosenPriority,
-                JSON.stringify(enrichedSystemInfo),
-                attachmentUrl ? String(attachmentUrl).trim() : null,
-            ]
-        );
-
-        const newTicket = insertRes.rows[0];
-
-        // 5. Create initial message record in help_ticket_messages
-        await query(
-            `INSERT INTO help_ticket_messages (
-                ticket_id,
-                sender_id,
-                sender_type,
-                sender_name,
-                message,
-                created_at
-            ) VALUES ($1, $2, 'user', $3, $4, NOW());`,
-            [
-                newTicket.id,
-                resolvedUserId,
-                resolvedUsername || targetEmail,
-                cleanDesc,
-            ]
-        );
+        const client = await pool.connect();
+        let newTicket;
+        try {
+            await client.query("BEGIN");
+            await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`help:${account.type}:${account.id}`]);
+            const { rows: [recent] } = await client.query(
+                `SELECT COUNT(*)::int AS count FROM help_tickets
+                 WHERE source_account_type = $1 AND source_account_id = $2
+                 AND created_at > NOW() - INTERVAL '24 hours'`, [account.type, account.id]
+            );
+            if (recent.count >= 10) {
+                await client.query("ROLLBACK");
+                return res.status(429).json({
+                    success: false,
+                    message: "You have submitted multiple requests recently. Please allow some time before creating new tickets.",
+                });
+            }
+            ({ rows: [newTicket] } = await client.query(
+                `WITH ticket AS (
+                    INSERT INTO help_tickets (
+                        ticket_number, user_id, username, contact_email, category, subject,
+                        description, priority, status, system_info, attachment_url,
+                        source_account_type, source_account_id, source_account_email
+                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'open', $9, $10, $11, $12, $13)
+                    RETURNING *
+                ), first_message AS (
+                    INSERT INTO help_ticket_messages (ticket_id, sender_id, sender_type, sender_name, message)
+                    SELECT id, user_id, 'user', $14, description FROM ticket
+                )
+                SELECT * FROM ticket;`,
+                [
+                    ticketNumber, account.userId, account.username, targetEmail, category, cleanSubject,
+                    cleanDesc, chosenPriority, JSON.stringify(enrichedSystemInfo),
+                    attachmentUrl ? String(attachmentUrl).trim() : null, account.type, account.id, account.email,
+                    account.username || account.name,
+                ]
+            ));
+            await client.query("COMMIT");
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+        } finally {
+            client.release();
+        }
 
         // 6. In-App Notification Dispatch (giving user immediate visibility in notifications)
         try {
-            await query(
-                `INSERT INTO user_notifications (
-                    user_id,
-                    username,
-                    recipient_id,
-                    title,
-                    body,
-                    type,
-                    notification_type,
-                    metadata,
-                    is_read,
-                    is_user_initiated,
-                    delivery_status,
-                    created_at
-                ) VALUES ($1, $2, $3, $4, $5, 'help_ticket', 'help_ticket_created', $6, false, false, 'delivered', NOW());`,
-                [
-                    resolvedUserId,
-                    resolvedUsername,
-                    resolvedUserId,
-                    `Help Ticket Created: ${ticketNumber}`,
-                    `We received your inquiry: "${cleanSubject.slice(0, 80)}". Our engineering and support team will investigate.`,
-                    JSON.stringify({
-                        ticketId: newTicket.id,
-                        ticketNumber: newTicket.ticket_number,
-                        category: newTicket.category,
-                        priority: newTicket.priority,
-                        status: "open",
-                    }),
-                ]
-            );
+            if (account.userId) {
+                await query(
+                    `INSERT INTO user_notifications (
+                        user_id,
+                        username,
+                        recipient_id,
+                        title,
+                        body,
+                        type,
+                        notification_type,
+                        metadata,
+                        is_read,
+                        is_user_initiated,
+                        delivery_status,
+                        created_at
+                    ) VALUES ($1, $2, $3, $4, $5, 'help_ticket', 'help_ticket_created', $6, false, false, 'delivered', NOW());`,
+                    [
+                        account.userId,
+                        account.username,
+                        account.userId,
+                        `Help Ticket Created: ${ticketNumber}`,
+                        `We received your inquiry: "${cleanSubject.slice(0, 80)}". Our engineering and support team will investigate.`,
+                        JSON.stringify({
+                            ticketId: newTicket.id,
+                            ticketNumber: newTicket.ticket_number,
+                            category: newTicket.category,
+                            priority: newTicket.priority,
+                            status: "open",
+                        }),
+                    ]
+                );
+            }
         } catch (notifErr: any) {
             console.warn("[Help] Notification dispatch non-blocking error:", notifErr?.message);
         }
@@ -343,7 +357,7 @@ helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) =>
         try {
             await sendHelpTicketCreatedEmail({
                 to: targetEmail,
-                name: authUser.firstName || authUser.username || "Developer",
+                name: account.name,
                 ticketNumber: newTicket.ticket_number,
                 category: newTicket.category,
                 subject: newTicket.subject,
@@ -385,26 +399,9 @@ helpRouter.post("/tickets", authenticate, async (req: Request, res: Response) =>
  * GET /api/help/tickets
  * List tickets for authenticated user with count statistics.
  */
-helpRouter.get("/tickets", authenticate, async (req: Request, res: Response) => {
+helpRouter.get("/tickets", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required" });
-        }
-
-        let resolvedUserId = authUser.id || null;
-        const resolvedUsername = authUser.username || null;
-        const resolvedEmail = (authUser.email || authUser.gmail || "").toLowerCase();
-
-        if (!resolvedUserId && resolvedUsername) {
-            const lookup = await query(
-                `SELECT id FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1;`,
-                [resolvedUsername]
-            );
-            if (lookup.rows[0]) {
-                resolvedUserId = lookup.rows[0].id;
-            }
-        }
+        const account: HelpAccount = res.locals.helpAccount;
 
         const ticketsRes = await query(
             `SELECT
@@ -422,10 +419,10 @@ helpRouter.get("/tickets", authenticate, async (req: Request, res: Response) => 
                 updated_at,
                 resolved_at
              FROM help_tickets
-             WHERE (user_id = $1 OR LOWER(username) = LOWER($2) OR LOWER(contact_email) = $3)
+             WHERE source_account_type = $1 AND source_account_id = $2
              ORDER BY created_at DESC
              LIMIT 50;`,
-            [resolvedUserId, resolvedUsername || "", resolvedEmail]
+            [account.type, account.id]
         );
 
         const tickets = ticketsRes.rows.map((row) => ({
@@ -468,12 +465,9 @@ helpRouter.get("/tickets", authenticate, async (req: Request, res: Response) => 
  * GET /api/help/tickets/:id
  * Retrieve a specific ticket and its discussion messages.
  */
-helpRouter.get("/tickets/:id", authenticate, async (req: Request, res: Response) => {
+helpRouter.get("/tickets/:id", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required." });
-        }
+        const account: HelpAccount = res.locals.helpAccount;
         const { id } = req.params;
 
         const ticketRes = await query(
@@ -488,13 +482,7 @@ helpRouter.get("/tickets/:id", authenticate, async (req: Request, res: Response)
         const ticket = ticketRes.rows[0];
 
         // Authorization check: User must own the ticket or be admin
-        const isOwner =
-            (authUser.id && ticket.user_id === authUser.id) ||
-            (authUser.username && ticket.username?.toLowerCase() === authUser.username.toLowerCase()) ||
-            (authUser.email && ticket.contact_email?.toLowerCase() === authUser.email.toLowerCase()) ||
-            (authUser.gmail && ticket.contact_email?.toLowerCase() === authUser.gmail.toLowerCase());
-
-        if (!isOwner && !authUser.isSuperAdmin) {
+        if (!ownsTicket(account, ticket) && !(account.type === "personal" && req.user?.isSuperAdmin)) {
             return res.status(403).json({ success: false, message: "Unauthorized to view this ticket." });
         }
 
@@ -551,12 +539,9 @@ helpRouter.get("/tickets/:id", authenticate, async (req: Request, res: Response)
  * POST /api/help/tickets/:id/messages
  * Add a follow-up reply or extra information to an existing ticket.
  */
-helpRouter.post("/tickets/:id/messages", authenticate, async (req: Request, res: Response) => {
+helpRouter.post("/tickets/:id/messages", authenticateHelpAccount, async (req: Request, res: Response) => {
     try {
-        const authUser = req.user;
-        if (!authUser) {
-            return res.status(401).json({ success: false, message: "Authentication required." });
-        }
+        const account: HelpAccount = res.locals.helpAccount;
         const { id } = req.params;
         const { message } = req.body;
 
@@ -579,42 +564,32 @@ helpRouter.post("/tickets/:id/messages", authenticate, async (req: Request, res:
 
         const ticket = ticketRes.rows[0];
 
-        const isOwner =
-            (authUser.id && ticket.user_id === authUser.id) ||
-            (authUser.username && ticket.username?.toLowerCase() === authUser.username.toLowerCase()) ||
-            (authUser.email && ticket.contact_email?.toLowerCase() === authUser.email.toLowerCase()) ||
-            (authUser.gmail && ticket.contact_email?.toLowerCase() === authUser.gmail.toLowerCase());
-
-        if (!isOwner && !authUser.isSuperAdmin) {
+        if (!ownsTicket(account, ticket) && !(account.type === "personal" && req.user?.isSuperAdmin)) {
             return res.status(403).json({ success: false, message: "Unauthorized." });
         }
 
-        const msgRes = await query(
-            `INSERT INTO help_ticket_messages (
-                ticket_id,
-                sender_id,
-                sender_type,
-                sender_name,
-                message,
-                created_at
-            ) VALUES ($1, $2, 'user', $3, $4, NOW())
+        const msgRes = await pool.query(
+            `WITH updated AS (
+                UPDATE help_tickets
+                SET updated_at = NOW(),
+                    status = CASE WHEN status IN ('resolved', 'closed') THEN 'open' ELSE status END
+                WHERE id = $1 AND ((source_account_type = $5 AND source_account_id = $6) OR $7::boolean)
+                RETURNING id
+            )
+            INSERT INTO help_ticket_messages (ticket_id, sender_id, sender_type, sender_name, message)
+            SELECT id, $2, 'user', $3, $4 FROM updated
             RETURNING *;`,
             [
                 id,
-                authUser.id || null,
-                authUser.username || "You",
+                account.userId,
+                account.username || account.name,
                 cleanMessage,
+                account.type,
+                account.id,
+                account.type === "personal" && Boolean(req.user?.isSuperAdmin),
             ]
         );
-
-        // Update ticket updated_at and reopen if closed
-        await query(
-            `UPDATE help_tickets
-             SET updated_at = NOW(),
-                 status = CASE WHEN status IN ('resolved', 'closed') THEN 'open' ELSE status END
-             WHERE id = $1;`,
-            [id]
-        );
+        if (!msgRes.rowCount) return res.status(404).json({ success: false, message: "Ticket not found." });
 
         return res.status(201).json({
             success: true,
@@ -871,6 +846,9 @@ helpRouter.get("/admin/tickets", authenticate, requireSupportStaff, async (req: 
                     t.ticket_number,
                     t.user_id,
                     t.username,
+                    t.source_account_type,
+                    t.source_account_id,
+                    t.source_account_email,
                     t.contact_email,
                     t.category,
                     t.subject,
@@ -906,7 +884,7 @@ helpRouter.get("/admin/tickets", authenticate, requireSupportStaff, async (req: 
 
         if (search && typeof search === "string" && search.trim()) {
             params.push(`%${search.trim()}%`);
-            sql += ` AND (t.ticket_number ILIKE $${params.length} OR t.subject ILIKE $${params.length} OR t.contact_email ILIKE $${params.length} OR t.username ILIKE $${params.length})`;
+            sql += ` AND (t.ticket_number ILIKE $${params.length} OR t.subject ILIKE $${params.length} OR t.contact_email ILIKE $${params.length} OR t.username ILIKE $${params.length} OR t.source_account_email ILIKE $${params.length})`;
         }
 
         sql += ` ORDER BY t.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2};`;
@@ -997,8 +975,8 @@ helpRouter.patch("/admin/tickets/:id", authenticate, requireSupportStaff, async 
         );
 
         // Notify user if ticket was resolved or waiting on user
-        if (status === "resolved" || status === "waiting_on_user") {
-            const ticket = ticketCheck.rows[0];
+        const ticket = ticketCheck.rows[0];
+        if (ticket.user_id && (status === "resolved" || status === "waiting_on_user")) {
             try {
                 await query(
                     `INSERT INTO user_notifications (
@@ -1027,6 +1005,7 @@ helpRouter.patch("/admin/tickets/:id", authenticate, requireSupportStaff, async 
             } catch {}
         }
 
+        if (status && status !== ticket.status) notifyEducatorTicketUpdate(ticket);
         return res.json({
             success: true,
             message: "Support ticket updated successfully.",
@@ -1118,6 +1097,7 @@ helpRouter.post("/admin/tickets/:id/reply", authenticate, requireSupportStaff, a
             } catch {}
         }
 
+        notifyEducatorTicketUpdate(ticket);
         return res.status(201).json({
             success: true,
             message: "Support response posted successfully.",

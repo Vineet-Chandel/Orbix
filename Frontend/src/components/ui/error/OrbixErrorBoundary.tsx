@@ -99,11 +99,11 @@ export class OrbixErrorBoundary extends Component<
                     </div>
                     <button
                         type="button"
-                        onClick={this.handleReset}
+                        onClick={isChunkError ? this.handleHardReload : this.handleReset}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ef56e] text-black border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[0.5px] active:translate-y-[0.5px] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
                     >
                         <RefreshCw className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Retry</span>
+                        <span>{isChunkError ? "Reload page" : "Retry"}</span>
                     </button>
                 </div>
             );

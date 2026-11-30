@@ -1,3 +1,4 @@
+import { SquarePressButton, SquarePressLink } from "../../../../components/ui/button/SquarePressAction";
 import { WORKBOOK_BASE } from "../../../../../../shared/seo/routes";
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -156,16 +157,15 @@ export function Sidebar({
               DOCUMENTATION MENU
             </span>
           </div>
-          <motion.button
+          <SquarePressButton
+            pressDepth={2}
             type="button"
             onClick={onClose}
-            whileHover={{ x: -1, y: -1 }}
-            whileTap={{ x: 1, y: 1 }}
             className="p-1.5 border-2 border-black dark:border-white bg-white dark:bg-zinc-800 text-black dark:text-white shadow-[2px_2px_0px_#000000] focus:outline-none"
             aria-label="Close navigation menu"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
-          </motion.button>
+          </SquarePressButton>
         </div>
 
         {/* Scrollable Navigation Groups */}
@@ -177,11 +177,10 @@ export function Sidebar({
             return (
               <div key={idx} className="space-y-1.5">
                 {/* Main Section Header Trigger Button */}
-                <motion.button
+                <SquarePressButton
+                  pressDepth={2.5}
                   type="button"
                   onClick={() => handleSectionClick(section)}
-                  whileHover={{ x: -1, y: -1 }}
-                  whileTap={{ x: 1.5, y: 1.5 }}
                   aria-expanded={isExpanded}
                   className={`w-full flex items-center justify-between px-3 py-2 text-left transition-all duration-100 select-none group focus:outline-none border-2 border-black dark:border-zinc-700 ${
                     hasActiveItem
@@ -208,7 +207,7 @@ export function Sidebar({
                       isExpanded ? 'rotate-0' : '-rotate-90'
                     }`}
                   />
-                </motion.button>
+                </SquarePressButton>
 
                 {/* Dropdown Sub-sections: visible ONLY when main section is expanded */}
                 <AnimatePresence initial={false}>
@@ -264,7 +263,8 @@ export function Sidebar({
             <span className="w-2 h-2 bg-[#a6ff70] border border-black inline-block" />
             <span>{totalLessons} LESSONS</span>
           </div>
-          <a
+          <SquarePressLink
+            pressDepth={2}
             href="https://awswebsite-iota.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
@@ -277,7 +277,7 @@ export function Sidebar({
               className="w-4 h-4 object-contain shrink-0"
             />
             <span className="text-[10px] font-bold tracking-tight">AWS SBG PSIT</span>
-          </a>
+          </SquarePressLink>
         </div>
       </aside>
     </>

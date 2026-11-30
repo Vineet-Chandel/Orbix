@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -6,7 +7,6 @@ import {
     Search,
     CheckCircle2,
     Users,
-    Copy,
     RefreshCw,
     FileSpreadsheet,
 } from "lucide-react";
@@ -422,15 +422,12 @@ export const EventApplicationsModal: React.FC<EventApplicationsModalProps> = ({
 
                                             {/* Ticket Code */}
                                             <td className="p-3 border-r-2 border-black/15 font-mono font-black">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCopy(app.ticketCode, "Ticket code")}
+                                                <CopyCodeButton
+                                                    text={app.ticketCode}
+                                                    label="Copy ticket code"
                                                     className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#FAF6EE] hover:bg-neutral-100 border border-black/40 text-black text-[11px] cursor-pointer"
-                                                    title="Click to copy ticket code"
-                                                >
-                                                    <span>{app.ticketCode}</span>
-                                                    <Copy className="w-2.5 h-2.5 text-neutral-500" />
-                                                </button>
+                                                    iconClassName="size-3"
+                                                ><span>{app.ticketCode}</span></CopyCodeButton>
                                             </td>
 
                                             {/* Student Name */}

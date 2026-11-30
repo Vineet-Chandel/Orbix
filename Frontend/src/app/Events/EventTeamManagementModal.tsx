@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useState, useEffect, useRef } from "react";
 import {
     X,
@@ -5,8 +6,6 @@ import {
     Crown,
     UserMinus,
     LogOut,
-    Copy,
-    Check,
     Search,
     UserPlus,
     AlertTriangle,
@@ -63,7 +62,6 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
     const { user } = useAppSelector((state) => state.user);
     const [team, setTeam] = useState<EventTeamDetails | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
-    const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
     // Renaming state
     const [isEditingName, setIsEditingName] = useState<boolean>(false);
@@ -152,20 +150,6 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
             }
         };
     }, [searchQuery, eventId, teamId, isLeader]);
-
-    const handleCopyCode = async () => {
-        if (!team?.code) return;
-        try {
-            await navigator.clipboard.writeText(team.code);
-            setCopiedCode(true);
-            toast.success(`Team code ${team.code} copied! Share it with your teammates.`, {
-                title: "Code Copied",
-            });
-            setTimeout(() => setCopiedCode(false), 2500);
-        } catch {
-            toast.error("Failed to copy code to clipboard.", { title: "Error" });
-        }
-    };
 
     const handleRenameTeam = async () => {
         if (!teamNameInput.trim() || teamNameInput.trim() === team?.name) {
@@ -437,27 +421,10 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                             <span className="font-mono text-xl sm:text-2xl font-black tracking-widest text-black bg-[#FAF6EE] px-3 py-1 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000]">
                                                 {team.code}
                                             </span>
-                                            <button
-                                                type="button"
-                                                onClick={handleCopyCode}
-                                                className={`px-3 py-2 rounded-xl border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5 transition-all ${
-                                                    copiedCode
-                                                        ? "bg-[#a2ff86] text-black"
-                                                        : "bg-white hover:bg-neutral-100 text-black"
-                                                }`}
-                                            >
-                                                {copiedCode ? (
-                                                    <>
-                                                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                                                        <span>Copied!</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Copy className="w-3.5 h-3.5" />
-                                                        <span>Copy Code</span>
-                                                    </>
-                                                )}
-                                            </button>
+                                            <CopyCodeButton
+                                                text={team.code}
+                                                label="Copy team code"
+                                            />
                                         </div>
                                     </div>
 

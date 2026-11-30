@@ -28,6 +28,7 @@ import {
 import { OrbixLoader, OrbixButton } from "../../components/ui/loader";
 import {
     createHelpTicket,
+    type HelpAudience,
     fetchUserHelpTickets,
     fetchHelpTicketDetail,
     sendTicketReply,
@@ -45,7 +46,8 @@ import {
 import { useToast } from "../../context/ToastContext";
 
 interface HelpCenterViewProps {
-    user: any;
+    user: { email?: string; gmail?: string } | null;
+    audience?: HelpAudience;
     onBack?: () => void;
 }
 
@@ -230,7 +232,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     },
 ];
 
-export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) => {
+export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, audience = "default" }) => {
     const toast = useToast();
 
     // Mode: "new" (form), "history" (tickets list), "faqs" (knowledge base)
@@ -261,6 +263,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     // Ticket list states
     const [tickets, setTickets] = useState<HelpTicketItem[]>([]);
     const [isLoadingTickets, setIsLoadingTickets] = useState(false);
+    const [ticketsError, setTicketsError] = useState("");
     const [selectedTicket, setSelectedTicket] = useState<HelpTicketDetail | null>(null);
     const [isLoadingDetail, setIsLoadingDetail] = useState(false);
     const [isSyncingLiveStatus, setIsSyncingLiveStatus] = useState(false);
@@ -293,21 +296,22 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     // Fetch user tickets when switching to history tab
     const loadTickets = useCallback(async () => {
         setIsLoadingTickets(true);
+        setTicketsError("");
         try {
-            const data = await fetchUserHelpTickets();
+            const data = await fetchUserHelpTickets(audience);
             setTickets(data.tickets || []);
-        } catch {
-            // Silently handled
+        } catch (error) {
+            setTicketsError(error instanceof Error ? error.message : "Could not load your tickets.");
         } finally {
             setIsLoadingTickets(false);
         }
-    }, []);
+    }, [audience]);
 
     // Refresh live ticket status on demand
     const handleRefreshTicket = async (ticketId: string) => {
         setIsSyncingLiveStatus(true);
         try {
-            const data = await fetchHelpTicketDetail(ticketId);
+            const data = await fetchHelpTicketDetail(ticketId, audience);
             setSelectedTicket(data.ticket);
             // Also refresh tickets list in background
             loadTickets();
@@ -363,7 +367,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
         try {
             const result = await uploadHelpScreenshot(file, (percent) => {
                 setUploadProgress(percent);
-            });
+            }, audience);
             setAttachmentUrl(result.secureUrl);
             setUploadProgress(100);
             toast.success("Screenshot uploaded to Cloudinary successfully!", {
@@ -456,10 +460,10 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                 contactEmail: contactEmail.trim(),
                 attachmentUrl: attachmentUrl.trim() || undefined,
                 systemInfo: sysInfo,
-            });
+            }, audience);
 
             toast.success(
-                `Your ticket #${result.ticket.ticketNumber} was submitted. Confirmation email dispatched to ${contactEmail.trim()}.`,
+                `Your ticket #${result.ticket.ticketNumber} was submitted.`,
                 { title: "Ticket Created" }
             );
 
@@ -481,7 +485,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     const handleSelectTicket = async (ticketId: string) => {
         setIsLoadingDetail(true);
         try {
-            const data = await fetchHelpTicketDetail(ticketId);
+            const data = await fetchHelpTicketDetail(ticketId, audience);
             setSelectedTicket(data.ticket);
         } catch (err: any) {
             toast.error(err.message || "Failed to load ticket details.", {
@@ -499,7 +503,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
 
         setIsSendingReply(true);
         try {
-            const res = await sendTicketReply(selectedTicket.id, replyText.trim());
+            const res = await sendTicketReply(selectedTicket.id, replyText.trim(), audience);
             setSelectedTicket({
                 ...selectedTicket,
                 messages: [...selectedTicket.messages, res.reply],
@@ -1311,6 +1315,11 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                                 <div className="py-20 flex flex-col items-center justify-center gap-3 text-black">
                                     <OrbixLoader size="md" />
                                     <p className="text-xs font-bold text-neutral-500">Fetching your tickets...</p>
+                                </div>
+                            ) : ticketsError ? (
+                                <div className="space-y-2 py-8 text-center">
+                                    <p role="alert" className="text-sm font-bold">{ticketsError}</p>
+                                    <button type="button" onClick={() => void loadTickets()} className="text-sm font-bold underline">Try again</button>
                                 </div>
                             ) : tickets.length === 0 ? (
                                 <div className="py-14 text-center space-y-3">

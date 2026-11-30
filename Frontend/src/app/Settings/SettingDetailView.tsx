@@ -42,6 +42,7 @@ import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { OrbixLogo } from "../../components/OrbixLogo";
 import { buildApiUrl } from "../../api/apiClient";
 import type { ConnectedUserItem } from "../../api/relationshipApi";
+import { educatorRequest } from "../../api/educatorApi";
 import { HelpCenterView } from "./HelpCenterView";
 import { ManageAccountView } from "./ManageAccountView";
 import { YourActivityView } from "./YourActivityView";
@@ -61,6 +62,8 @@ interface SettingDetailViewProps {
     user: any;
     onBack: () => void;
     onSelectView: (view: SettingsViewKey) => void;
+    educator?: boolean;
+    content?: React.ReactNode;
 }
 
 export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
@@ -68,6 +71,8 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     user,
     onBack,
     onSelectView,
+    educator = false,
+    content,
 }) => {
     const toast = useToast();
     const dispatch = useAppDispatch();
@@ -367,27 +372,30 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     const [recruiterMessages, setRecruiterMessages] = useState(true);
     const [weeklyDigest, setWeeklyDigest] = useState(false);
     const [telemetryEnabled, setTelemetryEnabled] = useState(false);
+    const [hasLoadedTelemetry, setHasLoadedTelemetry] = useState(false);
     const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
 
     // Dynamic settings governance & platform metadata
     const [governanceData, setGovernanceData] = useState<GovernanceStatusResponse | null>(null);
     const [isLoadingGovernance, setIsLoadingGovernance] = useState(false);
-    const [, setPrivacyPrefs] = useState<PrivacyPreferences | null>(null);
     const [platformMetadata, setPlatformMetadata] = useState<PlatformAboutMetadata | null>(null);
 
     useEffect(() => {
         if (viewKey === "account-status") {
+            if (educator) return;
             setIsLoadingGovernance(true);
             fetchAccountGovernanceStatus()
                 .then((data) => setGovernanceData(data))
                 .catch((err) => console.warn("[Governance] Fetch status warning:", err?.message))
                 .finally(() => setIsLoadingGovernance(false));
         } else if (viewKey === "privacy-center") {
-            fetchPrivacyPreferences()
-                .then((data) => {
-                    setPrivacyPrefs(data.preferences);
+            const request = educator
+                ? educatorRequest<{ preferences: Pick<PrivacyPreferences, "anonymousTelemetry"> }>("/settings/privacy-preferences")
+                : fetchPrivacyPreferences();
+            request.then((data) => {
                     if (typeof data.preferences.anonymousTelemetry === "boolean") {
                         setTelemetryEnabled(data.preferences.anonymousTelemetry);
+                        setHasLoadedTelemetry(true);
                     }
                 })
                 .catch((err) => console.warn("[Privacy] Fetch prefs warning:", err?.message));
@@ -396,13 +404,14 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                 .then((data) => setPlatformMetadata(data))
                 .catch((err) => console.warn("[Platform] Fetch metadata warning:", err?.message));
         }
-    }, [viewKey]);
+    }, [viewKey, educator]);
 
     const handleToggleTelemetry = async (val: boolean) => {
         setTelemetryEnabled(val);
         setIsUpdatingPrivacy(true);
         try {
-            await updatePrivacyPreferences({ anonymousTelemetry: val });
+            if (educator) await educatorRequest("/settings/privacy-preferences", { anonymousTelemetry: val });
+            else await updatePrivacyPreferences({ anonymousTelemetry: val });
             toast.info(val ? "Anonymous telemetry enabled. Thank you!" : "Anonymous telemetry disabled.");
         } catch (err: any) {
             setTelemetryEnabled(!val); // revert on error
@@ -421,6 +430,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
     // Render individual view based on viewKey
     const renderContent = () => {
+        if (content) return content;
         switch (viewKey) {
             case "verify-account":
                 return (
@@ -997,7 +1007,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                 );
 
             case "help":
-                return <HelpCenterView user={user} onBack={onBack} />;
+                return <HelpCenterView user={user} onBack={onBack} audience={educator ? "educator" : "default"} />;
 
             case "privacy-center":
                 return (
@@ -1015,7 +1025,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                                 Orbix Privacy Center
                                             </h3>
                                             <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-black text-[#a2ff86] text-[10px] font-black uppercase font-mono tracking-wider">
-                                                Developer First
+                                                {educator ? "Educators & Creators" : "Developer First"}
                                             </span>
                                         </div>
                                         <p className="text-xs font-mono font-bold text-neutral-600 mt-1">
@@ -1033,18 +1043,18 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                         <span>Full Privacy Policy</span>
                                         <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
                                     </Link>
-                                    <Link
+                                    {!educator && <Link
                                         to="/docs/public-vs-private-profile"
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black text-xs font-black text-black shadow-[2px_2px_0px_#000] self-start sm:self-auto cursor-pointer"
                                     >
                                         <span>Privacy Architecture Docs</span>
                                         <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    </Link>
+                                    </Link>}
                                 </div>
                             </div>
 
                             <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
-                                At Orbix, we believe developer data belongs strictly to developers. Your competitive metrics, problem solutions, open-source repositories, and resume documents are used exclusively to build your verified engineering identity and power community leaderboards. We never monetize, package, or sell your personal data.
+                                {educator ? "Manage who can see your educator profile and connected platform details. Your Orbix sign-in email stays private." : "At Orbix, we believe developer data belongs strictly to developers. Your competitive metrics, problem solutions, open-source repositories, and resume documents are used exclusively to build your verified engineering identity and power community leaderboards. We never monetize, package, or sell your personal data."}
                             </p>
                         </div>
 
@@ -1070,7 +1080,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <h4 className="text-sm font-black text-black">Public vs. Private Gating</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    Switching your account to Private immediately de-indexes your public showcase, masks leaderboard rankings, and blocks direct recruiter inquiries with zero latency.
+                                    {educator ? "Switching to private hides your educator profile from Explore and disables its public link." : "Switching your account to Private immediately de-indexes your public showcase, masks leaderboard rankings, and blocks direct recruiter inquiries with zero latency."}
                                 </p>
                             </div>
 
@@ -1079,10 +1089,10 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-emerald-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Resume Fact Confidentiality</h4>
+                                    <h4 className="text-sm font-black text-black">{educator ? "Connected Platform Privacy" : "Resume Fact Confidentiality"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    Resumes uploaded for ATS audit are processed securely with deterministic fact provenance. Extracted details remain private until you explicitly choose to publish them.
+                                    {educator ? "Choose whether to show your verified primary platform on your public educator profile." : "Resumes uploaded for ATS audit are processed securely with deterministic fact provenance. Extracted details remain private until you explicitly choose to publish them."}
                                 </p>
                             </div>
 
@@ -1094,7 +1104,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <h4 className="text-sm font-black text-black">Data Portability & Erasure</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    You retain total ownership over your data. Request an export of all synced achievements, or initiate complete, permanent account deletion from Manage Account.
+                                    {educator ? "Download your account data or temporarily deactivate your educator account from Manage Account." : "You retain total ownership over your data. Request an export of all synced achievements, or initiate complete, permanent account deletion from Manage Account."}
                                 </p>
                             </div>
                         </div>
@@ -1117,6 +1127,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                 </div>
                                 <NeoToggle
                                     checked={telemetryEnabled}
+                                    disabled={isUpdatingPrivacy || (educator && !hasLoadedTelemetry)}
                                     onChange={handleToggleTelemetry}
                                     ariaLabel="Toggle telemetry"
                                 />
@@ -1124,7 +1135,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
                             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-black/10">
                                 <p className="text-xs text-neutral-600 font-medium">
-                                    Looking to hide your profile, manage visibility flags, or adjust recruiter contact permissions?
+                                    {educator ? "Manage your public educator profile, bio, and platform link." : "Looking to hide your profile, manage visibility flags, or adjust recruiter contact permissions?"}
                                 </p>
                                 <button
                                     type="button"
@@ -1375,7 +1386,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
                             <div className="space-y-3 text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
                                 <p>
-                                    Orbix is the unified developer identity and competitive analytics ecosystem designed for software engineers, student clubs, and tech hiring teams worldwide.
+                                    Orbix serves developers, student clubs, educators, creators, and tech hiring teams.
                                 </p>
                                 <p>
                                     In an era where developer talent is fragmented across dozens of coding portals, contest hubs, and code repositories, Orbix provides a single, mathematically verified proof of work. Through deterministic benchmarking, transparent skill provenance, and collegiate community infrastructure, Orbix transforms individual practice into tangible engineering credibility.
@@ -1484,6 +1495,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     const getViewTitle = () => {
         switch (viewKey) {
             case "verify-account": return "Verify Account";
+            case "account-center": return "Account Center";
             case "password-security": return "Password and Security";
             case "manage-account": return "Manage Account";
             case "saved": return "Saved";

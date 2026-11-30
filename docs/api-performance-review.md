@@ -29,7 +29,7 @@ The generated [route inventory](api-route-audit.md) scans all backend TypeScript
 ## Deployment and measurement
 
 1. Set FRONTEND_URL to the exact deployed frontend origin. Add only intentional preview/admin frontend origins to CORS_ALLOWED_ORIGINS. Development allows localhost:5173 and 127.0.0.1:5173.
-2. Set NODE_ENV=production. Run the existing db:init-schema/migration release process before serving a new schema. Leave DB_SCHEMA_SYNC_ON_STARTUP=false for web replicas. Existing schema changes from other work are not applied by this performance patch.
+2. Set NODE_ENV=production. On an initialized database, backend startup applies pending migrations from 071 onward before accepting traffic. Set DB_MIGRATE_ON_STARTUP=false only if the release process applies migrations separately. Keep DB_SCHEMA_SYNC_ON_STARTUP=false for the legacy bootstrap used by standalone scripts.
 3. Set DB_POOL_MAX from the provider's connection limit divided across web and worker processes, with headroom. Keep Redis and PostgreSQL in the same region as the API where possible. Cache availability does not prove short network round trips.
 4. Enable API_PERFORMANCE_LOG_ALL=true temporarily and collect an actual traffic window. Group api_request logs by namespace, method and route; compute p50/p95/p99 and errors. Compare first request after idle, warm request, and concurrent requests separately. Disable full logging afterwards if volume is high.
 5. Exercise Dashboard → College Events → Clubs → Event Tracker → Activity → Dashboard. In browser Network tools verify that fresh queries are reused, aged entries refresh without a full-screen data loader, and explicit refresh still works. Repeat after a registration, withdrawal, logout and different-user login.

@@ -278,12 +278,13 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
                 );
             }
 
-            // Safe to execute atomic database transaction binding
-            await OAuthService.linkGitHubAccount(
-                statePayload.userId,
-                profile,
-                statePayload.targetUsername
-            );
+            if (statePayload.targetUsername) {
+                await OAuthService.verifyGitHubCodingProfile(
+                    statePayload.userId, profile, statePayload.targetUsername,
+                );
+            } else {
+                await OAuthService.linkGitHubAccount(statePayload.userId, profile);
+            }
 
             return res.redirect(
                 `${targetDestination}${separator}status=success&portal=github&action=linked&username=${encodeURIComponent(

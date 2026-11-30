@@ -1,404 +1,226 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { landmarkPixels } from "./authLandmarks";
 
-interface itrigger {
-    trigger: boolean;
-}
+const overviewCaption = "Explore what you can do with each account.";
 
-/* ─────────────────────────────────────────────
-   Pixel Font & Word Grid Generator
-   ───────────────────────────────────────────── */
-const FONT: Record<string, string[]> = {
-    A: ["010", "101", "111", "101", "101"],
-    B: ["110", "101", "110", "101", "110"],
-    C: ["011", "100", "100", "100", "011"],
-    D: ["110", "101", "101", "101", "110"],
-    E: ["111", "100", "110", "100", "111"],
-    F: ["111", "100", "110", "100", "100"],
-    G: ["011", "100", "101", "101", "011"],
-    H: ["101", "101", "111", "101", "101"],
-    I: ["111", "010", "010", "010", "111"],
-    J: ["011", "001", "001", "101", "010"],
-    K: ["101", "101", "110", "101", "101"],
-    L: ["100", "100", "100", "100", "111"],
-    M: ["101", "111", "111", "101", "101"],
-    N: ["101", "111", "111", "111", "101"],
-    O: ["111", "101", "101", "101", "111"],
-    P: ["110", "101", "110", "100", "100"],
-    R: ["110", "101", "110", "101", "101"],
-    S: ["011", "100", "010", "001", "110"],
-    T: ["111", "010", "010", "010", "010"],
-    U: ["101", "101", "101", "101", "111"],
-    V: ["101", "101", "101", "101", "010"],
-    W: ["101", "101", "111", "111", "101"],
-    X: ["101", "101", "010", "101", "101"],
-    Y: ["101", "101", "010", "010", "010"],
-};
-
-const WORDS = [
-    "CODE",
-    "BUILD",
-    "DEBUG",
-    "FIX",
-    "FLOW",
-    "JOBS",
-    "TRACK",
-    "PULSE",
-    "EVOLVE",
-    "GROW",
-    "LEAD",
+const workspaces = [
+    {
+        id: "personal",
+        label: "Personal",
+        caption: "Connect your coding accounts and share your work from one profile.",
+        position: [108, 172],
+    },
+    {
+        id: "club",
+        label: "Community",
+        caption: "Run campus events, manage registrations, and issue verifiable certificates.",
+        position: [260, 117],
+    },
+    {
+        id: "educator",
+        label: "Creator",
+        caption: "Connect the platforms where you teach or publish and verify ownership.",
+        position: [412, 172],
+    },
 ] as const;
 
-type Word = (typeof WORDS)[number];
+type Workspace = (typeof workspaces)[number];
 
-function makeWordGrid(word: Word): number[][] {
-    const ROWS = 14;
-    const colRepeat = 2;
-    const rowRepeat = 2;
-    // Tighter spacing for longer words so they fit gracefully
-    const letterSpacing = word.length >= 6 ? 1 : 2;
-    const charWidth = 3 * colRepeat; // 6 cols per letter
-
-    const wordWidth = word.length * charWidth + (word.length - 1) * letterSpacing;
-    const padCols = 2; // 2 padding columns on each side
-    const COLS = wordWidth + padCols * 2;
-
-    const grid = Array.from(
-        { length: ROWS },
-        () => Array<number>(COLS).fill(0)
-    );
-
-    const startCol = padCols;
-    const startRow = Math.floor((ROWS - 5 * rowRepeat) / 2); // (14 - 10) / 2 = 2
-
-    [...word].forEach((letter, letterIndex) => {
-        const glyph = FONT[letter] || ["000", "000", "000", "000", "000"];
-
-        glyph.forEach((line, glyphRow) => {
-            for (let rRep = 0; rRep < rowRepeat; rRep++) {
-                const row = startRow + glyphRow * rowRepeat + rRep;
-
-                [...line].forEach((pixel, pixelCol) => {
-                    if (pixel === "1") {
-                        for (let cRep = 0; cRep < colRepeat; cRep++) {
-                            const col =
-                                startCol +
-                                letterIndex * (charWidth + letterSpacing) +
-                                pixelCol * colRepeat +
-                                cRep;
-
-                            if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
-                                grid[row][col] = 1;
-                            }
-                        }
-                    }
-                });
-            }
-        });
-    });
-
-    return grid;
+interface WorldGesture {
+    pointer: number;
+    x: number;
+    y: number;
+    pitch: number;
+    yaw: number;
+    island?: Workspace["id"];
+    dragged: boolean;
 }
 
-const WORD_GRIDS: Record<Word, number[][]> = Object.fromEntries(
-    WORDS.map((word) => [word, makeWordGrid(word)])
-) as Record<Word, number[][]>;
+const dragThreshold = 6;
 
-/* ─────────────────────────────────────────────
-   Pixel‑block utility – one responsive row
-   Sized using percentages so it seamlessly scales
-   with container height and width with zero overflow.
-   ───────────────────────────────────────────── */
-function PixelRow({
-    cells,
-    color,
-    delay = 0,
-}: {
-    cells: number[]; // 1 = filled, 0 = empty
-    color: string;   // tailwind‑compatible bg class or inline style
-    delay?: number;
+function limitTilt(angle: number) {
+    return Math.max(-28, Math.min(28, angle));
+}
+
+const terrain = Array.from({ length: 16 }, (_, index) => [
+    index % 4, Math.floor(index / 4),
+] as const).sort(([x, y], [nextX, nextY]) => x + y - nextX - nextY);
+
+const spring = { type: "spring", stiffness: 310, damping: 30 } as const;
+const focusPosition = { left: "50%", top: "57%" };
+
+function VoxelIsland({ workspace, active, side, reducedMotion }: {
+    workspace: Workspace;
+    active: boolean;
+    side?: "left" | "right";
+    reducedMotion: boolean;
 }) {
+    const { id, position } = workspace;
+    const location = active ? focusPosition : side
+        ? { left: side === "left" ? "16%" : "84%", top: "65%" }
+        : { left: `${position[0] / 5.2}%`, top: `${position[1] / 2.7}%` };
+
     return (
         <motion.div
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, delay, ease: "easeOut" }}
-            className="flex w-full flex-1 min-h-0"
-            style={{ gap: 0 }}
+            className="auth-island"
+            data-world={id}
+            data-active={active}
+            style={{ zIndex: active ? 2 : 1, transformOrigin: "0 0" }}
+            initial={false}
+            animate={{ ...location, scale: active ? 1.45 : side ? 0.78 : 1, opacity: side ? 0.55 : 1 }}
+            transition={reducedMotion ? { duration: 0 } : spring}
         >
-            {cells.map((c, i) => (
+            <div className="auth-island-shadow" />
+            {terrain.map(([x, y]) => (
                 <div
-                    key={i}
+                    key={`${x}-${y}`}
+                    className="auth-voxel"
+                    data-material={(x + y * 2) % 3 === 0 ? "moss" : "stone"}
                     style={{
-                        width: `${100 / cells.length}%`,
-                        height: "100%",
-                        background: c ? undefined : "transparent",
-                    }}
-                    className={c ? color : ""}
-                />
+                        "--voxel-x": (x - y) * 18 - 18,
+                        "--voxel-y": (x + y - 3) * 9,
+                    } as CSSProperties}
+                >
+                    <i /><i /><i />
+                </div>
             ))}
+            <div className="auth-landmark">
+                {landmarkPixels[id].map(({ shade, shadows }) => shade === "S" ? (
+                    <motion.i key={shade} data-shade={shade} style={{ boxShadow: shadows }}
+                        initial={false}
+                        animate={{ opacity: active ? (reducedMotion ? 1 : [0.55, 1, 0.8, 1]) : 0.58 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.44 }} />
+                ) : <i key={shade} data-shade={shade} style={{ boxShadow: shadows }} />)}
+            </div>
+            <div className="auth-island-hit" />
         </motion.div>
     );
 }
 
-function SignInBanner() {
-    const [wordIndex, setWordIndex] = useState(0);
+export default function Right({ mode }: { mode: "signin" | "signup" }) {
+    const [focused, setFocused] = useState<Workspace["id"] | null>(null);
+    const options = useRef<HTMLDivElement>(null);
+    const gesture = useRef<WorldGesture | null>(null);
+    const active = workspaces.find(workspace => workspace.id === focused);
+    const sideIslands = focused ? workspaces.filter(workspace => workspace.id !== focused) : [];
+    const detailsId = useId();
+    const reducedMotion = Boolean(useReducedMotion());
+    const pointerX = useMotionValue(0);
+    const pointerY = useMotionValue(0);
+    const x = useSpring(pointerX, { stiffness: 125, damping: 22 });
+    const y = useSpring(pointerY, { stiffness: 125, damping: 22 });
+    const rotateX = useMotionValue(0);
+    const rotateY = useMotionValue(0);
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setWordIndex((prev) => (prev + 1) % WORDS.length);
-        }, 2000);
-        return () => clearInterval(timer);
-    }, []);
-
-    const currentWord = WORDS[wordIndex];
-    const currentGrid = WORD_GRIDS[currentWord];
-
-    const topRows = [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    ];
-    const topColors = [
-        "bg-[#00a2ff]",
-        "bg-[#00b0ff]",
-        "bg-[#00bfff]",
-        "bg-[#00ccee]",
-        "bg-[#00d4dd]",
-        "bg-[#00ddcc]",
-        "bg-[#00e5c0]",
-        "bg-[#00e5c0]",
-    ];
-
-    const bottomColors = [
-        "bg-[#00a2ff]",
-        "bg-[#00b0ff]",
-        "bg-[#00bfff]",
-        "bg-[#00ccee]",
-        "bg-[#00d4dd]",
-        "bg-[#00ddcc]",
-        "bg-[#00a2ff]",
-        "bg-[#00b0ff]",
-        "bg-[#00bfff]",
-        "bg-[#00ccee]",
-        "bg-[#00d4dd]",
-        "bg-[#00ddcc]",
-        "bg-[#00e5c0]",
-        "bg-[#00e5c0]",
-    ];
-
-    return (
-        <div className="relative w-full h-full overflow-hidden bg-[#111118] flex flex-col justify-between select-none border border-white/[0.04]">
-            {/* Gradients */}
-            <div className="absolute top-0 left-0 w-full h-[50%] bg-gradient-to-b from-[#ff6a33]/8 to-transparent pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-full h-[50%] bg-gradient-to-t from-[#9058e8]/8 to-transparent pointer-events-none" />
-
-            {/* Top pixel blocks – 22% of total height */}
-            <div className="relative z-10 w-full h-[22%] flex flex-col justify-stretch min-h-0">
-                {topRows.map((row, ri) => (
-                    <PixelRow
-                        key={ri}
-                        cells={row}
-                        color={topColors[ri] || topColors[topColors.length - 1]}
-                        delay={ri * 0.04}
-                    />
-                ))}
-            </div>
-
-
-
-            {/* Center content – 44% of total height */}
-            <div className="relative z-10 w-full h-[44%] flex flex-col items-start justify-center px-4 sm:px-6 lg:px-8 min-h-0">
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.35 }}
-                    className="font-bold font-mono text-white tracking-tight leading-[1.15]"
-                    style={{ fontSize: "clamp(1.15rem, 2.2vw + 1.2vh, 2.65rem)" }}
-                >
-                    Build with <span className="text-cyan-400">Codexa</span>,
-                    <br />
-                    Evolve with  <span className="text-cyan-400">Evolexa</span>,
-                    <br />
-                    Automate with  <span className="text-cyan-400">Flowexa</span>.
-                </motion.h2>
-            </div>
-
-            {/* Bottom dynamic word pixel grid – 34% of total height, changing every 2s */}
-            <div className="relative z-10 w-full h-[34%] flex flex-col justify-stretch min-h-0 overflow-hidden">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={currentWord}
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.35, ease: "easeInOut" }}
-                        className="w-full h-full flex flex-col justify-stretch min-h-0"
-                    >
-                        {currentGrid.map((row, ri) => (
-                            <div
-                                key={ri}
-                                className="flex w-full flex-1 min-h-0"
-                                style={{ gap: 0 }}
-                            >
-                                {row.map((cell, ci) => (
-                                    <div
-                                        key={ci}
-                                        style={{
-                                            width: `${100 / row.length}%`,
-                                            height: "100%",
-                                            background: cell ? undefined : "transparent",
-                                        }}
-                                        className={`transition-colors duration-200 ${cell
-                                            ? bottomColors[ri % bottomColors.length]
-                                            : "bg-transparent"
-                                            }`}
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-        </div>
-    );
-}
-
-function SignUpBanner() {
-    const [wordIndex, setWordIndex] = useState(0);
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setWordIndex((prev) => (prev + 1) % WORDS.length);
-        }, 2000);
-        return () => clearInterval(timer);
-    }, []);
-
-    const currentWord = WORDS[wordIndex];
-    const currentGrid = WORD_GRIDS[currentWord];
-
-    const topRows = [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
-        [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    ];
-
-    const topColors = [
-        "bg-[#ff6a33]",
-        "bg-[#ff5c45]",
-        "bg-[#ff4e5a]",
-        "bg-[#ff4070]",
-        "bg-[#f53888]",
-        "bg-[#e830a0]",
-        "bg-[#d828b8]",
-    ];
-
-    const bottomColors = [
-        "bg-[#d828b8]",
-        "bg-[#cc30c0]",
-        "bg-[#c038c8]",
-        "bg-[#b440d0]",
-        "bg-[#a848d8]",
-        "bg-[#9c50e0]",
-        "bg-[#9058e8]",
-        "bg-[#8460f0]",
-        "bg-[#7868f8]",
-        "bg-[#6c70ff]",
-        "bg-[#8460f0]",
-        "bg-[#9058e8]",
-        "bg-[#9c50e0]",
-        "bg-[#a848d8]",
-    ];
-
-    return (
-        <div className="relative w-full h-full overflow-hidden bg-[#111118] flex flex-col justify-between select-none border border-white/[0.04]">
-            {/* Gradients */}
-            <div className="absolute top-0 left-0 w-full h-[50%] bg-gradient-to-b from-[#ff6a33]/8 to-transparent pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-full h-[50%] bg-gradient-to-t from-[#9058e8]/8 to-transparent pointer-events-none" />
-
-            {/* Top pixel blocks – 22% of total height */}
-            <div className="relative z-10 w-full h-[22%] flex flex-col justify-stretch min-h-0">
-                {topRows.map((row, ri) => (
-                    <PixelRow
-                        key={ri}
-                        cells={row}
-                        color={topColors[ri] || topColors[topColors.length - 1]}
-                        delay={ri * 0.04}
-                    />
-                ))}
-            </div>
-
-
-
-            {/* Center content – 44% of total height */}
-            <div className="relative z-10 w-full h-[44%] flex flex-col items-start justify-center px-4 sm:px-6 lg:px-8 min-h-0">
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.35 }}
-                    className="font-bold font-mono text-white tracking-tight leading-[1.15]"
-                    style={{ fontSize: "clamp(1.15rem, 2.2vw + 1.2vh, 2.65rem)" }}
-                >
-                    Build with <span className="text-pink-400">Codexa</span>,
-                    <br />
-                    Evolve with  <span className="text-pink-400">Evolexa</span>,
-                    <br />
-                    Automate with  <span className="text-pink-400">Flowexa</span>.
-                </motion.h2>
-            </div>
-
-            {/* Bottom dynamic word pixel grid – 34% of total height, changing every 2s */}
-            <div className="relative z-10 w-full h-[34%] flex flex-col justify-stretch min-h-0 overflow-hidden">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={currentWord}
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.35, ease: "easeInOut" }}
-                        className="w-full h-full flex flex-col justify-stretch min-h-0"
-                    >
-                        {currentGrid.map((row, ri) => (
-                            <div
-                                key={ri}
-                                className="flex w-full flex-1 min-h-0"
-                                style={{ gap: 0 }}
-                            >
-                                {row.map((cell, ci) => (
-                                    <div
-                                        key={ci}
-                                        style={{
-                                            width: `${100 / row.length}%`,
-                                            height: "100%",
-                                            background: cell ? undefined : "transparent",
-                                        }}
-                                        className={`transition-colors duration-200 ${cell
-                                            ? bottomColors[ri % bottomColors.length]
-                                            : "bg-transparent"
-                                            }`}
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-        </div>
-    );
-}
-
-export default function Right({ trigger }: itrigger) {
-    if (trigger) {
-        return <SignInBanner />;
-    } else {
-        return <SignUpBanner />;
+    function startWorld(event: PointerEvent<HTMLDivElement>) {
+        if (gesture.current || !event.isPrimary || event.button !== 0) return;
+        const hit = event.target instanceof Element && event.target.closest(".auth-island-hit");
+        const world = hit ? hit.parentElement?.dataset.world : undefined;
+        gesture.current = {
+            pointer: event.pointerId, x: event.clientX, y: event.clientY,
+            pitch: rotateX.get(), yaw: rotateY.get(), dragged: false,
+            island: workspaces.find(workspace => workspace.id === world)?.id,
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        resetWorld();
     }
+
+    function moveWorld(event: PointerEvent<HTMLDivElement>) {
+        const current = gesture.current;
+        if (current) {
+            if (current.pointer !== event.pointerId) return;
+            const dx = event.clientX - current.x;
+            const dy = event.clientY - current.y;
+            if (!current.dragged && Math.hypot(dx, dy) < dragThreshold) return;
+            current.dragged = true;
+            rotateX.set(limitTilt(current.pitch - dy * 0.22));
+            rotateY.set(limitTilt(current.yaw + dx * 0.22));
+            return;
+        }
+        if (reducedMotion || event.pointerType !== "mouse") return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 18);
+        pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 12);
+    }
+
+    function finishWorld(event: PointerEvent<HTMLDivElement>) {
+        const current = gesture.current;
+        if (!current || current.pointer !== event.pointerId) return;
+        gesture.current = null;
+        const travel = Math.hypot(event.clientX - current.x, event.clientY - current.y);
+        if (event.type === "pointerup" && !current.dragged && travel < dragThreshold && current.island) {
+            setFocused(current.island);
+        }
+    }
+
+    function resetWorld() {
+        pointerX.set(0);
+        pointerY.set(0);
+    }
+
+    return (
+        <aside className="auth-showcase" data-theme={mode} aria-label="Orbix features">
+            <div className="auth-showcase-inner">
+                <div className="auth-world" aria-hidden="true" onPointerDown={startWorld} onPointerMove={moveWorld}
+                    onPointerUp={finishWorld} onPointerCancel={finishWorld} onLostPointerCapture={finishWorld} onPointerLeave={resetWorld}>
+                    <div className="auth-world-grid" />
+                    <motion.div className="auth-world-map" style={{ x, y, rotateX, rotateY }}>
+                        <motion.div
+                            className="auth-world-beacon"
+                            data-world={focused ?? undefined}
+                            initial={false}
+                            animate={{ ...focusPosition, opacity: focused ? 1 : 0 }}
+                            transition={reducedMotion ? { duration: 0 } : spring}
+                        />
+                        <motion.div initial={false} animate={{ opacity: focused ? 0 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.18 }}>
+                            <div className="auth-world-trail auth-world-trail-left" />
+                            <div className="auth-world-trail auth-world-trail-right" />
+                        </motion.div>
+                        <div className="auth-world-stars" />
+                        {workspaces.map(workspace => (
+                            <VoxelIsland key={workspace.id} workspace={workspace} active={workspace.id === focused}
+                                side={focused && workspace.id !== focused ? (workspace.id === sideIslands[0]?.id ? "left" : "right") : undefined}
+                                reducedMotion={reducedMotion} />
+                        ))}
+                    </motion.div>
+                </div>
+
+                <div ref={options} className="auth-showcase-options" role="group" aria-label="Explore Orbix workspaces">
+                    {workspaces.map(({ id, label }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            data-world={id}
+                            aria-pressed={id === focused}
+                            aria-controls={detailsId}
+                            onClick={() => setFocused(current => current === id ? null : id)}
+                            className="auth-showcase-option"
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="auth-showcase-caption" id={detailsId} aria-live="polite" aria-atomic="true">
+                    <AnimatePresence initial={false}>
+                        <motion.p
+                            key={focused ?? "overview"}
+                            initial={reducedMotion ? false : { opacity: 0.5 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                        >
+                            {active?.caption ?? overviewCaption}
+                        </motion.p>
+                    </AnimatePresence>
+                </div>
+                <div className="auth-showcase-navigation">
+                    {focused ? <button className="auth-showcase-back" type="button" onClick={() => {
+                        options.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+                        setFocused(null);
+                    }}>Back to overview</button> : null}
+                </div>
+            </div>
+        </aside>
+    );
 }

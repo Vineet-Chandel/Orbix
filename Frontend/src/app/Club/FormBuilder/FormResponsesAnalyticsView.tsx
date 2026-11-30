@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import React, { useEffect, useState, useMemo } from "react";
 import {
     BarChart3,
@@ -19,8 +20,6 @@ import {
     Clock,
     Filter,
     ArrowUpDown,
-    Check,
-    Copy,
     HelpCircle,
     TrendingUp,
     FileSpreadsheet,
@@ -105,7 +104,6 @@ export const FormResponsesAnalyticsView: React.FC<FormResponsesAnalyticsViewProp
     // 6. Action States
     const [isReleasingGrades, setIsReleasingGrades] = useState(false);
     const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
-    const [copiedKey, setCopiedKey] = useState<string | null>(null);
     const [isExporting, setIsExporting] = useState(false);
 
     // Debounce search input
@@ -216,14 +214,6 @@ export const FormResponsesAnalyticsView: React.FC<FormResponsesAnalyticsViewProp
         setQuestionAnswerFilterVal("");
         setCurrentPage(1);
         setSelectedIds(new Set());
-    };
-
-    // Copy to clipboard helper
-    const handleCopy = (text: string, key: string) => {
-        navigator.clipboard.writeText(text);
-        setCopiedKey(key);
-        toast.success("Copied to clipboard!");
-        setTimeout(() => setCopiedKey(null), 2000);
     };
 
     // Release Quiz Grades to Students
@@ -1532,20 +1522,11 @@ export const FormResponsesAnalyticsView: React.FC<FormResponsesAnalyticsViewProp
                                                 {activeResponse.ticketCode || activeResponse.ticket_code || "PENDING"}
                                             </span>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleCopy(activeResponse.ticketCode || activeResponse.ticket_code, "ticket")
-                                            }
+                                        <CopyCodeButton
+                                            text={activeResponse.ticketCode || activeResponse.ticket_code}
+                                            label="Copy ticket pass code"
                                             className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-50 cursor-pointer text-neutral-700 dark:text-neutral-300 transition-colors"
-                                            title="Copy ticket pass code"
-                                        >
-                                            {copiedKey === "ticket" ? (
-                                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                            ) : (
-                                                <Copy className="w-3.5 h-3.5" />
-                                            )}
-                                        </button>
+                                        />
                                     </div>
 
                                     {/* Registration ID */}
@@ -1558,18 +1539,11 @@ export const FormResponsesAnalyticsView: React.FC<FormResponsesAnalyticsViewProp
                                                 {activeResponse.id}
                                             </span>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopy(activeResponse.id, "regId")}
+                                        <CopyCodeButton
+                                            text={activeResponse.id}
+                                            label="Copy registration ID"
                                             className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-100 cursor-pointer shrink-0 text-neutral-700 dark:text-neutral-300 transition-colors"
-                                            title="Copy Registration ID"
-                                        >
-                                            {copiedKey === "regId" ? (
-                                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                            ) : (
-                                                <Copy className="w-3.5 h-3.5" />
-                                            )}
-                                        </button>
+                                        />
                                     </div>
 
                                     {/* Form Version Used */}

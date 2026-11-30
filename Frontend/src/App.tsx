@@ -27,6 +27,15 @@ const MemberAnnouncementsPage = lazyWithRetry(() => import("./app/Club/Announcem
 const ClubLanding = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/Landing"));
 
 // Code-split other routes & showcases with resilient retry logic
+const EducatorWorkspace = lazyWithRetry(() => import("./app/Educator/EducatorWorkspace"));
+const PublicEducatorPage = lazyWithRetry(() => import("./app/Educator/PublicEducatorPage"));
+const NotesMarketplacePage = lazyWithRetry(() => import("./app/Educator/NotesMarketplacePage"));
+const EducatorOverview = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorOverview })));
+const EducatorContent = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContent })));
+const EducatorContentType = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContentType })));
+const EducatorAnalyticsPage = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorAnalyticsPage })));
+const EducatorSettings = lazyWithRetry(() => import("./app/Educator/EducatorSettings"));
+const EducatorProfile = lazyWithRetry(() => import('./app/Educator/EducatorProfile'));
 const SignInPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signin/Landing'));
 const SignUpPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signup/Landing'));
 const OAuthCallbackPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/OAuthCallbackPage'));
@@ -91,6 +100,14 @@ const PublicClubRoute = () => {
   const location = useLocation();
   return <PublicClubProfilePage initialClubData={initialSeoData(location.pathname)?.entity?.club} />;
 };
+
+function LegacyAuthRedirect({ recovery = false }: { recovery?: boolean }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (recovery) params.set("view", "forgot-password");
+  const search = params.toString();
+  return <Navigate to={`/auth/signin${search ? `?${search}` : ""}`} replace />;
+}
 
 const App = () => {
   const dispatch = useAppDispatch();
@@ -192,12 +209,23 @@ const App = () => {
                 <Route path="/verify" element={<PublicCertificateVerifyPage />} />
 
                 {/* Auth Pages */}
+                <Route path="/educators/:publicId" element={<PublicEducatorPage />} />
+                <Route path="/notes" element={<NotesMarketplacePage />} />
+                <Route path="/notes/:noteId" element={<NotesMarketplacePage />} />
+                <Route path="/educator" element={<Suspense fallback={<AuthRouteLoader label="Opening your educator workspace…" />}><EducatorWorkspace /></Suspense>}>
+                    <Route index element={<EducatorOverview />} />
+                    <Route path="/educator/content" element={<EducatorContent />} />
+                    <Route path="/educator/content/:type" element={<EducatorContentType />} />
+                    <Route path="/educator/analytics" element={<EducatorAnalyticsPage />} />
+                    <Route path="/educator/status" element={<EducatorProfile />} />
+                    <Route path="/educator/settings" element={<EducatorSettings />} />
+                </Route>
                 <Route path="/auth/signup" element={<Suspense fallback={<AuthRouteLoader label="Loading the sign-up form…" />}><SignUpPage /></Suspense>} />
                 <Route path="/auth/signin" element={<Suspense fallback={<AuthRouteLoader label="Loading the sign-in form…" />}><SignInPage /></Suspense>} />
-                <Route path="/auth/forgot-password" element={<Navigate to="/auth/signin?view=forgot-password" replace />} />
-                <Route path="/forgot-password" element={<Navigate to="/auth/signin?view=forgot-password" replace />} />
+                <Route path="/auth/forgot-password" element={<LegacyAuthRedirect recovery />} />
+                <Route path="/forgot-password" element={<LegacyAuthRedirect recovery />} />
                 <Route path="/auth/callback" element={<OAuthCallbackPage />} />
-                <Route path="/login" element={<Navigate to="/auth/signin" replace />} />
+                <Route path="/login" element={<LegacyAuthRedirect />} />
 
                 {/* Legacy Activity, Tracker & Invitation Redirects */}
                 <Route path="/student/activity" element={<LegacyActivityRedirect />} />

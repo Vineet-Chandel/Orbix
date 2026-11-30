@@ -60,7 +60,7 @@ pool.on("error", (error) => {
     );
 });
 
-export const testDatabaseConnection = async () => {
+export const testDatabaseConnection = async ({ connectionOnly = false } = {}) => {
     const start = performance.now();
 
     try {
@@ -82,7 +82,7 @@ export const testDatabaseConnection = async () => {
         // thousands of DDL statements on every web replica can lock live tables.
         const syncSchema = process.env.DB_SCHEMA_SYNC_ON_STARTUP === "true" ||
             (process.env.NODE_ENV !== "production" && process.env.DB_SCHEMA_SYNC_ON_STARTUP !== "false");
-        if (!syncSchema) return;
+        if (connectionOnly || !syncSchema) return;
 
         // Ensure user_links table and profile columns exist
         await pool.query(`

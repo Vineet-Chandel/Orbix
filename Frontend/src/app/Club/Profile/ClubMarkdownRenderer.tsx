@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import React, { useMemo, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -13,8 +14,6 @@ import {
     ShieldAlert,
     ExternalLink,
     Hash,
-    Copy,
-    Check,
     ImageOff,
 } from "lucide-react";
 import { highlightCode } from "../../../utils/prismHelper";
@@ -168,7 +167,6 @@ interface CodeBlockProps {
 }
 
 export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" }) => {
-    const [copied, setCopied] = useState(false);
     const trimmedCode = String(code || "").replace(/\n$/, "");
     const lowerLang = (language || "").toLowerCase().trim();
 
@@ -181,16 +179,6 @@ export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" })
         return highlightCode(trimmedCode, language);
     }, [trimmedCode, language]);
 
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(trimmedCode);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error("Clipboard copy failed:", err);
-        }
-    };
-
     const displayLabel = normalizedLang !== "plaintext" ? normalizedLang : language || "code";
 
     return (
@@ -201,28 +189,10 @@ export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" })
                     {displayLabel}
                 </span>
 
-                <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg border-2 border-black transition-all cursor-pointer ${
-                        copied
-                            ? "bg-[#a2ff86] text-black shadow-[1.5px_1.5px_0px_#000]"
-                            : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
-                    }`}
-                    aria-label={copied ? "Code copied to clipboard" : "Copy code"}
-                >
-                    {copied ? (
-                        <>
-                            <Check className="w-3 h-3 stroke-[3]" />
-                            <span>COPIED!</span>
-                        </>
-                    ) : (
-                        <>
-                            <Copy className="w-3 h-3 stroke-[2.5]" />
-                            <span>COPY</span>
-                        </>
-                    )}
-                </button>
+                <CopyCodeButton
+                    text={trimmedCode}
+                    label="Copy code"
+                />
             </div>
 
             {/* Code Body Container */}
@@ -440,6 +410,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, n
 interface ClubMarkdownRendererProps {
     content: string;
     className?: string;
+    allowRawHtml?: boolean;
 }
 
 /**
@@ -448,6 +419,7 @@ interface ClubMarkdownRendererProps {
 export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
     content,
     className = "",
+    allowRawHtml = true,
 }) => {
     // Unique ID counter per render pass ensuring 1:1 deterministic heading anchor resolution
     const idCounterMap = useMemo(() => new Map<string, number>(), [content]);
@@ -695,7 +667,8 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
             <div className={`club-markdown-preview prose prose-neutral max-w-none text-neutral-900 ${className}`}>
                 <ReactMarkdown
                     remarkPlugins={[remarkGfm, remarkMath, remarkEmoji]}
-                    rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, strict: false, errorColor: "#cc0000" }]]}
+                    rehypePlugins={[...(allowRawHtml ? [rehypeRaw] : []), [rehypeKatex, { throwOnError: false, strict: false, errorColor: "#cc0000" }]]}
+                    skipHtml={!allowRawHtml}
                     components={components}
                 >
                     {content}

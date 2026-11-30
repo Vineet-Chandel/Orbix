@@ -16,263 +16,6 @@ import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { getPlatformIcon } from "../../utils/platformLinks";
 import { fetchExploreProfiles, type ExploreDeveloper } from "../../utils/profileApi";
 
-export const DEFAULT_RECENT_DEVELOPERS: ExploreDeveloper[] = [
-    {
-        id: "rec-dev-1",
-        username: "dev_siddharth",
-        displayName: "Siddharth Rao",
-        firstName: "Siddharth",
-        lastName: "Rao",
-        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-        headline: "Full Stack Engineer & Competitive Programmer | IIIT Hyderabad",
-        college: "IIIT Hyderabad",
-        location: "Hyderabad, India",
-        orbixScore: 3049,
-        totalSolved: 450,
-        totalContests: 26,
-        streak: 12,
-        isVerifiedCoder: true,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["React", "Node.js", "C++", "PostgreSQL", "Go"],
-        connectedPortals: [
-            { portal: "codeforces", portalUsername: "dev_sid", verified: true },
-            { portal: "leetcode", portalUsername: "dev_sid", verified: true },
-            { portal: "github", portalUsername: "sid-rao", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-2",
-        username: "marcus_k",
-        displayName: "Marcus Krueger",
-        firstName: "Marcus",
-        lastName: "Krueger",
-        avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
-        headline: "Systems Engineer & Microservices Architect | TU Munich",
-        college: "Technical University of Munich",
-        location: "Munich, Germany",
-        orbixScore: 2585,
-        totalSolved: 405,
-        totalContests: 24,
-        streak: 10,
-        isVerifiedCoder: true,
-        isOpenToWork: false,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["Go", "Docker", "Kubernetes", "PostgreSQL", "Rust"],
-        connectedPortals: [
-            { portal: "leetcode", portalUsername: "marcus_k", verified: true },
-            { portal: "codeforces", portalUsername: "marcus_k", verified: true },
-            { portal: "github", portalUsername: "marcusk", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-3",
-        username: "yuki_t",
-        displayName: "Yuki Tanaka",
-        firstName: "Yuki",
-        lastName: "Tanaka",
-        avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
-        headline: "Software Engineer & Competitive Coder | Univ of Tokyo",
-        college: "University of Tokyo",
-        location: "Tokyo, Japan",
-        orbixScore: 2050,
-        totalSolved: 390,
-        totalContests: 22,
-        streak: 15,
-        isVerifiedCoder: true,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["Python", "Django", "TypeScript", "React", "AWS"],
-        connectedPortals: [
-            { portal: "atcoder", portalUsername: "yuki_t", verified: true },
-            { portal: "leetcode", portalUsername: "yuki_t", verified: true },
-            { portal: "github", portalUsername: "yukit", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-4",
-        username: "ananya_g",
-        displayName: "Ananya Gupta",
-        firstName: "Ananya",
-        lastName: "Gupta",
-        avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80",
-        headline: "Product Developer & UI Engineer | BITS Pilani",
-        college: "BITS Pilani",
-        location: "Bengaluru, India",
-        orbixScore: 1889,
-        totalSolved: 365,
-        totalContests: 18,
-        streak: 8,
-        isVerifiedCoder: false,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["React", "TypeScript", "Node.js", "MongoDB", "Tailwind"],
-        connectedPortals: [
-            { portal: "leetcode", portalUsername: "ananya_g", verified: true },
-            { portal: "github", portalUsername: "ananyag", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-5",
-        username: "lucas_silva",
-        displayName: "Lucas Silva",
-        firstName: "Lucas",
-        lastName: "Silva",
-        avatarUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
-        headline: "Backend Engineer & Database Specialist | USP",
-        college: "University of São Paulo",
-        location: "São Paulo, Brazil",
-        orbixScore: 1651,
-        totalSolved: 340,
-        totalContests: 16,
-        streak: 7,
-        isVerifiedCoder: true,
-        isOpenToWork: false,
-        isHireable: false,
-        isPublic: true,
-        hasResume: false,
-        skills: ["Java", "Spring Boot", "PostgreSQL", "Redis", "Kafka"],
-        connectedPortals: [
-            { portal: "codeforces", portalUsername: "lucas_s", verified: true },
-            { portal: "github", portalUsername: "lucassilva", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-6",
-        username: "benchmark_user",
-        displayName: "Benchmark Master",
-        firstName: "Benchmark",
-        lastName: "Master",
-        avatarUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80",
-        headline: "Principal Platform Architect | High Performance Computing",
-        college: "National University of Singapore",
-        location: "Singapore",
-        orbixScore: 1630,
-        totalSolved: 330,
-        totalContests: 15,
-        streak: 6,
-        isVerifiedCoder: true,
-        isOpenToWork: false,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["C++", "Rust", "HPC", "Distributed Systems", "Linux"],
-        connectedPortals: [
-            { portal: "codeforces", portalUsername: "bench_m", verified: true },
-            { portal: "leetcode", portalUsername: "bench_m", verified: true },
-            { portal: "github", portalUsername: "benchmaster", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-7",
-        username: "elena_rostova",
-        displayName: "Elena Rostova",
-        firstName: "Elena",
-        lastName: "Rostova",
-        avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80",
-        headline: "Machine Learning Researcher & Algorithmist | ETH Zurich",
-        college: "ETH Zurich",
-        location: "Zurich, Switzerland",
-        orbixScore: 1590,
-        totalSolved: 310,
-        totalContests: 14,
-        streak: 11,
-        isVerifiedCoder: true,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["Python", "PyTorch", "C++", "CUDA", "Algorithms"],
-        connectedPortals: [
-            { portal: "codeforces", portalUsername: "elena_r", verified: true },
-            { portal: "github", portalUsername: "elenarostova", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-8",
-        username: "aravind_k",
-        displayName: "Aravind Kumar",
-        firstName: "Aravind",
-        lastName: "Kumar",
-        avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80",
-        headline: "Cloud Native Developer & Kubernetes Contributor | IIT Madras",
-        college: "IIT Madras",
-        location: "Chennai, India",
-        orbixScore: 1540,
-        totalSolved: 295,
-        totalContests: 13,
-        streak: 9,
-        isVerifiedCoder: true,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: false,
-        skills: ["Go", "Kubernetes", "gRPC", "Terraform", "Prometheus"],
-        connectedPortals: [
-            { portal: "leetcode", portalUsername: "aravind_k", verified: true },
-            { portal: "github", portalUsername: "aravindk", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-9",
-        username: "chloe_dupont",
-        displayName: "Chloé Dupont",
-        firstName: "Chloé",
-        lastName: "Dupont",
-        avatarUrl: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=300&q=80",
-        headline: "Full Stack Engineer & WebAssembly Tinkerer | Sorbonne",
-        college: "Sorbonne University",
-        location: "Paris, France",
-        orbixScore: 1480,
-        totalSolved: 280,
-        totalContests: 12,
-        streak: 5,
-        isVerifiedCoder: false,
-        isOpenToWork: true,
-        isHireable: true,
-        isPublic: true,
-        hasResume: true,
-        skills: ["TypeScript", "Rust", "WebAssembly", "Next.js", "GraphQL"],
-        connectedPortals: [
-            { portal: "leetcode", portalUsername: "chloe_d", verified: true },
-            { portal: "github", portalUsername: "chloedupont", verified: true },
-        ],
-    },
-    {
-        id: "rec-dev-10",
-        username: "tariq_almansoor",
-        displayName: "Tariq Al-Mansoor",
-        firstName: "Tariq",
-        lastName: "Al-Mansoor",
-        avatarUrl: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80",
-        headline: "Security Analyst & Systems Programmer | KAUST",
-        college: "KAUST",
-        location: "Thuwal, Saudi Arabia",
-        orbixScore: 1420,
-        totalSolved: 265,
-        totalContests: 11,
-        streak: 8,
-        isVerifiedCoder: true,
-        isOpenToWork: false,
-        isHireable: true,
-        isPublic: true,
-        hasResume: false,
-        skills: ["C", "Assembly", "Python", "Linux Kernel", "Reverse Eng"],
-        connectedPortals: [
-            { portal: "codeforces", portalUsername: "tariq_m", verified: true },
-            { portal: "github", portalUsername: "tariqalmansoor", verified: true },
-        ],
-    },
-];
-
 interface RecentDevelopersCarouselProps {
     currentUsername: string;
     onSelectCandidate: (username: string) => void;
@@ -299,10 +42,9 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     renderCardActionMenu,
     fallbackDevelopers = [],
 }) => {
-    // Generate guaranteed baseline list from props fallback or DEFAULT_RECENT_DEVELOPERS
+    // Use only real developers already returned by Explore.
     const initialCandidates = useMemo(() => {
-        const pool = fallbackDevelopers.length > 0 ? fallbackDevelopers : DEFAULT_RECENT_DEVELOPERS;
-        return pool
+        return fallbackDevelopers
             .filter((d) => d.username.toLowerCase() !== currentUsername.toLowerCase())
             .slice(0, 10);
     }, [fallbackDevelopers, currentUsername]);
@@ -352,15 +94,9 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
 
     // Update candidates if fallback pool or currentUsername changes
     useEffect(() => {
-        const pool = fallbackDevelopers.length > 0 ? fallbackDevelopers : DEFAULT_RECENT_DEVELOPERS;
-        const filtered = pool
-            .filter((d) => d.username.toLowerCase() !== currentUsername.toLowerCase())
-            .slice(0, 10);
-        if (filtered.length > 0) {
-            setDevelopers(filtered);
-            setCurrentIndex(0);
-        }
-    }, [currentUsername, fallbackDevelopers]);
+        setDevelopers(initialCandidates);
+        setCurrentIndex(0);
+    }, [initialCandidates]);
 
     // Fetch up to 10 recent developers excluding current candidate and authenticated user
     useEffect(() => {
@@ -373,7 +109,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                     limit: 10,
                     excludeUsername: currentUsername,
                 }, controller.signal);
-                if (isMounted && res.success && Array.isArray(res.users) && res.users.length > 0) {
+                if (isMounted && res.success && Array.isArray(res.users)) {
                     setDevelopers(res.users);
                     setCurrentIndex(0);
                 }

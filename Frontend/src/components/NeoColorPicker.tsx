@@ -1,5 +1,6 @@
+import { CopyCodeButton } from "./CopyCodeButton";
 import React, { useState, useRef, useEffect, useId } from "react";
-import { Check, Copy, Pipette, Sliders } from "lucide-react";
+import { Check, Pipette, Sliders } from "lucide-react";
 
 export interface NeoColorPickerProps {
     value: string;
@@ -185,7 +186,6 @@ export const NeoColorPicker: React.FC<NeoColorPickerProps> = ({
 }) => {
     const id = useId();
     const [isOpen, setIsOpen] = useState(false);
-    const [copied, setCopied] = useState(false);
     const [autoPlacement, setAutoPlacement] = useState<"top" | "bottom">("bottom");
     const [autoAlign, setAutoAlign] = useState<"left" | "right">("right");
 
@@ -286,12 +286,6 @@ export const NeoColorPicker: React.FC<NeoColorPickerProps> = ({
         } catch {
             // User cancelled eyedropper
         }
-    };
-
-    const handleCopy = () => {
-        navigator.clipboard?.writeText(currentHex);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
     };
 
     const handleHueChange = (newHue: number) => {
@@ -413,21 +407,11 @@ export const NeoColorPicker: React.FC<NeoColorPickerProps> = ({
                                 </button>
                             )}
 
-                            <button
-                                type="button"
-                                onClick={handleCopy}
+                            <CopyCodeButton
+                                text={currentHex}
+                                label="Copy hex code"
                                 className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 text-black shadow-[1px_1px_0px_#000] cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1 text-[10px] font-bold"
-                                title="Copy hex code"
-                            >
-                                {copied ? (
-                                    <>
-                                        <Check className="w-3 h-3 text-emerald-600 stroke-[3]" />
-                                        <span className="text-emerald-700">Copied</span>
-                                    </>
-                                ) : (
-                                    <Copy className="w-3.5 h-3.5 stroke-[2.5]" />
-                                )}
-                            </button>
+                            />
                         </div>
                     </div>
 

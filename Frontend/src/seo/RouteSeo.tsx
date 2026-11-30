@@ -21,7 +21,7 @@ export function RouteSeo() {
         update();
         const page = Number(new URLSearchParams(search).get('page')) || 1;
         if (hasPublicPageData(initialSeoData(pathname),pathname,page)) return () => controller.abort();
-        if (['club', 'event', 'events', 'clubs'].includes(policy.kind)) {
+        if (['club', 'event', 'events', 'clubs', 'educator'].includes(policy.kind)) {
             loadPublicData(pathname, Number(new URLSearchParams(search).get('page')) || 1)
                 .then(payload => { if (!controller.signal.aborted) update(payload.data, payload.status); })
                 .catch(() => { if (!controller.signal.aborted) update(undefined, 503); });

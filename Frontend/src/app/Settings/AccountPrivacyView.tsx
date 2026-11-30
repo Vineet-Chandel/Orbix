@@ -24,6 +24,7 @@ interface AccountPrivacyViewProps {
     isUpdating: boolean;
     onTogglePrivacy: (newIsPublic: boolean) => Promise<void>;
     onBack?: () => void;
+    educatorControls?: React.ReactNode;
 }
 
 export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
@@ -32,6 +33,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
     isUpdating,
     onTogglePrivacy,
     onBack,
+    educatorControls,
 }) => {
     const displayName = user?.firstName
         ? `${user.firstName} ${user.lastName || ""}`.trim()
@@ -116,7 +118,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                                 )}
                             </div>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed max-w-2xl">
-                                {isPublic
+                                {educatorControls
+                                    ? (isPublic ? "Your educator profile appears in Explore and can be shared by link." : "Your educator profile is hidden from Explore and its public link is disabled.")
+                                    : isPublic
                                     ? "Your profile is fully public. Visitors can inspect your coding platforms, submissions, contest ratings, view your resume, send hire inquiries, and share your Orbix developer card."
                                     : "Your profile is private. Visitors can ONLY view your name, headline, bio, location, college, links (max 4), and skills. Hire button, resume access, open to work status, platform analytics, and public card sharing are automatically turned off."}
                             </p>
@@ -137,6 +141,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     />
                 </div>
 
+                {educatorControls ?? <>
                 {/* ========================================================================= */}
                 {/* FEATURE AVAILABILITY MATRIX                                              */}
                 {/* ========================================================================= */}
@@ -245,8 +250,10 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                         </p>
                     </div>
                 </div>
+                </>}
             </section>
 
+            {!educatorControls && <>
             {/* ========================================================================= */}
             {/* SECTION 2: ACCOUNT OVERVIEW & QUICK ACTIONS                               */}
             {/* ========================================================================= */}
@@ -356,6 +363,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     </Link>
                 </div>
             </section>
+            </>}
         </div>
     );
 };

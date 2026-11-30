@@ -14,6 +14,7 @@ export interface AdaptiveImageDropzoneProps {
     value?: string | null;
     onChange: (file: File) => Promise<void> | void;
     onRemove?: () => void;
+    loadExistingImage?: () => Promise<File>;
     isUploading?: boolean;
     uploadProgress?: number | null;
     disabled?: boolean;
@@ -29,6 +30,7 @@ export const AdaptiveImageDropzone: React.FC<AdaptiveImageDropzoneProps> = ({
     value,
     onChange,
     onRemove,
+    loadExistingImage,
     isUploading = false,
     uploadProgress = null,
     disabled = false,
@@ -51,6 +53,7 @@ export const AdaptiveImageDropzone: React.FC<AdaptiveImageDropzoneProps> = ({
     const [isDragging, setIsDragging] = useState(false);
     const [pendingFile, setPendingFile] = useState<File | string | null>(null);
     const [isEditorOpen, setIsEditorOpen] = useState(false);
+    const [loadingExistingImage, setLoadingExistingImage] = useState(false);
 
     // Validate file format and size
     const validateSelectedFile = (file: File): boolean => {
@@ -109,10 +112,22 @@ export const AdaptiveImageDropzone: React.FC<AdaptiveImageDropzoneProps> = ({
     };
 
     // Open editor on existing image
-    const handleEditExistingFrame = () => {
+    const handleEditExistingFrame = async () => {
         if (!value) return;
-        setPendingFile(value);
-        setIsEditorOpen(true);
+        if (!loadExistingImage) {
+            setPendingFile(value);
+            setIsEditorOpen(true);
+            return;
+        }
+        setLoadingExistingImage(true);
+        try {
+            setPendingFile(await loadExistingImage());
+            setIsEditorOpen(true);
+        } catch {
+            toast.error("Couldn’t load the image. Please try again.");
+        } finally {
+            setLoadingExistingImage(false);
+        }
     };
 
     // When framed in editor modal and confirmed
@@ -177,15 +192,17 @@ export const AdaptiveImageDropzone: React.FC<AdaptiveImageDropzoneProps> = ({
                             <button
                                 type="button"
                                 onClick={handleEditExistingFrame}
+                                disabled={disabled || loadingExistingImage}
                                 className="px-2.5 py-1 rounded-lg bg-[#FFE566] text-black text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] hover:bg-[#FDD835] flex items-center gap-1 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
                                 title="Adjust crop, zoom, or alignment"
                             >
                                 <Crop className="w-3 h-3" />
-                                <span>Adjust Frame</span>
+                                <span>{loadingExistingImage ? "Loading…" : "Adjust Frame"}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
+                                disabled={disabled || loadingExistingImage}
                                 className="px-2.5 py-1 rounded-lg bg-[#a2ff86] text-black text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] hover:bg-[#8ee673] flex items-center gap-1 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
                                 title="Choose a different image file"
                             >
@@ -196,6 +213,7 @@ export const AdaptiveImageDropzone: React.FC<AdaptiveImageDropzoneProps> = ({
                                 <button
                                     type="button"
                                     onClick={onRemove}
+                                    disabled={disabled || loadingExistingImage}
                                     className="p-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-black shadow-[1px_1px_0px_#000] flex items-center justify-center cursor-pointer"
                                     title="Remove image"
                                 >

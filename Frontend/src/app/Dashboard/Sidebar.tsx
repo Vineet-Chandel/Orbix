@@ -1,3 +1,4 @@
+import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import { beginSignOut } from "../../api/authRequests";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -822,47 +823,8 @@ export const Sidebar = ({
                     <div className={`flex items-center w-full ${isExpanded ? "justify-start" : "justify-center"}`}>
                         {/* Circular Avatar: Prominent & Centered with glowing segmented ring */}
                         <div className="flex items-center justify-center flex-shrink-0">
-                            <div className="relative flex-shrink-0 w-12 h-12 sm:w-[50px] sm:h-[50px]">
-                                {/* Segmented outer ring */}
-                                <div
-                                    className="absolute inset-0 rounded-full"
-                                    style={{
-                                        background: `
-                conic-gradient(
-                    from -75deg,
-                    #C084FC 0deg 98deg,
-                    #000000 98deg 103deg,
-                    #38BDF8 103deg 190deg,
-                    #000000 190deg 195deg,
-                    #ff80d7ff 195deg 355deg,
-                    #000000 355deg 360deg
-                )
-            `,
-                                        padding: "2.5px",
-                                    }}
-                                >
-                                    {/* Dark separator / inner ring */}
-                                    <div className="w-full h-full rounded-full bg-black p-[2px]">
-                                        {/* Avatar image */}
-                                        <div className="w-full h-full rounded-full overflow-hidden bg-white border border-black">
-                                            {avatarSrc ? (
-                                                <img
-                                                    src={avatarSrc}
-                                                    alt={displayName}
-                                                    onError={(e) => {
-                                                        (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
-                                                    }}
-                                                    className="w-full h-full rounded-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full bg-black flex items-center justify-center font-black text-base text-[#a2ff86]">
-                                                    {displayName.slice(0, 2).toUpperCase()}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
+                            <div className="relative">
+                                <WorkspaceAvatar src={avatarSrc} />
                                 {unreadNotificationsCount > 0 && (
                                     <span className="absolute -top-1 -right-1 z-30 flex h-3.5 w-3.5">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B6B] opacity-75" />
@@ -1038,7 +1000,6 @@ export const Sidebar = ({
                     activeTab={activeTab}
                     onTabChange={onTabChange}
                     user={user}
-                    displayName={displayName}
                     avatarSrc={avatarSrc}
                     clubWorkspaces={clubWorkspaces}
                     unreadNotificationsCount={unreadNotificationsCount}
