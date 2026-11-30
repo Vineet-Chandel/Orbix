@@ -58,6 +58,7 @@ app.use(responsePrivacy);
 app.use(createCorsMiddleware());
 
 app.use(cookieParser());
+app.post("/api/educators/marketplace/razorpay/webhook", express.raw({ type: "application/json", limit: "128kb", inflate: false }));
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {

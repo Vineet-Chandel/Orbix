@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { notePublicPath, type PublicNote, type PublicNoteListing } from "../../../../shared/educatorNotes";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
+import { NoteCheckout } from "./NoteCheckout";
 import { NoteBuyerView, notePrice } from "./NoteBuyerView";
 
 const notesApi = "/educators/marketplace/notes";
@@ -77,6 +78,7 @@ function NotePage({ id }: { id: string }) {
             ? <>
                 <NoteBuyerView note={note} creatorName={note.creatorName} previewPageCount={note.previewPageCount}
                     pageUrl={page => buildApiUrl(`${endpoint}/preview/${page}`)}
+                    checkout={<NoteCheckout id={id} endpoint={endpoint} pricePaise={note.pricePaise} />}
                     liked={note.liked} likeCount={note.likeCount} liking={liking}
                     onLike={() => void toggleLike()} onShare={() => void share()} feedback={<>
                         {feedback && <p role="status" className="text-sm">{feedback}</p>}
@@ -88,7 +90,8 @@ function NotePage({ id }: { id: string }) {
                     </>} />
             </>
             : loadError
-                ? <div role="alert" className="space-y-2"><p>{loadError}</p>
+                ? <div className="space-y-2"><p role="alert">{loadError}</p>
+                    <NoteCheckout id={id} endpoint={endpoint} />
                     <button className={navigation} type="button" onClick={() => { setLoadError(""); setRetry(value => value + 1); }}>Try again</button>
                 </div>
                 : <div className="flex min-h-48"><WorkspacePanelLoader label="Loading note…" /></div>}

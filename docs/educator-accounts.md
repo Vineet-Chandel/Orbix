@@ -68,3 +68,36 @@ YouTube verifies by channel ID and Twitch by Twitch user ID, so a handle change 
 From `Backend`, run `npm run test:educators`. Adapter and proof tests use mocked responses. To run the integration case, point `EDUCATOR_TEST_DATABASE_URL` at a disposable local PostgreSQL database named `orbix_educator_test` and `EDUCATOR_TEST_REDIS_URL` at a local disposable Redis database 14. The integration test applies the educator migration and mocks outbound provider and Resend calls. With the backend development dependencies installed, run `npm run test:partners` from `Frontend` for the selector and legacy link tests.
 
 Provider calls in automated tests are mocked. A successful Graph API Explorer association shows the Page-to-Instagram linkage; it does not prove Business Discovery access or exercise signup. Live provider and OTP smoke tests are still required before enabling signup in production.
+
+## Notes Marketplace checkout
+
+1. Apply the notes migrations through 089 before deploying the API. Migration 088 makes new and existing drafts unlisted. Migration 089 stores the buyer's order and download access.
+2. In Orbix's Razorpay account, enable automatic capture and register the public HTTPS endpoint `/api/educators/marketplace/razorpay/webhook` for `payment.captured` and `refund.processed`. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` on the backend. Keep the webhook secret synchronized with Razorpay. See [Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps) and [webhook validation](https://razorpay.com/docs/webhooks/validate-test).
+3. Verify the order, successful capture, download, and full refund in Test Mode before configuring the production key. The listing price is in INR, and the server snapshots it in paise when it creates the order. Orbix receives the payment. Creator payouts are handled separately.
+4. A captured payment grants the buyer access to the last reviewed original even when the listing is unlisted. A processed full refund revokes access. Creators can choose and upload a replacement on the Document step.
+
+## Notes verification
+
+Apply migration 090 before deploying the updated API. Existing published notes move to Unlisted and require review. Buyers can still download the last published original. Changes to note content or the original document clear approval and remove the listing from the marketplace. Price-only changes retain approval.
+
+Use the trusted database role to review the submitted revision. List the pending queue and record the revision before reviewing the note:
+
+```sql
+SELECT id, revision, title, verification_requested_at
+FROM public.educator_notes
+WHERE NOT verified AND verification_requested_at IS NOT NULL
+ORDER BY verification_requested_at, id
+LIMIT 50;
+```
+
+Bind the note ID and the exact revision reviewed to this statement. If no row is returned, reopen the note and review its latest submission.
+
+```sql
+UPDATE public.educator_notes
+SET verified = true
+WHERE id = $1 AND revision = $2
+  AND verification_requested_at IS NOT NULL AND NOT verified
+RETURNING id, revision, verified, status;
+```
+
+Approval leaves the note unlisted until the creator publishes it. To decline a pending submission, clear its `verification_requested_at` using the same ID and revision checks. To revoke approval, set `verified = false` for the reviewed ID and revision. The database takes the listing down immediately.

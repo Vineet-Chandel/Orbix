@@ -27,10 +27,13 @@ import { analyticsRange, buildAnalytics } from "../../services/educators/workspa
 import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash } from "../../services/educators/session.js";
 
 import { NOTE_MAX_BYTES } from "../../../../shared/educatorNotes.js";
-import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNoteCatalogue, readNoteDetails, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
+import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
 import { noteFormat, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
 import { renderNotePreview } from "../../services/educators/notePreview.js";
 import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } from "../../services/educators/noteMarketplace.js";
+
+import { razorpayConfig } from "../../services/educators/notePaymentProvider.js";
+import { applyNotePaymentWebhook, confirmNotePayment, noteCheckoutStatus, purchasedNoteSource, startNoteCheckout } from "../../services/educators/notePayments.js";
 
 export const educatorRouter = Router();
 const rateRedis = createRedisClient(undefined, "ratelimit");
@@ -67,6 +70,10 @@ educatorRouter.use((req, res, next) => {
     res.setHeader("Cache-Control", "private, no-store");
     // The global CORS allowlist checks Origin. A custom header forces a browser
     // preflight and blocks cross-site form posts, including login/logout CSRF.
+    if (req.method === "POST" && req.path === "/marketplace/razorpay/webhook") {
+        next();
+        return;
+    }
     const sourceUpload = req.method === "POST" && /^\/workspace\/notes\/[0-9a-f-]{36}\/source$/i.test(req.path);
     const contentType = sourceUpload ? "application/octet-stream" : "application/json";
     const bannerForm = /^\/visibility\/?$/i.test(req.path) && req.is("multipart/form-data");
@@ -1237,6 +1244,51 @@ endpoint("post", "/marketplace/notes/:id/like", async (req, res) => {
     res.json(await transaction(client => setNoteLike(client, id, viewer, liked)));
 });
 
+endpoint("post", "/marketplace/razorpay/webhook", async (req, res) => {
+    await applyNotePaymentWebhook(req.body, req.get("X-Razorpay-Signature"));
+    res.json({ accepted: true });
+});
+
+educatorRouter.get("/marketplace/notes/:id/checkout", optionalAuthenticate);
+endpoint("get", "/marketplace/notes/:id/checkout", async (req, res) => {
+    const buyer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json(await noteCheckoutStatus(noteId(req.params.id), buyer));
+});
+
+educatorRouter.post("/marketplace/notes/:id/checkout", authenticate, requirePersonalAccount);
+endpoint("post", "/marketplace/notes/:id/checkout", async (req, res) => {
+    const buyer = req.user!.id;
+    const id = noteId(req.params.id);
+    await limit(res, "notes-checkout", buyer, 10, 60);
+    res.json(await transaction(client => startNoteCheckout(client, id, buyer, req.body?.expectedPricePaise)));
+});
+
+educatorRouter.post("/marketplace/notes/:id/checkout/confirm", authenticate, requirePersonalAccount);
+endpoint("post", "/marketplace/notes/:id/checkout/confirm", async (req, res) => {
+    const buyer = req.user!.id;
+    const id = noteId(req.params.id);
+    await limit(res, "notes-checkout-confirm", buyer, 20, 60);
+    const proof: unknown = req.body?.proof;
+    if (proof !== undefined && (!proof || typeof proof !== "object" || Array.isArray(proof))) {
+        throw new EducatorError(400, "NOTE_PAYMENT_INVALID", "The payment could not be verified.");
+    }
+    res.json(await confirmNotePayment(id, buyer, proof as Record<string, unknown> | undefined));
+});
+
+function sendNoteDownload(res: Response, id: string, source: Awaited<ReturnType<typeof readNoteSource>>) {
+    res.setHeader("Content-Disposition", `attachment; filename="note-${id}.${source.format}"`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.type("application/octet-stream").send(source.bytes);
+}
+
+educatorRouter.get("/marketplace/notes/:id/download", authenticate, requirePersonalAccount);
+endpoint("get", "/marketplace/notes/:id/download", async (req, res) => {
+    const buyer = req.user!.id;
+    const id = noteId(req.params.id);
+    await limit(res, "notes-download-buyer", buyer, 20, 60);
+    sendNoteDownload(res, id, await purchasedNoteSource(id, buyer));
+});
+
 endpoint("get", "/workspace/notes/:id/preview/:page", async (req, res) => {
     const owner = await educatorId(req);
     const image = await notePreviewPage(noteId(req.params.id), req.params.page, owner);
@@ -1246,7 +1298,13 @@ endpoint("get", "/workspace/notes/:id/preview/:page", async (req, res) => {
 endpoint("get", "/workspace/notes", async (req, res) => {
     const owner = await educatorId(req);
     const [notes, catalogue] = await Promise.all([listNotes(owner), readNoteCatalogue(owner)]);
-    res.json({ notes, catalogue });
+    res.json({ notes, catalogue, checkoutEnabled: Boolean(razorpayConfig()) });
+});
+
+endpoint("get", "/workspace/notes/:id", async (req, res) => {
+    const owner = await educatorId(req);
+    await limit(res, "notes-read", owner, 120, 60);
+    res.json({ note: await readNote(owner, noteId(req.params.id)) });
 });
 
 endpoint("post", "/workspace/notes/catalogue", async (req, res) => {
@@ -1294,6 +1352,13 @@ endpoint("post", "/workspace/notes/:id/status", async (req, res) => {
         return changeNoteStatus(client, owner, id, revision, req.body?.action, req.body?.rights);
     });
     res.json({ note });
+});
+
+endpoint("get", "/workspace/notes/:id/source", async (req, res) => {
+    const owner = await educatorId(req);
+    await limit(res, "notes-download", owner, 20, 60);
+    const id = noteId(req.params.id);
+    sendNoteDownload(res, id, await readNoteSource(owner, id));
 });
 
 endpoint("post", "/workspace/notes/:id/source", async (req, res) => {

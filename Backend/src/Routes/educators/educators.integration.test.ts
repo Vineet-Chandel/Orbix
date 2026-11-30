@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer, type AddressInfo } from "node:net";
@@ -150,13 +150,18 @@ test("educator signup, recovery, session isolation and transactional ownership",
     }
     await pool.query(await readFile(new URL("../../database/migrations/086_educator_profile_branding.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/087_educator_note_marketplace.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/088_educator_note_visibility.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/089_educator_note_purchases.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/090_educator_note_verification.sql", import.meta.url), "utf8"));
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
     const { safeUnhandledError } = await import("../../middlewares/responsePrivacy.middleware.js");
     const app = express();
     app.set("trust proxy", 1);
-    app.use(cookieParser(), express.json());
+    app.use(cookieParser());
+    app.post("/api/educators/marketplace/razorpay/webhook", express.raw({ type: "application/json", limit: "128kb", inflate: false }));
+    app.use(express.json());
     app.use("/api/educators", educatorRouter);
     app.use("/api/help", helpRouter);
     app.get("/api/club-fixture", authenticate, requireClubAccount, (_req, res) => { res.sendStatus(204); });
@@ -267,6 +272,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const pdf = await PDFDocument.create();
         for (let page = 1; page <= 6; page++) pdf.addPage().drawText(`Test notes page ${page}`, { x: 72, y: 700 });
         const document = Buffer.from(await pdf.save());
+        pdf.addPage().drawText("Revised edition", { x: 72, y: 700 });
+        const revisedDocument = Buffer.from(await pdf.save());
+        let expectedSource = document;
         const market = "/marketplace/notes";
         const preview = (path: string, cookie?: string) => nativeFetch(`${base}/api/educators${path}`, cookie ? { headers: { Cookie: cookie } } : {});
         const listing = {
@@ -279,10 +287,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
             let request = Buffer.alloc(0);
             socket.on("data", chunk => {
                 request = Buffer.concat([request, typeof chunk === "string" ? Buffer.from(chunk) : chunk]);
-                if (request.length < document.length + 18) return;
+                if (request.length < expectedSource.length + 18) return;
                 assert.equal(request.subarray(0, 9).toString(), "zINSTREAM");
-                assert.equal(request.readUInt32BE(10), document.length);
-                assert.deepEqual(request.subarray(14, -4), document);
+                assert.equal(request.readUInt32BE(10), expectedSource.length);
+                assert.deepEqual(request.subarray(14, -4), expectedSource);
                 assert.equal(request.readUInt32BE(request.length - 4), 0);
                 socket.end(verdict);
             });
@@ -297,9 +305,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
             delete process.env.NOTES_CLAMD_PORT;
         });
         delete process.env.NOTES_CLAMD_HOST;
-        async function upload(cookie: string, revision: number, expected: number, format = "pdf") {
+        async function upload(cookie: string, revision: number, expected: number, format = "pdf", source = document) {
+            expectedSource = source;
             const response = await nativeFetch(`${base}/api/educators${notes}/${id}/source`, {
-                method: "POST", body: document, headers: {
+                method: "POST", body: source, headers: {
                     Cookie: cookie, "Content-Type": "application/octet-stream", "X-Orbix-Educator": "1",
                     "X-Orbix-Note-Format": format, "X-Orbix-Note-Revision": String(revision),
                 },
@@ -312,7 +321,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await api(notes, undefined, undefined, 401);
         await api(notes, { ...listing, pricePaise: 149.5 }, educator, 400);
         const { data: { note: draft } } = await api(notes, listing, educator);
-        assert.equal(draft.status, "draft");
+        assert.equal(draft.status, "unlisted");
         assert.equal(draft.pricePaise, listing.pricePaise);
         assert.equal((await api(notes, listing, educator)).data.note.revision, draft.revision);
         assert.deepEqual((await api(notes, undefined, second)).data.notes, []);
@@ -341,9 +350,35 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
         await api(`${market}/${id}`, undefined, undefined, 404);
         assert.equal((await upload(educator, draft.revision, 409)).code, "NOTE_CHANGED");
-        await api(`${notes}/${id}/status`, { action: "publish", revision: uploaded.revision }, educator, 400);
-        const { data: { note: published } } = await api(`${notes}/${id}/status`,
-            { action: "publish", rights: true, revision: uploaded.revision }, educator);
+        const statusPath = `${notes}/${id}/status`;
+        const review = (revision: number, cookie = educator, expected = 200) =>
+            api(statusPath, { action: "request-verification", revision, verified: true }, cookie, expected);
+        async function approve(revision: number) {
+            return pool.query(`UPDATE public.educator_notes SET verified = true
+                WHERE id = $1 AND revision = $2 AND verification_requested_at IS NOT NULL AND NOT verified`, [id, revision]);
+        }
+
+        assert.equal(uploaded.verified, false);
+        assert.equal((await api(statusPath, { action: "publish", rights: true, revision: uploaded.revision }, educator, 409)).data.code, "NOTE_VERIFICATION_REQUIRED");
+        await assert.rejects(pool.query("UPDATE public.educator_notes SET verified = true WHERE id = $1", [id]), { code: "23514" });
+        await review(uploaded.revision, second, 404);
+        const { data: { note: requested } } = await review(uploaded.revision);
+        assert.equal(requested.status, "unlisted");
+        assert.equal(requested.verified, false);
+        assert.ok(requested.verificationRequestedAt);
+        assert.equal((await review(requested.revision)).data.note.revision, requested.revision);
+        await api(statusPath, { action: "publish", rights: true, revision: requested.revision }, educator, 409);
+        assert.equal((await approve(uploaded.revision)).rowCount, 0);
+        assert.equal((await approve(requested.revision)).rowCount, 1);
+        await api(`${notes}/${id}`, undefined, second, 404);
+        const { data: { note: approved } } = await api(`${notes}/${id}`, undefined, educator);
+        assert.equal(approved.status, "unlisted");
+        assert.equal(approved.verified, true);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(statusPath, { action: "publish", rights: true, revision: requested.revision }, educator, 409);
+        await api(statusPath, { action: "publish", revision: approved.revision }, educator, 400);
+        const { data: { note: published } } = await api(statusPath,
+            { action: "publish", rights: true, revision: approved.revision }, educator);
         assert.equal(published.status, "published");
         assert.ok(published.firstPublishedAt);
         assert.equal(published.publishedAt, published.firstPublishedAt);
@@ -372,17 +407,103 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(publicPage.headers.get("Cache-Control"), "private, no-store");
         assert.deepEqual(Buffer.from(await publicPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
         assert.equal((await preview(`${market}/${id}/preview/5`)).status, 404);
-        const { data: { note: unlisted } } = await api(`${notes}/${id}/status`,
-            { action: "unlist", revision: published.revision }, educator);
-        assert.equal(unlisted.status, "unlisted");
+        const razorpayKey = "rzp_test_orbix";
+        const razorpaySecret = "integration-checkout-only";
+        const webhookSecret = "integration-webhook-only";
+        const config = { RAZORPAY_KEY_ID: razorpayKey, RAZORPAY_KEY_SECRET: razorpaySecret, RAZORPAY_WEBHOOK_SECRET: webhookSecret };
+        const previousConfig = Object.fromEntries(Object.keys(config).map(name => [name, process.env[name]]));
+        Object.assign(process.env, config);
+        t.after(() => {
+            for (const [name, value] of Object.entries(previousConfig)) {
+                if (value === undefined) delete process.env[name];
+                else process.env[name] = value;
+            }
+        });
+        const orderId = `order_${runId}`;
+        const paymentId = `pay_${runId}`;
+        let orderCalls = 0;
+        let paymentStatus = "authorized";
+        let refunded = 0;
+        const payment = () => ({ id: paymentId, order_id: orderId, status: paymentStatus,
+            amount: listing.pricePaise, currency: "INR", amount_refunded: refunded });
+        const fallbackFetch = globalThis.fetch;
+        t.mock.method(globalThis, "fetch", async (input: string | URL | Request, options?: RequestInit) => {
+            const target = new URL(String(input));
+            if (target.host !== "api.razorpay.com") return fallbackFetch(input, options);
+            if (target.pathname === "/v1/orders") {
+                orderCalls++;
+                const request = JSON.parse(String(options?.body));
+                assert.equal(request.amount, listing.pricePaise);
+                assert.equal(request.currency, "INR");
+                return Response.json({ id: orderId, amount: listing.pricePaise, currency: "INR" });
+            }
+            assert.equal(target.pathname, `/v1/payments/${paymentId}`);
+            return Response.json(payment());
+        });
+        function sendWebhook(event: string, payload: object, secret = webhookSecret) {
+            const body = JSON.stringify({ event, payload });
+            return nativeFetch(`${base}/api/educators/marketplace/razorpay/webhook`, {
+                method: "POST", body, headers: { "Content-Type": "application/json",
+                    "X-Razorpay-Signature": createHmac("sha256", secret).update(body).digest("hex") },
+            });
+        }
+        const checkout = `${market}/${id}/checkout`;
+        const download = `${market}/${id}/download`;
+        await api(checkout, { expectedPricePaise: 100 }, buyerCookie, 409);
+        const { data: checkoutOrder } = await api(checkout, { expectedPricePaise: listing.pricePaise }, buyerCookie);
+        assert.deepEqual(checkoutOrder, { purchased: false, orderId, amount: listing.pricePaise, key: razorpayKey });
+        assert.deepEqual((await api(checkout, { expectedPricePaise: listing.pricePaise }, buyerCookie)).data, checkoutOrder);
+        assert.equal(orderCalls, 1);
+        const proof = { razorpay_payment_id: paymentId, razorpay_order_id: orderId,
+            razorpay_signature: createHmac("sha256", razorpaySecret).update(`${orderId}|${paymentId}`).digest("hex") };
+        await api(`${checkout}/confirm`, { proof: { ...proof, razorpay_signature: "0".repeat(64) } }, buyerCookie, 400);
+        assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: false });
+        assert.equal((await preview(download, buyerCookie)).status, 404);
+        paymentStatus = "captured";
+        assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } }, "incorrect")).status, 400);
+        assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } })).status, 200);
+        assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: true });
+        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), document);
+        const originalPath = `${notes}/${id}/source`;
+        assert.equal((await preview(originalPath)).status, 401);
+        assert.equal((await preview(originalPath, second)).status, 404);
+        const original = await preview(originalPath, educator);
+        assert.equal(original.headers.get("Cache-Control"), "private, no-store");
+        assert.match(original.headers.get("Content-Disposition") ?? "", /attachment; filename="note-.*\.pdf"/);
+        assert.deepEqual(Buffer.from(await original.arrayBuffer()), document);
+        assert.equal((await upload(second, published.revision, 404)).code, "NOTE_NOT_FOUND");
+        const { note: replaced } = await upload(educator, published.revision, 200, "pdf", revisedDocument);
+        assert.equal(replaced.status, "unlisted");
+        assert.equal(replaced.verified, false);
+        assert.equal(replaced.verificationRequestedAt, null);
+        assert.equal(replaced.firstPublishedAt, published.firstPublishedAt);
+        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), document);
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
         await api(`${market}/${id}`, undefined, undefined, 404);
-        assert.equal((await upload(educator, unlisted.revision, 409)).code, "NOTE_FILE_LOCKED");
+        await assert.rejects(pool.query("UPDATE public.educator_notes SET status = 'published' WHERE id = $1", [id]), { code: "23514" });
+        const { data: { note: replacementRequest } } = await review(replaced.revision);
+        assert.equal((await approve(requested.revision)).rowCount, 0);
+        assert.equal((await approve(replacementRequest.revision)).rowCount, 1);
+        const { data: { note: approvedReplacement } } = await api(`${notes}/${id}`, undefined, educator);
+        assert.equal(approvedReplacement.status, "unlisted");
+        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), revisedDocument);
+        const { data: { note: republished } } = await api(statusPath,
+            { action: "publish", rights: true, revision: approvedReplacement.revision }, educator);
+        await pool.query("UPDATE public.educator_notes SET verified = false WHERE id = $1", [id]);
+        const { data: { note: revoked } } = await api(`${notes}/${id}`, undefined, educator);
+        assert.equal(revoked.status, "unlisted");
+        assert.equal(revoked.verificationRequestedAt, null);
+        assert.equal((await upload(educator, republished.revision, 409)).code, "NOTE_CHANGED");
+        assert.equal((await preview(download, buyerCookie)).status, 200);
+        refunded = listing.pricePaise;
+        paymentStatus = "refunded";
+        assert.equal((await sendWebhook("refund.processed", { refund: { entity: { payment_id: paymentId } } })).status, 200);
+        assert.equal((await preview(download, buyerCookie)).status, 404);
         const { data: { notes: [metadata] } } = await api(notes, undefined, educator);
         assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "format", "id",
-            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt"]);
+            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRequestedAt", "verified"]);
         const { rows: [stored] } = await pool.query("SELECT source_bytes FROM public.educator_note_sources WHERE note_id = $1", [id]);
-        assert.deepEqual(stored.source_bytes, document);
+        assert.deepEqual(stored.source_bytes, revisedDocument);
         const discardId = randomUUID();
         const { data: { note: discarded } } = await api(notes, { ...listing, id: discardId }, educator);
         await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision }, educator);

@@ -6,7 +6,7 @@ import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
 export const notePrice = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const action = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-bold hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50";
 
-export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, preview, liked, likeCount, liking, onLike, onShare, feedback }: {
+export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, preview, liked, likeCount, liking, onLike, onShare, feedback, checkout }: {
     note: Omit<NoteDetails, "pricePaise"> & { pricePaise: number | null };
     previewPageCount: number;
     pageUrl: (page: number) => string;
@@ -18,6 +18,7 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, pr
     onLike?: () => void;
     onShare?: () => void;
     feedback?: ReactNode;
+    checkout?: ReactNode;
 }) {
     const Title = preview ? "h3" : "h1";
     const Heading = preview ? "h4" : "h2";
@@ -39,7 +40,7 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, pr
             </section>
             <div className="space-y-3 border-t border-black/15 pt-4">
                 {note.pricePaise !== null && <span className="inline-block rounded-xl border-2 border-black bg-[#a2ff86] px-3 py-1.5 text-lg font-black">{notePrice.format(note.pricePaise / 100)}</span>}
-                <p className="text-sm text-neutral-700">Full-note purchases aren’t available yet.</p>
+                {checkout}
                 <div className="flex flex-wrap gap-2">
                     <button type="button" className={action} disabled={preview || liking} aria-pressed={Boolean(liked)} onClick={onLike}>
                         <Heart size={16} aria-hidden="true" fill={liked ? "currentColor" : "none"} /> {liked ? "Liked" : "Like"}{likeCount ? ` · ${likeCount}` : ""}

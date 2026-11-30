@@ -6,7 +6,7 @@ import { EducatorError } from "./errors.js";
 
 const storageLimit = 250 * 1024 * 1024;
 const noteColumns = `n.id, n.title, n.subject, n.course, n.description, n.sample, n.price_paise AS "pricePaise",
-    n.revision, n.status, n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
+    n.revision, n.status, n.verified, n.verification_requested_at AS "verificationRequestedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
     CASE WHEN n.status = 'published' THEN n.rights_confirmed_at END AS "publishedAt",
     s.format, s.byte_size AS "fileSize", coalesce(s.preview_page_count, 0) AS "previewPageCount"`;
 const noteFrom = "FROM public.educator_notes n LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
@@ -53,6 +53,13 @@ export async function listNotes(owner: string): Promise<EducatorNote[]> {
     const { rows } = await query(`SELECT ${noteColumns} ${noteFrom}
         WHERE n.educator_id = $1 ORDER BY n.updated_at DESC, n.id LIMIT $2`, [owner, NOTE_LISTING_LIMIT]);
     return rows;
+}
+
+export async function readNote(owner: string, id: string): Promise<EducatorNote> {
+    const { rows: [note] } = await query(`SELECT ${noteColumns} ${noteFrom}
+        WHERE n.educator_id = $1 AND n.id = $2`, [owner, id]);
+    if (!note) throw noteMissing();
+    return note;
 }
 
 export async function readNoteCatalogue(owner: string): Promise<NoteCataloguePreferences | undefined> {
@@ -124,30 +131,29 @@ export async function createNote(client: PoolClient, owner: string, id: string, 
 }
 
 export async function updateNote(client: PoolClient, owner: string, id: string, revision: number, details: NoteDetails) {
-    const listing = await currentNote(client, owner, id, revision);
-    if (listing.status === "published" && !hasBuyerSample(details.sample, listing.previewPageCount)) throw sampleRequired();
+    await currentNote(client, owner, id, revision);
     await client.query(`UPDATE public.educator_notes SET title=$3, subject=$4, description=$5, sample=$6, price_paise=$7, course=$8,
         revision=revision+1, updated_at=now() WHERE educator_id=$1 AND id=$2`, [owner, id, ...detailValues(details)]);
     return findNote(client, owner, id);
 }
 
-function requireWritableSource(listing: Pick<EducatorNote, "revision" | "firstPublishedAt"> | undefined, revision: number) {
+export async function checkSourceUpload(owner: string, id: string, revision: number) {
+    const { rows: [listing] } = await query(`SELECT revision
+        FROM public.educator_notes WHERE educator_id = $1 AND id = $2`, [owner, id]);
     if (!listing) throw noteMissing();
     if (listing.revision !== revision) throw new EducatorError(409, "NOTE_CHANGED", "This listing changed. Refresh your notes and try again.");
-    if (listing.firstPublishedAt) {
-        throw new EducatorError(409, "NOTE_FILE_LOCKED", "The original document is locked after first publication. Create a new listing for a new edition.");
-    }
 }
 
-export async function checkSourceUpload(owner: string, id: string, revision: number) {
-    const { rows: [listing] } = await query(`SELECT n.revision, n.first_published_at AS "firstPublishedAt"
-        FROM public.educator_notes n WHERE n.educator_id = $1 AND n.id = $2`, [owner, id]);
-    requireWritableSource(listing, revision);
+export async function readNoteSource(owner: string, id: string): Promise<{ format: NoteFormat; bytes: Buffer }> {
+    const { rows: [source] } = await query(`SELECT s.format, s.source_bytes AS bytes
+        FROM public.educator_note_sources s JOIN public.educator_notes n ON n.id = s.note_id
+        WHERE n.educator_id = $1 AND n.id = $2`, [owner, id]);
+    if (!source) throw noteMissing();
+    return source;
 }
 
 export async function storeNoteSource(client: PoolClient, owner: string, id: string, revision: number, source: Buffer, format: NoteFormat, pages: Buffer[]) {
-    const listing = await currentNote(client, owner, id, revision);
-    requireWritableSource(listing, revision);
+    await currentNote(client, owner, id, revision);
     const { rows: [usage] } = await client.query<{ bytes: number }>(
         `SELECT coalesce(sum(s.byte_size), 0)::int AS bytes FROM public.educator_note_sources s
         JOIN public.educator_notes n ON n.id = s.note_id WHERE n.educator_id = $1 AND n.id <> $2`, [owner, id]);
@@ -158,7 +164,7 @@ export async function storeNoteSource(client: PoolClient, owner: string, id: str
         VALUES ($1,$2,$3,$4) ON CONFLICT (note_id) DO UPDATE SET format = excluded.format, byte_size = excluded.byte_size,
         source_bytes = excluded.source_bytes, scanned_at = now()`, [id, format, source.length, source]);
     await replaceNotePreview(client, id, pages);
-    await client.query("UPDATE public.educator_notes SET revision = revision+1, updated_at = now() WHERE educator_id = $1 AND id = $2", [owner, id]);
+    await client.query("UPDATE public.educator_notes SET revision = revision+1, updated_at = now() WHERE educator_id = $1 AND id = $2 AND revision = $3", [owner, id, revision]);
     return findNote(client, owner, id);
 }
 
@@ -180,11 +186,18 @@ function hasBuyerSample(sample: string, previewPageCount: number) {
 
 export async function changeNoteStatus(client: PoolClient, owner: string, id: string, revision: number, action: unknown, rights: unknown) {
     const listing = await currentNote(client, owner, id, revision);
-    if (action === "discard" && listing.status === "draft") {
+    if (action === "discard" && listing.status !== "published" && !listing.firstPublishedAt) {
         await client.query("DELETE FROM public.educator_notes WHERE educator_id = $1 AND id = $2", [owner, id]);
         return null;
     }
-    if (action === "publish" && listing.status !== "published") {
+    if (action === "request-verification" && listing.status === "unlisted") {
+        if (listing.verified || listing.verificationRequestedAt) return listing;
+        if (!listing.format) throw new EducatorError(409, "NOTE_SOURCE_REQUIRED", "Upload a document before requesting verification.");
+        if (!hasBuyerSample(listing.sample, listing.previewPageCount)) throw sampleRequired();
+        await client.query(`UPDATE public.educator_notes SET verification_requested_at=now()
+            WHERE educator_id=$1 AND id=$2`, [owner, id]);
+    } else if (action === "publish" && listing.status !== "published") {
+        if (!listing.verified) throw new EducatorError(409, "NOTE_VERIFICATION_REQUIRED", "Orbix must verify this note before you can publish it.");
         if (!listing.format) throw new EducatorError(409, "NOTE_SOURCE_REQUIRED", "Upload a document before publishing.");
         if (!hasBuyerSample(listing.sample, listing.previewPageCount)) throw sampleRequired();
         if (rights !== true) throw new EducatorError(400, "NOTE_RIGHTS_REQUIRED", "Confirm that you have permission to sell the entire document.");

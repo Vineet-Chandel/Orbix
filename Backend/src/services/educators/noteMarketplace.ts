@@ -6,7 +6,7 @@ import { EducatorError } from "./errors.js";
 const availableNote = `FROM public.educator_notes n
     JOIN public.educator_accounts e ON e.id = n.educator_id
     JOIN public.educator_note_sources s ON s.note_id = n.id`;
-const eligible = `n.status = 'published' AND e.status = 'active' AND e.deactivated_at IS NULL
+const eligible = `n.status = 'published' AND n.verified IS TRUE AND e.status = 'active' AND e.deactivated_at IS NULL
     AND e.email_verified_at IS NOT NULL AND trim(e.creator_name) <> ''`;
 const listingFields = `n.id, n.title, n.subject, n.course, n.price_paise AS "pricePaise",
     e.creator_name AS "creatorName", coalesce(s.preview_page_count, 0) AS "previewPageCount"`;
@@ -19,8 +19,9 @@ export async function listMarketplaceNotes(page: number): Promise<{ notes: Publi
     return { notes: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
 }
 
-export async function marketplaceNote(id: string, viewer: string | null): Promise<PublicNote> {
-    const { rows: [note] } = await query(`SELECT ${listingFields}, n.description, n.sample,
+export async function marketplaceNote(id: string, viewer: string | null, client?: PoolClient): Promise<PublicNote> {
+    const run = client ? client.query.bind(client) : query;
+    const { rows: [note] } = await run(`SELECT ${listingFields}, n.description, n.sample,
         (SELECT count(*)::int FROM public.educator_note_likes WHERE note_id = n.id) AS "likeCount",
         EXISTS (SELECT 1 FROM public.educator_note_likes WHERE note_id = n.id AND user_id = $2) AS liked
         ${availableNote} WHERE ${eligible} AND n.id = $1`, [id, viewer]);

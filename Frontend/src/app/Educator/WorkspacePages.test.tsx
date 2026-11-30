@@ -287,17 +287,21 @@ test("notes catalogue limits latest publications and opens the complete subject 
     const notes: EducatorNote[] = Array.from({ length: 8 }, (_, index) => {
         const publishedAt = `2026-11-0${index + 1}T00:00:00.000Z`;
         return { id: String(index), title: `Listing ${index}`, subject: index % 2 ? "Math" : " MATH ", course: "",
-            description: "", sample: "", pricePaise: 10000, revision: 1, status: "published",
+            description: "", sample: "", pricePaise: 10000, revision: 1, status: "published", verified: true, verificationRequestedAt: publishedAt,
             format: "pdf", fileSize: 100, firstPublishedAt: publishedAt, publishedAt, updatedAt: publishedAt, previewPageCount: 0 };
     });
     const draft: EducatorNote = { ...notes[0]!, id: "draft", title: "Unpublished listing", subject: "",
-        status: "draft", firstPublishedAt: null, publishedAt: null, updatedAt: "2026-11-29T00:00:00.000Z" };
-    const unlisted: EducatorNote = { ...notes[7]!, id: "unlisted", title: "Hidden listing", status: "unlisted" };
+        status: "draft", verified: false, verificationRequestedAt: null, firstPublishedAt: null, publishedAt: null, updatedAt: "2026-11-29T00:00:00.000Z" };
+    const unlisted: EducatorNote = { ...notes[7]!, id: "unlisted", title: "Hidden listing", status: "unlisted",
+        verified: false, verificationRequestedAt: null };
     const items = [...notes, draft, unlisted];
     const render = (folderKey: string | null, notesToRender = items) => renderToStaticMarkup(<NotesCatalogue notes={notesToRender} preferences={defaultNoteCatalogue}
         folderKey={folderKey} onFolder={() => {}} onEdit={() => {}} onNew={() => {}} onPreferences={() => {}} onRefresh={() => {}} />);
     const catalogue = render(null);
     assert.equal((catalogue.match(/aria-label="Edit Listing /g) ?? []).length, 6);
+    const artworkPanels = /class="block h-24 w-full overflow-hidden rounded-xl pt-1 sm:h-28"/g;
+    assert.equal((catalogue.match(artworkPanels) ?? []).length, 8);
+    assert.equal((catalogue.match(/class="note-card-front-page"/g) ?? []).length, 6);
     assert.ok(catalogue.indexOf("Listing 7") < catalogue.indexOf("Listing 6"));
     assert.doesNotMatch(catalogue, /Listing 1|Listing 0|Unpublished listing|Hidden listing/);
     assert.match(catalogue, /Others/);
@@ -305,6 +309,7 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.match(emptyCatalogue, /Empty folder/);
     assert.doesNotMatch(emptyCatalogue, /Latest Published/);
     assert.doesNotMatch(render(null, [draft, unlisted]), /Latest Published/);
+    assert.doesNotMatch(render(null, [{ ...notes[0]!, verified: false }]), /Latest Published/);
     assert.match(catalogue, /Latest Published/);
     assert.equal((emptyCatalogue.match(/class="note-folder-sheet"/g) ?? []).length, 3);
     assert.doesNotMatch(catalogue, /data-open="true"/);
@@ -315,7 +320,24 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.match(mathFolder, /data-open="true"/);
     assert.equal((mathFolder.match(/class="note-folder-sheet"/g) ?? []).length, 3);
     assert.equal((mathFolder.match(/aria-label="Edit Listing /g) ?? []).length, 8);
+    assert.equal((mathFolder.match(artworkPanels) ?? []).length, 9);
+    assert.equal((mathFolder.match(/class="note-card-front-page"/g) ?? []).length, 9);
     assert.match(mathFolder, /Hidden listing/);
+    const reviewed = { ...unlisted, id: "reviewed", title: "Reviewed listing", verified: true };
+    const pending = { ...unlisted, id: "pending", title: "Pending listing", verificationRequestedAt: notes[7]!.publishedAt };
+    const reviewCatalogue = render(null, [...items, reviewed, pending]);
+    const reviewSection = reviewCatalogue.match(/<section[^>]*aria-labelledby="unlisted-notes">.*?<\/section>/)?.[0] ?? "";
+    assert.match(reviewSection, /aria-label="Edit Reviewed listing".*Verified by Orbix/);
+    assert.match(reviewSection, /aria-label="Edit Pending listing".*Awaiting Orbix review/);
+    assert.doesNotMatch(reviewSection, /Edit (Listing|Hidden listing|Unpublished listing)/);
+    assert.doesNotMatch(catalogue, /Unlisted notes/);
+    const fileFormats = render("math", [
+        { ...notes[0]!, format: "pdf" },
+        { ...notes[1]!, format: "doc" },
+        { ...notes[2]!, format: "docx" },
+        { ...unlisted, format: null },
+    ]);
+    assert.deepEqual([...fileFormats.matchAll(/<\/svg>(PDF|DOC|DOCX)<\/span>/g)].map(match => match[1]).sort(), ["DOC", "DOCX", "PDF"]);
     assert.deepEqual(buildNoteFolders(items, { sort: "manual", folderOrder: ["others", "previously-deleted"] }).map(folder => folder.key), ["others", "math"]);
     assert.deepEqual(buildNoteFolders(items, { sort: "most-notes", folderOrder: [] }).map(folder => folder.key), ["math", "others"]);
     assert.deepEqual(buildNoteFolders(items, { sort: "newest", folderOrder: [] }).map(folder => folder.key), ["math", "others"]);

@@ -1,15 +1,17 @@
 import { ToastFeedback } from "../../context/ToastContext";
-import { useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, FileText } from "lucide-react";
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { NeoSelect } from "../../components/NeoSelect";
 import { cardClass, linkClass } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
 import { educatorFormError, educatorRequest } from "../../api/educatorApi";
-import type { EducatorNote, NoteCataloguePreferences, NoteFolderSort } from "../../../../shared/educatorNotes";
+import { noteFolderKey } from "../../../../shared/educatorNotes";
+import type { EducatorNote, NoteCataloguePreferences, NoteFolderSort, NoteFormat } from "../../../../shared/educatorNotes";
 import { buildNoteFolders, latestPublishedNotes, noteStatusLabels } from "./noteCatalogue";
 
 const price = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
-const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-black px-3 py-1.5 text-sm font-bold focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50";
+const catalogueGrid = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+const tileFeedback = "cursor-pointer active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_#000] focus-visible:outline focus-visible:outline-offset-4 motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-150";
 const folderColors = ["#FFE18A", "#C8BAFF", "#AFF1C0", "#B3E1FF", "#FFC6DF", "#FFD2AD"];
 const sortOptions: { value: NoteFolderSort; label: string }[] = [
     { value: "name-asc", label: "Name A–Z" },
@@ -51,24 +53,80 @@ function FolderArt({ color, open }: { color: string; open?: boolean }) {
     </svg>;
 }
 
-function NoteCard({ note, recent, onEdit }: { note: EducatorNote; recent?: boolean; onEdit: (id: string) => void }) {
-    const published = note.publishedAt ?? note.firstPublishedAt;
+function DocumentArt({ color }: { color: string }) {
+    return <svg viewBox="0 -17 164 115" fill="none" className="mx-auto h-full w-full max-w-40" aria-hidden="true">
+        <g transform="translate(12 -23) scale(4)" stroke="#151515" strokeWidth="0.72" strokeLinejoin="round">
+            <g className="note-card-back-page">
+                <rect x="11.8" y="8.8" width="15" height="21" rx="2" fill="#151515" />
+                <rect x="11" y="8" width="15" height="21" rx="2" fill={color} />
+            </g>
+            <g className="note-card-front-page">
+                <path d="M12 7.5h8l5 5v14a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2Z" fill="#FFFCF8" />
+                <path d="M20 7.5v5h5" fill={color} />
+                <path d="M14 17h7m-7 4h7m-7 4h5" strokeLinecap="round" />
+            </g>
+        </g>
+    </svg>;
+}
+
+function CatalogueTile({ kind, title, details, color, label, format, onClick }: {
+    kind: "folder" | "file";
+    title: string;
+    details: ReactNode;
+    color: string;
+    label: string;
+    format?: NoteFormat | null;
+    onClick: () => void;
+}) {
+    const formatId = useId();
     return <li className="min-w-0">
-        <button type="button" onClick={() => onEdit(note.id)} aria-label={`Edit ${note.title}`}
-            className={`${cardClass} group flex h-full w-full min-w-0 items-start gap-3 text-left hover:bg-[#FFF8DB] focus-visible:outline focus-visible:outline-offset-4`}>
-            <span className="shrink-0 rounded-lg border border-black bg-[#FAF6EE] p-2"><FileText size={19} aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 space-y-1">
-                <span className="block break-words font-black">{note.title}</span>
-                <span className="block break-words text-xs font-semibold text-neutral-700">
-                    {recent ? note.subject : noteStatusLabels[note.status]} · {price.format(note.pricePaise / 100)}
+        <button type="button" onClick={onClick} aria-label={label} aria-describedby={format ? formatId : undefined}
+            className={`${tileFeedback} ${kind === "folder" ? "note-folder-tile" : "note-catalogue-card"} group relative flex h-full w-full min-w-0 flex-col gap-2 rounded-2xl border-2 border-black bg-white p-2 text-left shadow-[3px_3px_0px_#000] sm:p-2.5`}>
+            {format && <span id={formatId}
+                className={`absolute -top-0.5 right-3 z-10 inline-flex items-center gap-1.5 rounded-b-lg border-2 border-black px-2 py-[3px] text-xs font-black leading-none ${format === "pdf" ? "bg-rose-100 text-rose-900" : "bg-blue-100 text-blue-900"}`}>
+                <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" aria-hidden="true">
+                    {format === "pdf"
+                        ? <path d="M3 12.5c-1.7.1.6-2.7 5.2-3.8 3.1-.8 5.8-.3 5.2.9-.5 1.1-3.4-.2-5-2.4C6.7 5 6.2 2.4 7.4 2.5c1.2.2.9 3.6-.8 6.5-1.3 2.3-2.7 3.5-3.6 3.5Z"
+                            stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                        : <><rect x="1" y="1" width="14" height="14" rx="2.5" fill="currentColor" />
+                            <path d="m3.5 5 1.4 6 3.1-4.5 3.1 4.5 1.4-6" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></>}
+                </svg>
+                {format.toUpperCase()}
+            </span>}
+            <span className="block h-24 w-full overflow-hidden rounded-xl pt-1 sm:h-28" style={{ backgroundColor: `${color}40` }}>
+                {kind === "folder" ? <FolderArt color={color} /> : <DocumentArt color={color} />}
+            </span>
+            <span className="flex flex-1 items-center justify-between gap-2 px-1 pb-1">
+                <span className="min-w-0">
+                    <span className="block break-words text-sm font-black leading-tight sm:text-base">{title}</span>
+                    <span className="mt-1 block break-words text-xs font-semibold text-neutral-700">{details}</span>
                 </span>
-                <span className="block text-xs text-neutral-600">
-                    {recent && published ? <time dateTime={published}>{date.format(new Date(published))}</time> : note.format?.toUpperCase() ?? "Document needed"}
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-black bg-white group-hover:bg-[#FAF6EE] group-focus-visible:bg-[#FAF6EE] group-active:bg-[#FAF6EE] sm:size-8" aria-hidden="true">
+                    <ArrowRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-active:translate-x-0.5" />
                 </span>
             </span>
-            <ArrowRight className="mt-1 size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </button>
     </li>;
+}
+
+function NoteCard({ note, showSubject, reviewStatus, onEdit }: {
+    note: EducatorNote;
+    showSubject?: boolean;
+    reviewStatus?: string;
+    onEdit: (id: string) => void;
+}) {
+    return <CatalogueTile
+        kind="file"
+        format={note.format}
+        title={note.title}
+        color={folderColor(noteFolderKey(note.subject))}
+        label={`Edit ${note.title}`}
+        onClick={() => onEdit(note.id)}
+        details={<>
+            {showSubject ? note.subject : noteStatusLabels[note.status]} · {price.format(note.pricePaise / 100)}
+            {reviewStatus && <span className="mt-1 block text-black">{reviewStatus}</span>}
+        </>}
+    />;
 }
 
 export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, onFolder, onEdit, onNew, onRefresh }: {
@@ -89,6 +147,7 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
     const folders = buildNoteFolders(notes, manualOrder ? { sort: "manual", folderOrder: manualOrder } : preferences);
     const active = folders.find(folder => folder.key === folderKey);
     const latest = latestPublishedNotes(notes);
+    const unlisted = notes.filter(note => note.status === "unlisted" && (note.verified || note.verificationRequestedAt));
 
     async function saveSort(sort: NoteFolderSort, folderOrder?: string[]) {
         if (saving) return;
@@ -146,7 +205,7 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
             </div>
             <button type="button" className={`${buttonClass} bg-[#a2ff86]`} onClick={() => onNew(active.label)}>Add note to folder</button>
         </header>
-        {active.notes.length ? <ul className="grid gap-3 sm:grid-cols-2">
+        {active.notes.length ? <ul className={catalogueGrid}>
             {active.notes.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} />)}
         </ul> : <p className={`${cardClass} text-sm`}>This folder is empty.</p>}
     </section>;
@@ -154,8 +213,15 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
     return <>
         {latest.length > 0 && <section className="space-y-3" aria-labelledby="latest-published-notes">
             <h2 id="latest-published-notes" className="text-lg font-black">Latest Published</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {latest.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} recent />)}
+            <ul className={catalogueGrid}>
+                {latest.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} showSubject />)}
+            </ul>
+        </section>}
+        {unlisted.length > 0 && <section className="space-y-3" aria-labelledby="unlisted-notes">
+            <h2 id="unlisted-notes" className="text-lg font-black">Unlisted notes</h2>
+            <ul className={catalogueGrid}>
+                {unlisted.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} showSubject
+                    reviewStatus={note.verified ? "Verified by Orbix" : "Awaiting Orbix review"} />)}
             </ul>
         </section>}
         <section className="space-y-3" aria-labelledby="note-folder-grid">
@@ -194,30 +260,19 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
                     <button type="button" disabled={saving} className={`${buttonClass} bg-white`}
                         onClick={() => { setManualOrder(null); setError(""); }}>Cancel</button>
                 </div>
-            </> : <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            </> : <ul className={catalogueGrid}>
                 {folders.map(folder => {
-                    const color = folderColor(folder.key);
                     const count = folder.notes.length;
-                    return <li key={folder.key} className="min-w-0">
-                        <button type="button" onClick={() => openFolder(folder.key)}
-                            aria-label={`Open ${folder.label} folder, ${count} ${count === 1 ? "note" : "notes"}`}
-                            className="note-folder-tile group flex h-full w-full min-w-0 flex-col gap-2 rounded-2xl border-2 border-black bg-white p-2 text-left shadow-[3px_3px_0px_#000] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_#000] focus-visible:outline focus-visible:outline-offset-4 motion-safe:transition-[transform,box-shadow] motion-safe:duration-150 sm:p-2.5">
-                            <span className="block h-24 w-full overflow-hidden rounded-xl pt-1 sm:h-28" style={{ backgroundColor: `${color}40` }}>
-                                <FolderArt color={color} />
-                            </span>
-                            <span className="flex flex-1 items-center justify-between gap-2 px-1 pb-1">
-                                <span className="min-w-0">
-                                    <span className="block break-words text-sm font-black leading-tight sm:text-base">{folder.label}</span>
-                                    <span className="mt-1 block text-xs font-semibold text-neutral-700">
-                                        {count === 0 ? "Empty folder" : `${count} ${count === 1 ? "note" : "notes"}`}
-                                    </span>
-                                </span>
-                                <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-black bg-white group-hover:bg-[#FAF6EE] group-focus-visible:bg-[#FAF6EE] sm:size-8" aria-hidden="true">
-                                    <ArrowRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5" />
-                                </span>
-                            </span>
-                        </button>
-                    </li>;
+                    const noteCount = `${count} ${count === 1 ? "note" : "notes"}`;
+                    return <CatalogueTile
+                        key={folder.key}
+                        kind="folder"
+                        title={folder.label}
+                        color={folderColor(folder.key)}
+                        label={`Open ${folder.label} folder, ${noteCount}`}
+                        onClick={() => openFolder(folder.key)}
+                        details={count === 0 ? "Empty folder" : noteCount}
+                    />;
                 })}
             </ul>}
         </section>

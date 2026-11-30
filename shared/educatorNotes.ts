@@ -22,6 +22,8 @@ export interface EducatorNote extends NoteDetails {
     id: string;
     revision: number;
     status: NoteStatus;
+    verified: boolean;
+    verificationRequestedAt: string | null;
     format: NoteFormat | null;
     fileSize: number | null;
     firstPublishedAt: string | null;

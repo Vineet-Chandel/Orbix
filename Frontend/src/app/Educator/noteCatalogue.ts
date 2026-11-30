@@ -1,7 +1,7 @@
 import { noteFolderKey, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes";
 import type { EducatorNote, NoteCataloguePreferences } from "../../../../shared/educatorNotes";
 
-export const noteStatusLabels = { draft: "Draft", published: "Published", unlisted: "Unlisted" };
+export const noteStatusLabels = { draft: "Unlisted", published: "Published", unlisted: "Unlisted" };
 export const othersKey = noteFolderKey(OTHER_NOTE_SUBJECT);
 
 export interface NoteFolder {
@@ -14,7 +14,7 @@ export interface NoteFolder {
 const names = new Intl.Collator("en-IN", { numeric: true, sensitivity: "base" });
 
 export function latestPublishedNotes(notes: EducatorNote[]) {
-    return notes.filter(note => note.status === "published")
+    return notes.filter(note => note.status === "published" && note.verified)
         .sort((a, b) => (b.publishedAt ?? b.firstPublishedAt ?? "").localeCompare(a.publishedAt ?? a.firstPublishedAt ?? "")
             || a.id.localeCompare(b.id))
         .slice(0, 6);
