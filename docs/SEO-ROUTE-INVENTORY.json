@@ -1,13 +1,13 @@
 {
   "counts": {
     "declaredPatterns": 110,
-    "uniquePatterns": 109,
+    "uniquePatterns": 110,
     "concretePublicUrls": 39,
     "staticMarketing": 12,
     "docs": 9,
     "workbookLessons": 18,
-    "guardedPersonal": 23,
-    "guardedClub": 23,
+    "guardedPersonal": 0,
+    "guardedClub": 0,
     "dynamicIndexableFamilies": [
       "public clubs",
       "published national open events"
@@ -202,18 +202,6 @@
       "uniqueTitle": "Generic non-personal route title",
       "description": "Non-indexable utility description",
       "canonical": "Redirect to /clubs/aws-swg-psit",
-      "schema": "None",
-      "sitemap": "No",
-      "primaryContent": "SPA shell / redirect / error; never server-render private content"
-    },
-    {
-      "route": "/leaderboard",
-      "classification": "utility",
-      "crawl": "HTML crawlable for noindex; APIs disallowed",
-      "index": "No",
-      "uniqueTitle": "Generic non-personal route title",
-      "description": "Non-indexable utility description",
-      "canonical": "None",
       "schema": "None",
       "sitemap": "No",
       "primaryContent": "SPA shell / redirect / error; never server-render private content"
@@ -615,18 +603,6 @@
       "primaryContent": "SPA shell / redirect / error; never server-render private content"
     },
     {
-      "route": "/workspace",
-      "classification": "private",
-      "crawl": "HTML crawlable for noindex; APIs disallowed",
-      "index": "No",
-      "uniqueTitle": "Generic non-personal route title",
-      "description": "Non-indexable utility description",
-      "canonical": "None",
-      "schema": "None",
-      "sitemap": "No",
-      "primaryContent": "SPA shell / redirect / error; never server-render private content"
-    },
-    {
       "route": "/student/activity",
       "classification": "utility",
       "crawl": "HTML crawlable for noindex; APIs disallowed",
@@ -1011,6 +987,18 @@
       "primaryContent": "SPA shell / redirect / error; never server-render private content"
     },
     {
+      "route": "/onboarding/college",
+      "classification": "utility",
+      "crawl": "HTML crawlable for noindex; APIs disallowed",
+      "index": "No",
+      "uniqueTitle": "Generic non-personal route title",
+      "description": "Non-indexable utility description",
+      "canonical": "None",
+      "schema": "None",
+      "sitemap": "No",
+      "primaryContent": "SPA shell / redirect / error; never server-render private content"
+    },
+    {
       "route": "/onboarding",
       "classification": "utility",
       "crawl": "HTML crawlable for noindex; APIs disallowed",
@@ -1049,6 +1037,18 @@
     {
       "route": "/club-announcements",
       "classification": "private",
+      "crawl": "HTML crawlable for noindex; APIs disallowed",
+      "index": "No",
+      "uniqueTitle": "Generic non-personal route title",
+      "description": "Non-indexable utility description",
+      "canonical": "None",
+      "schema": "None",
+      "sitemap": "No",
+      "primaryContent": "SPA shell / redirect / error; never server-render private content"
+    },
+    {
+      "route": "/leaderboard",
+      "classification": "utility",
       "crawl": "HTML crawlable for noindex; APIs disallowed",
       "index": "No",
       "uniqueTitle": "Generic non-personal route title",
