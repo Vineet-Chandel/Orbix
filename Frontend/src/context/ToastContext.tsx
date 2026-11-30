@@ -278,7 +278,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                     })}
                 </AnimatePresence>
             </div>
-            <div ref={setActionSlot} hidden={Boolean(dialogHost)} className="w-full justify-center mt-2 empty:hidden not-hidden:flex" />
+            <div ref={setActionSlot} className={`w-full justify-center mt-2 empty:hidden ${dialogHost ? "hidden" : "flex"}`} />
         </div>
     );
 

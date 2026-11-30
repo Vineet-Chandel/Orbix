@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useState, useEffect, useId, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -565,6 +565,83 @@ export interface PublicProfilePageProps {
     isEmbedded?: boolean;
 }
 
+function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
+    bio: string;
+    showcase: RefObject<HTMLDivElement | null>;
+    details: RefObject<HTMLDivElement | null>;
+    alignToShowcase: boolean;
+}) {
+    const previewRef = useRef<HTMLDivElement>(null);
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const titleId = useId();
+    const [truncated, setTruncated] = useState(false);
+
+    useEffect(() => {
+        const preview = previewRef.current;
+        const text = textRef.current;
+        const card = details.current;
+        const left = showcase.current;
+        const cardContent = card?.firstElementChild;
+        if (!preview || !text || !card || !left || !cardContent) return;
+
+        const desktop = window.matchMedia("(min-width: 1024px)");
+        const measure = () => {
+            if (alignToShowcase && desktop.matches) {
+                const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+                const { paddingTop, paddingBottom } = getComputedStyle(card);
+                const cardChrome = card.offsetHeight - card.clientHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
+                const otherContent = cardContent.getBoundingClientRect().height - preview.getBoundingClientRect().height;
+                const available = left.offsetHeight - cardChrome - otherContent;
+                preview.style.maxHeight = `${Math.max(lineHeight * 3, Math.floor(available))}px`;
+            } else {
+                preview.style.maxHeight = "";
+            }
+            setTruncated(text.offsetHeight > preview.clientHeight);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        for (const element of [left, cardContent, text]) observer.observe(element);
+        desktop.addEventListener("change", measure);
+        return () => {
+            observer.disconnect();
+            desktop.removeEventListener("change", measure);
+        };
+    }, [alignToShowcase, bio, details, showcase]);
+
+    return <>
+        <div ref={previewRef} className="relative max-h-[7rem] overflow-hidden">
+            <p ref={textRef} className="text-xs font-bold leading-relaxed text-neutral-800 whitespace-pre-wrap break-words">
+                {bio}
+            </p>
+            {truncated && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end items-end bg-gradient-to-b from-white/0 via-white/90 to-white pt-4">
+                    <button type="button" aria-haspopup="dialog" aria-label="Read more of the biography"
+                        onClick={() => dialogRef.current?.showModal()}
+                        className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-black bg-white px-2 py-1 text-[11px] font-black text-black hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-[-2px]">
+                        Read more <ArrowRight aria-hidden="true" className="size-3" />
+                    </button>
+                </div>
+            )}
+        </div>
+        <dialog ref={dialogRef} aria-labelledby={titleId}
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900 shadow-[5px_5px_0px_#000] backdrop:bg-black/60"
+            onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+            <div>
+                <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
+                    <h2 id={titleId} className="text-lg font-black">Biography</h2>
+                    <button type="button" aria-label="Close biography" onClick={() => dialogRef.current?.close()}
+                        className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE]">
+                        <X aria-hidden="true" className="size-4" />
+                    </button>
+                </header>
+                <p className="whitespace-pre-wrap break-words px-5 py-4 text-sm leading-relaxed sm:px-6">{bio}</p>
+            </div>
+        </dialog>
+    </>;
+}
+
 export default function PublicProfilePage({ overrideUsername, isEmbedded = false }: PublicProfilePageProps = {}) {
     const params = useParams<{ username: string }>();
     const username = overrideUsername || params.username;
@@ -646,6 +723,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
     // Dynamic scale measurement for responsive LinkedInCard rendering
     const cardContainerRef = useRef<HTMLDivElement>(null);
+    const developerInfoRef = useRef<HTMLDivElement>(null);
     const [containerWidth, setContainerWidth] = useState<number>(0);
 
     // Online/Offline status listeners
@@ -1184,7 +1262,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     {/* Split Layout: 3/4 Main Card + 1/4 Details, Bio & Links Card */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                         {/* LEFT (3/4 Screen Width on Large Screens): Main Developer Card with 3D Flip Animation */}
-                        <div ref={cardContainerRef} className="lg:col-span-9 flex flex-col justify-start items-center min-w-0">
+                        <div ref={cardContainerRef} className={`lg:col-span-9 flex flex-col justify-start items-center min-w-0 ${profile.isPublic !== false || profile.isOwner ? "self-start" : ""}`}>
                             {profile.isPublic === false && !profile.isOwner ? (
                                 <div className="w-full h-full min-h-[420px] rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] flex flex-col justify-between space-y-6">
                                     {/* Top Status Header */}
@@ -1477,7 +1555,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
                         {/* RIGHT (1/4 Screen Width on Large Screens): Bio, Location & Developer Info Card */}
                         <div className="lg:col-span-3 flex flex-col min-w-0">
-                            <div className="w-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3.5 xs:p-4 sm:p-5 md:p-6 flex flex-col select-none justify-between space-y-4">
+                            <div ref={developerInfoRef} className="w-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3.5 xs:p-4 sm:p-5 md:p-6 flex flex-col lg:flex-1">
                                 <div className="space-y-4">
                                     {/* Card Subheader */}
                                     <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
@@ -1543,9 +1621,8 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                             Bio
                                         </span>
                                         {profile.bio ? (
-                                            <p className="text-xs font-bold text-neutral-800 leading-relaxed whitespace-pre-line">
-                                                {profile.bio}
-                                            </p>
+                                            <ProfileBioPreview bio={profile.bio} showcase={cardContainerRef} details={developerInfoRef}
+                                                alignToShowcase={profile.isPublic !== false || Boolean(profile.isOwner)} />
                                         ) : (
                                             <p className="text-xs text-neutral-400 italic font-medium">
                                                 No biography provided.
