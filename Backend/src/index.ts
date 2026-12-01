@@ -2,7 +2,7 @@ import "./config/loadEnv.js";
 import { performance } from "node:perf_hooks";
 import { createSeoWeb } from "./seo/web.js";
 import { responsePrivacy, safeUnhandledError } from "./middlewares/responsePrivacy.middleware.js";
-import { logServiceEvent } from "./utils/serviceLog.js";
+import { logServiceEvent, printStartupBanner } from "./utils/serviceLog.js";
 import { startAnnouncementWorker, stopAnnouncementWorker } from './workers/announcementWorker.js';
 import express, { type Express, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
@@ -210,6 +210,7 @@ const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     const started = performance.now();
+    printStartupBanner();
     logServiceEvent("server.starting", { environment: activeDbConfig.environment, pid: process.pid });
     try {
         await testDatabaseConnection({ connectionOnly: true });

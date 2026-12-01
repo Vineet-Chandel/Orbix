@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { performance } from "node:perf_hooks";
 import type { RequestHandler } from "express";
+import { logApiRequest } from "../utils/serviceLog.js";
 
 const requestMetrics = new AsyncLocalStorage<{ queries: number; databaseMs: number }>();
 
@@ -19,8 +20,8 @@ export const apiPerformance: RequestHandler = (req, res, next) => {
         res.once("finish", () => {
             const durationMs = Math.round(performance.now() - started);
             if (durationMs < 1000 && res.statusCode < 500 && process.env.API_PERFORMANCE_LOG_ALL !== "true") return;
-            console.info(JSON.stringify({
-                event: "api_request", method: req.method, namespace,
+            logApiRequest({
+                method: req.method, namespace,
                 route: typeof req.route?.path === "string" ? req.route.path : "unmatched",
                 status: res.statusCode, durationMs,
                 queries: metrics.queries, databaseMs: Math.round(metrics.databaseMs),
@@ -33,7 +34,7 @@ export const apiPerformance: RequestHandler = (req, res, next) => {
                     providerCode: res.locals.educatorProviderCode,
                     providerSubcode: res.locals.educatorProviderSubcode,
                 } : {}),
-            }));
+            });
         });
         next();
     });
