@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './loadEnv.js';
 
 /** Missing signing keys must fail closed instead of using a shared public key. */
 export function requireServerSecret(name: string): string {

@@ -1,3 +1,4 @@
+import { logServiceEvent } from "../utils/serviceLog.js";
 /**
  * Email Campaign Fan-Out Worker
  * Fans out bulk notification campaigns (e.g. Event Cancellations, Event Reschedules)
@@ -160,9 +161,9 @@ export function startCampaignFanoutWorker(): void {
         );
 
         fanoutWorker.on("error", (err) => console.warn("[BullMQ:CampaignFanout] Error:", err.message));
-        console.log("[CampaignFanoutWorker] Started campaign fan-out worker");
+        logServiceEvent("worker.started", { worker: "campaign_fanout", concurrency: 2 });
     } catch (err: any) {
-        console.warn("[CampaignFanoutWorker] Failed to start fan-out worker:", err.message);
+        logServiceEvent("worker.start_failed", { worker: "campaign_fanout", error: err.message }, "warn");
     }
 }
 

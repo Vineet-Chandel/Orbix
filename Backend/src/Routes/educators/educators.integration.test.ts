@@ -175,6 +175,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await pool.query(await readFile(new URL("../../database/migrations/097_educator_security_sessions.sql", import.meta.url), "utf8"));
     }
     await pool.query(await readFile(new URL("../../database/migrations/099_educator_note_pdf_upload_limit.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/100_educator_note_document_upload_limit.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/101_educator_note_page_count.sql", import.meta.url), "utf8"));
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
@@ -377,6 +379,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(uploaded.format, "pdf");
         assert.equal(uploaded.fileSize, document.length);
         assert.equal(uploaded.previewPageCount, 3);
+        assert.equal(uploaded.pageCount, 6);
         assert.equal((await preview(`${notes}/${id}/preview/1`, educator)).status, 200);
         assert.equal((await preview(`${notes}/${id}/preview/1`, second)).status, 404);
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
@@ -439,10 +442,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const { data: buyer } = await api(`${market}/${id}`);
         assert.equal(buyer.course, "B.Tech");
         assert.equal(buyer.previewPageCount, 3);
+        assert.equal(buyer.pageCount, 6);
+        assert.equal(buyer.format, "pdf");
         assert.equal(buyer.likeCount, 0);
         assert.equal(buyer.liked, false);
-        assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorName", "description", "id", "likeCount", "liked",
-            "previewPageCount", "pricePaise", "sample", "subject", "title"]);
+        assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorAvatar", "creatorName", "creatorPublicId", "creatorSubscriberCount", "creatorVerified", "description", "format", "id", "likeCount", "liked",
+            "pageCount", "previewPageCount", "pricePaise", "revision", "sample", "subject", "title", "updatedAt"]);
         assert.ok((await api(market)).data.notes.some((item: { id: string }) => item.id === id));
         await api(`${market}/${id}/like`, { liked: true }, educator, 401);
         const buyerId = randomUUID();
@@ -458,7 +463,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         }
         const publicPage = await preview(`${market}/${id}/preview/3`);
         assert.equal(publicPage.headers.get("Content-Type"), "image/jpeg");
-        assert.equal(publicPage.headers.get("Cache-Control"), "private, no-store");
+        assert.equal(publicPage.headers.get("Cache-Control"), "private, no-cache");
         assert.deepEqual(Buffer.from(await publicPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
         assert.equal((await preview(`${market}/${id}/preview/4`)).status, 404);
         assert.equal((await preview(`${notes}/${id}/preview/4`, educator)).status, 404);
@@ -492,6 +497,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
                 assert.equal(request.currency, "INR");
                 return Response.json({ id: orderId, amount: listing.pricePaise, currency: "INR" });
             }
+            if (target.pathname === `/v1/orders/${orderId}/payments`) return Response.json({ items: [payment()] });
             assert.equal(target.pathname, `/v1/payments/${paymentId}`);
             return Response.json(payment());
         });
@@ -503,7 +509,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
             });
         }
         const checkout = `${market}/${id}/checkout`;
-        const download = `${market}/${id}/download`;
+        const reader = `${market}/${id}/read`;
+        const readerPage = `${reader}/6`;
+        assert.equal((await preview(reader)).status, 401);
+        assert.equal((await preview(readerPage)).status, 401);
+        assert.equal((await preview(readerPage, educator)).status, 401);
+        assert.equal((await preview(readerPage, buyerCookie)).status, 404);
         await api(checkout, { expectedPricePaise: 100 }, buyerCookie, 409);
         const { data: checkoutOrder } = await api(checkout, { expectedPricePaise: listing.pricePaise }, buyerCookie);
         assert.deepEqual(checkoutOrder, { purchased: false, orderId, amount: listing.pricePaise, key: razorpayKey });
@@ -513,12 +524,21 @@ test("educator signup, recovery, session isolation and transactional ownership",
             razorpay_signature: createHmac("sha256", razorpaySecret).update(`${orderId}|${paymentId}`).digest("hex") };
         await api(`${checkout}/confirm`, { proof: { ...proof, razorpay_signature: "0".repeat(64) } }, buyerCookie, 400);
         assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: false });
-        assert.equal((await preview(download, buyerCookie)).status, 404);
+        assert.equal((await preview(readerPage, buyerCookie)).status, 404);
         paymentStatus = "captured";
         assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } }, "incorrect")).status, 400);
         assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } })).status, 200);
         assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: true });
-        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), document);
+        assert.deepEqual((await api(reader, undefined, buyerCookie)).data, { title: listing.title, pageCount: 6 });
+        const ownedPage = await preview(readerPage, buyerCookie);
+        assert.equal(ownedPage.status, 200);
+        assert.equal(ownedPage.headers.get("Content-Type"), "image/jpeg");
+        assert.equal(ownedPage.headers.get("Cache-Control"), "private, no-store");
+        assert.deepEqual(Buffer.from(await ownedPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
+        assert.equal((await preview(`${reader}/7`, buyerCookie)).status, 404);
+        assert.equal((await preview(`${market}/${id}/download`, buyerCookie)).status, 404);
+        assert.deepEqual((await api(checkout, { expectedPricePaise: listing.pricePaise }, buyerCookie)).data, { purchased: true });
+        assert.equal(orderCalls, 1);
         const folderId = published.folderId;
         const publicFolder = `/marketplace/folders/${folderId}`;
         const settings = `${notes}/folders/${folderId}`;
@@ -540,7 +560,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await api(publicFolder, undefined, undefined, 404);
         await api(`${market}/${id}`, undefined, undefined, 404);
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
-        assert.equal((await preview(download, buyerCookie)).status, 200);
+        assert.equal((await preview(readerPage, buyerCookie)).status, 200);
         await api(settings, folderSettings, educator);
         assert.equal((await api(publicFolder)).data.notes[0].id, id);
 
@@ -557,7 +577,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(replaced.verified, false);
         assert.equal(replaced.verificationRequestedAt, null);
         assert.equal(replaced.firstPublishedAt, published.firstPublishedAt);
-        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), document);
+        assert.deepEqual((await api(reader, undefined, buyerCookie)).data, { title: listing.title, pageCount: 6 });
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
         await api(`${market}/${id}`, undefined, undefined, 404);
         await assert.rejects(pool.query("UPDATE public.educator_notes SET status = 'published' WHERE id = $1", [id]), { code: "23514" });
@@ -588,7 +608,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await approve(retriedRequest.revision)).rowCount, 1);
         const { data: { note: approvedReplacement } } = await api(`${notes}/${id}`, undefined, educator);
         assert.equal(approvedReplacement.status, "unlisted");
-        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), revisedDocument);
+        assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
         const { data: { note: republished } } = await api(statusPath,
             { action: "publish", rights: true, revision: approvedReplacement.revision }, educator);
         await pool.query("UPDATE public.educator_notes SET verified = false WHERE id = $1", [id]);
@@ -596,10 +616,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(revoked.status, "unlisted");
         assert.equal(revoked.verificationRequestedAt, null);
         assert.equal((await api(statusPath, { action: "publish", rights: true, revision: republished.revision }, educator, 409)).data.code, "NOTE_CHANGED");
-        assert.equal((await preview(download, buyerCookie)).status, 200);
+        assert.equal((await preview(readerPage, buyerCookie)).status, 200);
         const { data: { notes: [metadata] } } = await api(notes, undefined, educator);
         assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "folderId", "format", "id",
-            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRejectedAt", "verificationRequestedAt", "verified"]);
+            "pageCount", "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRejectedAt", "verificationRequestedAt", "verified"]);
         const { rows: [stored] } = await pool.query("SELECT source_bytes FROM public.educator_note_sources WHERE note_id = $1", [id]);
         assert.deepEqual(stored.source_bytes, revisedDocument);
         const discardId = randomUUID();
@@ -612,11 +632,11 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.ok(!deleted.folders.some((folder: { id: string }) => folder.id === folderId));
         await api(publicFolder, undefined, undefined, 404);
         await api(`${notes}/${id}`, undefined, educator, 404);
-        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), revisedDocument);
+        assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
         refunded = listing.pricePaise;
         paymentStatus = "refunded";
         assert.equal((await sendWebhook("refund.processed", { refund: { entity: { payment_id: paymentId } } })).status, 200);
-        assert.equal((await preview(download, buyerCookie)).status, 404);
+        assert.equal((await preview(readerPage, buyerCookie)).status, 404);
     });
     const clubProbe = await nativeFetch(`${base}/api/club-fixture`, { headers: { Cookie: educator } });
     assert.equal(clubProbe.status, 401);

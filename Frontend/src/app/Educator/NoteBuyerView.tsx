@@ -1,18 +1,55 @@
-import { useState, type ReactNode } from "react";
-import { Heart, Share2 } from "lucide-react";
-import { NOTE_PREVIEW_MAX_PAGES } from "../../../../shared/educatorNotes";
-import type { NoteDetails } from "../../../../shared/educatorNotes";
-import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
+import { lazy, Suspense, useId, useState, type ReactNode } from "react";
+import { ArrowRight, BadgeCheck, ChevronDown, FileText, Heart, Share2, ShieldCheck, UserRound } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { NOTE_PREVIEW_MAX_PAGES, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes";
+import { useToast } from "../../context/ToastContext";
+import { NoteDocumentViewer } from "./NoteDocumentViewer";
+import { notePrice } from "./noteCatalogue";
 
-export const notePrice = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
-export const notePurchasePrompt = "Purchase this note to access the complete document.";
-const action = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-bold hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50";
+const Markdown = lazy(() => import("../Club/Profile/ClubMarkdownRenderer").then(module => ({ default: module.ClubMarkdownRenderer })));
 
-export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, preview, liked, likeCount, liking, onLike, onShare, feedback, sampleFeedback, checkout }: {
-    note: Omit<NoteDetails, "pricePaise"> & { pricePaise: number | null };
+const muted = "text-neutral-600 dark:text-neutral-300";
+const secondary = "grid size-11 shrink-0 place-items-center rounded-lg text-neutral-600 hover:bg-black/5 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-50 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white";
+const primary = "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-black/25 bg-[#a2ff86] px-3 py-2 text-center text-sm font-semibold leading-tight text-black hover:bg-neo-limeHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-65 motion-safe:transition-colors sm:text-base";
+const noteDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+
+export type BuyerCheckout = {
+    label: string;
+    pricePaise: number | null;
+    onPurchase: () => void;
+    disabled?: boolean;
+    busy?: boolean;
+    purchased?: boolean;
+    ready: boolean;
+    notice?: string;
+    onRecover?: () => void;
+    recoverLabel?: string;
+};
+
+type BuyerNote = Omit<NoteDetails, "pricePaise"> & {
+    pricePaise: number | null;
+    format?: NoteFormat | null;
+    pageCount?: number | null;
+    updatedAt?: string;
+    creatorName?: string;
+    creatorAvatar?: string | null;
+    creatorSubscriberCount?: number | null;
+    creatorPublicId?: string | null;
+    creatorVerified?: boolean;
+};
+
+function descriptionExcerpt(markdown: string) {
+    const paragraph = markdown.split(/\n\s*\n/).find(block => /^[\p{L}\p{N}]/u.test(block.trim()));
+    const clean = (paragraph ?? markdown).replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/^[\s#>*_-]+/gm, "").replace(/[*_`~]/g, "").replace(/\s+/g, " ").trim();
+    return clean.length > 160 ? `${clean.slice(0, 160).trimEnd().replace(/\s+\S*$/, "")}…` : clean;
+}
+
+export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false, liked, likeCount, liking, onLike, onShare, feedback, sampleFeedback, checkout }: {
+    note: BuyerNote;
     previewPageCount: number;
     pageUrl: (page: number) => string;
-    creatorName?: string;
     preview?: boolean;
     liked?: boolean;
     likeCount?: number;
@@ -21,68 +58,143 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, creatorName, pr
     onShare?: () => void;
     feedback?: ReactNode;
     sampleFeedback?: ReactNode;
-    checkout?: ReactNode;
+    checkout?: BuyerCheckout;
 }) {
+    const toast = useToast();
+    const reduced = useReducedMotion();
     const Title = preview ? "h3" : "h1";
-    const Heading = preview ? "h4" : "h2";
     const pageCount = Math.min(previewPageCount, NOTE_PREVIEW_MAX_PAGES);
-    return <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <section className={`min-w-0 space-y-5 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000] sm:p-6 lg:col-start-2 lg:row-start-1 ${preview ? "" : "lg:sticky lg:top-5 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto"}`}>
-            <div className="space-y-2">
-                <Title className="break-words text-2xl font-black sm:text-3xl">{note.title || "Untitled note"}</Title>
-                {creatorName && <p className="break-words text-sm font-semibold text-neutral-700">By {creatorName}</p>}
-                <dl className="grid gap-2 text-sm">
-                    <div className="break-words"><dt className="inline font-bold">Subject </dt><dd className="inline">{note.subject}</dd></div>
-                    {note.course && <div className="break-words"><dt className="inline font-bold">Course </dt><dd className="inline">{note.course}</dd></div>}
-                </dl>
-            </div>
-            <section className="min-w-0 border-t border-black/15 pt-4">
-                <Heading className="text-base font-black">About this note</Heading>
-                {note.description
-                    ? <ClubMarkdownRenderer content={note.description} className="break-words" allowRawHtml={false} />
-                    : <p className="mt-2 text-sm text-neutral-600">Add a description to tell buyers what’s covered.</p>}
-            </section>
-            <div className="space-y-3 border-t border-black/15 pt-4">
-                {note.pricePaise !== null && <span className="inline-block rounded-xl border-2 border-black bg-[#a2ff86] px-3 py-1.5 text-lg font-black">{notePrice.format(note.pricePaise / 100)}</span>}
-                <div className="flex flex-wrap gap-2">
-                    <button type="button" className={action} disabled={preview || liking} aria-pressed={Boolean(liked)} onClick={onLike}>
-                        <Heart size={16} aria-hidden="true" fill={liked ? "currentColor" : "none"} /> {liked ? "Liked" : "Like"}{likeCount ? ` · ${likeCount}` : ""}
-                    </button>
-                    <button type="button" className={action} disabled={preview} onClick={onShare}>
-                        <Share2 size={16} aria-hidden="true" /> Share
-                    </button>
+    const totalPages = note.pageCount ?? 0;
+    const purchase: BuyerCheckout | undefined = preview ? {
+        label: "Get full access", pricePaise: note.pricePaise, ready: true,
+        onPurchase: () => toast.info("Checkout is disabled in Buyer Preview."),
+    } : checkout;
+    const priceLabel = purchase?.pricePaise == null ? null : notePrice.format(purchase.pricePaise / 100).replace(/\.00$/, "");
+    const identity = [note.subject, note.course].filter(Boolean).join(" · ");
+    const format = [note.format?.toUpperCase(), totalPages > 0 ? `${totalPages} ${totalPages === 1 ? "page" : "pages"}` : null].filter(Boolean).join(" · ");
+    const date = note.updatedAt ? new Date(note.updatedAt) : undefined;
+    const updated = date && Number.isFinite(date.getTime()) ? noteDate.format(date) : null;
+    const saveLabel = liked ? "Remove from saved notes" : "Save note";
+    const intro = note.description ? descriptionExcerpt(note.description) : "";
+
+    return <div className="orbix-note-buyer mx-auto grid min-w-0 max-w-[96rem] gap-5 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-neutral-900 dark:text-white lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)] lg:items-start lg:gap-8 lg:pb-0 xl:gap-12">
+        <div className="orbix-note-details contents min-w-0 lg:col-start-2 lg:row-start-1 lg:block">
+            <header className="order-1 min-w-0 space-y-2 sm:space-y-3">
+                {identity && <p className={`break-words text-sm ${muted}`}>{identity}</p>}
+                <Title className="break-words text-2xl font-black leading-[1.17] tracking-tight sm:text-3xl xl:text-[2.15rem]">{note.title || "Untitled note"}</Title>
+                <div className="flex min-h-11 min-w-0 items-center justify-between gap-1 sm:gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        {note.creatorName && <>
+                            <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-[#f0efea] text-neutral-700 dark:bg-neo-darkBorder dark:text-neutral-200">
+                                <UserRound className="col-start-1 row-start-1" size={17} aria-hidden="true" />
+                                {note.creatorAvatar && <img className="col-start-1 row-start-1 size-full object-cover" src={note.creatorAvatar} alt=""
+                                    referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true; }} />}
+                            </span>
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                    {note.creatorPublicId && !preview
+                                        ? <Link to={`/educators/${encodeURIComponent(note.creatorPublicId)}`}
+                                            className="min-w-0 break-words text-sm font-medium underline-offset-4 hover:underline focus-visible:outline">{note.creatorName}</Link>
+                                        : <span className="min-w-0 break-words text-sm font-medium">{note.creatorName}</span>}
+                                    {note.creatorVerified && <span title="Verified creator platform" className={`inline-flex shrink-0 ${muted}`}><BadgeCheck aria-label="Verified creator platform" size={16} /></span>}
+                                </div>
+                                {Boolean(note.creatorSubscriberCount) && <p className={`text-xs ${muted}`}>
+                                    {note.creatorSubscriberCount?.toLocaleString("en-IN")} Orbix {note.creatorSubscriberCount === 1 ? "subscriber" : "subscribers"}
+                                </p>}
+                            </div>
+                        </>}
+                    </div>
+                    <div className="flex shrink-0 items-center" role="group" aria-label="Note actions">
+                        <motion.button type="button" className={secondary} aria-label={saveLabel} title={likeCount ? `${saveLabel} · ${likeCount} saves` : saveLabel}
+                            disabled={liking || (!preview && !onLike)} aria-pressed={Boolean(liked)} whileTap={reduced ? undefined : { scale: 0.95 }}
+                            onClick={preview ? () => toast.info("Saving is disabled in Buyer Preview.") : onLike}>
+                            <Heart size={18} aria-hidden="true" fill={liked ? "currentColor" : "none"} />
+                        </motion.button>
+                        <motion.button type="button" className={secondary} aria-label="Share note" title="Share note" disabled={!preview && !onShare}
+                            whileTap={reduced ? undefined : { scale: 0.95 }} onClick={preview ? () => toast.info("Sharing is disabled in Buyer Preview.") : onShare}>
+                            <Share2 size={17} aria-hidden="true" />
+                        </motion.button>
+                    </div>
                 </div>
                 {feedback}
-            </div>
-        </section>
-        <section aria-label="Document sample" className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
-            {sampleFeedback}
-            {pageCount > 0 ? <ol className="space-y-4">
-                {Array.from({ length: pageCount }, (_, index) => <li key={index}>
-                    <PreviewPage url={pageUrl(index + 1)} page={index + 1} />
-                </li>)}
-            </ol> : note.sample ? <div className="space-y-1">
-                <p className="text-sm font-bold">Sample excerpt</p>
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{note.sample}</p>
-            </div> : !sampleFeedback && <p className="text-sm text-neutral-700">
-                {preview ? "Upload a PDF to see its sample pages here." : "Sample pages are unavailable."}
-            </p>}
-            {(checkout || (preview && (pageCount > 0 || note.sample))) && <div className="border-t border-black/15 pt-4">
-                {checkout ?? <p className="text-sm font-semibold">{notePurchasePrompt}</p>}
+            </header>
+            {(intro || format) && <div className="order-3 min-w-0 space-y-2.5 lg:mt-3">
+                {intro && <p className={`line-clamp-3 break-words text-sm leading-relaxed ${muted}`}>{intro}</p>}
+                {format && <p className={`flex items-center gap-1.5 text-xs ${muted}`}><FileText size={15} aria-hidden="true" />{format}</p>}
             </div>}
+            {purchase && <section aria-label="Purchase options" data-note-purchase className="order-4 min-w-0 lg:mt-5">
+                <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex items-center gap-3 border-t border-black/15 bg-white px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] dark:border-white/15 dark:bg-neo-darkCard sm:px-5 lg:static lg:block lg:space-y-2.5 lg:border-0 lg:bg-transparent lg:p-0 lg:dark:bg-transparent">
+                    {priceLabel && !purchase.purchased && <div className="shrink-0">
+                        <p className={`hidden text-xs lg:block ${muted}`}>One-time purchase</p>
+                        <p className="whitespace-nowrap text-xl font-black leading-tight tracking-tight tabular-nums lg:mt-1 lg:text-3xl">{priceLabel}</p>
+                    </div>}
+                    <motion.button type="button" className={primary} disabled={purchase.disabled || purchase.busy} aria-busy={purchase.busy}
+                        onClick={purchase.onPurchase} whileHover={reduced ? undefined : { y: -1 }} whileTap={reduced ? undefined : { y: 1 }}
+                        transition={{ duration: reduced ? 0 : 0.13 }}>
+                        <span aria-live="polite">{purchase.label}</span>
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+                    </motion.button>
+                </div>
+                <div className={`space-y-1.5 text-xs leading-relaxed ${muted} lg:mt-3`}>
+                    {!purchase.purchased && purchase.ready && <p className="flex items-center gap-1.5"><ShieldCheck size={15} className="shrink-0" aria-hidden="true" /> Razorpay checkout · Access after verification</p>}
+                    <p>Read in Orbix · No downloads</p>
+                    {purchase.notice && <p role="status" className="font-medium">{purchase.notice}</p>}
+                    {purchase.onRecover && <button type="button" className="min-h-9 font-medium underline underline-offset-2 focus-visible:outline" onClick={purchase.onRecover} disabled={purchase.busy}>
+                        {purchase.recoverLabel ?? "Try again"}
+                    </button>}
+                </div>
+            </section>}
+            <div className="orbix-note-disclosures order-5 min-w-0 divide-y divide-black/10 border-t border-black/10 dark:divide-white/15 dark:border-white/15 lg:mt-4">
+                {note.description && <NoteDisclosure title="About these notes" showReadLabel>
+                    <div className="min-w-0 overflow-x-auto break-words dark:rounded-xl dark:bg-white dark:px-3 dark:text-black [&_h3]:!text-base [&_h3]:!font-semibold [&_h4]:!text-sm [&_h4]:!font-medium [&_h5]:!text-sm [&_h6]:!text-sm [&_h5]:!normal-case [&_h6]:!normal-case">
+                        <Suspense fallback={<p role="status" className="py-2 text-sm">Loading description…</p>}>
+                            <Markdown content={note.description} allowRawHtml={false} headingOffset={2} headingAnchors={false} />
+                        </Suspense>
+                    </div>
+                    {updated && <p className={`pt-2 text-xs ${muted}`}>Updated <time dateTime={note.updatedAt}>{updated}</time></p>}
+                </NoteDisclosure>}
+                {purchase && <NoteDisclosure title="Purchase & access details">
+                    <div className={`space-y-2 text-sm leading-relaxed ${muted}`}>
+                        <p>{purchase.purchased ? "Choose Continue reading to open your notes." : "The displayed price is the total Orbix charges for this one-time purchase. Once payment is verified, open the listing to continue reading."}</p>
+                        <Link to="/terms" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center font-medium underline underline-offset-2 focus-visible:outline">Orbix Terms &amp; Conditions</Link>
+                    </div>
+                </NoteDisclosure>}
+            </div>
+        </div>
+        <section aria-label="Document sample" className="order-2 min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
+            {sampleFeedback}
+            {pageCount > 0
+                ? <NoteDocumentViewer key={pageUrl(1)} sample pageCount={pageCount} pageUrl={pageUrl} />
+                : <div className="min-w-0 rounded-xl bg-[#f0efea] p-4 dark:bg-neo-darkCard">
+                    <h2 className="text-sm font-medium">{note.sample ? "Free sample excerpt" : "Document preview"}</h2>
+                    {note.sample
+                        ? <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{note.sample}</p>
+                        : !sampleFeedback && <p className={`mt-2 text-sm ${muted}`}>{preview ? "Scan and upload a document to preview its pages." : "Sample pages are unavailable."}</p>}
+                </div>}
         </section>
     </div>;
 }
 
-function PreviewPage({ url, page }: { url: string; page: number }) {
-    const [failed, setFailed] = useState(false);
-    return <figure className="space-y-1">
-        {failed
-            ? <p className="rounded-xl border bg-white p-3 text-sm">This page could not be loaded.{" "}
-                <button className="font-bold underline" type="button" onClick={() => setFailed(false)}>Retry</button>
-            </p>
-            : <img src={url} alt={`Note preview page ${page}`} loading={page === 1 ? "eager" : "lazy"}
-                className="mx-auto block w-full rounded-lg border border-black/15 bg-white" onError={() => setFailed(true)} />}
-        <figcaption className="text-center text-xs text-neutral-600">Page {page}</figcaption>
-    </figure>;
+function NoteDisclosure({ title, children, showReadLabel }: { title: string; children: ReactNode; showReadLabel?: boolean }) {
+    const [opened, setOpened] = useState(false);
+    const [visited, setVisited] = useState(false);
+    const reduced = useReducedMotion();
+    const content = useId();
+    return <section className="min-w-0">
+        <button type="button" aria-expanded={opened} aria-controls={content}
+            onClick={() => { setVisited(true); setOpened(!opened); }}
+            className="flex min-h-12 w-full items-center justify-between gap-2 text-left text-sm font-medium focus-visible:-outline-offset-2 focus-visible:outline sm:text-base">
+            {title}
+            <span className="flex shrink-0 items-center gap-1.5">
+                {showReadLabel && <span className={`text-xs font-normal ${muted}`}>{opened ? "Read less" : "Read more"}</span>}
+                <motion.span animate={{ rotate: opened ? 180 : 0 }} transition={{ duration: reduced ? 0 : 0.16 }}><ChevronDown size={16} aria-hidden="true" /></motion.span>
+            </span>
+        </button>
+        <motion.div id={content} initial={false} animate={{ gridTemplateRows: opened ? "1fr" : "0fr", opacity: opened ? 1 : 0 }}
+            transition={{ duration: reduced ? 0 : 0.24, ease: "easeOut" }} inert={!opened} className="grid min-w-0">
+            <div className="min-h-0 min-w-0 overflow-hidden">
+                {visited && <div className="min-w-0 pb-3">{children}</div>}
+            </div>
+        </motion.div>
+    </section>;
 }

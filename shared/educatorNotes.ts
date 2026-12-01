@@ -3,12 +3,14 @@ export const NOTE_DESCRIPTION_MAX_LENGTH = 2000;
 export const NOTE_MIN_PRICE_PAISE = 100;
 export const NOTE_MAX_PRICE_PAISE = 1_000_000;
 export const NOTE_PREVIEW_MAX_PAGES = 3;
+export const NOTE_UPLOAD_MAX_PAGES = 300;
 export const noteFolderPublicPath = (id: string) => `/notes/folders/${id}`;
+export const noteReaderPath = (id: string) => `/notes/${id}/read`;
 export const notePublicPath = (id: string) => `/notes/${id}`;
 
 export type NoteFormat = "pdf" | "doc" | "docx";
-export const NOTE_UPLOAD_MAX_MB = { pdf: 60, doc: 10, docx: 10 } as const satisfies Record<NoteFormat, number>;
-export const noteUploadMaxBytes = (format: NoteFormat) => NOTE_UPLOAD_MAX_MB[format] * 1024 * 1024;
+export const NOTE_UPLOAD_MAX_MB = 60;
+export const NOTE_UPLOAD_MAX_BYTES = NOTE_UPLOAD_MAX_MB * 1024 * 1024;
 export type NoteStatus = "draft" | "published" | "unlisted";
 
 export interface NoteDetails {
@@ -30,6 +32,7 @@ export interface EducatorNote extends NoteDetails {
     verificationRejectedAt: string | null;
     format: NoteFormat | null;
     fileSize: number | null;
+    pageCount?: number | null;
     firstPublishedAt: string | null;
     publishedAt: string | null;
     updatedAt: string;
@@ -68,6 +71,14 @@ export interface PublicNoteListing {
 }
 
 export interface PublicNote extends PublicNoteListing, NoteDetails {
+    format: NoteFormat;
+    pageCount: number | null;
+    updatedAt: string;
+    revision: number;
+    creatorPublicId: string | null;
+    creatorAvatar: string | null;
+    creatorSubscriberCount: number | null;
+    creatorVerified: boolean;
     likeCount: number;
     liked: boolean;
 }

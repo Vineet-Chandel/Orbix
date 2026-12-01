@@ -18,7 +18,8 @@ const publicSelect = (viewerIndex = 0, includePlatforms = false) => `
             FROM public.educator_platform_accounts c
             JOIN public.verified_educator_platforms cv ON cv.platform_account_id=c.id
             WHERE c.educator_id=e.id AND c.platform <> 'x'
-                AND (c.id=e.primary_platform_id OR c.show_on_public_profile)) AS platforms,` : ""}
+                AND (c.id=e.primary_platform_id OR c.show_on_public_profile)) AS platforms,`
+                : "a.id AS primary_platform_account_id, v.profile_metadata AS primary_platform_metadata,"}
            ${viewerIndex ? `EXISTS (SELECT 1 FROM public.educator_subscriptions s
                  WHERE s.educator_id=p.educator_id AND s.subscriber_id=$${viewerIndex})` : "false"} AS subscribed
     FROM public.educator_public_profiles p
@@ -66,13 +67,18 @@ export function publicEducator(row: Record<string, unknown>): PublicEducator {
     const reference = typeof row.reference === "string" ? row.reference : "";
     const canonical = typeof row.canonical_url === "string" && row.verified_at ? row.canonical_url : "";
     const url = name !== "x" && Object.hasOwn(educatorPlatforms, name) && reference && canonical ? safeUrl(canonical) : null;
+    const platforms = Array.isArray(row.platforms) ? row.platforms.flatMap(publicPlatform)
+        : url && row.primary_platform_account_id ? publicPlatform({
+            id: row.primary_platform_account_id, platform: name, reference, canonicalUrl: url,
+            verifiedAt: row.verified_at, isPrimary: true, metadata: row.primary_platform_metadata,
+        }) : undefined;
     return {
         publicId: String(row.publicId),
         creatorName: String(row.creatorName),
         ...(typeof row.username === "string" ? { username: row.username } : {}),
         bio: String(row.bio || ""),
         ...(row.banner_id ? { bannerUrl: `/educators/public/${row.publicId}/banner/${row.banner_id}` } : {}),
-        ...(Array.isArray(row.platforms) ? { platforms: row.platforms.flatMap(publicPlatform) } : {}),
+        ...(platforms ? { platforms } : {}),
         platform: url ? { name, url, verifiedAt: canonical ? isoDate(row.verified_at) : null } : null,
     };
 }

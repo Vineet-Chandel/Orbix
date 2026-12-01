@@ -14,17 +14,16 @@ import {
     ChevronLeft,
     ChevronRight,
     RefreshCw,
-    ArrowRight,
     Users,
-    UserPlus,
     WifiOff,
 } from "lucide-react";
-import { OrbixButton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { type ExploreDeveloper } from "../../utils/profileApi";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 const PublicProfilePage = lazyWithRetry(() => import("../Profile/PublicProfilePage"));
 import { EducatorDirectory } from "./EducatorDirectory";
+import { ExploreConnectButton } from "./ExploreConnectButton";
+import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
 import { RecentDevelopersCarousel } from "./RecentDevelopersCarousel";
 import { useToast } from "../../context/ToastContext";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -98,7 +97,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     const [isBlocking, setIsBlocking] = useState(false);
 
     // Pending action in-flight flags
-    const [actionInProgressId, setActionInProgressId] = useState<string | null>(null);
+    const [connectingIds, setConnectingIds] = useState<ReadonlySet<string>>(() => new Set());
 
     // -------------------------------------------------------------------------
     // Query & Filter State (Explore Tab)
@@ -305,22 +304,29 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     // Action: Connect With Developer (Immediately removes from Explore & updates Redux)
     // -------------------------------------------------------------------------
     const handleConnect = async (candidate: ExploreDeveloper) => {
-        setActionInProgressId(candidate.id || candidate.username);
+        const id = candidate.id || candidate.username;
+        setConnectingIds(current => new Set(current).add(id));
         try {
             const action = await dispatch(sendExploreConnectionRequestThunk(candidate));
             if (sendExploreConnectionRequestThunk.fulfilled.match(action)) {
                 toast.success(`Connection request sent to @${candidate.username}!`, {
                     title: "Request Sent",
                 });
+                return true;
             } else {
                 const errMsg = (action.payload as string) || "Could not send connection request.";
                 toast.error(errMsg, { title: "Limit Reached" });
             }
-        } catch (err: any) {
-            toast.error(err.message || "Network error sending request.");
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Network error sending request.");
         } finally {
-            setActionInProgressId(null);
+            setConnectingIds(current => {
+                const next = new Set(current);
+                next.delete(id);
+                return next;
+            });
         }
+        return false;
     };
 
     // -------------------------------------------------------------------------
@@ -359,12 +365,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     };
 
     const renderCardActionMenu = (menuKey: string, target: NonNullable<typeof blockTarget>) => (
-        <ProfileCardActionMenu
-            username={target.username}
-            open={openMenuId === menuKey}
-            onOpenChange={(open) => setOpenMenuId(open ? menuKey : null)}
-            onBlock={() => setBlockTarget(target)}
-        />
+        <div className="relative z-20 shrink-0">
+            <ProfileCardActionMenu
+                username={target.username}
+                open={openMenuId === menuKey}
+                onOpenChange={(open) => setOpenMenuId(open ? menuKey : null)}
+                onBlock={() => setBlockTarget(target)}
+            />
+        </div>
     );
 
     // -------------------------------------------------------------------------
@@ -568,7 +576,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             currentUsername={selectedUsername}
                             onSelectCandidate={(username) => setSelectedUsername(username)}
                             onConnect={handleConnect}
-                            actionInProgressId={actionInProgressId}
+                            connectingIds={connectingIds}
                             renderCardActionMenu={renderCardActionMenu}
                             fallbackDevelopers={filteredDevelopers}
                         />
@@ -673,25 +681,25 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     </p>
                                 </div>
                             ) : (
-                                <div className="grid gap-5 max-md:auto-cols-[88%] max-md:grid-flow-col max-md:snap-x max-md:snap-proximity max-md:overflow-x-auto max-md:p-1 max-md:pb-2 md:grid-cols-2 lg:grid-cols-3">
+                                <div className={exploreCardGridClass}>
                                     {filteredDevelopers.map((candidate) => {
                                         const avatar =
                                             (candidate.photoUrl && candidate.photoUrl !== DEFAULT_AVATAR_URL)
                                                 ? candidate.photoUrl
                                                 : (candidate.avatarUrl || candidate.photoUrl || DEFAULT_AVATAR_URL);
 
-                                        const isConnecting = actionInProgressId === (candidate.id || candidate.username);
+                                        const isConnecting = connectingIds.has(candidate.id || candidate.username);
 
                                         return (
                                             <article
                                                 key={candidate.id || candidate.username}
-                                                className="min-w-0 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all flex flex-col justify-between overflow-hidden group max-md:snap-start"
+                                                className={`${exploreCardClass} group max-md:snap-start`}
                                             >
                                                 <div className="p-3 md:p-5 space-y-4">
                                                     {/* Top Row: Avatar + Name + Verification + Score */}
                                                     <div className="flex items-start justify-between gap-3">
                                                         <div className="flex items-center gap-3 min-w-0">
-                                                            <div className="relative shrink-0">
+                                                            <div className="relative z-10 shrink-0">
                                                                 <EnlargeableAvatar
                                                                     src={avatar}
                                                                     alt={candidate.displayName}
@@ -710,7 +718,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-1.5">
                                                                     <h3 className="font-black text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                                        {candidate.displayName}
+                                                                        <button type="button" onClick={() => setSelectedUsername(candidate.username)}
+                                                                            className="block max-w-full cursor-pointer truncate text-left after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
+                                                                            {candidate.displayName}
+                                                                        </button>
                                                                     </h3>
                                                                     {Boolean(candidate.isVerifiedCoder) && (
                                                                         <span title="Verified Developer (Email OTP Verified)">
@@ -813,28 +824,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                     )}
                                                 </div>
 
-                                                {/* Action Footer: Connect & In-Place Inspection */}
+                                                {/* Connection action */}
                                                 <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex max-md:flex-wrap items-center gap-2">
-                                                    <OrbixButton
-                                                        size="sm"
-                                                        variant="yellow"
-                                                        icon={<UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />}
-                                                        loading={isConnecting}
-                                                        loadingLabel="Connecting..."
-                                                        onClick={() => handleConnect(candidate)}
-                                                        title={`Send connection request to ${candidate.displayName}`}
-                                                    >
-                                                        Connect
-                                                    </OrbixButton>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedUsername(candidate.username)}
-                                                        className="flex-1 py-2 px-3 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1.5 transition-transform hover:translate-x-[1px]"
-                                                    >
-                                                        <span className="whitespace-nowrap">View Profile</span>
-                                                        <ArrowRight className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    <ExploreConnectButton name={candidate.displayName} connecting={isConnecting}
+                                                        onConnect={() => void handleConnect(candidate)} />
                                                 </div>
                                             </article>
                                         );

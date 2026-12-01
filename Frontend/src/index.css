@@ -19,10 +19,66 @@ dialog[data-toast-host="viewport"] > .orbix-toast-stack {
   --orbix-toast-bottom-override: var(--orbix-toast-screen-bottom);
 }
 
+@media (min-width: 1024px) and (min-height: 650px) {
+  .orbix-note-details {
+    display: flex;
+    max-height: var(--note-buyer-height, calc(100dvh - 7rem));
+    flex-direction: column;
+  }
+
+  .orbix-note-details > :not(.orbix-note-disclosures) {
+    flex-shrink: 0;
+  }
+
+  .orbix-note-disclosures {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbix-note-editor-panel {
+    animation: orbix-note-reveal 280ms ease-out both;
+  }
+
+  .orbix-note-preview-mode:not([hidden]) {
+    animation: orbix-note-reveal 210ms ease-out both;
+  }
+}
+
+@keyframes orbix-note-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes orbix-subscribe-ring {
+  from { opacity: 0.85; }
+  to { opacity: 0; transform: scale(1.16, 1.4); }
+}
+
+@keyframes orbix-subscribe-particle {
+  0% { opacity: 0; transform: scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) scale(0.65); }
+}
+
+@keyframes orbix-connect-confirm {
+  0% { transform: scale(0.9); }
+  55% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
 @media (max-width: 1023px) {
   body:has(#orbix-mobile-bottom-nav) .orbix-toast-stack {
     bottom: var(--orbix-toast-bottom-override, var(--mobile-dock-clearance));
     z-index: 9989;
+  }
+
+  body:has([data-note-purchase]:not([hidden] [data-note-purchase])) .orbix-toast-stack,
+  body:has([data-note-purchase]:not([hidden] [data-note-purchase])) dialog[data-toast-host="viewport"] > .orbix-toast-stack {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   body:has(#orbix-mobile-bottom-nav) .orbix-club-floating-actions {

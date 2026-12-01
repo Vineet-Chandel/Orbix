@@ -147,3 +147,10 @@ test("educator metadata is indexable only for a resolved public profile and does
     assert.equal(routePolicy("/blog").redirect, "/blogs");
     assert.equal(routePolicy("/blog/aws-sbg-psit/aws-launchpad-2026").indexable, true);
 });
+
+test("purchased note reader reloads as a private, non-indexable route", () => {
+    const path = "/notes/16bd34e7-df84-4c27-aad2-abcdef012345/read";
+    assert.deepEqual(routePolicy(path), { path, kind: "private", indexable: false, status: 200 });
+    assert.equal(metadataFor(path, site).indexable, false);
+    assert.equal(routePolicy("/notes/invalid/read").status, 404);
+});

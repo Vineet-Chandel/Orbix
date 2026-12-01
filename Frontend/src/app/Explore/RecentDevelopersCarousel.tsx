@@ -2,15 +2,12 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import {
     ChevronLeft,
     ChevronRight,
-    UserPlus,
-    ArrowRight,
     ShieldCheck,
     Trophy,
     GraduationCap,
     MapPin,
-    Check,
 } from "lucide-react";
-import { OrbixButton } from "../../components/ui/loader";
+import { ExploreConnectButton } from "./ExploreConnectButton";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { getPlatformIcon } from "../../utils/platformLinks";
@@ -19,8 +16,8 @@ import { fetchExploreProfiles, type ExploreDeveloper } from "../../utils/profile
 interface RecentDevelopersCarouselProps {
     currentUsername: string;
     onSelectCandidate: (username: string) => void;
-    onConnect: (candidate: ExploreDeveloper) => Promise<void>;
-    actionInProgressId: string | null;
+    onConnect: (candidate: ExploreDeveloper) => Promise<boolean>;
+    connectingIds: ReadonlySet<string>;
     renderCardActionMenu: (
         menuKey: string,
         target: {
@@ -38,7 +35,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     currentUsername,
     onSelectCandidate,
     onConnect,
-    actionInProgressId,
+    connectingIds,
     renderCardActionMenu,
     fallbackDevelopers = [],
 }) => {
@@ -49,7 +46,8 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
             .slice(0, 10);
     }, [fallbackDevelopers, currentUsername]);
 
-    const [developers, setDevelopers] = useState<ExploreDeveloper[]>(initialCandidates);
+    const [recent, setRecent] = useState<{ currentUsername: string; developers: ExploreDeveloper[] }>();
+    const developers = recent?.currentUsername === currentUsername ? recent.developers : initialCandidates;
     const [currentIndex, setCurrentIndex] = useState<number>(0);
     const [isPaused, setIsPaused] = useState<boolean>(false);
     const [requestedUsernames, setRequestedUsernames] = useState<Set<string>>(new Set());
@@ -92,12 +90,6 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
         }
     }, [isDesktop, developers.length]);
 
-    // Update candidates if fallback pool or currentUsername changes
-    useEffect(() => {
-        setDevelopers(initialCandidates);
-        setCurrentIndex(0);
-    }, [initialCandidates]);
-
     // Fetch up to 10 recent developers excluding current candidate and authenticated user
     useEffect(() => {
         let isMounted = true;
@@ -110,7 +102,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                     excludeUsername: currentUsername,
                 }, controller.signal);
                 if (isMounted && res.success && Array.isArray(res.users)) {
-                    setDevelopers(res.users);
+                    setRecent({ currentUsername, developers: res.users });
                     setCurrentIndex(0);
                 }
             } catch (err) {
@@ -167,15 +159,8 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     };
 
     const handleLocalConnect = async (candidate: ExploreDeveloper) => {
-        setRequestedUsernames((prev) => new Set(prev).add(candidate.username));
-        try {
-            await onConnect(candidate);
-        } catch {
-            setRequestedUsernames((prev) => {
-                const updated = new Set(prev);
-                updated.delete(candidate.username);
-                return updated;
-            });
+        if (await onConnect(candidate)) {
+            setRequestedUsernames(prev => new Set(prev).add(candidate.username));
         }
     };
 
@@ -227,21 +212,20 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                 ? candidate.photoUrl
                                 : candidate.avatarUrl || candidate.photoUrl || DEFAULT_AVATAR_URL;
 
-                        const isConnecting = actionInProgressId === (candidate.id || candidate.username);
-                        const isRequested =
-                            requestedUsernames.has(candidate.username) ||
-                            candidate.relationshipState === "outgoing_pending";
+                        const isConnecting = connectingIds.has(candidate.id || candidate.username);
+                        const justRequested = requestedUsernames.has(candidate.username);
+                        const isRequested = justRequested || candidate.relationshipState === "outgoing_pending";
 
                         return (
                             <article
                                 key={candidate.id || candidate.username}
-                                className="rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all flex flex-col justify-between overflow-hidden group animate-in fade-in duration-300 w-full min-w-0"
+                                className="relative isolate rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all flex flex-col justify-between overflow-hidden group animate-in fade-in duration-300 w-full min-w-0"
                             >
                                 <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
                                     {/* Top Row: Enlarged Avatar + Name + Verification + Score */}
                                     <div className="flex items-start justify-between gap-2.5 sm:gap-3 min-w-0">
                                         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                                            <div className="relative shrink-0">
+                                            <div className="relative z-10 shrink-0">
                                                 <EnlargeableAvatar
                                                     src={avatar}
                                                     alt={candidate.displayName}
@@ -260,7 +244,10 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
                                                     <h3 className="font-black text-sm sm:text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                        {candidate.displayName}
+                                                        <button type="button" onClick={() => handleSelect(candidate.username)}
+                                                            className="block max-w-full cursor-pointer truncate text-left after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
+                                                            {candidate.displayName}
+                                                        </button>
                                                     </h3>
                                                     {Boolean(candidate.isVerifiedCoder) && (
                                                         <span title="Verified Developer (Email OTP Verified)" className="shrink-0">
@@ -363,37 +350,11 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                     )}
                                 </div>
 
-                                {/* Action Footer: Connect & In-Place Inspection */}
+                                {/* Connection action */}
                                 <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex items-center gap-2">
-                                    {isRequested ? (
-                                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border-2 border-black font-black text-xs text-neutral-600 shadow-[1.5px_1.5px_0px_#000] shrink-0 min-h-[34px]">
-                                            <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[3]" />
-                                            <span>Requested</span>
-                                        </span>
-                                    ) : (
-                                        <div className="shrink-0">
-                                            <OrbixButton
-                                                size="sm"
-                                                variant="yellow"
-                                                icon={<UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />}
-                                                loading={isConnecting}
-                                                loadingLabel="Connecting..."
-                                                onClick={() => handleLocalConnect(candidate)}
-                                                title={`Send connection request to ${candidate.displayName}`}
-                                            >
-                                                Connect
-                                            </OrbixButton>
-                                        </div>
-                                    )}
-
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSelect(candidate.username)}
-                                        className="flex-1 min-w-0 py-2 px-3 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1.5 transition-transform hover:translate-x-[1px] whitespace-nowrap min-h-[34px]"
-                                    >
-                                        <span className="truncate">View Profile</span>
-                                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                                    </button>
+                                    <ExploreConnectButton name={candidate.displayName} connecting={isConnecting}
+                                        requested={isRequested} animateConfirmation={justRequested}
+                                        onConnect={() => void handleLocalConnect(candidate)} />
                                 </div>
                             </article>
                         );

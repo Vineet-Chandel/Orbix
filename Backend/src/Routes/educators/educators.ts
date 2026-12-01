@@ -32,10 +32,10 @@ import { deleteProfileBanner, readBannerForm, serveProfileBanner, uploadProfileB
 import { analyticsRange, buildAnalytics } from "../../services/educators/workspaceAnalytics.js";
 import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash } from "../../services/educators/session.js";
 
-import { noteUploadMaxBytes, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
+import { NOTE_UPLOAD_MAX_BYTES, NOTE_UPLOAD_MAX_PAGES, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
 import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, restoreMissingNotePreview, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
 import { noteFormat, noteUploadSizeMessage, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
-import { renderNotePreview } from "../../services/educators/notePreview.js";
+import { prepareNoteUpload, readNotePageCount, renderNotePreview, renderPurchasedNotePage } from "../../services/educators/notePreview.js";
 import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } from "../../services/educators/noteMarketplace.js";
 
 import { razorpayConfig } from "../../services/educators/notePaymentProvider.js";
@@ -1550,8 +1550,7 @@ endpoint("get", "/analytics", async (req, res) => {
     res.json(buildAnalytics(days, today, rows));
 });
 
-const pdfNoteBody = raw({ type: "application/octet-stream", limit: noteUploadMaxBytes("pdf"), inflate: false });
-const wordNoteBody = raw({ type: "application/octet-stream", limit: noteUploadMaxBytes("docx"), inflate: false });
+const noteBody = raw({ type: "application/octet-stream", limit: NOTE_UPLOAD_MAX_BYTES, inflate: false });
 const noteUploads = new Set<string>();
 
 function reserveNoteProcessing(res: Response, owner: string) {
@@ -1575,6 +1574,7 @@ endpoint("get", "/marketplace/notes/:id", async (req, res) => {
 
 endpoint("get", "/marketplace/notes/:id/preview/:page", async (req, res) => {
     const image = await notePreviewPage(noteId(req.params.id), req.params.page);
+    res.setHeader("Cache-Control", "private, no-cache");
     res.type("jpeg").send(image);
 });
 
@@ -1596,7 +1596,10 @@ endpoint("post", "/marketplace/razorpay/webhook", async (req, res) => {
 educatorRouter.get("/marketplace/notes/:id/checkout", optionalAuthenticate);
 endpoint("get", "/marketplace/notes/:id/checkout", async (req, res) => {
     const buyer = req.user?.accountType === "personal" ? req.user.id : null;
-    res.json(await noteCheckoutStatus(noteId(req.params.id), buyer));
+    res.json({
+        ...await noteCheckoutStatus(noteId(req.params.id), buyer),
+        account: buyer ? "personal" : req.user ? "other" : "guest",
+    });
 });
 
 educatorRouter.post("/marketplace/notes/:id/checkout", authenticate, requirePersonalAccount);
@@ -1625,12 +1628,42 @@ function sendNoteDownload(res: Response, id: string, source: Awaited<ReturnType<
     res.type("application/octet-stream").send(source.bytes);
 }
 
-educatorRouter.get("/marketplace/notes/:id/download", authenticate, requirePersonalAccount);
-endpoint("get", "/marketplace/notes/:id/download", async (req, res) => {
+const noteReaderJobs = new Set<string>();
+
+async function withPurchasedReader(req: Request, res: Response, render: (source: Awaited<ReturnType<typeof purchasedNoteSource>>) => Promise<void>) {
     const buyer = req.user!.id;
     const id = noteId(req.params.id);
-    await limit(res, "notes-download-buyer", buyer, 20, 60);
-    sendNoteDownload(res, id, await purchasedNoteSource(id, buyer));
+    await limit(res, "notes-reader", buyer, 90, 60);
+    if (noteReaderJobs.size >= 4 || noteReaderJobs.has(buyer)) {
+        throw new EducatorError(429, "NOTE_READER_BUSY", "The reader is busy. Try again in a moment.");
+    }
+    noteReaderJobs.add(buyer);
+    try {
+        await render(await purchasedNoteSource(id, buyer));
+    } finally {
+        noteReaderJobs.delete(buyer);
+    }
+}
+
+educatorRouter.get("/marketplace/notes/:id/read", authenticate, requirePersonalAccount);
+endpoint("get", "/marketplace/notes/:id/read", async (req, res) => {
+    await withPurchasedReader(req, res, async source => {
+        const pageCount = source.pageCount ?? await readNotePageCount(source.bytes, source.format);
+        res.json({ title: source.title, pageCount });
+    });
+});
+
+educatorRouter.get("/marketplace/notes/:id/read/:page", authenticate, requirePersonalAccount);
+endpoint("get", "/marketplace/notes/:id/read/:page", async (req, res) => {
+    const rawPage = req.params.page;
+    if (typeof rawPage !== "string" || !/^[1-9]\d{0,2}$/.test(rawPage) || Number(rawPage) > NOTE_UPLOAD_MAX_PAGES) {
+        throw new EducatorError(404, "NOTE_PAGE_NOT_FOUND", "This document page is unavailable.");
+    }
+    await withPurchasedReader(req, res, async source => {
+        const image = await renderPurchasedNotePage(source.bytes, source.format, Number(rawPage));
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.type("jpeg").send(image);
+    });
 });
 
 educatorRouter.get("/marketplace/folders/:id", optionalAuthenticate);
@@ -1778,13 +1811,12 @@ endpoint("post", "/workspace/notes/:id/source", async (req, res) => {
     await checkSourceUpload(owner, id, revision);
     reserveNoteProcessing(res, owner);
     try {
-        const noteBody = format === "pdf" ? pdfNoteBody : wordNoteBody;
-        const deadline = setTimeout(() => req.destroy(), format === "pdf" ? 120_000 : 45_000);
+        const deadline = setTimeout(() => req.destroy(), 120_000);
         try {
             await new Promise<void>((resolve, reject) => noteBody(req, res, error => {
                 if (!error) return resolve();
                 reject(error.status === 413
-                    ? new EducatorError(413, "NOTE_SIZE", noteUploadSizeMessage(format))
+                    ? new EducatorError(413, "NOTE_SIZE", noteUploadSizeMessage)
                     : new EducatorError(400, "NOTE_UPLOAD_INVALID", "The file upload could not be read. Try again."));
             }));
         } finally {
@@ -1792,10 +1824,10 @@ endpoint("post", "/workspace/notes/:id/source", async (req, res) => {
         }
         const source = validateNoteSource(req.body, format);
         await scanNoteSource(source);
-        const pages = format === "pdf" ? await renderNotePreview(source) : [];
+        const { pages, pageCount } = await prepareNoteUpload(source, format);
         const note = await transaction(async client => {
             await lockNoteOwner(client, owner, tokenHash(req)!);
-            return storeNoteSource(client, owner, id, revision, source, format, pages);
+            return storeNoteSource(client, owner, id, revision, source, format, pages, pageCount);
         });
         res.json({ note });
     } finally {

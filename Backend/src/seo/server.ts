@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/loadEnv.js';
 import express from 'express';
 import { createSeoWeb } from './web.js';
 // Public document server for preview/standalone hosting. Keep /api proxied to the application backend.

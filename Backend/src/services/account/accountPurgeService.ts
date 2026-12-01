@@ -1,3 +1,4 @@
+import { logServiceEvent } from "../../utils/serviceLog.js";
 // Backend/src/services/account/accountPurgeService.ts
 import crypto from "node:crypto";
 import { pool, query } from "../../database/client.js";
@@ -290,7 +291,7 @@ export function startAccountPurgeWorker(intervalMs = 60 * 60 * 1000) {
         workerInterval.unref();
     }
 
-    console.log(`[AccountPurgeWorker] Background account deletion worker started (interval: ${intervalMs / 1000 / 60}m).`);
+    logServiceEvent("worker.started", { worker: "account_purge", intervalMs });
 }
 
 /**
@@ -300,6 +301,6 @@ export function stopAccountPurgeWorker() {
     if (workerInterval) {
         clearInterval(workerInterval);
         workerInterval = null;
-        console.log("[AccountPurgeWorker] Background account deletion worker stopped.");
+        logServiceEvent("worker.stopped", { worker: "account_purge" });
     }
 }

@@ -10,7 +10,7 @@ const noteColumns = `n.id, n.folder_id AS "folderId", n.title, n.subject, n.cour
     n.revision, n.status, n.verified, n.verification_requested_at AS "verificationRequestedAt",
     n.verification_rejected_at AS "verificationRejectedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
     CASE WHEN n.status = 'published' THEN n.rights_confirmed_at END AS "publishedAt",
-    s.format, s.byte_size AS "fileSize", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
+    s.format, s.page_count AS "pageCount", s.byte_size AS "fileSize", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
 const noteFrom = "FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id AND f.deleted_at IS NULL LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
 const noteMissing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 
@@ -159,7 +159,7 @@ export async function readNoteSource(owner: string, id: string): Promise<{ forma
     return source;
 }
 
-export async function storeNoteSource(client: PoolClient, owner: string, id: string, revision: number, source: Buffer, format: NoteFormat, pages: Buffer[]) {
+export async function storeNoteSource(client: PoolClient, owner: string, id: string, revision: number, source: Buffer, format: NoteFormat, pages: Buffer[], pageCount: number) {
     await currentNote(client, owner, id, revision);
     const { rows: [usage] } = await client.query<{ bytes: number }>(
         `SELECT coalesce(sum(s.byte_size), 0)::int AS bytes FROM public.educator_note_sources s
@@ -167,9 +167,9 @@ export async function storeNoteSource(client: PoolClient, owner: string, id: str
     if (usage!.bytes + source.length > storageLimit) {
         throw new EducatorError(409, "NOTE_STORAGE_LIMIT", "Your workspace has reached its 250 MB notes storage limit.");
     }
-    await client.query(`INSERT INTO public.educator_note_sources (note_id, format, byte_size, source_bytes)
-        VALUES ($1,$2,$3,$4) ON CONFLICT (note_id) DO UPDATE SET format = excluded.format, byte_size = excluded.byte_size,
-        source_bytes = excluded.source_bytes, scanned_at = now()`, [id, format, source.length, source]);
+    await client.query(`INSERT INTO public.educator_note_sources (note_id, format, byte_size, source_bytes, page_count)
+        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (note_id) DO UPDATE SET format = excluded.format, byte_size = excluded.byte_size,
+        source_bytes = excluded.source_bytes, page_count = excluded.page_count, scanned_at = now()`, [id, format, source.length, source, pageCount]);
     await replaceNotePreview(client, id, pages);
     // The source trigger may already have advanced the locked note's revision.
     await client.query(`UPDATE public.educator_notes SET status = 'unlisted', verified = false,

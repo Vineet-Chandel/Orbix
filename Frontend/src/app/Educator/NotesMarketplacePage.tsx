@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { notePublicPath, type PublicNote, type PublicNoteFolder, type PublicNoteListing } from "../../../../shared/educatorNotes";
+import { notePublicPath, noteReaderPath, type PublicNote, type PublicNoteFolder, type PublicNoteListing } from "../../../../shared/educatorNotes";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
-import { NoteCheckout } from "./NoteCheckout";
+import { useNoteCheckout } from "./NoteCheckout";
 import { NoteFolderActions, noteFolderApiPath } from "./NoteFolderActions";
-import { NoteBuyerView, notePrice } from "./NoteBuyerView";
+import { useToast } from "../../context/ToastContext";
+import { NoteBuyerView } from "./NoteBuyerView";
+import { notePrice } from "./noteCatalogue";
 
 const notesApi = "/educators/marketplace/notes";
 const navigation = "inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-bold hover:bg-[#FFF8DB]";
 
 export default function NotesMarketplacePage() {
     const { noteId, folderId } = useParams();
-    return <main className="min-h-dvh bg-[#FAF6EE] px-4 py-5 text-neutral-900 sm:px-7 lg:px-10">
+    return <main className={`min-h-dvh bg-[#FAF6EE] px-3 py-4 text-neutral-900 ${noteId ? "dark:bg-neo-darkBg" : ""} sm:px-7 lg:px-8`}>
         {folderId ? <PublicFolderPage key={folderId} id={folderId} /> : noteId ? <NotePage key={noteId} id={noteId} /> : <MarketplaceIndex />}
     </main>;
 }
@@ -24,9 +26,10 @@ function NotePage({ id }: { id: string }) {
     const [loadError, setLoadError] = useState("");
     const [retry, setRetry] = useState(0);
     const [liking, setLiking] = useState(false);
-    const [feedback, setFeedback] = useState("");
+    const toast = useToast();
     const [signIn, setSignIn] = useState(false);
     const [showLink, setShowLink] = useState(false);
+    const checkout = useNoteCheckout({ id, endpoint, pricePaise: note?.pricePaise, onPriceChanged: () => setRetry(value => value + 1) });
 
     useEffect(() => {
         const controller = new AbortController();
@@ -41,7 +44,6 @@ function NotePage({ id }: { id: string }) {
     async function toggleLike() {
         if (!note || liking) return;
         setLiking(true);
-        setFeedback("");
         setSignIn(false);
         try {
             const reaction = await apiFetch<Pick<PublicNote, "liked" | "likeCount">>(`${endpoint}/like`, {
@@ -51,7 +53,7 @@ function NotePage({ id }: { id: string }) {
         } catch (error) {
             const status = (error as { status?: number }).status;
             if (status === 401) setSignIn(true);
-            else setFeedback(status === 403 ? "Likes are available to Personal accounts." : "Couldn’t save your like. Try again.");
+            else toast.error(status === 403 ? "Likes are available to Personal accounts." : "Couldn’t save your like. Try again.");
         } finally {
             setLiking(false);
         }
@@ -60,42 +62,53 @@ function NotePage({ id }: { id: string }) {
     async function share() {
         if (!note) return;
         const url = new URL(notePublicPath(id), window.location.origin).href;
-        setFeedback("");
         setShowLink(false);
-        try {
-            if (navigator.share) await navigator.share({ title: note.title, url });
-            else {
-                await navigator.clipboard.writeText(url);
-                setFeedback("Note link copied.");
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: note.title, url });
+                return;
+            } catch (error) {
+                if (error instanceof DOMException && error.name === "AbortError") return;
             }
-        } catch (error) {
-            if (!(error instanceof DOMException && error.name === "AbortError")) setShowLink(true);
+        }
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success("Note link copied.");
+        } catch {
+            setShowLink(true);
         }
     }
 
-    return <div className="space-y-5">
-        <nav aria-label="Notes"><Link to="/notes" className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Notes Marketplace</Link></nav>
+    return <div className="mx-auto max-w-[100rem] space-y-4 dark:text-white">
+        <nav aria-label="Notes"><Link to="/notes" className={`${navigation} text-neutral-900`}><ArrowLeft size={16} aria-hidden="true" /> Notes Marketplace</Link></nav>
         {note
-            ? <>
-                <NoteBuyerView note={note} creatorName={note.creatorName} previewPageCount={note.previewPageCount}
-                    pageUrl={page => buildApiUrl(`${endpoint}/preview/${page}`)}
-                    checkout={<NoteCheckout id={id} endpoint={endpoint} pricePaise={note.pricePaise} />}
+            ? <NoteBuyerView note={note} previewPageCount={note.previewPageCount}
+                    pageUrl={page => buildApiUrl(`${endpoint}/preview/${page}?v=${note.revision}`)}
+                    checkout={checkout}
                     liked={note.liked} likeCount={note.likeCount} liking={liking}
                     onLike={() => void toggleLike()} onShare={() => void share()} feedback={<>
-                        {feedback && <p role="status" className="text-sm">{feedback}</p>}
                         {signIn && <p className="text-sm" role="status"><Link className="font-bold underline" to={`/auth/signin?redirect=${encodeURIComponent(notePublicPath(id))}`}>Sign in with a Personal account</Link> to like this note.</p>}
                         {showLink && <label className="block text-sm font-bold">Copy this note link
-                            <input readOnly className="mt-2 w-full rounded-lg border-2 border-black bg-white p-2 font-normal"
+                            <input readOnly className="mt-2 w-full rounded-lg border-2 border-black bg-white p-2 font-normal text-neutral-900"
                                 value={new URL(notePublicPath(id), window.location.origin).href} onFocus={event => event.currentTarget.select()} />
                         </label>}
                     </>} />
-            </>
             : loadError
                 ? <div className="space-y-2"><p role="alert">{loadError}</p>
-                    <NoteCheckout id={id} endpoint={endpoint} />
+                    {checkout.purchased && <Link to={noteReaderPath(id)} className="block font-black underline">Continue reading</Link>}
+                    {checkout.onRecover && <button type="button" className="block min-h-11 font-bold underline" onClick={checkout.onRecover}>{checkout.recoverLabel}</button>}
                     <button className={navigation} type="button" onClick={() => { setLoadError(""); setRetry(value => value + 1); }}>Try again</button>
                 </div>
-                : <div className="flex min-h-48"><WorkspacePanelLoader label="Loading note…" /></div>}
+                : <div role="status" className="grid gap-5 lg:grid-cols-[minmax(0,56fr)_minmax(0,44fr)]">
+                    <span className="sr-only">Loading note</span>
+                    <div className="h-[clamp(16rem,55dvh,38rem)] rounded-2xl border border-black/15 bg-white/60 motion-safe:animate-pulse dark:bg-neo-darkCard" />
+                    <div className="space-y-4 rounded-2xl border border-black/15 bg-white p-5 dark:bg-neo-darkCard">
+                        <div className="h-5 w-1/3 rounded bg-neutral-200 dark:bg-neutral-700" />
+                        <div className="h-9 w-4/5 rounded bg-neutral-200 dark:bg-neutral-700" />
+                        <div className="h-9 w-2/5 rounded bg-neutral-200 dark:bg-neutral-700" />
+                        <div className="h-12 rounded-xl bg-neutral-200 dark:bg-neutral-700" />
+                    </div>
+                </div>}
     </div>;
 }
 

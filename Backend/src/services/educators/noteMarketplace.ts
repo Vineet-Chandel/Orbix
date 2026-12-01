@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 import { NOTE_PREVIEW_MAX_PAGES, type PublicNote, type PublicNoteListing } from "../../../../shared/educatorNotes.js";
 import { query } from "../../database/client.js";
+import { educatorDisplayName } from "./identity.js";
 import { EducatorError } from "./errors.js";
 
 export const publicNoteFrom = `FROM public.educator_notes n
@@ -9,8 +10,9 @@ export const publicNoteFrom = `FROM public.educator_notes n
     JOIN public.educator_note_sources s ON s.note_id = n.id`;
 export const publicNoteEligibility = `f.deleted_at IS NULL AND f.is_listed AND n.status = 'published' AND n.verified IS TRUE AND e.status = 'active' AND e.deactivated_at IS NULL
     AND e.email_verified_at IS NOT NULL`;
-export const publicNoteFields = `n.id, n.title, n.subject, n.course, n.price_paise AS "pricePaise",
-    e.username AS "creatorName", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
+const baseNoteFields = `n.id, n.title, n.subject, n.course, n.price_paise AS "pricePaise",
+    least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
+export const publicNoteFields = `${baseNoteFields}, e.username AS "creatorName"`;
 const pageSize = 24;
 const missing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 
@@ -22,10 +24,18 @@ export async function listMarketplaceNotes(page: number): Promise<{ notes: Publi
 
 export async function marketplaceNote(id: string, viewer: string | null, client?: PoolClient): Promise<PublicNote> {
     const run = client ? client.query.bind(client) : query;
-    const { rows: [note] } = await run(`SELECT ${publicNoteFields}, n.description, n.sample,
+    const { rows: [note] } = await run(`SELECT ${baseNoteFields}, ${educatorDisplayName} AS "creatorName",
+        n.description, n.sample, n.updated_at AS "updatedAt", n.revision, s.format, s.page_count AS "pageCount",
+        p.public_id AS "creatorPublicId", nullif(p.subscriber_count, 0)::double precision AS "creatorSubscriberCount",
+        (v.verified_at IS NOT NULL) AS "creatorVerified",
+        CASE WHEN v.profile_metadata->>'avatar' LIKE 'https://%' THEN v.profile_metadata->>'avatar' END AS "creatorAvatar",
         (SELECT count(*)::int FROM public.educator_note_likes WHERE note_id = n.id) AS "likeCount",
         EXISTS (SELECT 1 FROM public.educator_note_likes WHERE note_id = n.id AND user_id = $2) AS liked
-        ${publicNoteFrom} WHERE ${publicNoteEligibility} AND n.id = $1 ${client ? "FOR SHARE OF f" : ""}`, [id, viewer]);
+        ${publicNoteFrom}
+        LEFT JOIN public.educator_public_profiles p ON p.educator_id=e.id AND p.visible
+        LEFT JOIN public.educator_platform_accounts a ON a.id=e.primary_platform_id AND a.educator_id=e.id AND a.platform <> 'x'
+        LEFT JOIN public.verified_educator_platforms v ON v.platform_account_id=a.id
+        WHERE ${publicNoteEligibility} AND n.id = $1 ${client ? "FOR SHARE OF f,n" : ""}`, [id, viewer]);
     if (!note) throw missing();
     return note;
 }
@@ -35,7 +45,8 @@ export async function notePreviewPage(id: string, page: unknown, owner?: string)
     const { rows: [row] } = await query(`SELECT p.jpeg_bytes FROM public.educator_note_preview_pages p
         JOIN public.educator_notes n ON n.id = p.note_id JOIN public.educator_accounts e ON e.id = n.educator_id
         JOIN public.educator_note_folders f ON f.id = n.folder_id
-        WHERE p.note_id = $1 AND p.page_number = $2 AND ${owner ? "n.educator_id = $3 AND f.deleted_at IS NULL" : publicNoteEligibility}`,
+        JOIN public.educator_note_sources s ON s.note_id = n.id
+        WHERE p.page_number <= s.preview_page_count AND p.note_id = $1 AND p.page_number = $2 AND ${owner ? "n.educator_id = $3 AND f.deleted_at IS NULL" : publicNoteEligibility}`,
     owner ? [id, Number(page), owner] : [id, Number(page)]);
     if (!row) throw missing();
     return row.jpeg_bytes;

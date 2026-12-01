@@ -9,10 +9,12 @@ import { EDUCATOR_WORKSPACE_PATH } from "../../../../shared/educatorWorkspace";
 import { EducatorContent, EducatorContentType } from "./WorkspacePages";
 import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView } from "./NoteBuyerView";
+import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
 import { buildNoteFolders, noteCheckoutStatusLabel } from "./noteCatalogue";
 import { defaultNoteCatalogue } from "../../../../shared/educatorNotes";
 import type { EducatorNote } from "../../../../shared/educatorNotes";
 import { PublicEducatorIdentity, PublicEducatorTags } from "./PublicEducatorIdentity";
+import { EducatorDirectory } from "../Explore/EducatorDirectory";
 import EducatorProfile from "./EducatorProfile";
 import { Provider } from "react-redux";
 import { store } from "../../store";
@@ -53,6 +55,33 @@ test("public labels show ownership only for an opted-in, verified platform", () 
     const platform = { name: "youtube", url: "https://www.youtube.com/@ada", verifiedAt: null } as const;
     assert.doesNotMatch(renderToStaticMarkup(<PublicEducatorTags profile={{ ...profile, platform }} />), /Ownership verified/);
     assert.match(renderToStaticMarkup(<PublicEducatorTags profile={{ ...profile, platform: { ...platform, verifiedAt: "2026-11-28" } }} />), /Ownership verified/);
+});
+
+test("Explore renders the creator's primary platform card and keeps its links and subscription action", () => {
+    const primary = {
+        id: "channel", platform: "youtube", reference: "@ada", verifiedAt: "2026-11-28",
+        canonicalUrl: "https://www.youtube.com/@ada", isPrimary: true,
+        profile: {
+            name: "Ada's channel", handle: "@ada", avatar: null, url: "https://www.youtube.com/@ada",
+            count: 0, metric: "subscribers", countStatus: "approximate",
+        },
+    } as const;
+    const markup = renderToStaticMarkup(<Provider store={store}><ToastProvider><MemoryRouter>
+        <EducatorDirectory isOnline search="" following={false} directory={{
+            currentData: { pages: [{ nextCursor: null, educators: [{
+                publicId: "public-id", creatorName: "Ada Teacher", bio: "Computer science", platform: null,
+                platforms: [{ ...primary, id: "secondary", platform: "twitch", isPrimary: false }, primary],
+                subscription: { subscribed: false, subscriberCount: 1 },
+            }] }] },
+            isFetching: false, isFetchingNextPage: false, refetch: () => {}, fetchNextPage: () => {},
+        }} />
+    </MemoryRouter></ToastProvider></Provider>);
+    assert.match(markup, /href="\/educators\/public-id"/);
+    assert.match(markup, /Primary[\s\S]*Ada&#x27;s channel[\s\S]*href="https:\/\/www.youtube.com\/@ada"[\s\S]*Total subscribers[\s\S]*>0<\/p>[\s\S]*Approximate/);
+    const header = markup.match(/<header[^>]*>.*?<\/header>/)?.[0];
+    assert.ok(header);
+    assert.match(header, /Ada Teacher.*<button[^>]*aria-label="Subscribe to Ada Teacher"[^>]*>.*Subscribe<span[^>]*>1<\/span><\/button>/);
+    assert.doesNotMatch(markup, /Twitch|Edit platform|Refresh platform/);
 });
 
 test("profile verification provides a single platform preview and keeps verification controls", async () => {
@@ -404,26 +433,41 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.deepEqual(buildNoteFolders(items, { sort: "newest", folderOrder: [] }, folders).map(folder => folder.key), ["math", "others"]);
 });
 
-test("buyer view caps legacy samples at three pages and puts checkout below them", () => {
-    const note = { title: "Operating Systems", subject: "Systems", course: "B.Tech",
-        description: "**Process scheduling** and memory management.", sample: "Excerpt for documents without sample pages.", pricePaise: 14950 };
-    const html = renderToStaticMarkup(<NoteBuyerView note={note}
-        creatorName="Digital Lab" previewPageCount={4} pageUrl={page => `/preview/${page}`}
-        liked likeCount={2} onLike={() => {}} onShare={() => {}} checkout={<button>Buy note</button>} />);
+test("buyer view has one checkout action and reserves the sample status row", () => {
+    const note = { title: "Operating Systems", subject: "Systems", course: "B.Tech", creatorName: "Digital Lab",
+        description: "**Process scheduling** and memory management.", sample: "Excerpt for documents without sample pages.",
+        pricePaise: 14950, pageCount: 12 };
+    const render = (view: React.ReactNode) => renderToStaticMarkup(<ToastProvider><MemoryRouter>{view}</MemoryRouter></ToastProvider>);
+    const pageUrl = (page: number) => `/preview/${page}`;
+    const html = render(<NoteBuyerView note={note} previewPageCount={4} pageUrl={pageUrl}
+        liked likeCount={2} onLike={() => {}} onShare={() => {}}
+        checkout={{ label: "Get full access", ready: true, pricePaise: 14950, onPurchase: () => {} }} />);
     assert.match(html, /<h1[^>]*>Operating Systems<\/h1>/);
-    assert.match(html, /B\.Tech/);
-    assert.match(html, /<strong[^>]*>Process scheduling<\/strong>/);
+    assert.match(html, /Process scheduling and memory management/);
     assert.match(html, /₹149\.50/);
-    assert.match(html, /Liked · 2/);
-    assert.match(html, /Share/);
-    assert.equal((html.match(/alt="Note preview page /g) ?? []).length, 3);
-    assert.doesNotMatch(html, /Free preview|\/preview\/4/);
-    assert.doesNotMatch(html, /Excerpt for documents/);
-    assert.ok(html.indexOf("Buy note") > html.indexOf('alt="Note preview page 3"'));
-    const creatorPreview = renderToStaticMarkup(<NoteBuyerView preview note={note} previewPageCount={1} pageUrl={page => `/preview/${page}`} />);
-    assert.match(creatorPreview, /alt="Note preview page 1".*Purchase this note to access the complete document\./);
-    const restoring = renderToStaticMarkup(<NoteBuyerView preview note={{ ...note, sample: "" }}
-        previewPageCount={0} pageUrl={page => `/preview/${page}`} sampleFeedback={<p role="status">Preparing PDF preview…</p>} />);
+    assert.match(html, /aria-label="Remove from saved notes"/);
+    assert.match(html, /Read more/);
+    assert.match(html, /Purchase &amp; access details/);
+    assert.match(html, /data-preview-status="" class="[^"]*h-8[^"]*"[^>]*>.*Page 1 of 3/);
+    assert.doesNotMatch(html, /preview page 4|End of preview|Frequently asked questions|Excerpt for documents/);
+    assert.equal((html.match(/Get full access/g) ?? []).length, 1);
+    assert.ok(html.indexOf("Get full access") < html.indexOf("About these notes"));
+    const creatorPreview = render(<NoteBuyerView preview note={{ ...note, pageCount: 1 }} previewPageCount={1} pageUrl={pageUrl} />);
+    assert.match(creatorPreview, /Get full access/);
+    assert.doesNotMatch(creatorPreview, /remaining|more pages|End of preview/);
+    const restoring = render(<NoteBuyerView preview note={{ ...note, sample: "" }}
+        previewPageCount={0} pageUrl={pageUrl} sampleFeedback={<p role="status">Preparing PDF preview…</p>} />);
     assert.match(restoring, /role="status">Preparing PDF preview…/);
-    assert.doesNotMatch(restoring, /Upload a PDF/);
+    assert.doesNotMatch(restoring, /Scan and upload a document/);
+});
+
+test("buyer Markdown keeps headings and suppresses fragment navigation", () => {
+    const content = "# Process management\n\n[Jump to section](#process-management)";
+    const buyer = renderToStaticMarkup(<ClubMarkdownRenderer content={content} allowRawHtml={false} headingOffset={2} headingAnchors={false} />);
+    assert.match(buyer, /<h3[^>]*>Process management<\/h3>/);
+    assert.match(buyer, /Jump to section/);
+    assert.doesNotMatch(buyer, /href="#|Direct anchor link/);
+    const club = renderToStaticMarkup(<ClubMarkdownRenderer content={content} />);
+    assert.match(club, /<h1[^>]*id="process-management"/);
+    assert.match(club, /href="#process-management"/);
 });

@@ -1,3 +1,4 @@
+import { logServiceEvent } from "../utils/serviceLog.js";
 /**
  * Email Delivery Worker
  * Dedicated asynchronous BullMQ worker for executing individual recipient delivery jobs.
@@ -156,9 +157,9 @@ export function startEmailWorkers(): void {
         normalWorker.on("error", (err) => console.warn("[BullMQ:NormalWorker] Error:", err.message));
         lowWorker.on("error", (err) => console.warn("[BullMQ:LowWorker] Error:", err.message));
 
-        console.log(`[EmailWorker] Started background email workers [ID: ${WORKER_ID}, Concurrency: ${CONCURRENCY}]`);
+        logServiceEvent("worker.started", { worker: "email_delivery", workerId: WORKER_ID, concurrencyPerPrimaryQueue: CONCURRENCY });
     } catch (err: any) {
-        console.warn(`[EmailWorker] Failed to initialize BullMQ email workers (Redis may be offline):`, err.message);
+        logServiceEvent("worker.start_failed", { worker: "email_delivery", error: err.message }, "warn");
     }
 }
 

@@ -20,17 +20,20 @@ test("upload validation bounds bytes and rejects mismatched note format markers"
     assert.throws(() => noteFormat("docm"), { code: "NOTE_FORMAT" });
 });
 
-test("the PDF upload limit is 60 MiB and the Word limit is 10 MiB", () => {
-    const pdfLimit = 60 * 1024 * 1024;
-    const source = Buffer.alloc(pdfLimit + 1);
-    source.write("%PDF-1.7\n");
-    source.write("%%EOF\n", pdfLimit - 6);
-    const pdf = source.subarray(0, pdfLimit);
-    assert.equal(validateNoteSource(pdf, "pdf"), pdf);
-    assert.throws(() => validateNoteSource(source, "pdf"), { code: "NOTE_SIZE", message: /60 MB/ });
-    for (const format of ["doc", "docx"] as const) {
-        assert.throws(() => validateNoteSource(source.subarray(0, 10 * 1024 * 1024 + 1), format),
-            { code: "NOTE_SIZE", message: /10 MB/ });
+test("PDF, DOC and DOCX accept 60 MiB and reject anything larger", () => {
+    const limit = 60 * 1024 * 1024;
+    const source = Buffer.alloc(limit + 1);
+    const file = source.subarray(0, limit);
+    source.write("%%EOF\n", limit - 6);
+    const headers = {
+        pdf: Buffer.from("%PDF-1.7\n"),
+        doc: Buffer.concat([Buffer.from("d0cf11e0a1b11ae1", "hex"), Buffer.from("WordDocument\0", "utf16le")]),
+        docx: Buffer.concat([Buffer.from("504b0304", "hex"), Buffer.from("[Content_Types].xml word/document.xml")]),
+    };
+    for (const format of ["pdf", "doc", "docx"] as const) {
+        headers[format].copy(source);
+        assert.equal(validateNoteSource(file, format), file);
+        assert.throws(() => validateNoteSource(source, format), { code: "NOTE_SIZE", message: /60 MB/ });
     }
 });
 

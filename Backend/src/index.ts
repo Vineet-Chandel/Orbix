@@ -1,10 +1,8 @@
+import "./config/loadEnv.js";
+import { performance } from "node:perf_hooks";
 import { createSeoWeb } from "./seo/web.js";
 import { responsePrivacy, safeUnhandledError } from "./middlewares/responsePrivacy.middleware.js";
-if (typeof process.loadEnvFile === 'function' && process.env.NODE_ENV !== 'test') {
-    try {
-        process.loadEnvFile();
-    } catch { }
-}
+import { logServiceEvent } from "./utils/serviceLog.js";
 import { startAnnouncementWorker, stopAnnouncementWorker } from './workers/announcementWorker.js';
 import express, { type Express, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
@@ -41,6 +39,7 @@ import { workspaceRouter } from './Routes/workspace/workspaceRoutes.js';
 import { emailMonitoringRouter } from './Routes/admin/emailMonitoringRoutes.js';
 import { activeDbConfig, testDatabaseConnection, pool } from './database/client.js';
 import { runMigrations } from './database/run_migration.js';
+import { sanitizeDatabaseError } from './database/config.js';
 import { startAccountPurgeWorker, stopAccountPurgeWorker } from './services/account/accountPurgeService.js';
 import { startEmailWorkers, stopEmailWorkers } from './workers/emailWorker.js';
 import { startCampaignFanoutWorker, stopCampaignFanoutWorker } from './workers/emailCampaignFanoutWorker.js';
@@ -210,18 +209,31 @@ app.use(safeUnhandledError);
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
+    const started = performance.now();
+    logServiceEvent("server.starting", { environment: activeDbConfig.environment, pid: process.pid });
     try {
         await testDatabaseConnection({ connectionOnly: true });
         if (process.env.DB_MIGRATE_ON_STARTUP !== "false") {
             const result = await runMigrations({ startup: true, target: activeDbConfig.environment, poolOverride: pool });
-            console.log(`Database migrations ready. Applied ${result.applied.length}, already recorded ${result.skipped.length}.`);
+            logServiceEvent("migrations.checked", {
+                ...result.startupInventory,
+                applied: result.applied.length,
+                alreadyRecorded: result.skipped.length,
+                pending: result.pending.length,
+            });
+        } else {
+            logServiceEvent("migrations.skipped", { reason: "managed_by_release" });
         }
 
         const server = app.listen(Number(PORT), '0.0.0.0', () => {
-            console.log(`Server running on port ${PORT}`);
+            const address = server.address();
+            logServiceEvent("server.listening", {
+                port: address && typeof address === "object" ? address.port : Number(PORT),
+                startupMs: Math.round(performance.now() - started),
+            });
         });
         server.once('error', (error) => {
-            console.error("Server listen failed:", error);
+            logServiceEvent("server.listen_failed", { error: error.message }, "error");
             process.exit(1);
         });
 
@@ -229,7 +241,7 @@ const startServer = async () => {
         try {
             startAccountPurgeWorker();
         } catch (workerErr) {
-            console.error("Failed to initialize account purge worker:", workerErr);
+            logServiceEvent("worker.start_failed", { worker: "account_purge", error: String(workerErr) }, "error");
         }
 
         startAnnouncementWorker();
@@ -241,16 +253,16 @@ const startServer = async () => {
             startEmailOutboxDispatcher();
 
         } catch (emailWorkerErr: any) {
-            console.warn("⚠️ Failed to initialize email delivery workers:", emailWorkerErr.message);
+            logServiceEvent("worker.start_failed", { worker: "email_delivery", error: emailWorkerErr.message }, "warn");
         }
     } catch (error) {
-        console.error("Server startup failed:", error);
+        logServiceEvent("server.start_failed", { error: sanitizeDatabaseError(String(error)) }, "error");
         process.exit(1);
     }
 };
 
 const gracefulShutdown = async (signal: string) => {
-    console.log(`[Orbix Server] Received ${signal}. Performing graceful shutdown...`);
+    logServiceEvent("server.stopping", { signal });
     try {
         stopEmailOutboxDispatcher();
         stopAnnouncementWorker();
@@ -262,7 +274,7 @@ const gracefulShutdown = async (signal: string) => {
             pool.end().catch(() => {}),
         ]);
     } catch (shutdownErr: any) {
-        console.error("[Orbix Server] Error during shutdown:", shutdownErr.message);
+        logServiceEvent("server.shutdown_failed", { error: shutdownErr.message }, "error");
     }
     process.exit(0);
 };

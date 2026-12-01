@@ -1,19 +1,12 @@
+import "../config/loadEnv.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import dotenv from "dotenv";
 import pg from "pg";
+import { logServiceEvent } from "../utils/serviceLog.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Robustly resolve Backend/.env regardless of execution working directory
-const backendEnvPath = path.resolve(__dirname, "../../.env");
-if (fs.existsSync(backendEnvPath)) {
-    dotenv.config({ path: backendEnvPath });
-} else {
-    dotenv.config();
-}
 
 import {
     resolveDatabaseConfig,
@@ -24,6 +17,7 @@ import {
 } from "./config.js";
 
 const { Pool } = pg;
+const firstStartupMigration = 71;
 
 export interface MigrationOptions {
     dryRun?: boolean | undefined;
@@ -55,6 +49,13 @@ export interface MigrationResult {
     skipped: string[];
     adopted: string[];
     pending: string[];
+    startupInventory?: {
+        repositoryFiles: number;
+        startupManaged: number;
+        latestStartupMigration: string | null;
+        legacyFiles: number;
+        legacyRecorded: number;
+    };
     dryRunReport?: DryRunReport | undefined;
 }
 
@@ -461,16 +462,14 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         }
 
         // 1. Deterministic dependency order using natural numeric sorting
-        let files = fs
+        const repositoryFiles = fs
             .readdirSync(migrationsDir)
             .filter((f) => f.endsWith(".sql"))
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
 
-        if (options.startup) {
-            // Earlier releases already provisioned these schemas with bootstrap SQL
-            // and standalone scripts, sometimes without recording ledger entries.
-            files = files.filter((file) => Number(file.split("_", 1)[0]) >= 71);
-        }
+        // Older migrations may already have been run through the legacy bootstrap or release scripts.
+        const startupFiles = repositoryFiles.filter((file) => Number(file.split("_", 1)[0]) >= firstStartupMigration);
+        let files = options.startup ? startupFiles : repositoryFiles;
 
         // 2. Exact --file matching with path traversal prevention
         if (targetFile) {
@@ -495,6 +494,17 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         });
         const appliedRes = await activePool.query(`SELECT version FROM public.schema_migrations;`);
         const appliedVersions = new Set(appliedRes.rows.map((r: any) => r.version));
+        if (options.startup) {
+            const managed = new Set(startupFiles);
+            const legacyFiles = repositoryFiles.filter(file => !managed.has(file));
+            result.startupInventory = {
+                repositoryFiles: repositoryFiles.length,
+                startupManaged: startupFiles.length,
+                latestStartupMigration: startupFiles.at(-1) ?? null,
+                legacyFiles: legacyFiles.length,
+                legacyRecorded: legacyFiles.filter(file => appliedVersions.has(file)).length,
+            };
+        }
 
         result.skipped = files.filter((f) => appliedVersions.has(f));
         const pendingFiles = files.filter((f) => !appliedVersions.has(f));
@@ -562,13 +572,6 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
             return result;
         }
 
-        if (pendingFiles.length === 0) {
-            console.log("No pending migrations. Database schema is completely up to date.");
-            return result;
-        }
-
-        console.log(`Found ${pendingFiles.length} pending migration(s): ${pendingFiles.join(", ")}`);
-
         for (const file of pendingFiles) {
             const sql = fs.readFileSync(path.join(migrationsDir, file), "utf-8")
                 .replace(/^\s*BEGIN;\s*/i, "")
@@ -581,12 +584,12 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
                     );
                     if (existing.rowCount) return false;
 
-                    console.log(`Applying migration: ${file}...`);
                     await client.query(sql);
                     await client.query("INSERT INTO public.schema_migrations (version) VALUES ($1);", [file]);
                     return true;
                 });
                 (applied ? result.applied : result.skipped).push(file);
+                if (applied) logServiceEvent("migration.applied", { file });
             } catch (error) {
                 const message = sanitizeErrorMessage(error instanceof Error ? error.message : String(error));
                 throw new Error(`Migration ${file} failed: ${message}`);
@@ -594,6 +597,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         }
 
         result.pending = [];
+        if (!options.startup) logServiceEvent("migrations.checked", { applied: result.applied.length, alreadyRecorded: result.skipped.length });
         return result;
     } finally {
         if (poolCreatedInternally && activePool) {

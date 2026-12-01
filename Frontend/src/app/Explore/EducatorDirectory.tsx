@@ -2,8 +2,10 @@ import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { educatorPublicPath, type EducatorDirectoryPage } from "../../../../shared/educatorWorkspace";
 import { plainText } from "../../../../shared/seo/site";
+import { EducatorPlatformDisplayCard } from "../Educator/EducatorPlatformCard";
 import { PublicEducatorTags } from "../Educator/PublicEducatorIdentity";
 import { EducatorSubscribeButton } from "../Educator/EducatorSubscribeButton";
+import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
 
 const action = "rounded-xl border-2 border-black bg-white px-4 py-2 text-sm font-black shadow-[2px_2px_0_#000] hover:bg-[#FFE566] focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50";
 
@@ -43,22 +45,36 @@ export function EducatorDirectory({ isOnline, search, directory, following, onFo
                 <p className="text-sm">{search ? "No educators in this view match your search."
                     : following ? "Subscribe to a creator and their profile will appear here." : "No educators have made their profiles public yet."}</p>
             ) : null}
-        <ul className="max-md:grid max-md:auto-cols-[88%] max-md:grid-flow-col max-md:gap-5 max-md:snap-x max-md:snap-proximity max-md:overflow-x-auto max-md:p-1 max-md:pb-2 md:space-y-3">
-            {profiles.map(profile => <li key={profile.publicId} className="min-w-0 max-md:snap-start">
-                <article className="flex min-w-0 flex-wrap items-start gap-3 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] max-md:h-full">
-                    <GraduationCap className="size-10 shrink-0 rounded-xl border-2 border-black bg-[#EDE3FF] p-1.5" aria-hidden="true" />
-                    <div className="min-w-[min(170px,100%)] flex-1 space-y-2">
-                        <h3 className="break-words font-black">{profile.creatorName}</h3>
-                        {profile.username && <p className="break-all font-mono text-xs font-bold text-neutral-700">@{profile.username}</p>}
-                        <PublicEducatorTags profile={profile} />
-                        {profile.bio && <p className="line-clamp-3 break-words text-sm text-neutral-700">{plainText(profile.bio, 220)}</p>}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <EducatorSubscribeButton id={profile.publicId} name={profile.creatorName} initial={profile.subscription} />
-                        <Link to={educatorPublicPath(profile.publicId)} className={action} aria-label={`View ${profile.creatorName}'s educator profile`}>View profile</Link>
-                    </div>
-                </article>
-            </li>)}
+        <ul className={exploreCardGridClass}>
+            {profiles.map(profile => {
+                const primary = profile.platforms?.find(platform => platform.isPrimary && platform.verifiedAt);
+
+                return <li key={profile.publicId} className="min-w-0 max-md:snap-start">
+                    <article className={`${exploreCardClass} group h-full`}>
+                        <div className="flex flex-1 flex-col gap-4 p-3 md:p-5">
+                            <header className="flex min-w-0 items-center gap-2 sm:gap-3">
+                                <GraduationCap className="h-auto w-[clamp(2rem,16%,5rem)] shrink-0 rounded-xl border-2 border-black bg-[#EDE3FF] p-1.5 shadow-[2.5px_2.5px_0px_#000] sm:p-2" aria-hidden="true" />
+                                <div className="min-w-0 flex-1">
+                                    <h3 className="truncate text-sm font-black tracking-tight transition-colors group-hover:text-emerald-700 sm:text-base">
+                                        <Link to={educatorPublicPath(profile.publicId)} className="block truncate after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
+                                            {profile.creatorName}
+                                        </Link>
+                                    </h3>
+                                    {profile.username && <p className="truncate font-mono text-xs font-bold text-neutral-500">@{profile.username}</p>}
+                                    {profile.category && <PublicEducatorTags profile={{ ...profile, platform: null }} />}
+                                </div>
+                                <div className="relative z-10 shrink-0">
+                                    <EducatorSubscribeButton id={profile.publicId} name={profile.creatorName} initial={profile.subscription} />
+                                </div>
+                            </header>
+                            {profile.bio && <p className="line-clamp-2 break-words text-xs font-bold leading-relaxed text-neutral-800">{plainText(profile.bio, 220)}</p>}
+                            {primary ? <div className="relative z-10 mt-auto">
+                                <EducatorPlatformDisplayCard account={primary} profile={primary.profile} />
+                            </div> : profile.platform && <PublicEducatorTags profile={{ ...profile, category: undefined }} />}
+                        </div>
+                    </article>
+                </li>;
+            })}
         </ul>
         {isOnline && hasError && <p role="alert" className="text-sm">Educator profiles could not be loaded.</p>}
         {isOnline && hasError && !hasMore && <button type="button" className={action} onClick={() => void directory.refetch()}>Try again</button>}

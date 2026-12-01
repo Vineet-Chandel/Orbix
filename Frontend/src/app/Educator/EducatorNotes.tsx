@@ -1,11 +1,11 @@
 import { ToastFeedback, useToast } from "../../context/ToastContext";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Check, Download, FileText, Info, Plus, RefreshCw, Upload, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check, Download, FileText, Info, Plus, RefreshCw, X } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 import { buildApiUrl } from "../../api/apiClient";
-import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_UPLOAD_MAX_MB, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, defaultNoteCatalogue, notePublicPath, noteUploadMaxBytes } from "../../../../shared/educatorNotes";
+import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_UPLOAD_MAX_BYTES, NOTE_UPLOAD_MAX_MB, NOTE_UPLOAD_MAX_PAGES, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, defaultNoteCatalogue, notePublicPath } from "../../../../shared/educatorNotes";
 import type { EducatorStatus } from "../../../../shared/educatorPlatforms";
 import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences, NoteDetails, NoteFormat } from "../../../../shared/educatorNotes";
 import { educatorFormError, educatorRequest, uploadEducatorNote } from "../../api/educatorApi";
@@ -14,9 +14,9 @@ import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelL
 import NeoCheckbox from "../../components/NeoCheckbox";
 import { ClubMarkdownEditor } from "../Club/Profile/ClubMarkdownEditor";
 import { NotesCatalogue } from "./NotesCatalogue";
-import { NoteBuyerView, notePrice } from "./NoteBuyerView";
+import { NoteBuyerView } from "./NoteBuyerView";
 import type { FolderChange } from "./NoteFolderSettings";
-import { buildNoteFolders, noteCheckoutStatusLabel, noteStatusLabels } from "./noteCatalogue";
+import { buildNoteFolders, noteCheckoutStatusLabel, notePrice, noteStatusLabels } from "./noteCatalogue";
 
 const notesPath = "/workspace/notes";
 const inputClass = "mt-1.5 block w-full rounded-lg border border-neutral-400 bg-white px-3 py-2.5 text-sm font-normal focus:border-black focus:outline focus:outline-1";
@@ -39,9 +39,35 @@ function readFileFormat(file: File): NoteFormat | null {
     return format === "pdf" || format === "doc" || format === "docx" ? format : null;
 }
 
-function NoteDocumentPicker({ label, file, disabled, onChoose }: {
+const noteDocumentFormats = ["pdf", "doc", "docx"] as const;
+const noteDocumentColors = { pdf: "bg-[#ff9999]", doc: "bg-[#a9c7ff]", docx: "bg-[#a2ff86]" } as const;
+
+function NoteDocumentIcon({ selectedFormat }: { selectedFormat?: NoteFormat }) {
+    const reduceMotion = useReducedMotion();
+    const [index, setIndex] = useState(0);
+    useEffect(() => {
+        if (selectedFormat || reduceMotion) return;
+        const interval = window.setInterval(() => setIndex(value => (value + 1) % noteDocumentFormats.length), 1000);
+        return () => window.clearInterval(interval);
+    }, [reduceMotion, selectedFormat]);
+
+    const format = selectedFormat ?? noteDocumentFormats[reduceMotion ? 0 : index] ?? "pdf";
+    return <span aria-hidden="true" className="pointer-events-none relative block h-14 w-12">
+        <AnimatePresence initial={false} mode="wait">
+            <motion.span key={format} initial={{ opacity: 0, y: 5, rotate: -6 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
+                exit={{ opacity: 0, y: -5, rotate: 6 }} transition={{ duration: reduceMotion ? 0 : 0.14 }}
+                className={`absolute inset-0 flex items-end justify-center rounded-lg border-2 border-black pb-2 text-[11px] font-black tracking-wide shadow-[3px_3px_0px_#000] ${noteDocumentColors[format]}`}>
+                <span className="absolute right-0 top-0 h-3.5 w-3.5 rounded-bl border-b-2 border-l-2 border-black bg-white/70" />
+                {format.toUpperCase()}
+            </motion.span>
+        </AnimatePresence>
+    </span>;
+}
+
+function NoteDocumentPicker({ label, file, format, disabled, onChoose }: {
     label: string;
     file?: File;
+    format?: NoteFormat;
     disabled: boolean;
     onChoose: (files: FileList) => void;
 }) {
@@ -72,19 +98,30 @@ function NoteDocumentPicker({ label, file, disabled, onChoose }: {
         }}>
             <button type="button" disabled={disabled} onClick={() => input.current?.click()}
                 aria-label={file ? "Choose a different document" : "Browse for a document"}
-                aria-describedby="note-upload-selection note-upload-formats note-upload-preview"
-                className={`flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors focus-visible:outline focus-visible:outline-offset-4 enabled:cursor-pointer disabled:opacity-50 ${dragActive
+                aria-describedby="note-upload-selection note-upload-formats note-upload-limits note-upload-preview"
+                className={`flex min-h-52 w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-5 py-6 text-center transition-colors focus-visible:outline focus-visible:outline-offset-4 enabled:cursor-pointer disabled:opacity-50 ${dragActive
                     ? "border-black bg-[#a2ff86]"
-                    : "border-neutral-400 bg-[#FAF6EE]/50 enabled:hover:border-black enabled:hover:bg-[#FAF6EE]"}`}>
-                <Upload size={22} aria-hidden="true" className="pointer-events-none shrink-0" />
-                <span id="note-upload-selection" className="pointer-events-none max-w-full break-all text-sm font-bold">
+                    : "border-black/40 bg-[#FAF6EE]/65 enabled:hover:border-black enabled:hover:bg-[#FAF6EE]"}`}>
+                <NoteDocumentIcon selectedFormat={format} />
+                <span id="note-upload-selection" className="pointer-events-none mt-1 max-w-full break-words text-base font-black [overflow-wrap:anywhere]">
                     {file?.name ?? "Drag and drop a document here"}
                 </span>
-                <span className="pointer-events-none text-xs font-semibold underline underline-offset-2">
+                <span className="pointer-events-none text-sm font-semibold underline underline-offset-4">
                     {file ? "Browse for a different file" : "Browse files"}
+                </span>
+                <span id="note-upload-formats" className="pointer-events-none rounded-full border border-black bg-[#a2ff86] px-3 py-1 text-xs font-bold">
+                    PDF, DOC or DOCX
                 </span>
             </button>
         </div>
+        <dl id="note-upload-limits" className="divide-y divide-black/10 rounded-xl border border-black/15 bg-white px-3 text-sm sm:px-4">
+            <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="text-neutral-700">Maximum file size</dt><dd className="shrink-0 font-black">{NOTE_UPLOAD_MAX_MB} MB</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="text-neutral-700">Maximum document length</dt><dd className="shrink-0 font-black">{NOTE_UPLOAD_MAX_PAGES} pages</dd>
+            </div>
+        </dl>
     </div>;
 }
 
@@ -161,7 +198,7 @@ function MissingPdfPreview({ noteId, onRestore }: { noteId: string; onRestore: (
     </div>;
 }
 
-function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscard, working, setWorking, showPreview, step, direction, onStep, checkoutEnabled, folderListed }: {
+function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscard, working, setWorking, showPreview, previewOpened, step, direction, onStep, checkoutEnabled, folderListed }: {
     note: EducatorNote | null;
     initialSubject: string;
     subjects: string[];
@@ -171,6 +208,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     working: NoteOperation;
     setWorking: (operation: NoteOperation) => void;
     showPreview: boolean;
+    previewOpened: boolean;
     checkoutEnabled: boolean;
     folderListed: boolean;
     step: EditorStep;
@@ -210,10 +248,6 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     const pending = Boolean(note?.verificationRequestedAt && !note.verified);
     const rejected = Boolean(note?.verificationRejectedAt);
     const checkoutStatus = note ? noteCheckoutStatusLabel(note, folderListed) : "Unlisted";
-
-    useEffect(() => {
-        if (showPreview || step !== "Upload") setSelectedDocument(null);
-    }, [showPreview, step]);
 
     useEffect(() => {
         if (!noteId || dirty || working || (!pending && (showPreview || step !== "Verification"))) return;
@@ -284,8 +318,8 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
             toast.error("Choose a PDF, DOC, or DOCX file.");
             return;
         }
-        if (file.size === 0 || file.size > noteUploadMaxBytes(format)) {
-            toast.error(`Choose a non-empty ${format.toUpperCase()} file up to ${NOTE_UPLOAD_MAX_MB[format]} MB.`);
+        if (file.size === 0 || file.size > NOTE_UPLOAD_MAX_BYTES) {
+            toast.error(`Choose a non-empty ${format.toUpperCase()} file up to ${NOTE_UPLOAD_MAX_MB} MB.`);
             return;
         }
         setSelectedDocument({ file, format });
@@ -298,6 +332,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
         setWorking("upload");
         try {
             const response = await uploadEducatorNote(note, file, format);
+            setSelectedDocument(null);
             onChange(response.note, note.format
                 ? "Document replaced. Your note is unlisted. Submit it for verification again."
                 : "Document uploaded. Your note is unlisted. Submit it for verification.");
@@ -327,15 +362,19 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
         }
     }
 
-    if (showPreview) return <NoteBuyerView preview note={{ title: title.trim(), subject: subject.trim() || "Others", course: course.trim(),
-        description: description.trim(), sample: sample.trim(), pricePaise: parsePrice(price) }}
-        creatorName={account?.creatorName}
-        previewPageCount={note?.previewPageCount ?? 0}
-        sampleFeedback={note?.format === "pdf" && (note.previewPageCount ?? 0) === 0
-            ? <MissingPdfPreview key={note.id} noteId={note.id} onRestore={onSync} /> : undefined}
-        pageUrl={page => buildApiUrl(`/educators${notesPath}/${note?.id}/preview/${page}?v=${note?.revision}`)} />;
+    const buyerPreview = previewOpened && <div className="orbix-note-preview-mode" hidden={!showPreview}><NoteBuyerView preview note={{ title: title.trim(), subject: subject.trim() || "Others", course: course.trim(),
+        description: description.trim(), sample: sample.trim(), pricePaise: parsePrice(price),
+        format: selectedFormat ?? note?.format, pageCount: file ? null : note?.pageCount, updatedAt: note?.updatedAt,
+        creatorName: account?.creatorName, creatorAvatar: account?.avatarUrl, creatorVerified: Boolean(account?.platform?.verifiedAt) }}
+        previewPageCount={file ? 0 : note?.previewPageCount ?? 0}
+        sampleFeedback={file ? <p className="text-sm font-semibold">{file.name} · Scan and upload to preview this document.</p>
+            : note?.format === "pdf" && (note.previewPageCount ?? 0) === 0
+                ? <MissingPdfPreview key={note.id} noteId={note.id} onRestore={onSync} /> : undefined}
+        pageUrl={page => buildApiUrl(`/educators${notesPath}/${note?.id}/preview/${page}?v=${note?.revision}`)} /></div>;
 
+    if (showPreview) return <>{buyerPreview}</>;
     return <>
+        {buyerPreview}
         <ol aria-label="Publishing steps" className="mb-6 grid grid-cols-4 border-b border-black/10">
             {editorSteps.map((item, index) => <li key={item} className="min-w-0">
                 <button type="button" aria-current={step === item ? "step" : undefined}
@@ -408,12 +447,10 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                         <Download size={18} aria-hidden="true" />
                     </a>
                 </div>}
-                <NoteDocumentPicker label={note.format ? "Replace original" : "Upload original"} file={file}
+                <NoteDocumentPicker label={note.format ? "Replace original" : "Upload original"} file={file} format={selectedFormat}
                     disabled={Boolean(working) || dirty} onChoose={chooseDocument} />
                 <div className="space-y-1 text-xs text-neutral-600">
-                    <p id="note-upload-formats" aria-live="polite">{selectedFormat
-                        ? `${selectedFormat.toUpperCase()} up to ${NOTE_UPLOAD_MAX_MB[selectedFormat]} MB`
-                        : `Choose a PDF, DOC, or DOCX. PDFs can be up to ${NOTE_UPLOAD_MAX_MB.pdf} MB.`}</p>
+                    <p>Upload one non-empty, unprotected document.</p>
                     <p id="note-upload-preview">When you publish, buyers can see the first three pages of your PDF. If it’s shorter, they can see every page. Use those opening pages to show how your notes are organized and give buyers a sense of what they’ll learn.</p>
                 </div>
                 {dirty && <p className="text-sm">Save your changes before uploading.</p>}
@@ -553,10 +590,12 @@ export function EducatorNotes() {
     const toast = useToast();
     const [working, setWorking] = useState<NoteOperation>(null);
     const [showPreview, setShowPreview] = useState(false);
+    const [previewOpened, setPreviewOpened] = useState(false);
     const [step, setStep] = useState<EditorStep>("Details");
     const [direction, setDirection] = useState(1);
     const editorDialog = useRef<HTMLDialogElement>(null);
     const editorPanel = useRef<HTMLDivElement>(null);
+    const modeScroll = useRef({ editor: 0, preview: 0 });
     const pressedBackdrop = useRef(false);
     const active = notes.find(note => note.id === selection);
     const inFolder = folders.some(folder => folder.id === folderKey);
@@ -565,13 +604,32 @@ export function EducatorNotes() {
         if (!isEditing) return;
         const dialog = editorDialog.current;
         dialog?.showModal();
-        return () => dialog?.close();
+        const root = document.documentElement;
+        const previousOverflow = root.style.overflow;
+        root.style.overflow = "hidden";
+        return () => {
+            dialog?.close();
+            root.style.overflow = previousOverflow;
+        };
     }, [isEditing]);
+
+    useLayoutEffect(() => {
+        if (editorPanel.current) editorPanel.current.scrollTop = modeScroll.current[showPreview ? "preview" : "editor"];
+    }, [isEditing, showPreview]);
+
+    function selectMode(preview: boolean) {
+        if (preview === showPreview) return;
+        modeScroll.current[showPreview ? "preview" : "editor"] = editorPanel.current?.scrollTop ?? 0;
+        if (preview) setPreviewOpened(true);
+        setShowPreview(preview);
+    }
 
     function closeEditor() {
         editorDialog.current?.close();
         setSelection(null);
         setShowPreview(false);
+        setPreviewOpened(false);
+        modeScroll.current = { editor: 0, preview: 0 };
         setStep("Details");
     }
 
@@ -654,28 +712,29 @@ export function EducatorNotes() {
                 if (pressedBackdrop.current && event.target === event.currentTarget && !working) closeEditor();
                 pressedBackdrop.current = false;
             }}>
-            <div ref={editorPanel}
-                className="max-h-[calc(100dvh-1rem)] w-[90vw] max-w-full overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_#000] sm:max-h-[90dvh]">
-                <header className="sticky top-0 z-10 grid grid-cols-[1fr_auto] items-center gap-2 border-b border-black/15 bg-white px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+            <div className={`orbix-note-editor-panel flex h-[calc(100dvh-1rem)] w-full max-w-[100rem] flex-col overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_#000] sm:h-[90dvh] sm:w-[90vw] ${showPreview ? "dark:border-neo-darkBorder dark:bg-neo-darkBg dark:text-white" : ""}`}>
+                <header className="z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b border-black/10 px-4 py-3 dark:border-white/15 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
                     <div className="min-w-0">
                         <h2 id="note-editor-title" className="text-xl font-black">{active ? "Edit note" : "New note"}</h2>
-                        {active && <p className="text-xs font-semibold text-neutral-600">{noteStatusLabels[active.status]}</p>}
+                        {active && <p className={`text-xs font-medium text-neutral-600 ${showPreview ? "dark:text-neutral-300" : ""}`}>{noteStatusLabels[active.status]}</p>}
                     </div>
-                    <div className="col-span-2 row-start-2 inline-flex justify-self-start rounded-xl border-2 border-black bg-[#FAF6EE] p-0.5 sm:col-span-1 sm:row-start-auto sm:justify-self-center" role="group" aria-label="Note editor view">
+                    <div className="col-span-2 row-start-2 inline-flex justify-self-start rounded-xl bg-[#f0efea] p-1 text-black sm:col-span-1 sm:row-start-auto sm:justify-self-center" role="group" aria-label="Note editor view">
                         {(["Editor", "Buyer preview"] as const).map((label, index) => <button key={label} type="button"
                             aria-pressed={showPreview === Boolean(index)} disabled={Boolean(working)}
-                            onClick={() => { setShowPreview(Boolean(index)); editorPanel.current?.scrollTo({ top: 0 }); }}
+                            onClick={() => selectMode(Boolean(index))}
                             className={`rounded-lg px-3 py-1.5 text-sm font-bold focus-visible:outline ${showPreview === Boolean(index) ? "bg-[#a2ff86]" : "hover:bg-white"}`}>{label}</button>)}
                     </div>
                     <button type="button" aria-label="Close note editor" disabled={Boolean(working)} onClick={closeEditor}
-                        className="col-start-2 row-start-1 grid size-10 shrink-0 place-items-center justify-self-end rounded-xl border-2 border-black bg-white hover:bg-neutral-100 focus-visible:outline focus-visible:outline-offset-2 disabled:opacity-50 sm:col-start-3">
+                        className="col-start-2 row-start-1 grid size-11 shrink-0 place-items-center justify-self-end rounded-xl hover:bg-black/5 focus-visible:outline focus-visible:outline-offset-2 disabled:opacity-50 dark:hover:bg-neutral-500/15 sm:col-start-3">
                         <X size={18} aria-hidden="true" />
                     </button>
                 </header>
-                <div className="space-y-3 p-4 sm:p-6">
+                <div ref={editorPanel} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${showPreview
+                    ? "p-3 sm:p-6 lg:p-8 [--note-buyer-height:calc(90dvh-8rem)]"
+                    : "space-y-3 p-4 sm:p-6"}`}>
                     <NoteEditor key={active ? `${active.id}:${active.revision}` : "new"} note={active ?? null}
                         initialSubject={initialSubject} subjects={buildNoteFolders(notes, defaultNoteCatalogue, folders).map(folder => folder.label)}
-                        onChange={onChange} onSync={onSync} working={working} setWorking={setWorking} showPreview={showPreview}
+                        onChange={onChange} onSync={onSync} working={working} setWorking={setWorking} showPreview={showPreview} previewOpened={previewOpened}
                         checkoutEnabled={checkoutEnabled} folderListed={folders.some(folder => folder.id === active?.folderId && folder.listed)}
                         step={step} direction={direction} onStep={next => {
                             setDirection(Math.sign(editorSteps.indexOf(next) - editorSteps.indexOf(step)));

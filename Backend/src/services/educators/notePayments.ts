@@ -32,11 +32,12 @@ export async function noteCheckoutStatus(note: string, buyer: string | null) {
     };
 }
 
-async function recordCaptured(payment: RazorpayPayment, orderId: string, pricePaise: number) {
+async function recordCaptured(payment: RazorpayPayment, orderId: string, pricePaise: number, client?: PoolClient) {
     if (!razorpayPaymentId(payment.id) || payment.order_id !== orderId
         || payment.amount !== pricePaise || payment.currency !== "INR") throw invalidPayment();
     if (payment.status !== "captured" || payment.amount_refunded === pricePaise) return false;
-    const result = await query(`UPDATE public.educator_note_purchases SET razorpay_payment_id=$2,
+    const run = client ? client.query.bind(client) : query;
+    const result = await run(`UPDATE public.educator_note_purchases SET razorpay_payment_id=$2,
         captured_at=coalesce(captured_at, now()) WHERE razorpay_order_id=$1 AND price_paise=$3
         AND refunded_at IS NULL AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
     [orderId, payment.id, pricePaise]);
@@ -70,13 +71,19 @@ export async function confirmNotePayment(note: string, buyer: string, proof?: Re
 }
 
 export async function startNoteCheckout(client: PoolClient, note: string, buyer: string, expectedPrice: unknown) {
-    const config = requireRazorpay();
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`note-checkout:${buyer}:${note}`]);
     const existing = await client.query<Purchase>(`SELECT razorpay_order_id, price_paise, captured_at, refunded_at
         FROM public.educator_note_purchases WHERE note_id=$1 AND buyer_id=$2`, [note, buyer]);
     const purchase = existing.rows[0];
     if (purchase?.refunded_at) throw new EducatorError(409, "NOTE_PAYMENT_REFUNDED", "This purchase was refunded.");
     if (purchase?.captured_at) return { purchased: true } as const;
+    const config = requireRazorpay();
+    if (purchase) {
+        const payment = (await orderPayments(purchase.razorpay_order_id, config)).find(item => item.status === "captured");
+        if (payment && await recordCaptured(payment, purchase.razorpay_order_id, purchase.price_paise, client)) {
+            return { purchased: true } as const;
+        }
+    }
     const listing = await marketplaceNote(note, buyer, client);
     const pricePaise = purchase?.price_paise ?? listing.pricePaise;
     if (expectedPrice !== pricePaise) {
@@ -123,9 +130,11 @@ export async function applyNotePaymentWebhook(raw: unknown, signature: unknown) 
     }
 }
 
-export async function purchasedNoteSource(note: string, buyer: string): Promise<{ format: NoteFormat; bytes: Buffer }> {
+export async function purchasedNoteSource(note: string, buyer: string): Promise<{ format: NoteFormat; bytes: Buffer; title: string; pageCount: number | null }> {
     const { rows: [file] } = await query(`SELECT coalesce(approved.format, s.format) AS format,
-        coalesce(approved.source_bytes, s.source_bytes) AS bytes FROM public.educator_note_purchases p
+        coalesce(approved.source_bytes, s.source_bytes) AS bytes, n.title,
+        CASE WHEN approved.note_id IS NULL THEN s.page_count END AS "pageCount"
+        FROM public.educator_note_purchases p JOIN public.educator_notes n ON n.id=p.note_id
         LEFT JOIN public.educator_note_sources s ON s.note_id=p.note_id
         LEFT JOIN public.educator_note_approved_sources approved ON approved.note_id=p.note_id
         WHERE p.note_id=$1 AND p.buyer_id=$2 AND p.captured_at IS NOT NULL AND p.refunded_at IS NULL

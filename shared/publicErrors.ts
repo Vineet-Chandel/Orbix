@@ -4,6 +4,7 @@ export const connectionErrorMessage = "Could not connect to Orbix. Check your in
 const serviceMessages: Readonly<Record<string, string>> = {
     NOTE_SCANNER_UNAVAILABLE: "We couldn’t check your document right now. Your draft is saved. Please try uploading again shortly.",
     NOTE_PREVIEW_UNAVAILABLE: "We couldn’t prepare the PDF preview right now. Your draft is saved. Please try again shortly.",
+    NOTE_PAGE_CHECK_UNAVAILABLE: "We couldn’t check your document’s page count right now. Your draft is saved. Please try again shortly.",
     NOTE_CHECKOUT_DISABLED: "Checkout is currently unavailable. Please try again later.",
     NOTE_CHECKOUT_PROVIDER: "We couldn’t complete checkout. Please try again.",
     BANNER_STORAGE_UNAVAILABLE: "We couldn’t upload your banner right now. Please try again shortly.",

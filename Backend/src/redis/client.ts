@@ -1,5 +1,6 @@
 // Backend/src/redis/client.ts
 import { Redis } from "ioredis";
+import { logServiceEvent } from "../utils/serviceLog.js";
 
 /**
  * Creates an isolated Redis client instance.
@@ -37,12 +38,12 @@ export function createRedisClient(customUrl?: string, role: "cache" | "queue" | 
         });
     }
 
-    client.on("connect", () => {
-        console.log(`Redis connected [Role: ${role}]`);
+    client.on("ready", () => {
+        logServiceEvent("redis.ready", { role });
     });
 
     client.on("error", (err: Error) => {
-        console.warn(`Redis connection warning [Role: ${role}]:`, err.message);
+        logServiceEvent("redis.connection_warning", { role, error: err.message }, "warn");
     });
 
     return client;

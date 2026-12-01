@@ -81,6 +81,30 @@ test("educator search uses public fields and keeps the search term on subsequent
     });
 });
 
+test("educator listings include the verified primary platform and its public card details", async () => {
+    const { educators } = await listPublicEducators(undefined, undefined, async sql => {
+        assert.match(sql, /a\.id AS primary_platform_account_id, v\.profile_metadata AS primary_platform_metadata/);
+        assert.doesNotMatch(sql, /json_agg/);
+        const platformRow = {
+            ...row, primary_platform_account_id: id,
+            primary_platform_metadata: {
+                name: "Science", handle: "@science", avatar: "https://example.com/avatar.png",
+                count: 0, metric: "subscribers", countStatus: "approximate", description: "Excluded",
+            },
+        };
+        return { rows: [{ ...platformRow, verified_at: row.published_at }, platformRow] };
+    });
+    assert.deepEqual(educators[0]?.platforms, [{
+        id, platform: "youtube", reference: "@science", canonicalUrl: row.canonical_url,
+        isPrimary: true, verifiedAt: row.published_at.toISOString(),
+        profile: {
+            name: "Science", handle: "@science", avatar: "https://example.com/avatar.png", url: row.canonical_url,
+            count: 0, metric: "subscribers", countStatus: "approximate",
+        },
+    }]);
+    assert.equal(educators[1]?.platforms, undefined);
+});
+
 test("private profiles suppress platform links and validate explicit choices", () => {
     assert.deepEqual(visibilityInput({ bio: " hello ", visible: false, showPlatform: true }), { bio: "hello", visible: false, showPlatform: false });
     assert.throws(() => visibilityInput({ bio: "", visible: "true", showPlatform: false }), { code: "INVALID_PROFILE" });

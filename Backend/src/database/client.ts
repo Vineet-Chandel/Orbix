@@ -1,28 +1,9 @@
 
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-import dotenv from "dotenv";
-
-const __clientFilename = fileURLToPath(import.meta.url);
-const __clientDirname = path.dirname(__clientFilename);
-
-// Robustly load Backend/.env regardless of CWD or execution context
-const backendEnvPath = path.resolve(__clientDirname, "../../.env");
-if (fs.existsSync(backendEnvPath)) {
-    dotenv.config({ path: backendEnvPath });
-} else {
-    dotenv.config();
-}
-
-if (typeof process.loadEnvFile === 'function' && process.env.NODE_ENV !== 'test') {
-    try {
-        process.loadEnvFile();
-    } catch { }
-}
+import "../config/loadEnv.js";
 import pg from "pg";
 import { performance } from "node:perf_hooks";
 import { recordDatabaseQuery } from "../middlewares/apiPerformance.middleware.js";
+import { logServiceEvent } from "../utils/serviceLog.js";
 
 const { Pool } = pg;
 
@@ -68,15 +49,11 @@ export const testDatabaseConnection = async ({ connectionOnly = false } = {}) =>
 
         const durationMs = performance.now() - start;
 
-        console.log("✅ Supabase PostgreSQL connected");
-        console.log(
-            "Query round-trip:",
-            `${durationMs.toFixed(2)} ms`
-        );
-        console.log(
-            "Database time:",
-            result.rows[0].now
-        );
+        logServiceEvent("database.connected", {
+            engine: "postgresql",
+            durationMs: Number(durationMs.toFixed(2)),
+            databaseTime: result.rows[0].now,
+        });
 
         // Production schema changes belong in the migration/release step. Running
         // thousands of DDL statements on every web replica can lock live tables.
@@ -1626,12 +1603,9 @@ export const testDatabaseConnection = async ({ connectionOnly = false } = {}) =>
                 ADD COLUMN IF NOT EXISTS sponsors JSONB NOT NULL DEFAULT '[]'::jsonb;
         `);
 
-        console.log("✅ Database schema verified for users, leaderboard_entries & user_links profile columns");
+        logServiceEvent("database.legacy_schema_synced");
     } catch (error: any) {
-        console.error(
-            "❌ PostgreSQL connection failed:",
-            sanitizeDatabaseError(error.message || String(error))
-        );
+        logServiceEvent("database.check_failed", { error: sanitizeDatabaseError(error.message || String(error)) }, "error");
         throw error;
     }
 };

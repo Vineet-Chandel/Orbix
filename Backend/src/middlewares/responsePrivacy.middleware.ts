@@ -2,9 +2,8 @@ import type { RequestHandler, ErrorRequestHandler } from 'express';
 import { publicErrorMessage, safePublicErrorText, unexpectedErrorMessage } from '../../../shared/publicErrors.js';
 
 const diagnosticFields = new Set([
-    'error', 'stack', 'trace', 'detail', 'details', 'debug', 'diagnostics', 'cause', 'sql', 'query',
-    'stderr', 'stdout', 'exception', 'providerresponse', 'providererror', 'errormessage',
-    'errordescription', 'error_description', 'rawerror', 'technicaldetails', 'statustext',
+    'error', 'stack', 'trace', 'details', 'debug', 'cause', 'sql', 'query',
+    'stderr', 'stdout', 'exception', 'providerresponse', 'errormessage',
 ]);
 
 function publicCode(value: unknown): string | undefined {

@@ -1,5 +1,6 @@
 import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences } from "../../../../shared/educatorNotes";
 
+export const notePrice = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 export const noteStatusLabels = { draft: "Unlisted", published: "Published", unlisted: "Unlisted" };
 
 export function noteCheckoutStatusLabel(note: EducatorNote, folderListed: boolean) {

@@ -361,7 +361,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({ src, alt = "", title }) =>
 /**
  * Factory for creating heading components with unique slug IDs and anchor permalinks.
  */
-function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, number>) {
+function createHeading(level: number, idCounterMap: Map<string, number>, headingAnchors: boolean) {
     return ({ children, ...props }: any) => {
         const rawText = extractText(children);
         const baseSlug = githubSlug(rawText) || `section-${level}`;
@@ -382,7 +382,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, n
             6: "text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-500 mt-3 mb-1",
         };
 
-        const anchor = (
+        const anchor = headingAnchors ? (
             <span className="relative">
                 {children}
                 <a
@@ -394,16 +394,17 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, n
                     <Hash className="w-4 h-4 stroke-[2.5]" />
                 </a>
             </span>
-        );
+        ) : children;
 
+        const headingId = headingAnchors ? id : undefined;
         const cls = `group relative scroll-mt-24 ${styleClasses[level] || ""}`;
 
-        if (level === 1) return <h1 id={id} className={cls} {...props}>{anchor}</h1>;
-        if (level === 2) return <h2 id={id} className={cls} {...props}>{anchor}</h2>;
-        if (level === 3) return <h3 id={id} className={cls} {...props}>{anchor}</h3>;
-        if (level === 4) return <h4 id={id} className={cls} {...props}>{anchor}</h4>;
-        if (level === 5) return <h5 id={id} className={cls} {...props}>{anchor}</h5>;
-        return <h6 id={id} className={cls} {...props}>{anchor}</h6>;
+        if (level === 1) return <h1 id={headingId} className={cls} {...props}>{anchor}</h1>;
+        if (level === 2) return <h2 id={headingId} className={cls} {...props}>{anchor}</h2>;
+        if (level === 3) return <h3 id={headingId} className={cls} {...props}>{anchor}</h3>;
+        if (level === 4) return <h4 id={headingId} className={cls} {...props}>{anchor}</h4>;
+        if (level === 5) return <h5 id={headingId} className={cls} {...props}>{anchor}</h5>;
+        return <h6 id={headingId} className={cls} {...props}>{anchor}</h6>;
     };
 }
 
@@ -411,6 +412,8 @@ interface ClubMarkdownRendererProps {
     content: string;
     className?: string;
     allowRawHtml?: boolean;
+    headingOffset?: number;
+    headingAnchors?: boolean;
 }
 
 /**
@@ -420,18 +423,20 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
     content,
     className = "",
     allowRawHtml = true,
+    headingOffset = 0,
+    headingAnchors = true,
 }) => {
     // Unique ID counter per render pass ensuring 1:1 deterministic heading anchor resolution
     const idCounterMap = useMemo(() => new Map<string, number>(), [content]);
 
     const components: any = useMemo(() => {
         return {
-            h1: createHeading(1, idCounterMap),
-            h2: createHeading(2, idCounterMap),
-            h3: createHeading(3, idCounterMap),
-            h4: createHeading(4, idCounterMap),
-            h5: createHeading(5, idCounterMap),
-            h6: createHeading(6, idCounterMap),
+            h1: createHeading(Math.min(6, 1 + headingOffset), idCounterMap, headingAnchors),
+            h2: createHeading(Math.min(6, 2 + headingOffset), idCounterMap, headingAnchors),
+            h3: createHeading(Math.min(6, 3 + headingOffset), idCounterMap, headingAnchors),
+            h4: createHeading(Math.min(6, 4 + headingOffset), idCounterMap, headingAnchors),
+            h5: createHeading(Math.min(6, 5 + headingOffset), idCounterMap, headingAnchors),
+            h6: createHeading(Math.min(6, 6 + headingOffset), idCounterMap, headingAnchors),
 
             p: ({ children, ...props }: any) => (
                 <div className="my-3 text-sm leading-relaxed text-neutral-800" {...props}>
@@ -573,6 +578,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
                 const cleanHref = (href || "").trim();
                 // Block dangerous scripting schemes for untrusted user inputs
                 const isUnsafe = /^(javascript:|data:|vbscript:)/i.test(cleanHref);
+                if (!headingAnchors && (!cleanHref || cleanHref.startsWith("#") || isUnsafe)) return <span>{children}</span>;
                 const safeHref = isUnsafe ? "#" : cleanHref;
                 const isExternal = safeHref.startsWith("http://") || safeHref.startsWith("https://");
 
@@ -652,7 +658,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
             base: () => null,
             form: () => null,
         };
-    }, [idCounterMap]);
+    }, [headingAnchors, headingOffset, idCounterMap]);
 
     if (!content || !content.trim()) {
         return (
