@@ -46,7 +46,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
         refetchOnReconnect: true,
         refetchOnMountOrArgChange: 30,
     });
-    const avatar = preview.currentData?.profile?.avatar;
+    const avatar = preview.currentData?.profile?.avatar ?? account?.avatarUrl;
 
     useEffect(() => {
         if (error) toast.error(error);

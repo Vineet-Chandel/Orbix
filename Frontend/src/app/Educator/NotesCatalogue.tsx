@@ -5,8 +5,11 @@ import { NeoSelect } from "../../components/NeoSelect";
 import { cardClass, linkClass } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
 import { educatorFormError, educatorRequest } from "../../api/educatorApi";
 import { noteFolderKey } from "../../../../shared/educatorNotes";
-import type { EducatorNote, NoteCataloguePreferences, NoteFolderSort, NoteFormat } from "../../../../shared/educatorNotes";
+import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences, NoteFolderSort, NoteFormat } from "../../../../shared/educatorNotes";
 import { buildNoteFolders, latestPublishedNotes, noteStatusLabels } from "./noteCatalogue";
+
+import { NoteFolderActions } from "./NoteFolderActions";
+import { NoteFolderSettings, type FolderChange } from "./NoteFolderSettings";
 
 const price = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-black px-3 py-1.5 text-sm font-bold focus-visible:outline focus-visible:outline-offset-4 disabled:opacity-50";
@@ -129,8 +132,10 @@ function NoteCard({ note, showSubject, reviewStatus, onEdit }: {
     />;
 }
 
-export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, onFolder, onEdit, onNew, onRefresh }: {
+export function NotesCatalogue({ notes, folderRecords, onFolderChange, preferences, onPreferences, folderKey, onFolder, onEdit, onNew, onRefresh }: {
     notes: EducatorNote[];
+    folderRecords: EducatorNoteFolder[];
+    onFolderChange: (id: string, change: FolderChange) => Promise<void>;
     preferences: NoteCataloguePreferences;
     onPreferences: (value: NoteCataloguePreferences) => void;
     folderKey: string | null;
@@ -141,12 +146,14 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
 }) {
     const [manualOrder, setManualOrder] = useState<string[] | null>(null);
     const [saving, setSaving] = useState(false);
+    const [folderView, setFolderView] = useState<"Files" | "Settings">("Files");
     const [error, setError] = useState("");
     const folderTitle = useRef<HTMLHeadingElement>(null);
     const folderGrid = useRef<HTMLHeadingElement>(null);
-    const folders = buildNoteFolders(notes, manualOrder ? { sort: "manual", folderOrder: manualOrder } : preferences);
-    const active = folders.find(folder => folder.key === folderKey);
-    const latest = latestPublishedNotes(notes);
+    const folders = buildNoteFolders(notes, manualOrder ? { sort: "manual", folderOrder: manualOrder } : preferences, folderRecords);
+    const active = folders.find(folder => folder.id === folderKey);
+    const listedIds = new Set(folderRecords.filter(folder => folder.listed).map(folder => folder.id));
+    const latest = latestPublishedNotes(notes.filter(note => listedIds.has(note.folderId)));
     const unlisted = notes.filter(note => note.status === "unlisted" && (note.verified || note.verificationRequestedAt));
 
     async function saveSort(sort: NoteFolderSort, folderOrder?: string[]) {
@@ -167,7 +174,7 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
     function startManual() {
         setError("");
         const ordered = preferences.folderOrder.length
-            ? buildNoteFolders(notes, { ...preferences, sort: "manual" }) : folders;
+            ? buildNoteFolders(notes, { ...preferences, sort: "manual" }, folderRecords) : folders;
         setManualOrder(ordered.map(folder => folder.key));
     }
 
@@ -183,6 +190,7 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
     }
 
     function openFolder(key: string | null) {
+        setFolderView("Files");
         onFolder(key);
         requestAnimationFrame(() => (key ? folderTitle : folderGrid).current?.focus());
     }
@@ -199,13 +207,25 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
                     </div>
                     <div className="min-w-0">
                         <h2 id="note-folder-title" ref={folderTitle} tabIndex={-1} className="break-words text-xl font-black">{active.label}</h2>
-                        <p className="text-sm text-neutral-600">{active.notes.length} {active.notes.length === 1 ? "note" : "notes"}</p>
+                        <p className="text-sm text-neutral-600">
+                            {active.notes.length} {active.notes.length === 1 ? "note" : "notes"}
+                            {!active.listed && " · Unlisted folder"}
+                        </p>
                     </div>
                 </div>
             </div>
-            <button type="button" className={`${buttonClass} bg-[#a2ff86]`} onClick={() => onNew(active.label)}>Add note to folder</button>
+            <div className="flex flex-wrap items-center gap-4">
+                <NoteFolderActions key={active.id} folder={active} listed={active.listed} trackShares={false} />
+                {folderView === "Files" && <button type="button" className={`${buttonClass} bg-[#a2ff86]`} onClick={() => onNew(active.label)}>Add note to folder</button>}
+            </div>
         </header>
-        {active.notes.length ? <ul className={catalogueGrid}>
+        <div role="group" aria-label="Folder view" className="inline-flex gap-1 rounded-xl border-2 border-black bg-[#FAF6EE] p-1">
+            {(["Files", "Settings"] as const).map(view => <button key={view} type="button" aria-pressed={folderView === view}
+                onClick={() => setFolderView(view)}
+                className={`min-h-9 rounded-lg px-4 text-sm font-bold focus-visible:outline ${folderView === view ? "bg-[#a2ff86]" : "hover:bg-white"}`}>{view}</button>)}
+        </div>
+        {folderView === "Settings" ? <NoteFolderSettings key={active.id} folder={active} onChange={onFolderChange} />
+            : active.notes.length ? <ul className={catalogueGrid}>
             {active.notes.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} />)}
         </ul> : <p className={`${cardClass} text-sm`}>This folder is empty.</p>}
     </section>;
@@ -265,12 +285,12 @@ export function NotesCatalogue({ notes, preferences, onPreferences, folderKey, o
                     const count = folder.notes.length;
                     const noteCount = `${count} ${count === 1 ? "note" : "notes"}`;
                     return <CatalogueTile
-                        key={folder.key}
+                        key={folder.id}
                         kind="folder"
                         title={folder.label}
                         color={folderColor(folder.key)}
                         label={`Open ${folder.label} folder, ${noteCount}`}
-                        onClick={() => openFolder(folder.key)}
+                        onClick={() => openFolder(folder.id)}
                         details={count === 0 ? "Empty folder" : noteCount}
                     />;
                 })}

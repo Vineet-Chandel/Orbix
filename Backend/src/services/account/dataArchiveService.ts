@@ -1,3 +1,4 @@
+import { archiveChecksum } from "./archiveChecksum.js";
 import { assertProductionDelivery } from "../email/verificationDelivery.js";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
@@ -562,9 +563,7 @@ export class DataArchiveService {
         };
 
         // Deterministic Payload Serialization for Checksum
-        const payloadString = JSON.stringify({ executiveSummary, data: dataPayload }, null, 2);
-        const sha256Checksum = crypto.createHash("sha256").update(payloadString).digest("hex");
-        const fileSizeBytes = Buffer.byteLength(payloadString, "utf8");
+        const { sha256Checksum, fileSizeBytes } = archiveChecksum(executiveSummary, dataPayload);
 
         const archiveManifest = {
             exportId,

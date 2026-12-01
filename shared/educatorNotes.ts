@@ -4,6 +4,7 @@ export const NOTE_DESCRIPTION_MAX_LENGTH = 2000;
 export const NOTE_MIN_PRICE_PAISE = 100;
 export const NOTE_MAX_PRICE_PAISE = 1_000_000;
 export const NOTE_PREVIEW_MAX_PAGES = 4;
+export const noteFolderPublicPath = (id: string) => `/notes/folders/${id}`;
 export const notePublicPath = (id: string) => `/notes/${id}`;
 
 export type NoteFormat = "pdf" | "doc" | "docx";
@@ -20,6 +21,7 @@ export interface NoteDetails {
 
 export interface EducatorNote extends NoteDetails {
     id: string;
+    folderId: string;
     revision: number;
     status: NoteStatus;
     verified: boolean;
@@ -30,6 +32,27 @@ export interface EducatorNote extends NoteDetails {
     publishedAt: string | null;
     updatedAt: string;
     previewPageCount: number;
+}
+
+export interface EducatorNoteFolder {
+    id: string;
+    key: string;
+    name: string;
+    description: string;
+    listed: boolean;
+    likeCount: number;
+    shareCount: number;
+}
+
+export interface PublicNoteFolder {
+    id: string;
+    name: string;
+    description: string;
+    creatorName: string;
+    likeCount: number;
+    shareCount: number;
+    liked: boolean;
+    notes: PublicNoteListing[];
 }
 
 export interface PublicNoteListing {

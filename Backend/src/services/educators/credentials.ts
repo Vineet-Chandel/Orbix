@@ -12,7 +12,10 @@ export function emailAddress(value: unknown) {
     throw new EducatorError(400, "INVALID_EMAIL", "Enter a valid email address.");
 }
 
-export function emailCodeHash(id: string, purpose: "signup" | "reset" | "change-old" | "change-new" | "signin" | "enable-otp" | "disable-otp", email: string, code: string, secret = process.env.JWT_SECRET) {
+export type EducatorSecurityCodePurpose = "signin" | "enable-otp" | "disable-otp" | "archive-export" | "settings-reset" | "settings-enable-otp";
+export type EducatorEmailCodePurpose = EducatorSecurityCodePurpose | "signup" | "reset";
+
+export function emailCodeHash(id: string, purpose: EducatorEmailCodePurpose | "change-old" | "change-new", email: string, code: string, secret = process.env.JWT_SECRET) {
     if (!secret) throw new EducatorError(503, "AUTH_UNAVAILABLE", "Educator authentication is temporarily unavailable.");
     return createHmac("sha256", secret).update(JSON.stringify(["orbix-educator-email", id, purpose, email, code])).digest("hex");
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer, type AddressInfo } from "node:net";
@@ -73,6 +73,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
             const match = url.pathname.match(/^\/educator-test\/image\/authenticated\/s--[\w-]+--\/(?:v\d+\/)?(orbix\/educator_banners\/[\w-]+)\.webp$/);
             assert.ok(match, "Banner delivery must use a signed authenticated Cloudinary URL");
             return banners.has(match[1]!) ? new Response(webp, { headers: { "Content-Type": "image/webp" } }) : new Response(null, { status: 404 });
+        }
+        if (url.hostname === "ipwho.is") {
+            return Response.json({ city: "Test City", region: "Test Region", country: "Test Country" });
         }
         if (url.hostname === "resend.example.invalid") {
             if (failMail) return Response.json({ error: "mock delivery failure" }, { status: 400 });
@@ -153,6 +156,23 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await pool.query(await readFile(new URL("../../database/migrations/088_educator_note_visibility.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/089_educator_note_purchases.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/090_educator_note_verification.sql", import.meta.url), "utf8"));
+    if (!(await pool.query("SELECT to_regclass('public.educator_note_folders') AS table")).rows[0].table) {
+        await pool.query(await readFile(new URL("../../database/migrations/091_educator_note_folders.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT to_regclass('public.educator_subscriptions') AS table")).rows[0].table) {
+        await pool.query(await readFile(new URL("../../database/migrations/092_educator_subscriptions.sql", import.meta.url), "utf8"));
+    }
+    await pool.query(await readFile(new URL("../../database/migrations/094_educator_platform_visibility.sql", import.meta.url), "utf8"));
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_accounts' AND column_name='username'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/095_educator_usernames.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT to_regclass('public.educator_data_exports') AS relation")).rows[0].relation) {
+        await pool.query(await readFile(new URL("../../database/migrations/012_account_data_exports.sql", import.meta.url), "utf8"));
+        await pool.query(await readFile(new URL("../../database/migrations/096_educator_data_archives.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_sessions' AND column_name='session_id'")).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/097_educator_security_sessions.sql", import.meta.url), "utf8"));
+    }
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
@@ -182,8 +202,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(result.status, expected, `${path}: ${data.code || ""}`);
         return { data, cookie: result.headers.get("set-cookie")?.split(";")[0] };
     }
-    const details = (email: string) => ({ ...passwords, email, firstName: "Demo", lastName: "Teacher", creatorName: "Science class",
-        category: "Academics", platform: "youtube", reference: "@science", termsAccepted: true, privacyPolicyAccepted: true, isAgeConfirmed: true });
+    const details = (email: string) => ({ ...passwords, email, firstName: "Demo", lastName: "Teacher", username: "edu-" + createHash("sha256").update(email).digest("hex").slice(0, 16), platform: "youtube", reference: "@science", termsAccepted: true, privacyPolicyAccepted: true, isAgeConfirmed: true });
     async function start(email: string) {
         const { cookie } = await api("/signup/code", { email });
         assert.ok(cookie);
@@ -464,6 +483,31 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } })).status, 200);
         assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: true });
         assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), document);
+        const folderId = published.folderId;
+        const publicFolder = `/marketplace/folders/${folderId}`;
+        const settings = `${notes}/folders/${folderId}`;
+        const folderSettings = { action: "save", name: "Networking notes", description: "TCP resources", listed: true };
+        await api(settings, folderSettings, second, 404);
+        assert.equal((await api(publicFolder)).data.notes[0].id, id);
+        await api(settings, folderSettings, educator);
+        assert.equal((await api(publicFolder)).data.name, folderSettings.name);
+        await api(settings, { ...folderSettings, name: "Others" }, educator, 409);
+        await api(`${publicFolder}/like`, { liked: true }, undefined, 401);
+        for (const liked of [true, true, false]) {
+            assert.deepEqual((await api(`${publicFolder}/like`, { liked }, buyerCookie)).data, { liked, likeCount: Number(liked) });
+        }
+        const requestId = randomUUID();
+        for (let replay = 0; replay < 2; replay++) {
+            assert.deepEqual((await api(`${publicFolder}/share`, { requestId })).data, { shareCount: 1 });
+        }
+        await api(settings, { ...folderSettings, listed: false }, educator);
+        await api(publicFolder, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        assert.equal((await preview(download, buyerCookie)).status, 200);
+        await api(settings, folderSettings, educator);
+        assert.equal((await api(publicFolder)).data.notes[0].id, id);
+
         const originalPath = `${notes}/${id}/source`;
         assert.equal((await preview(originalPath)).status, 401);
         assert.equal((await preview(originalPath, second)).status, 404);
@@ -495,12 +539,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(revoked.verificationRequestedAt, null);
         assert.equal((await upload(educator, republished.revision, 409)).code, "NOTE_CHANGED");
         assert.equal((await preview(download, buyerCookie)).status, 200);
-        refunded = listing.pricePaise;
-        paymentStatus = "refunded";
-        assert.equal((await sendWebhook("refund.processed", { refund: { entity: { payment_id: paymentId } } })).status, 200);
-        assert.equal((await preview(download, buyerCookie)).status, 404);
         const { data: { notes: [metadata] } } = await api(notes, undefined, educator);
-        assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "format", "id",
+        assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "folderId", "format", "id",
             "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRequestedAt", "verified"]);
         const { rows: [stored] } = await pool.query("SELECT source_bytes FROM public.educator_note_sources WHERE note_id = $1", [id]);
         assert.deepEqual(stored.source_bytes, revisedDocument);
@@ -508,6 +548,17 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const { data: { note: discarded } } = await api(notes, { ...listing, id: discardId }, educator);
         await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision }, educator);
         assert.equal((await api(notes, undefined, educator)).data.notes.length, 1);
+        await api(settings, { action: "delete" }, second, 404);
+        const deleted = (await api(settings, { action: "delete" }, educator)).data;
+        assert.deepEqual(deleted.notes, []);
+        assert.ok(!deleted.folders.some((folder: { id: string }) => folder.id === folderId));
+        await api(publicFolder, undefined, undefined, 404);
+        await api(`${notes}/${id}`, undefined, educator, 404);
+        assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), revisedDocument);
+        refunded = listing.pricePaise;
+        paymentStatus = "refunded";
+        assert.equal((await sendWebhook("refund.processed", { refund: { entity: { payment_id: paymentId } } })).status, 200);
+        assert.equal((await preview(download, buyerCookie)).status, 404);
     });
     const clubProbe = await nativeFetch(`${base}/api/club-fixture`, { headers: { Cookie: educator } });
     assert.equal(clubProbe.status, 401);
@@ -545,8 +596,26 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await help(`/tickets/${ticket.id}/messages`, educator, { message: "Owner follow-up" }, 201);
     assert.equal((await help(`/tickets/${ticket.id}`, educator)).ticket.messages.length, 2);
     const exportData = (await api("/settings/export",{currentPassword:passwords.password},educator)).data;
-    assert.equal(exportData.profile.email,email);
-    assert.equal(exportData.helpTickets[0].id, ticket.id);
+    assert.equal(exportData.archivePayload.data.identity[0].email,email);
+    assert.equal(exportData.archivePayload.data.support[0].id, ticket.id);
+    assert.match(exportData.sha256Checksum, /^[a-f0-9]{64}$/);
+    assert.equal((await api("/settings/export/info", undefined, educator)).data.recentExports[0].exportId, exportData.exportId);
+    const download = await nativeFetch(`${base}/api/educators/settings/export/download/${exportData.exportId}`, { headers: { Cookie: educator } });
+    assert.equal(download.status, 200);
+    assert.deepEqual(await download.json(), exportData.archivePayload);
+    await api(`/settings/export/download/${exportData.exportId}`, undefined, second, 404);
+    await api("/settings/export", { categories: ["resumes"], stepUpPassword: passwords.password }, educator, 400);
+    await api("/settings/export", { categories: ["identity"], stepUpPassword: passwords.password }, educator, 429);
+    const secondEmail = `creator-${runId}@example.org`;
+    const challenge = (await api("/settings/export/request-code", {}, second)).data;
+    const archiveCode = messages.get(secondEmail);
+    assert.match(archiveCode ?? "", /^\d{6}$/);
+    await api("/settings/export", { categories: ["analytics"], challengeId: challenge.challengeId,
+        stepUpOtp: archiveCode === "000000" ? "999999" : "000000" }, second, 400);
+    const customized = (await api("/settings/export", { categories: ["analytics"], challengeId: challenge.challengeId,
+        stepUpOtp: archiveCode }, second)).data;
+    assert.deepEqual(Object.keys(customized.archivePayload.data), ["analytics"]);
+    assert.equal((await pool.query("SELECT 1 FROM public.educator_email_challenges WHERE id=$1", [challenge.challengeId])).rowCount, 0);
     assert.doesNotMatch(JSON.stringify(exportData),/password_hash|token_hash|session_hash/);
     const { data: preview } = await api("/platform/preview", undefined, educator);
     assert.equal(preview.profile.countStatus, "hidden");
@@ -614,10 +683,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await api("/signup/platform/challenge", { platform: "youtube", reference: "@additional" }, educator, 409);
     await api("/visibility", undefined, "token=personal-or-club-session", 401);
     await api("/analytics", undefined, undefined, 401);
-    assert.deepEqual((await api("/visibility", undefined, educator)).data,
-        { publicId: null, bio: "", visible: false, showPlatform: false, platformId: null });
-    const profileFields = { bio: "Science teacher", showPlatform: true, platformId: initial.platform.id,
-        identity: { creatorName: "Orbix Science Lab", category: "Academics" } };
+    const initialProfile = (await api("/visibility", undefined, educator)).data;
+    assert.deepEqual(initialProfile,
+        { publicId: initialProfile.publicId, bio: "", visible: true, showPlatform: false, platformId: null });
+    assert.match(initialProfile.publicId, /^[a-f0-9-]{36}$/);
+    assert.equal((await api(`/public/${initialProfile.publicId}`)).data.platform.name, initial.platform.platform);
+    const profileFields = { bio: "Science teacher", showPlatform: true, platformId: initial.platform.id };
     const { data: privateDraft } = await api("/visibility", { ...profileFields, visible: false }, educator);
     assert.equal(privateDraft.platformId, initial.platform.id);
     await api(`/public/${privateDraft.publicId}`, undefined, undefined, 404);
@@ -627,10 +698,45 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const publicPath = `/public/${publication.publicId}`;
     const { data: published } = await api(publicPath);
     assert.equal(published.bio, "Science teacher");
-    assert.equal(published.creatorName, "Orbix Science Lab");
+    assert.equal(published.creatorName, initial.creatorName);
+    assert.equal(published.username, details(email).username);
     assert.ok(published.platform.verifiedAt);
-    assert.deepEqual(Object.keys(published).sort(), ["bio", "category", "creatorName", "platform", "publicId"]);
+    assert.deepEqual(Object.keys(published).sort(), ["bio", "creatorName", "platform", "platforms", "publicId", "username"]);
     assert.ok((await api("/public")).data.educators.some((profile: { publicId: string }) => profile.publicId === publication.publicId));
+    await t.test("creator subscriptions are unique, private to the viewer and filtered by discovery visibility", async () => {
+        const followerId = randomUUID();
+        await pool.query("INSERT INTO public.users(id,email,username,account_type) VALUES ($1,$2,$3,'personal')",
+            [followerId, `follower-${runId}@example.org`, `follower${runId}`]);
+        try {
+            const cookie = `token=${jwt.sign({ sub: followerId, accountType: "personal" }, process.env.JWT_SECRET!,
+                { issuer: "orbix", audience: "orbix-users" })}`;
+            const endpoint = `${publicPath}/subscription`;
+            await api(endpoint, { subscribed: true }, undefined, 401);
+            await api(endpoint, { subscribed: "true" }, cookie, 400);
+            const duplicate = await Promise.all(Array.from({ length: 4 }, () => api(endpoint, { subscribed: true }, cookie)));
+            for (const { data } of duplicate) assert.deepEqual(data, { subscribed: true, subscriberCount: 1 });
+            assert.deepEqual((await api(endpoint)).data, { subscribed: false, subscriberCount: 1 });
+            await api("/public?following=true", undefined, undefined, 401);
+            const following = async () => (await api("/public?following=true", undefined, cookie)).data.educators;
+            assert.deepEqual((await following()).map((profile: { publicId: string }) => profile.publicId), [publication.publicId]);
+            await api("/visibility", { ...profileFields, visible: false }, educator);
+            await api(endpoint, undefined, cookie, 404);
+            await api(endpoint, { subscribed: true }, cookie, 404);
+            assert.deepEqual(await following(), []);
+            await api("/visibility", { ...profileFields, visible: true }, educator);
+            assert.deepEqual((await api(endpoint, undefined, cookie)).data, { subscribed: true, subscriberCount: 1 });
+            const other = (await api("/visibility", { visible: true, bio: "", showPlatform: false }, second)).data;
+            await api(`/public/${other.publicId}/subscription`, { subscribed: true }, cookie);
+            assert.equal((await following()).length, 2);
+            await api("/visibility", { visible: false, bio: "", showPlatform: false }, second);
+            for (let attempt = 0; attempt < 2; attempt++) {
+                assert.deepEqual((await api(endpoint, { subscribed: false }, cookie)).data, { subscribed: false, subscriberCount: 0 });
+            }
+            assert.deepEqual(await following(), []);
+        } finally {
+            await pool.query("DELETE FROM public.users WHERE id=$1", [followerId]);
+        }
+    });
     assert.equal((await api(`${publicPath}/visit`, {})).data.accepted, false);
     await pool.query(`INSERT INTO public.educator_profile_daily_visits (educator_id, visit_day, visits)
         VALUES ($1, (now() AT TIME ZONE 'UTC')::date, 3)`, [initial.id]);
@@ -743,6 +849,18 @@ test("educator signup, recovery, session isolation and transactional ownership",
     assert.equal((await api(additionalPath, undefined, second)).data.profile, null);
 
     const additionalId = linkedPlatforms.platforms[1].id;
+    await api("/visibility", { visible: true, bio: "" }, educator);
+    const visiblePlatforms = async () => (await api(publicPath)).data.platforms.map((entry: { id: string }) => entry.id);
+    const allPlatformIds = [linkedPlatforms.platforms[0].id, additionalId];
+    assert.deepEqual(await visiblePlatforms(), allPlatformIds);
+    await api("/settings/platform/visibility", { platformId: allPlatformIds[0], show: false }, educator, 409);
+    await api("/settings/platform/visibility", { platformId: additionalId, show: false }, second, 409);
+    await api("/settings/platform/visibility", { platformId: additionalId, show: false }, educator);
+    assert.deepEqual(await visiblePlatforms(), allPlatformIds.slice(0, 1));
+    await api("/settings/platform/visibility", { platformId: additionalId, show: true }, educator);
+    assert.deepEqual(await visiblePlatforms(), allPlatformIds);
+    await api("/visibility", { visible: false, bio: "" }, educator);
+
     await api("/settings/platform/start", { currentPassword: passwords.password, intent: "edit", platformId: additionalId }, second, 404);
     const editAttempt = (await api("/settings/platform/start", {
         currentPassword: passwords.password, intent: "edit", platformId: additionalId,
@@ -777,28 +895,60 @@ test("educator signup, recovery, session isolation and transactional ownership",
     assert.deepEqual(primaryEdited.platforms[1], edited.platforms[1]);
 
     const { cookie: parallelSession } = await api("/signin", { email, password: passwords.password });
-    assert.equal((await api("/settings/sessions", undefined, educator)).data.sessions.length, 2);
-    await api("/settings/sessions/revoke-others", {}, educator);
+    const { data: deviceSessions } = await api("/settings/sessions", undefined, educator);
+    assert.equal(deviceSessions.sessions.length, 2);
+    assert.equal(deviceSessions.overview.currentSession.isCurrentSession, true);
+    assert.equal(deviceSessions.overview.currentSession.locationSummary, "Test City, Test Region, Test Country");
+    assert.match(deviceSessions.overview.currentSession.ipAddressMasked, /\*/);
+    const otherDevice = deviceSessions.sessions.find((session: { current: boolean }) => !session.current);
+    await api("/settings/sessions/revoke", { sessionId: deviceSessions.overview.currentSession.sessionId }, educator, 404);
+    await api("/settings/sessions/revoke", { sessionId: otherDevice.sessionId }, educator);
     await api("/status", undefined, parallelSession, 401);
+    const { cookie: additionalSession } = await api("/signin", { email, password: passwords.password });
+    assert.equal((await api("/settings/sessions/revoke-others", {}, educator)).data.revokedCount, 1);
+    await api("/status", undefined, additionalSession, 401);
     await api("/settings/password", {...passwords,currentPassword:"wrong"}, educator, 403);
     const changed = "Z62*MaKxR2";
     const rotated = (await api("/settings/password", {currentPassword:passwords.password,password:changed,passwordConfirm:changed}, educator)).cookie!;
     await api("/status", undefined, educator, 401);
     await api("/status", undefined, rotated);
+
+    const { cookie: resetPeer } = await api("/signin", { email, password: changed });
+    const { data: firstResetChallenge } = await api("/settings/password/reset/send", {}, rotated);
+    const oldResetCode = { challengeId: firstResetChallenge.challengeId, code: messages.get(email) };
+    await api("/settings/password/reset/send", {}, rotated, 429);
+    const { data: resetAccount } = await api("/status", undefined, rotated);
+    const { default: redisClient } = await import("../../redis/client.js");
+    // Advance past the resend cooldown without waiting a real minute.
+    await redisClient.del(`educators:limit:settings-reset:${createHash("sha256").update(resetAccount.id).digest("hex")}`);
+    const { data: resetChallenge } = await api("/settings/password/reset/send", {}, rotated);
+    const resetCode = { challengeId: resetChallenge.challengeId, code: messages.get(email) };
+    await api("/settings/password/reset/verify", oldResetCode, rotated, 400);
+    await api("/settings/password/reset/verify", resetCode, resetPeer, 400);
+    const { data: proof } = await api("/settings/password/reset/verify", resetCode, rotated);
+    await api("/settings/password/reset/verify", resetCode, rotated, 400);
+    const resetPassword = { resetProofToken: proof.resetProofToken, newPassword: "V3#PkMvKq", confirmPassword: "V3#PkMvKq" };
+    await api("/settings/password/reset/complete", resetPassword, resetPeer, 400);
+    const { cookie: resetSession } = await api("/settings/password/reset/complete", resetPassword, rotated);
+    await api("/status", undefined, resetPeer, 401);
+    await api("/status", undefined, rotated, 401);
+    await api("/status", undefined, resetSession);
+    await api("/settings/password/reset/complete", resetPassword, resetSession, 400);
+
     messages.delete(email);
     const { data: recovery } = await api("/recovery/code", { email });
     await api("/recovery/code", { email: `absent-${runId}@example.org` });
     for (let i = 0; i < 25 && !messages.has(email); i++) await new Promise(resolve => setTimeout(resolve, 20));
     const next = { password: "H82!KoVkJ", passwordConfirm: "H82!KoVkJ" };
     await api("/recovery/reset", { email, ...next, challengeId: recovery.challengeId, code: messages.get(email) });
-    await api("/status", undefined, rotated, 401);
+    await api("/status", undefined, resetSession, 401);
     await api("/status", undefined, educator, 401);
     await api("/signin", { email, password: passwords.password }, undefined, 401);
-    const { cookie: newSession } = await api("/signin", { email, password: next.password });
+    const { cookie: newSession } = await api("/signin", { identifier: details(email).username.toUpperCase(), password: next.password });
     // A pre-migration account without evidence can authenticate for repair only.
     const legacyEmail = `legacy-${runId}@example.org`;
-    const legacy = (await pool.query(`INSERT INTO public.educator_accounts(id,email,password_hash,first_name,last_name,creator_name,email_verified_at,consent_version,status)
-        SELECT gen_random_uuid(),$2,password_hash,'Legacy','Teacher','Legacy',now(),'v1.0','verification_required'
+    const legacy = (await pool.query(`INSERT INTO public.educator_accounts(id,email,password_hash,first_name,last_name,username,email_verified_at,consent_version,status)
+        SELECT gen_random_uuid(),$2,password_hash,'Legacy','Teacher','legacy-' || left(md5($2), 12),now(),'v1.0','verification_required'
         FROM public.educator_accounts WHERE email=$1 RETURNING id`, [email,legacyEmail])).rows[0];
     const legacySession = (await api("/signin",{email:legacyEmail,password:next.password})).cookie!;
     assert.equal((await api("/status",undefined,legacySession)).data.platform,null);
@@ -852,10 +1002,15 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const changedSession = (await api("/settings/email/confirm", {id:emailChange.id,oldCode:messages.get(email),newCode:messages.get(newEmail)},newSession)).cookie!;
     assert.equal((await api("/status",undefined,changedSession)).data.email,newEmail);
     await api("/status", undefined, newSession, 401);
-    const security = {enabled:true,currentPassword:next.password};
-    const toggle = (await api("/settings/login-otp",security,changedSession)).data;
-    await api("/settings/login-otp",{...security,challengeId:toggle.challengeId,code:messages.get(newEmail)},changedSession);
     const login = {email:newEmail,password:next.password};
+    const { cookie: setupPeer } = await api("/signin", login);
+    const { data: setup } = await api("/settings/login-otp/setup/send", {}, changedSession);
+    const setupCode = { challengeId: setup.challengeId, code: messages.get(newEmail) };
+    await api("/settings/login-otp/setup/verify", setupCode, setupPeer, 400);
+    await api("/settings/login-otp/setup/verify", setupCode, changedSession);
+    assert.equal((await api("/status", undefined, changedSession)).data.loginOtp, true);
+    await api("/status", undefined, setupPeer, 401);
+    await api("/settings/login-otp/setup/verify", setupCode, changedSession, 400);
     const step = await api("/signin",login);
     assert.ok(step.data.challengeId);
     assert.equal(step.cookie,undefined);
@@ -876,6 +1031,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const restored = await api("/signin", { ...login, challengeId: reactivate.data.challengeId, code: messages.get(newEmail) });
     assert.ok(restored.cookie);
     await api(reactivationPath);
+    await api("/settings/login-otp/disable", { currentPassword: "wrong" }, restored.cookie, 403);
+    await api("/settings/login-otp/disable", { currentPassword: next.password }, restored.cookie);
+    assert.equal((await api("/status", undefined, restored.cookie)).data.loginOtp, false);
+    assert.ok((await api("/signin", login)).cookie);
 
     for (let attempt = 0; attempt < 10; attempt++) {
         await api("/signin", { email: `limited-${runId}@example.org`, password: next.password }, undefined, 401);

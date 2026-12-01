@@ -24,7 +24,12 @@ interface AccountPrivacyViewProps {
     isUpdating: boolean;
     onTogglePrivacy: (newIsPublic: boolean) => Promise<void>;
     onBack?: () => void;
-    educatorControls?: React.ReactNode;
+    creator?: {
+        publicProfileHref?: string;
+        platformCount?: number;
+        primaryPlatform?: string;
+        emailVerified: boolean;
+    };
 }
 
 export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
@@ -33,11 +38,11 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
     isUpdating,
     onTogglePrivacy,
     onBack,
-    educatorControls,
+    creator,
 }) => {
     const displayName = user?.firstName
         ? `${user.firstName} ${user.lastName || ""}`.trim()
-        : user?.username || "Developer";
+        : user?.username || (creator ? "Creator" : "Developer");
 
     const formattedJoinDate = user?.createdAt
         ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -45,6 +50,15 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               year: "numeric",
           })
         : "Recent";
+
+    const visibleFields = creator
+        ? ["Creator or channel name", "Username", "Biography & Profile Banner", "Primary Platform", "Other Platforms You Show", "Orbix Subscriber Count"]
+        : ["First name & Last name", "Professional Headline", "Biography", "Location", "College (Verified Institution)", "External Links (Max 4 Links)", "Skills & Technologies"];
+    const hiddenFeatures = creator
+        ? ["Discovery in Explore", "Public Profile Link", "Connected Platform Cards", "New Orbix Subscriptions"]
+        : ["Hire Button & Recruiter Inquiries", "Resume View & PDF Download", "Open to Work Candidate Badge", "Connected Platform Analytics (LeetCode, GitHub, etc.)", "Public Card Sharing (Visitors cannot access your card)"];
+    const profileEditorPath = creator ? "/educator/status" : "/profile";
+    const publicProfileHref = isPublic ? creator?.publicProfileHref : undefined;
 
     return (
         <div className="space-y-6 animate-fadeIn">
@@ -118,8 +132,8 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                                 )}
                             </div>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed max-w-2xl">
-                                {educatorControls
-                                    ? (isPublic ? "Your educator profile appears in Explore and can be shared by link." : "Your educator profile is hidden from Explore and its public link is disabled.")
+                                {creator
+                                    ? (isPublic ? "Your Creator profile appears in Explore and can be shared by link." : "Your Creator profile is hidden from Explore and its public link is disabled.")
                                     : isPublic
                                     ? "Your profile is fully public. Visitors can inspect your coding platforms, submissions, contest ratings, view your resume, send hire inquiries, and share your Orbix developer card."
                                     : "Your profile is private. Visitors can ONLY view your name, headline, bio, location, college, links (max 4), and skills. Hire button, resume access, open to work status, platform analytics, and public card sharing are automatically turned off."}
@@ -141,7 +155,6 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     />
                 </div>
 
-                {educatorControls ?? <>
                 {/* ========================================================================= */}
                 {/* FEATURE AVAILABILITY MATRIX                                              */}
                 {/* ========================================================================= */}
@@ -154,48 +167,26 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Always Visible (Both Public & Private) */}
+                        {/* Visible profile fields */}
                         <div className="rounded-2xl bg-[#FAF6EE] border-2 border-black p-5 shadow-[3px_3px_0px_#000] space-y-3">
                             <div className="flex items-center justify-between pb-2 border-b-2 border-black/15">
                                 <div className="flex items-center gap-2">
                                     <Check className="w-4 h-4 text-[#008f39] stroke-[3]" />
                                     <span className="font-black text-xs text-black uppercase tracking-wide">
-                                        Visible in Both (Public & Private)
+                                        {creator ? "Visible on Your Public Profile" : "Visible in Both (Public & Private)"}
                                     </span>
                                 </div>
                                 <span className="px-2 py-0.5 rounded bg-black/5 text-[10px] font-mono font-bold">
-                                    7 Permitted Fields
+                                    {visibleFields.length} {creator ? "Public Fields" : "Permitted Fields"}
                                 </span>
                             </div>
                             <ul className="space-y-2 text-xs font-bold text-neutral-800">
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>First name & Last name</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>Professional Headline</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>Biography</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>Location</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>College (Verified Institution)</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>External Links (Max 4 Links)</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
-                                    <span>Skills & Technologies</span>
-                                </li>
+                                {visibleFields.map(field => (
+                                    <li key={field} className="flex items-center gap-2">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />
+                                        <span>{field}</span>
+                                    </li>
+                                ))}
                             </ul>
                         </div>
 
@@ -213,26 +204,12 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                                 </span>
                             </div>
                             <ul className="space-y-2 text-xs font-bold text-neutral-800">
-                                <li className="flex items-center gap-2">
-                                    <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
-                                    <span>Hire Button & Recruiter Inquiries</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
-                                    <span>Resume View & PDF Download</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
-                                    <span>Open to Work Candidate Badge</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
-                                    <span>Connected Platform Analytics (LeetCode, GitHub, etc.)</span>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
-                                    <span>Public Card Sharing (Visitors cannot access your card)</span>
-                                </li>
+                                {hiddenFeatures.map(field => (
+                                    <li key={field} className="flex items-center gap-2">
+                                        <X className="w-3.5 h-3.5 text-rose-600 stroke-[3] shrink-0" />
+                                        <span>{field}</span>
+                                    </li>
+                                ))}
                             </ul>
                         </div>
                     </div>
@@ -243,17 +220,17 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     <Share2 className="w-4 h-4 text-amber-900 shrink-0 mt-0.5 stroke-[2.5]" />
                     <div className="text-xs text-amber-950 font-bold leading-relaxed space-y-1">
                         <p className="font-black text-black">
-                            Card Sharing in Private Profiles:
+                            {creator ? "Public Profile Sharing" : "Card Sharing in Private Profiles:"}
                         </p>
                         <p>
-                            As the profile owner, you always maintain full access to generate, preview, and download your LinkedIn Story and Instagram Story cards in Card Studio. However, external visitors on the website will not be able to view, share, or access your cards while your profile is in Private mode.
+                            {creator
+                                ? "Share your Orbix profile link while your profile is public. You can edit your profile and manage connected platforms in either mode."
+                                : "As the profile owner, you always maintain full access to generate, preview, and download your LinkedIn Story and Instagram Story cards in Card Studio. However, external visitors on the website will not be able to view, share, or access your cards while your profile is in Private mode."}
                         </p>
                     </div>
                 </div>
-                </>}
             </section>
 
-            {!educatorControls && <>
             {/* ========================================================================= */}
             {/* SECTION 2: ACCOUNT OVERVIEW & QUICK ACTIONS                               */}
             {/* ========================================================================= */}
@@ -265,7 +242,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                             <User className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">Developer Identity</h3>
+                            <h3 className="text-lg font-black text-black">{creator ? "Creator Identity" : "Developer Identity"}</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
                                 Your primary name, username, and bio details.
                             </p>
@@ -277,17 +254,17 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-neutral-500">Username:</span>
-                                <span className="font-mono font-bold text-black">@{user?.username}</span>
+                                <span className="font-mono font-bold text-black">{user?.username ? `@${user.username}` : "—"}</span>
                             </div>
                             <div className="flex items-center justify-between">
-                                <span className="text-neutral-500">Joined:</span>
-                                <span>{formattedJoinDate}</span>
+                                <span className="text-neutral-500">{creator ? "Email status" : "Joined:"}</span>
+                                <span>{creator ? (creator.emailVerified ? "Verified" : "Unverified") : formattedJoinDate}</span>
                             </div>
                         </div>
                     </div>
 
                     <Link
-                        to="/profile"
+                        to={profileEditorPath}
                         className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 font-black text-xs border-2 border-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
                     >
                         <span>Edit Profile Details</span>
@@ -304,50 +281,56 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                         <div>
                             <h3 className="text-lg font-black text-black">Platform Integrations</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
-                                Sync coding platforms & competitive trackers.
+                                {creator ? "Manage your verified Creator platforms." : "Sync coding platforms & competitive trackers."}
                             </p>
                         </div>
                         <div className="space-y-1.5 pt-1 text-xs font-bold text-neutral-700">
                             <div className="flex items-center justify-between">
                                 <span className="text-neutral-500">Connected:</span>
                                 <span className="font-black text-black">
-                                    {user?.platforms?.length || 0} Platforms
+                                    {creator ? creator.platformCount ?? "—" : `${user?.platforms?.length || 0} Platforms`}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between">
-                                <span className="text-neutral-500">Sync Status:</span>
-                                <span className="font-bold text-[#008f39]">Active & Verified</span>
+                                <span className="text-neutral-500">{creator ? "Primary platform" : "Sync Status:"}</span>
+                                {creator
+                                    ? <span>{creator.primaryPlatform ?? "—"}</span>
+                                    : <span className="font-bold text-[#008f39]">Active & Verified</span>}
                             </div>
                         </div>
                     </div>
 
                     <Link
-                        to="/onboarding"
+                        to={creator ? "/educator/settings?view=verify-account" : "/onboarding"}
                         className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF6EE] text-black font-black text-xs border-2 border-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
                     >
-                        <span>Manage Connected Portals</span>
+                        <span>{creator ? "Manage Connected Platforms" : "Manage Connected Portals"}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                     </Link>
                 </div>
 
-                {/* Verified College Card */}
+                {/* College or public profile card */}
                 <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 shadow-[5px_5px_0px_#000] space-y-4 flex flex-col justify-between">
                     <div className="space-y-3">
                         <div className="p-2.5 rounded-xl bg-sky-200 border-2 border-black shadow-[2px_2px_0px_#000] w-fit">
-                            <GraduationCap className="w-5 h-5 text-black stroke-[2.5]" />
+                            {creator
+                                ? <Share2 className="w-5 h-5 text-black stroke-[2.5]" />
+                                : <GraduationCap className="w-5 h-5 text-black stroke-[2.5]" />}
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">College Affiliation</h3>
+                            <h3 className="text-lg font-black text-black">{creator ? "Public Profile Link" : "College Affiliation"}</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
-                                Verified campus leaderboard directory.
+                                {creator ? "Your shareable Orbix Creator profile." : "Verified campus leaderboard directory."}
                             </p>
                         </div>
                         <div className="space-y-1 pt-1 text-xs font-bold text-neutral-700">
                             <p className="font-black text-black truncate">
-                                {user?.college?.officialName || "No college linked"}
+                                {creator ? (isPublic ? "Public profile" : "Private profile") : user?.college?.officialName || "No college linked"}
                             </p>
                             <p className="text-[11px] text-neutral-500 font-medium">
-                                {user?.college?.city && user?.college?.state
+                                {creator
+                                    ? (publicProfileHref ? "Available to visitors" : "Public link unavailable")
+                                    : user?.college?.city && user?.college?.state
                                     ? `${user.college.city}, ${user.college.state}`
                                     : "Link your verified college in profile manager"}
                             </p>
@@ -355,15 +338,14 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     </div>
 
                     <Link
-                        to="/profile"
+                        to={publicProfileHref ?? profileEditorPath}
                         className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF6EE] text-black font-black text-xs border-2 border-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
                     >
-                        <span>Change College</span>
+                        <span>{creator ? (publicProfileHref ? "Open Public Profile" : "Edit Profile") : "Change College"}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                 </div>
             </section>
-            </>}
         </div>
     );
 };

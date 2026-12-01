@@ -1,3 +1,4 @@
+import { useEducatorStatusQuery } from "../../store/educatorApi";
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -158,6 +159,13 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
     // Strict account verification: Logged in and workspace redirection ONLY occurs when account is verified by server
     const isLoggedIn = Boolean(isAuthenticated && user && isOnline);
     const currentUser = isLoggedIn ? user : null;
+    const creatorSession = useEducatorStatusQuery(undefined, {
+        skip: !isOnline || isLoggedIn, refetchOnMountOrArgChange: true, refetchOnFocus: true,
+    });
+    const creator = isOnline && !isLoggedIn && !creatorSession.isError ? creatorSession.currentData : undefined;
+    const hasWorkspace = isLoggedIn || Boolean(creator);
+    const workspaceLoading = loading || (!isLoggedIn && creatorSession.isLoading);
+
 
     // Unread count synchronization for mobile menu badge
     const updateUnreadCount = useCallback(async () => {
@@ -266,13 +274,13 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
 
     const isClubAccount = currentUser?.accountType === "club";
 
-    const displayName = isClubAccount
+    const displayName = creator?.creatorName || (isClubAccount
         ? (currentUser?.verifiedClub?.name || currentUser?.clubName || currentUser?.application?.clubName || currentUser?.firstName || currentUser?.username || "Club")
         : (currentUser?.firstName
             ? `${currentUser.firstName} ${currentUser.lastName || ""}`.trim()
-            : currentUser?.username || "Developer");
+            : currentUser?.username || "Developer"));
 
-    const avatarSrc = (isClubAccount && currentUser?.verifiedClub?.logoUrl)
+    const avatarSrc = creator?.avatarUrl || (isClubAccount && currentUser?.verifiedClub?.logoUrl)
         || (isClubAccount && (currentUser as any)?.verifiedClub?.logo_url)
         || currentUser?.photoUrl
         || currentUser?.avatarUrl
@@ -283,7 +291,11 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
 
     const handleWorkspaceClick = (e: React.MouseEvent) => {
         e.preventDefault();
-        if (loading) return;
+        if (workspaceLoading) return;
+        if (creator) {
+            navigate("/educator");
+            return;
+        }
         if (isLoggedIn && currentUser) {
             if (isClubAccount) {
                 if (currentUser?.clubStatus === "approved" || currentUser?.verifiedClub) {
@@ -500,12 +512,12 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                     <button
                         type="button"
                         onClick={handleWorkspaceClick}
-                        disabled={loading}
-                        title={isLoggedIn ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
-                        className={`group relative inline-flex items-center h-[34px] sm:h-[36px] lg:h-[40px] gap-1 sm:gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${isLoggedIn ? "pl-1 sm:pl-1.5 pr-2 sm:pr-2.5 lg:pr-3.5" : "pl-2.5 sm:pl-3 lg:pl-4 pr-2 sm:pr-2.5 lg:pr-3.5"
+                        disabled={workspaceLoading}
+                        title={hasWorkspace ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
+                        className={`group relative inline-flex items-center h-[34px] sm:h-[36px] lg:h-[40px] gap-1 sm:gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${hasWorkspace ? "pl-1 sm:pl-1.5 pr-2 sm:pr-2.5 lg:pr-3.5" : "pl-2.5 sm:pl-3 lg:pl-4 pr-2 sm:pr-2.5 lg:pr-3.5"
                             }`}
                     >
-                        {isLoggedIn && (
+                        {hasWorkspace && (
                             <img
                                 src={avatarSrc}
                                 alt={displayName}
@@ -516,7 +528,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                             />
                         )}
 
-                        <span>{isLoggedIn ? "Workspace" : "Sign in"}</span>
+                        <span>{hasWorkspace ? "Workspace" : "Sign in"}</span>
 
                         <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0">
                             <svg

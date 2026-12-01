@@ -2,14 +2,15 @@ import type { PoolClient } from "pg";
 import { query } from "../../database/client.js";
 import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_LISTING_LIMIT, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, OTHER_NOTE_SUBJECT, noteFolderKey, noteFolderSorts, type EducatorNote, type NoteCataloguePreferences, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes.js";
 import { uuidPattern } from "./credentials.js";
+import { ensureNoteFolder } from "./noteFolders.js";
 import { EducatorError } from "./errors.js";
 
 const storageLimit = 250 * 1024 * 1024;
-const noteColumns = `n.id, n.title, n.subject, n.course, n.description, n.sample, n.price_paise AS "pricePaise",
+const noteColumns = `n.id, n.folder_id AS "folderId", n.title, n.subject, n.course, n.description, n.sample, n.price_paise AS "pricePaise",
     n.revision, n.status, n.verified, n.verification_requested_at AS "verificationRequestedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
     CASE WHEN n.status = 'published' THEN n.rights_confirmed_at END AS "publishedAt",
     s.format, s.byte_size AS "fileSize", coalesce(s.preview_page_count, 0) AS "previewPageCount"`;
-const noteFrom = "FROM public.educator_notes n LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
+const noteFrom = "FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id AND f.deleted_at IS NULL LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
 const noteMissing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 
 export function noteId(value: unknown): string {
@@ -76,8 +77,8 @@ export async function saveNoteCatalogue(client: PoolClient, owner: string, reque
     }
     let order: string[] | null = null;
     if (sort === "manual") {
-        const { rows } = await client.query<{ subject: string }>("SELECT DISTINCT subject FROM public.educator_notes WHERE educator_id = $1", [owner]);
-        const current = new Set([noteFolderKey(OTHER_NOTE_SUBJECT), ...rows.map(row => noteFolderKey(row.subject))]);
+        const { rows } = await client.query<{ folder_key: string }>("SELECT folder_key FROM public.educator_note_folders WHERE educator_id=$1 AND deleted_at IS NULL", [owner]);
+        const current = new Set(rows.map(row => row.folder_key));
         order = [...new Set((requestedOrder as string[]).map(noteFolderKey))];
         if (order.length !== (requestedOrder as string[]).length || order.length !== current.size || order.some(key => !current.has(key))) {
             throw new EducatorError(409, "NOTE_FOLDERS_CHANGED", "Your subject folders changed. Refresh the catalogue and try again.");
@@ -119,27 +120,31 @@ export async function createNote(client: PoolClient, owner: string, id: string, 
     const existing = await findNote(client, owner, id);
     if (existing) return existing;
     const { rows: [usage] } = await client.query<{ listings: number }>(
-        "SELECT count(*)::int AS listings FROM public.educator_notes WHERE educator_id = $1", [owner]);
+        `SELECT count(*)::int AS listings FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id WHERE n.educator_id=$1 AND f.deleted_at IS NULL`, [owner]);
     if (usage!.listings >= NOTE_LISTING_LIMIT) {
         throw new EducatorError(409, "NOTE_LIMIT", "Your workspace has reached its 100-listing limit.");
     }
-    await client.query(`INSERT INTO public.educator_notes (educator_id, id, title, subject, description, sample, price_paise, course)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (id) DO NOTHING`, [owner, id, ...detailValues(details)]);
+    const folderId = await ensureNoteFolder(client, owner, details.subject);
+    await client.query(`INSERT INTO public.educator_notes (educator_id, id, title, subject, description, sample, price_paise, course, folder_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING`, [owner, id, ...detailValues(details), folderId]);
     const listing = await findNote(client, owner, id);
     if (!listing) throw noteMissing();
     return listing;
 }
 
 export async function updateNote(client: PoolClient, owner: string, id: string, revision: number, details: NoteDetails) {
-    await currentNote(client, owner, id, revision);
-    await client.query(`UPDATE public.educator_notes SET title=$3, subject=$4, description=$5, sample=$6, price_paise=$7, course=$8,
-        revision=revision+1, updated_at=now() WHERE educator_id=$1 AND id=$2`, [owner, id, ...detailValues(details)]);
+    const note = await currentNote(client, owner, id, revision);
+    const folderId = noteFolderKey(note.subject) === noteFolderKey(details.subject)
+        ? note.folderId : await ensureNoteFolder(client, owner, details.subject);
+    await client.query(`UPDATE public.educator_notes SET title=$3, subject=$4, description=$5, sample=$6, price_paise=$7, course=$8, folder_id=$9,
+        revision=revision+1, updated_at=now() WHERE educator_id=$1 AND id=$2`, [owner, id, ...detailValues(details), folderId]);
     return findNote(client, owner, id);
 }
 
 export async function checkSourceUpload(owner: string, id: string, revision: number) {
-    const { rows: [listing] } = await query(`SELECT revision
-        FROM public.educator_notes WHERE educator_id = $1 AND id = $2`, [owner, id]);
+    const { rows: [listing] } = await query(`SELECT n.revision
+        FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id
+        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL`, [owner, id]);
     if (!listing) throw noteMissing();
     if (listing.revision !== revision) throw new EducatorError(409, "NOTE_CHANGED", "This listing changed. Refresh your notes and try again.");
 }
@@ -147,7 +152,8 @@ export async function checkSourceUpload(owner: string, id: string, revision: num
 export async function readNoteSource(owner: string, id: string): Promise<{ format: NoteFormat; bytes: Buffer }> {
     const { rows: [source] } = await query(`SELECT s.format, s.source_bytes AS bytes
         FROM public.educator_note_sources s JOIN public.educator_notes n ON n.id = s.note_id
-        WHERE n.educator_id = $1 AND n.id = $2`, [owner, id]);
+        JOIN public.educator_note_folders f ON f.id=n.folder_id
+        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL`, [owner, id]);
     if (!source) throw noteMissing();
     return source;
 }

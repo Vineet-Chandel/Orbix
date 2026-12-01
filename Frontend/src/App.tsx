@@ -212,6 +212,7 @@ const App = () => {
                 <Route path="/educators/:publicId" element={<PublicEducatorPage />} />
                 <Route path="/notes" element={<NotesMarketplacePage />} />
                 <Route path="/notes/:noteId" element={<NotesMarketplacePage />} />
+                <Route path="/notes/folders/:folderId" element={<NotesMarketplacePage />} />
                 <Route path="/educator" element={<Suspense fallback={<AuthRouteLoader label="Opening your educator workspace…" />}><EducatorWorkspace /></Suspense>}>
                     <Route index element={<EducatorOverview />} />
                     <Route path="/educator/content" element={<EducatorContent />} />

@@ -1,10 +1,10 @@
-import { ToastFeedback } from "../../context/ToastContext";
-import { Crown, Ellipsis, Pencil, RefreshCw } from "lucide-react";
+import { useToast } from "../../context/ToastContext";
+import { Crown, Ellipsis, Eye, EyeOff, Pencil, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { educatorPlatforms, type EducatorConnectedPlatform, type EducatorPlatform } from "../../../../shared/educatorPlatforms";
+import { educatorPlatforms, type EducatorConnectedPlatform, type EducatorPlatform, type EducatorPlatformPreview } from "../../../../shared/educatorPlatforms";
 import { OpenPlatformLink } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
 import { EducatorPlatformLogo } from "../../LandingPages/Auth-Pages/Educator/EducatorPlatformLogo";
-import { useEducatorSavedPreviewQuery, useRefreshEducatorPlatformMutation } from "../../store/educatorApi";
+import { useEducatorSavedPreviewQuery, useRefreshEducatorPlatformMutation, useSetEducatorPlatformVisibilityMutation } from "../../store/educatorApi";
 import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 
 const accents: Partial<Record<EducatorPlatform, string>> = {
@@ -35,9 +35,26 @@ export function EducatorPlatformCard({ account, onEdit, onMakePrimary }: {
     const [refresh, refreshState] = useRefreshEducatorPlatformMutation();
     const profile = preview.currentData?.profile;
     const label = educatorPlatforms[account.platform].label;
-    const url = profile?.url ?? account.canonicalUrl;
     const name = profile?.name || profile?.handle || account.reference;
-    const handle = profile?.handle && profile.handle !== name ? profile.handle : null;
+    const toast = useToast();
+    const [setVisibility, visibilityState] = useSetEducatorPlatformVisibilityMutation();
+    const isPublic = account.showOnPublicProfile !== false;
+
+    async function toggleVisibility() {
+        try {
+            await setVisibility({ platformId: account.id, show: !isPublic }).unwrap();
+        } catch (error) {
+            void toast.handleError(error, "Couldn’t update platform visibility.");
+        }
+    }
+
+    async function refreshPlatform() {
+        try {
+            await refresh(account.id).unwrap();
+        } catch (error) {
+            void toast.handleError(error, "Couldn’t refresh platform details.");
+        }
+    }
 
     useEffect(() => {
         if (!actionsOpen) return;
@@ -58,18 +75,7 @@ export function EducatorPlatformCard({ account, onEdit, onMakePrimary }: {
         triggerRef.current?.focus();
     }
 
-    return <article className={`relative isolate flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-black p-3 shadow-[3px_3px_0px_#000] sm:p-4 ${accents[account.platform] ?? "bg-[#FAF6EE]"} ${actionsOpen ? "z-10" : ""}`}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center opacity-[0.13] [&>span]:w-1/2 [&>span]:max-w-40">
-            <EducatorPlatformLogo platform={account.platform} className="h-auto w-full" />
-        </div>
-        <header className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-black">
-                {label}
-                {account.isPrimary && <span className="inline-flex items-center gap-1 rounded-full border border-black bg-[#FFE566] px-2 py-1 text-xs">
-                    <Crown size={14} aria-hidden="true" /> Primary
-                </span>}
-                {!account.verifiedAt && <span className="rounded-full border border-black bg-white px-2 py-1 text-xs">Unverified</span>}
-            </div>
+    return <EducatorPlatformDisplayCard account={account} profile={profile} raised={actionsOpen} actions={
             <div className="ml-auto flex items-center gap-2">
                 <div ref={actionsRef} className="relative"
                     onBlur={event => {
@@ -88,7 +94,7 @@ export function EducatorPlatformCard({ account, onEdit, onMakePrimary }: {
                         <Ellipsis size={18} aria-hidden="true" />
                     </button>
                     <div id={actionsId} hidden={!actionsOpen}
-                        className="absolute right-0 top-full z-10 mt-2 w-40 rounded-lg border-2 border-black bg-white p-1 shadow-[3px_3px_0px_#000]">
+                        className="absolute right-0 top-full z-10 mt-2 w-56 max-w-[75vw] rounded-lg border-2 border-black bg-white p-1 shadow-[3px_3px_0px_#000]">
                         <button ref={editRef} type="button" className={menuActionClass} onClick={() => { closeActions(); onEdit(); }}>
                             <Pencil size={16} aria-hidden="true" /> Edit platform
                         </button>
@@ -96,14 +102,49 @@ export function EducatorPlatformCard({ account, onEdit, onMakePrimary }: {
                             onClick={() => { closeActions(); onMakePrimary(); }}>
                             <Crown size={16} aria-hidden="true" /> Make primary
                         </button>}
+                        {!account.isPrimary && account.verifiedAt && <button type="button" className={menuActionClass}
+                            disabled={visibilityState.isLoading}
+                            onClick={() => { closeActions(); void toggleVisibility(); }}>
+                            {isPublic ? <EyeOff size={16} className="shrink-0" aria-hidden="true" /> : <Eye size={16} className="shrink-0" aria-hidden="true" />}
+                            {isPublic ? "Do not show on the public profile" : "Show in the public profile"}
+                        </button>}
                     </div>
                 </div>
                 {account.verifiedAt && <button type="button" className={actionClass} aria-label={`Refresh ${label} platform for ${name}`} title="Refresh platform"
                     aria-busy={refreshState.isLoading}
-                    disabled={refreshState.isLoading || preview.isFetching} onClick={() => void refresh(account.id)}>
+                    disabled={refreshState.isLoading || preview.isFetching} onClick={() => void refreshPlatform()}>
                     <RefreshCw size={16} aria-hidden="true" className={refreshState.isLoading ? "motion-safe:animate-spin" : undefined} />
                 </button>}
             </div>
+    } notice={!profile && (preview.isError || preview.currentData?.refreshFailed)
+        ? "Platform details couldn’t load. Use Refresh to try again." : undefined} />;
+}
+
+export function EducatorPlatformDisplayCard({ account, profile, raised, actions, notice }: {
+    account: EducatorConnectedPlatform;
+    profile?: Omit<EducatorPlatformPreview, "description"> & { syncedAt?: string } | null;
+    raised?: boolean;
+    actions?: React.ReactNode;
+    notice?: string;
+}) {
+    const label = educatorPlatforms[account.platform].label;
+    const url = profile?.url ?? account.canonicalUrl;
+    const name = profile?.name || profile?.handle || account.reference;
+    const handle = profile?.handle && profile.handle !== name ? profile.handle : null;
+
+    return <article className={`relative isolate flex min-w-0 flex-col gap-3 rounded-2xl border-2 border-black p-3 shadow-[3px_3px_0px_#000] sm:p-4 ${accents[account.platform] ?? "bg-[#FAF6EE]"} ${raised ? "z-10" : ""}`}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center opacity-[0.13] [&>span]:w-1/2 [&>span]:max-w-40">
+            <EducatorPlatformLogo platform={account.platform} className="h-auto w-full" />
+        </div>
+        <header className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-black">
+                {label}
+                {account.isPrimary && <span className="inline-flex items-center gap-1 rounded-full border border-black bg-[#FFE566] px-2 py-1 text-xs">
+                    <Crown size={14} aria-hidden="true" /> Primary
+                </span>}
+                {!account.verifiedAt && <span className="rounded-full border border-black bg-white px-2 py-1 text-xs">Unverified</span>}
+            </div>
+            {actions}
         </header>
         <div className="flex min-w-0 items-center gap-3">
             <WorkspaceAvatar key={profile?.avatar} src={profile?.avatar} />
@@ -125,8 +166,6 @@ export function EducatorPlatformCard({ account, onEdit, onMakePrimary }: {
                 {profile.countStatus === "approximate" && <p className="text-[11px] text-neutral-600">Approximate</p>}
             </div>}
         </footer>
-        {refreshState.error && "message" in refreshState.error
-            ? <ToastFeedback message={String(refreshState.error.message)} />
-            : (preview.isError || preview.currentData?.refreshFailed) && <ToastFeedback message="Couldn’t refresh platform details." />}
+        {notice && <p className="text-sm text-neutral-700">{notice}</p>}
     </article>;
 }

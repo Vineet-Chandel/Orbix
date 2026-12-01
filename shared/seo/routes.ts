@@ -37,7 +37,7 @@ export function routePolicy(rawPath: string): RoutePolicy {
     if (path.startsWith('/educators/') && EDUCATOR_PUBLIC_ID.test(path.slice('/educators/'.length))) {
         return { path, kind: 'educator', indexable: false, status: 200 };
     }
-    if (path === '/notes' || (path.startsWith('/notes/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/'.length)))) {
+    if (path === '/notes' || (path.startsWith('/notes/folders/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/folders/'.length))) || (path.startsWith('/notes/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/'.length)))) {
         return { path, kind: 'utility', indexable: false, status: 200 };
     }
     if (path.startsWith('/blogs/')) return { path, kind: 'static', redirect: path.replace('/blogs/', '/blog/'), indexable: false, status: 308 };

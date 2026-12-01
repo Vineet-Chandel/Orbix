@@ -105,6 +105,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     // -------------------------------------------------------------------------
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+    const [showSubscriptions, setShowSubscriptions] = useState(false);
+    const directoryViewer = useAppSelector(state => state.user.isAuthenticated && state.user.user?.accountType !== "club"
+        ? state.user.user?.id ?? null : null);
+    const following = Boolean(directoryViewer && showSubscriptions);
     const [selectedCollege, setSelectedCollege] = useState("all");
     const [sortBy, setSortBy] = useState<"score" | "solved" | "contests" | "streak" | "recent" | "name">("score");
     const search = debouncedSearchQuery.trim();
@@ -115,13 +119,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         limit: developerPageSize,
     }), [search, selectedCollege, sortBy, developerPageSize]);
     const [settledDeveloperQuery, setSettledDeveloperQuery] = useState<typeof developerQuery | null>(null);
-    const educatorDirectory = useEducatorDirectoryInfiniteQuery(search, {
+    const educatorDirectory = useEducatorDirectoryInfiniteQuery({ search, following, viewer: directoryViewer }, {
         skip: !isOnline || !!selectedUsername,
         refetchOnMountOrArgChange: true,
     });
     const directoriesLoading = isOnline && (
         settledDeveloperQuery !== developerQuery || explore.isLoading ||
-        (educatorDirectory.isFetching && !educatorDirectory.isFetchingNextPage)
+        (!following && !educatorDirectory.currentData && educatorDirectory.isFetching)
     );
 
     const filtersRef = useRef<HTMLDetailsElement>(null);
@@ -881,7 +885,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             )}
                         </section>
 
-                        <EducatorDirectory isOnline={isOnline} search={search} directory={educatorDirectory} />
+                        <EducatorDirectory isOnline={isOnline} search={search} directory={educatorDirectory}
+                            following={following} onFollowingChange={directoryViewer ? setShowSubscriptions : undefined} />
                     </div>
                 )}
             </div>

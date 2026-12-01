@@ -5,9 +5,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, Download, FileText, Plus, RefreshCw, X } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 import { buildApiUrl } from "../../api/apiClient";
-import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_MAX_BYTES, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, defaultNoteCatalogue, noteFolderKey, notePublicPath } from "../../../../shared/educatorNotes";
+import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_MAX_BYTES, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, defaultNoteCatalogue, notePublicPath } from "../../../../shared/educatorNotes";
 import type { EducatorStatus } from "../../../../shared/educatorPlatforms";
-import type { EducatorNote, NoteCataloguePreferences, NoteDetails, NoteFormat } from "../../../../shared/educatorNotes";
+import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences, NoteDetails, NoteFormat } from "../../../../shared/educatorNotes";
 import { educatorFormError, educatorRequest, uploadEducatorNote } from "../../api/educatorApi";
 import { cardClass, linkClass, PrimaryButton } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
@@ -15,7 +15,8 @@ import NeoCheckbox from "../../components/NeoCheckbox";
 import { ClubMarkdownEditor } from "../Club/Profile/ClubMarkdownEditor";
 import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView, notePrice } from "./NoteBuyerView";
-import { buildNoteFolders, noteStatusLabels, othersKey } from "./noteCatalogue";
+import type { FolderChange } from "./NoteFolderSettings";
+import { buildNoteFolders, noteStatusLabels } from "./noteCatalogue";
 
 const notesPath = "/workspace/notes";
 const inputClass = "mt-1.5 block w-full rounded-lg border border-neutral-400 bg-white px-3 py-2.5 text-sm font-normal focus:border-black focus:outline focus:outline-1";
@@ -40,7 +41,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     note: EducatorNote | null;
     initialSubject: string;
     subjects: string[];
-    onChange: (note: EducatorNote, message: string) => void;
+    onChange: (note: EducatorNote, message: string, folders?: EducatorNoteFolder[]) => void;
     onSync: (note: EducatorNote) => void;
     onDiscard: (id: string) => void;
     working: NoteOperation;
@@ -126,9 +127,9 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
         const details: NoteDetails = { title, subject, course, description, sample, pricePaise };
         setWorking("save");
         try {
-            const data = await educatorRequest<{ note: EducatorNote }>(note ? `${notesPath}/${id}/details` : notesPath,
+            const data = await educatorRequest<{ note: EducatorNote; folders: EducatorNoteFolder[] }>(note ? `${notesPath}/${id}/details` : notesPath,
                 { id, ...details, revision: note?.revision });
-            onChange(data.note, note ? "Details saved." : "Unlisted note created.");
+            onChange(data.note, note ? "Details saved." : "Unlisted note created.", data.folders);
             onStep("Upload");
         } catch (failure) {
             toast.error(educatorFormError(failure));
@@ -346,6 +347,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
 
 export function EducatorNotes() {
     const [notes, setNotes] = useState<EducatorNote[]>([]);
+    const [folders, setFolders] = useState<EducatorNoteFolder[]>([]);
     const [checkoutEnabled, setCheckoutEnabled] = useState(false);
     const [catalogue, setCatalogue] = useState(defaultNoteCatalogue);
     const [folderKey, setFolderKey] = useState<string | null>(null);
@@ -363,7 +365,7 @@ export function EducatorNotes() {
     const editorPanel = useRef<HTMLDivElement>(null);
     const pressedBackdrop = useRef(false);
     const active = notes.find(note => note.id === selection);
-    const inFolder = folderKey !== null && (folderKey === othersKey || notes.some(note => noteFolderKey(note.subject) === folderKey));
+    const inFolder = folders.some(folder => folder.id === folderKey);
     const isEditing = selection === "new" || Boolean(active);
     useEffect(() => {
         if (!isEditing) return;
@@ -390,10 +392,11 @@ export function EducatorNotes() {
     }
     useEffect(() => {
         const controller = new AbortController();
-        void educatorRequest<{ notes: EducatorNote[]; catalogue?: NoteCataloguePreferences; checkoutEnabled?: boolean }>(notesPath, undefined, controller.signal)
+        void educatorRequest<{ notes: EducatorNote[]; folders: EducatorNoteFolder[]; catalogue?: NoteCataloguePreferences; checkoutEnabled?: boolean }>(notesPath, undefined, controller.signal)
             .then(result => {
                 if (controller.signal.aborted) return;
                 setNotes(result.notes);
+                setFolders(result.folders);
                 setCatalogue(result.catalogue ?? defaultNoteCatalogue);
                 setCheckoutEnabled(Boolean(result.checkoutEnabled));
             })
@@ -406,10 +409,22 @@ export function EducatorNotes() {
         setNotes(current => current.map(item => item.id === note.id && note.revision > item.revision ? note : item));
     }, []);
 
-    function onChange(note: EducatorNote, feedback: string) {
+    function onChange(note: EducatorNote, feedback: string, updatedFolders?: EducatorNoteFolder[]) {
+        if (updatedFolders) setFolders(updatedFolders);
         setNotes(current => [note, ...current.filter(item => item.id !== note.id)]);
         setSelection(note.id);
         toast.success(feedback);
+    }
+
+    async function onFolderChange(id: string, change: FolderChange) {
+        const result = await educatorRequest<{
+            notes: EducatorNote[]; folders: EducatorNoteFolder[]; catalogue?: NoteCataloguePreferences;
+        }>(`${notesPath}/folders/${id}`, change);
+        setNotes(result.notes);
+        setFolders(result.folders);
+        if (result.catalogue) setCatalogue(result.catalogue);
+        if (change.action === "delete") setFolderKey(current => current === id ? null : current);
+        toast.success(change.action === "delete" ? "Folder deleted." : "Folder settings saved.");
     }
 
     return <section className="space-y-4" aria-labelledby="notes-catalog-title">
@@ -424,7 +439,7 @@ export function EducatorNotes() {
         {loading ? <div className="flex min-h-32"><WorkspacePanelLoader label="Loading notes…" /></div>
             : error ? <div className={`${cardClass} space-y-2`}><ToastFeedback message={error} />
                 <button type="button" className={linkClass} onClick={refresh}>Try again</button></div>
-            : <NotesCatalogue notes={notes} preferences={catalogue} onPreferences={setCatalogue}
+            : <NotesCatalogue notes={notes} folderRecords={folders} onFolderChange={onFolderChange} preferences={catalogue} onPreferences={setCatalogue}
                 folderKey={folderKey} onFolder={setFolderKey} onNew={addNote} onRefresh={refresh}
                 onEdit={setSelection} />}
         {isEditing && <dialog data-toast-host="viewport" ref={editorDialog} aria-labelledby="note-editor-title" aria-busy={Boolean(working)}
@@ -458,7 +473,7 @@ export function EducatorNotes() {
                 </header>
                 <div className="space-y-3 p-4 sm:p-6">
                     <NoteEditor key={active ? `${active.id}:${active.revision}` : "new"} note={active ?? null}
-                        initialSubject={initialSubject} subjects={buildNoteFolders(notes, defaultNoteCatalogue).map(folder => folder.label)}
+                        initialSubject={initialSubject} subjects={buildNoteFolders(notes, defaultNoteCatalogue, folders).map(folder => folder.label)}
                         onChange={onChange} onSync={onSync} working={working} setWorking={setWorking} showPreview={showPreview}
                         checkoutEnabled={checkoutEnabled} step={step} direction={direction} onStep={next => {
                             setDirection(Math.sign(editorSteps.indexOf(next) - editorSteps.indexOf(step)));

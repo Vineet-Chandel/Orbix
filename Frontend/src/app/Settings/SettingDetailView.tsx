@@ -43,11 +43,13 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 import { buildApiUrl } from "../../api/apiClient";
 import type { ConnectedUserItem } from "../../api/relationshipApi";
 import { educatorRequest } from "../../api/educatorApi";
+import { educatorApi } from "../../store/educatorApi";
 import { ConnectionRequestsPanel } from "./ConnectionRequestsPanel";
 import { HelpCenterView } from "./HelpCenterView";
 import { ManageAccountView } from "./ManageAccountView";
+import { PrimaryEmailVerificationCard } from "./PrimaryEmailVerificationCard";
 import { YourActivityView } from "./YourActivityView";
-import { PasswordSecurityView } from "./PasswordSecurityView";
+import { PasswordSecurityView, maskEmailAddress } from "./PasswordSecurityView";
 import {
     fetchAccountGovernanceStatus,
     fetchPrivacyPreferences,
@@ -89,19 +91,20 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     const [isBlocking, setIsBlocking] = useState(false);
 
     useEffect(() => {
+        if (educator) return;
         if (viewKey === "blocked") {
             dispatch(fetchBlockedUsersThunk({ isInitial: true }));
         } else if (viewKey === "connections") {
             dispatch(fetchConnectionsThunk({ limit: 50, isInitial: true }));
         }
-    }, [viewKey, dispatch]);
+    }, [viewKey, dispatch, educator]);
 
-    // Local toggles for notification & security settings
-    const [twoFactorEnabled, setTwoFactorEnabled] = useState(Boolean(user?.isTwoFactorEnabled));
+    const persistedTwoFactorEnabled = Boolean(educator ? user?.loginOtp : user?.isTwoFactorEnabled);
+    const [twoFactorEnabled, setTwoFactorEnabled] = useState(persistedTwoFactorEnabled);
 
     useEffect(() => {
-        setTwoFactorEnabled(Boolean(user?.isTwoFactorEnabled));
-    }, [user?.isTwoFactorEnabled]);
+        setTwoFactorEnabled(persistedTwoFactorEnabled);
+    }, [persistedTwoFactorEnabled]);
 
     // 2FA Setup & Disable Modals State
     const [showTwoFactorSetupModal, setShowTwoFactorSetupModal] = useState(false);
@@ -109,6 +112,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
     const [isVerifyingSetupOtp, setIsVerifyingSetupOtp] = useState(false);
     const [setupOtpDigits, setSetupOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
     const [setupCooldownSeconds, setSetupCooldownSeconds] = useState(60);
+    const [setupChallengeId, setSetupChallengeId] = useState("");
     const [setupMaskedEmail, setSetupMaskedEmail] = useState("");
     const setupOtpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -152,6 +156,22 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
         };
     }, [showTwoFactorSetupModal, setupCooldownSeconds]);
 
+    const sendSetupOtp = async () => {
+        if (educator) {
+            const result = await educatorRequest<{ challengeId: string; cooldownSeconds: number }>(
+                "/settings/login-otp/setup/send", {});
+            setSetupChallengeId(result.challengeId);
+            return { ...result, maskedEmail: maskEmailAddress(user?.email) };
+        }
+        const response = await fetch(buildApiUrl("/api/auth/2fa/setup/send-otp"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+        });
+        if (!response.ok) throw response;
+        return await response.json().catch(() => null);
+    };
+
     const handleToggleTwoFactor = async (nextVal: boolean) => {
         if (nextVal) {
             setIsSendingSetupOtp(true);
@@ -159,31 +179,11 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
             setSetupOtpDigits(["", "", "", "", "", ""]);
             setSetupCooldownSeconds(60);
             try {
-                const primarySetup = buildApiUrl("/api/auth/2fa/setup/send-otp");
-                let response: Response | null = null;
-                let resultData: any = null;
-
-                try {
-                    const res = await fetch(primarySetup, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "include",
-                    });
-                    response = res;
-                    resultData = await res.json().catch(() => null);
-                } catch {
-                    // Network error
-                }
-
-                if (!response || !response.ok) {
-                    await toast.handleError(response, "Failed to send 2FA verification code.");
-                    setShowTwoFactorSetupModal(false);
-                    return;
-                }
-
-                setSetupMaskedEmail(resultData?.maskedEmail || user?.gmail || "your email");
-                setSetupCooldownSeconds(resultData?.cooldownSeconds || 60);
-                toast.info(`A 6-digit verification code has been sent to ${resultData?.maskedEmail || user?.gmail} via Resend.`, {
+                const result = await sendSetupOtp();
+                const email = result?.maskedEmail || user?.gmail || "your email";
+                setSetupMaskedEmail(email);
+                setSetupCooldownSeconds(result?.cooldownSeconds || 60);
+                toast.info(`A 6-digit verification code has been sent to ${email} via Resend.`, {
                     title: "2FA Verification Code",
                 });
                 setTimeout(() => {
@@ -205,28 +205,8 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
         if (setupCooldownSeconds > 0 || isSendingSetupOtp) return;
         setIsSendingSetupOtp(true);
         try {
-            const primaryResend = buildApiUrl("/api/auth/2fa/setup/send-otp");
-            let response: Response | null = null;
-            let resultData: any = null;
-
-            try {
-                const res = await fetch(primaryResend, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                });
-                response = res;
-                resultData = await res.json().catch(() => null);
-            } catch {
-                // Network error
-            }
-
-            if (!response || !response.ok) {
-                await toast.handleError(response, "Failed to resend 2FA verification code.");
-                return;
-            }
-
-            setSetupCooldownSeconds(resultData?.cooldownSeconds || 60);
+            const result = await sendSetupOtp();
+            setSetupCooldownSeconds(result?.cooldownSeconds || 60);
             toast.success("A new verification code was sent to your email.", { title: "Code Resent" });
         } catch (err: any) {
             await toast.handleError(err, "Failed to resend 2FA code.");
@@ -285,36 +265,27 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
         setIsVerifyingSetupOtp(true);
         try {
-            const primaryVerify = buildApiUrl("/api/auth/2fa/setup/verify-otp");
-            let response: Response | null = null;
-            let resultData: any = null;
-
-            try {
-                const res = await fetch(primaryVerify, {
+            if (educator) {
+                await educatorRequest("/settings/login-otp/setup/verify", { challengeId: setupChallengeId, code });
+                dispatch(educatorApi.util.invalidateTags(["EducatorAccount"]));
+            } else {
+                const response = await fetch(buildApiUrl("/api/auth/2fa/setup/verify-otp"), {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
                     body: JSON.stringify({ otp: code }),
                 });
-                response = res;
-                resultData = await res.json().catch(() => null);
-            } catch {
-                // Network error
+                if (!response.ok) throw response;
+                const result = await response.json().catch(() => null);
+                if (user) {
+                    dispatch(setUser({
+                        ...user,
+                        isTwoFactorEnabled: true,
+                        twoFactorEnabledAt: result?.twoFactorEnabledAt || new Date().toISOString(),
+                    }));
+                }
             }
-
-            if (!response || !response.ok) {
-                await toast.handleError(response, "Invalid or expired verification code.");
-                return;
-            }
-
             setTwoFactorEnabled(true);
-            if (user) {
-                dispatch(setUser({
-                    ...user,
-                    isTwoFactorEnabled: true,
-                    twoFactorEnabledAt: resultData?.twoFactorEnabledAt || new Date().toISOString(),
-                }));
-            }
             setShowTwoFactorSetupModal(false);
             toast.success("Two-Factor Authentication is now enabled on your account!", {
                 title: "2FA Activated",
@@ -330,34 +301,22 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
         if (e) e.preventDefault();
         setIsDisabling2FA(true);
         try {
-            const primaryDisable = buildApiUrl("/api/auth/2fa/disable");
-            let response: Response | null = null;
-
-            try {
-                const res = await fetch(primaryDisable, {
+            if (educator) {
+                await educatorRequest("/settings/login-otp/disable", { currentPassword: disablePassword });
+                dispatch(educatorApi.util.invalidateTags(["EducatorAccount"]));
+            } else {
+                const response = await fetch(buildApiUrl("/api/auth/2fa/disable"), {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
                     body: JSON.stringify({ password: disablePassword }),
                 });
-                response = res;
-            } catch {
-                // Network error
+                if (!response.ok) throw response;
+                if (user) {
+                    dispatch(setUser({ ...user, isTwoFactorEnabled: false, twoFactorEnabledAt: null }));
+                }
             }
-
-            if (!response || !response.ok) {
-                await toast.handleError(response, "Incorrect password or unable to disable 2FA.");
-                return;
-            }
-
             setTwoFactorEnabled(false);
-            if (user) {
-                dispatch(setUser({
-                    ...user,
-                    isTwoFactorEnabled: false,
-                    twoFactorEnabledAt: null,
-                }));
-            }
             setShowTwoFactorDisableModal(false);
             setDisablePassword("");
             toast.success("Two-Factor Authentication has been disabled.", {
@@ -484,54 +443,18 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             </div>
                         </div>
 
-                        {/* 2. Primary Email Verification Centralized Hub Card */}
-                        <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <div className="flex items-start justify-between gap-4">
-                                <div className="space-y-1">
-                                    <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFE566] text-black text-xs font-black uppercase border border-black shadow-[1px_1px_0px_#000]">
-                                        <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
-                                        <span>Account Email Security</span>
-                                    </div>
-                                    <h3 className="text-xl font-black text-black">
-                                        Primary Email Verification & Management
-                                    </h3>
-                                    <p className="text-xs sm:text-sm text-neutral-600 font-medium">
-                                        Primary email verification, cryptographic OTP challenges, and 2-step email changes are centrally managed in Manage Accounts.
-                                    </p>
-                                </div>
-                                <span
-                                    className={`px-3 py-1 rounded-xl text-xs font-black uppercase border-2 border-black shrink-0 shadow-[2px_2px_0px_#000] ${
-                                        user?.isEmailVerified
-                                            ? "bg-[#a2ff86] text-black"
-                                            : "bg-amber-100 text-amber-900 border-amber-300"
-                                    }`}
-                                >
-                                    {user?.isEmailVerified ? "Verified" : "Unverified"}
-                                </span>
-                            </div>
-
-                            <div className="p-4 rounded-xl bg-[#FAF6EE] border-2 border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div className="space-y-0.5">
-                                    <p className="text-[11px] font-black uppercase text-neutral-500 font-bold">Registered Primary Email</p>
-                                    <p className="text-sm font-mono font-bold text-black">{user?.gmail || user?.email || "No email on record"}</p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => onSelectView("manage-account")}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black text-[#a2ff86] font-black text-xs border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-900 transition-all cursor-pointer shrink-0"
-                                >
-                                    <span>Manage Email in Account Center</span>
-                                    <ExternalLink className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
-                        </div>
+                        <PrimaryEmailVerificationCard
+                            email={user?.gmail || user?.email}
+                            verified={Boolean(user?.isEmailVerified)}
+                            onManageEmail={() => onSelectView("manage-account")}
+                        />
                     </div>
                 );
 
             case "password-security":
                 return (
                     <PasswordSecurityView
-                        accountType="personal"
+                        accountType={educator ? "educator" : "personal"}
                         user={user}
                         twoFactorEnabled={twoFactorEnabled}
                         onToggleTwoFactor={handleToggleTwoFactor}
@@ -1111,7 +1034,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <h4 className="text-sm font-black text-black">{educator ? "Connected Platform Privacy" : "Resume Fact Confidentiality"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    {educator ? "Choose whether to show your verified primary platform on your public educator profile." : "Resumes uploaded for ATS audit are processed securely with deterministic fact provenance. Extracted details remain private until you explicitly choose to publish them."}
+                                    {educator ? "Your primary platform appears on your public profile. Choose which secondary platforms to show." : "Resumes uploaded for ATS audit are processed securely with deterministic fact provenance. Extracted details remain private until you explicitly choose to publish them."}
                                 </p>
                             </div>
 
@@ -1123,7 +1046,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <h4 className="text-sm font-black text-black">Data Portability & Erasure</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    {educator ? "Download your account data or temporarily deactivate your educator account from Manage Account." : "You retain total ownership over your data. Request an export of all synced achievements, or initiate complete, permanent account deletion from Manage Account."}
+                                    {educator ? "Download your Creator account data from Manage Account." : "You retain total ownership over your data. Request an export of all synced achievements, or initiate complete, permanent account deletion from Manage Account."}
                                 </p>
                             </div>
                         </div>
@@ -1408,7 +1331,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     Orbix serves developers, student clubs, educators, creators, and tech hiring teams.
                                 </p>
                                 <p>
-                                    In an era where developer talent is fragmented across dozens of coding portals, contest hubs, and code repositories, Orbix provides a single, mathematically verified proof of work. Through deterministic benchmarking, transparent skill provenance, and collegiate community infrastructure, Orbix transforms individual practice into tangible engineering credibility.
+                                    {educator ? "Publish a Creator profile, connect verified platforms, and share study materials with learners." : "In an era where developer talent is fragmented across dozens of coding portals, contest hubs, and code repositories, Orbix provides a single, mathematically verified proof of work. Through deterministic benchmarking, transparent skill provenance, and collegiate community infrastructure, Orbix transforms individual practice into tangible engineering credibility."}
                                 </p>
                             </div>
                         </div>
@@ -1418,40 +1341,40 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#a2ff86] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Deterministic Scoring Engine</h4>
+                                    <h4 className="text-sm font-black text-black">{educator ? "Creator Discovery" : "Deterministic Scoring Engine"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    A calibrated 0 to 10,000 Orbix Score evaluating algorithmic problem solving, contest ratings, active streaks, and verified open-source contributions with anti-cheat bounding.
+                                    {educator ? "Learners can find public Creator profiles in Explore and subscribe to follow their work." : "A calibrated 0 to 10,000 Orbix Score evaluating algorithmic problem solving, contest ratings, active streaks, and verified open-source contributions with anti-cheat bounding."}
                                 </p>
                             </div>
 
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">{supportedPortalsCount} Connected Developer Portals</h4>
+                                    <h4 className="text-sm font-black text-black">{educator ? "Verified Creator Platforms" : `${supportedPortalsCount} Connected Developer Portals`}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    Native multi-platform synchronization across LeetCode, Codeforces, GitHub, CodeChef, AtCoder, HackerRank, GeeksforGeeks, Kaggle, and other genuine engineering portals.
+                                    {educator ? "Connect external accounts, verify ownership, and choose which secondary platforms appear on your profile." : "Native multi-platform synchronization across LeetCode, Codeforces, GitHub, CodeChef, AtCoder, HackerRank, GeeksforGeeks, Kaggle, and other genuine engineering portals."}
                                 </p>
                             </div>
 
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-sky-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Collegiate Leaderboard Network</h4>
+                                    <h4 className="text-sm font-black text-black">{educator ? "Notes Marketplace" : "Collegiate Leaderboard Network"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    Inter-university rankings and dedicated governance infrastructure for student chapters, coding societies, and campus hackathons nationwide.
+                                    {educator ? "Organize study materials into subject folders and publish verified note listings." : "Inter-university rankings and dedicated governance infrastructure for student chapters, coding societies, and campus hackathons nationwide."}
                                 </p>
                             </div>
 
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-rose-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Resume Intelligence & Fact Provenance</h4>
+                                    <h4 className="text-sm font-black text-black">{educator ? "Profile Analytics" : "Resume Intelligence & Fact Provenance"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                    Multi-stage AST parsing, deterministic 7-dimension ATS scoring, and explicit skill verification connecting resume claims with verified coding data.
+                                    {educator ? "Review recorded public profile visits in the Creator workspace." : "Multi-stage AST parsing, deterministic 7-dimension ATS scoring, and explicit skill verification connecting resume claims with verified coding data."}
                                 </p>
                             </div>
                         </div>
@@ -1463,21 +1386,21 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
                                 <Link
-                                    to="/docs/orbix-score-algorithm"
+                                    to={educator ? "/educator/analytics" : "/docs/orbix-score-algorithm"}
                                     className="p-3 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black flex items-center justify-between shadow-[2px_2px_0px_#000] text-black"
                                 >
-                                    <span>Scoring Algorithm</span>
+                                    <span>{educator ? "Profile Analytics" : "Scoring Algorithm"}</span>
                                     <ExternalLink className="w-3.5 h-3.5" />
                                 </Link>
                                 <Link
-                                    to="/docs/supported-platform-registry"
+                                    to={educator ? "/educator/status" : "/docs/supported-platform-registry"}
                                     className="p-3 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black flex items-center justify-between shadow-[2px_2px_0px_#000] text-black"
                                 >
-                                    <span>Platform Registry</span>
+                                    <span>{educator ? "Connected Platforms" : "Platform Registry"}</span>
                                     <ExternalLink className="w-3.5 h-3.5" />
                                 </Link>
                                 <Link
-                                    to="/docs/public-vs-private-profile"
+                                    to={educator ? "/educator/settings?view=account-privacy" : "/docs/public-vs-private-profile"}
                                     className="p-3 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black flex items-center justify-between shadow-[2px_2px_0px_#000] text-black"
                                 >
                                     <span>Privacy Controls</span>
@@ -1495,7 +1418,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <span>•</span>
                                     <Link to="/events" className="hover:underline">Events</Link>
                                     <span>•</span>
-                                    <Link to="/leaderboard" className="hover:underline">Leaderboard</Link>
+                                    <Link to={educator ? "/notes" : "/leaderboard"} className="hover:underline">{educator ? "Notes Marketplace" : "Leaderboard"}</Link>
                                 </div>
                                 <span className="font-mono text-[11px] text-neutral-500">
                                     Proprietary © {new Date().getFullYear()} Orbix. All rights reserved.

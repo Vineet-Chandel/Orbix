@@ -14,7 +14,8 @@ import type { SettingsViewKey } from "./types";
 
 interface AccountCenterViewProps {
     user: any;
-    isPublic: boolean;
+    isPublic?: boolean;
+    educator?: boolean;
     onSelectView: (view: SettingsViewKey) => void;
     onBack: () => void;
 }
@@ -22,18 +23,19 @@ interface AccountCenterViewProps {
 export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
     user,
     isPublic,
+    educator = false,
     onSelectView,
     onBack,
 }) => {
     const displayName = user?.firstName
         ? `${user.firstName} ${user.lastName || ""}`.trim()
-        : user?.username || "Developer";
+        : user?.username || (educator ? "Creator" : "Developer");
 
     const accountCenterItems = [
         {
             id: "verify-account" as SettingsViewKey,
             title: "Verify Account",
-            description: "Verify your email via Resend OTP, manage your collegiate affiliation & secure your developer profile.",
+            description: educator ? "Manage email verification and verified Creator platforms." : "Verify your email via Resend OTP, manage your collegiate affiliation & secure your developer profile.",
             icon: <BadgeCheck className="w-5 h-5 text-black stroke-[2.5]" />,
             iconBg: "bg-[#FFE566]",
             badge: user?.isEmailVerified ? "Email Verified" : "Pending Verification",
@@ -42,20 +44,20 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
         {
             id: "account-privacy" as SettingsViewKey,
             title: "Account & Privacy",
-            description: "Control public profile visibility, recruiter contact permissions, resume access & field matrix.",
+            description: educator ? "Control public profile visibility and connected platforms." : "Control public profile visibility, recruiter contact permissions, resume access & field matrix.",
             icon: isPublic ? (
                 <Globe className="w-5 h-5 text-black stroke-[2.5]" />
             ) : (
                 <Lock className="w-5 h-5 text-black stroke-[2.5]" />
             ),
             iconBg: isPublic ? "bg-[#a2ff86]" : "bg-[#FFE566]",
-            badge: isPublic ? "Public Mode" : "Private Mode",
+            badge: isPublic === undefined ? undefined : isPublic ? "Public Mode" : "Private Mode",
             badgeStyle: isPublic ? "bg-[#a2ff86] text-black" : "bg-black text-white",
         },
         {
             id: "password-security" as SettingsViewKey,
             title: "Password and Security",
-            description: "Change account password, manage 2-factor authentication & inspect active device sessions.",
+            description: educator ? "Change your password, manage email sign-in codes, and review active sessions." : "Change account password, manage 2-factor authentication & inspect active device sessions.",
             icon: <KeyRound className="w-5 h-5 text-black stroke-[2.5]" />,
             iconBg: "bg-sky-200",
             badge: "Protected",

@@ -48,6 +48,11 @@ export interface EducatorPlatformAccount {
 
 export interface EducatorConnectedPlatform extends EducatorPlatformAccount {
     isPrimary: boolean;
+    showOnPublicProfile?: boolean;
+}
+
+export interface PublicEducatorPlatform extends Omit<EducatorConnectedPlatform, "showOnPublicProfile"> {
+    profile?: Omit<EducatorPlatformPreview, "description">;
 }
 
 export interface EducatorStatus {
@@ -58,7 +63,9 @@ export interface EducatorStatus {
     lastName: string;
     email: string;
     creatorName: string;
-    category: string;
+    username?: string;
+    avatarUrl?: string | null;
+    category?: string;
     emailVerifiedAt: string;
     platform: EducatorPlatformAccount | null;
     capabilities: PlatformCapabilities;

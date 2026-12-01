@@ -12,7 +12,7 @@ const row = {
 
 test("public mapping allowlists educator fields and excludes platform links without a verified claim", () => {
     const unverified = publicEducator(row);
-    assert.deepEqual(Object.keys(unverified).sort(), ["bio", "category", "creatorName", "platform", "publicId"]);
+    assert.deepEqual(Object.keys(unverified).sort(), ["bio", "creatorName", "platform", "publicId"]);
     assert.equal(unverified.platform, null);
     const verified = publicEducator({ ...row, verified_at: row.published_at });
     assert.equal(verified.platform?.verifiedAt, row.published_at.toISOString());
@@ -27,7 +27,7 @@ test("public lookups and pagination share eligibility and deterministic cursor o
     const lookup = async (sql: string, params?: unknown[]) => {
         calls++;
         assert.match(sql, /p\.visible IS TRUE AND e\.status = 'active' AND e\.deactivated_at IS NULL AND e\.email_verified_at IS NOT NULL/);
-        assert.match(sql, /a\.id = p\.public_platform_id AND a\.educator_id = e\.id/);
+        assert.match(sql, /a\.id = e\.primary_platform_id AND a\.educator_id = e\.id/);
         if (sql.includes("LIMIT 11")) {
             assert.match(sql, /ORDER BY p\.published_at DESC, p\.public_id DESC/);
             if (params?.length) {
@@ -43,6 +43,17 @@ test("public lookups and pagination share eligibility and deterministic cursor o
     assert.equal(await findPublicEducator("invalid", lookup), null);
     assert.equal(calls, 0);
     assert.equal((await findPublicEducator(id, lookup))?.publicId, id);
+    const profile = await findPublicEducator(id, async sql => {
+        assert.match(sql, /c\.id=e\.primary_platform_id OR c\.show_on_public_profile/);
+        return { rows: [{ ...row, platforms: [
+            { ...row, id, verifiedAt: row.published_at, isPrimary: true, canonicalUrl: row.canonical_url,
+                metadata: { name: "Science", description: "excluded", avatar: "javascript:unsafe()" } },
+            { platform: "youtube", canonicalUrl: "https://example.com" },
+        ] }] };
+    });
+    assert.equal(profile?.platforms?.length, 1);
+    assert.equal(profile?.platforms?.[0]?.profile?.avatar, null);
+    assert.equal(Object.hasOwn(profile!.platforms![0]!.profile!, "description"), false);
     const first = await listPublicEducators(undefined, undefined, lookup);
     assert.equal(first.educators.length, 10);
     assert.ok(first.nextCursor);
@@ -55,8 +66,8 @@ test("educator search uses public fields and keeps the search term on subsequent
     const term = "Science 100%";
     const first = await listPublicEducators(undefined, ` ${term} `, async (sql, params) => {
         assert.match(sql, /p\.visible IS TRUE/);
-        assert.match(sql, /strpos\(lower\(e\.creator_name\), lower\(\$1\)\)/);
-        assert.match(sql, /strpos\(lower\(e\.category\), lower\(\$1\)\)/);
+        assert.match(sql, /profile_metadata->>'name'/);
+        assert.match(sql, /strpos\(e\.username, lower\(NULLIF\(ltrim\(\$1/);
         assert.match(sql, /strpos\(lower\(p\.bio\), lower\(\$1\)\)/);
         assert.deepEqual(params, [term]);
         return { rows: Array.from({ length: 11 }, () => row) };
@@ -64,7 +75,7 @@ test("educator search uses public fields and keeps the search term on subsequent
     assert.ok(first.nextCursor);
     await listPublicEducators(first.nextCursor, term, async (sql, params) => {
         assert.match(sql, /\(p\.published_at, p\.public_id\) < \(\$1::timestamptz, \$2::uuid\)/);
-        assert.match(sql, /strpos\(lower\(e\.creator_name\), lower\(\$3\)\)/);
+        assert.match(sql, /strpos\(e\.username, lower\(NULLIF\(ltrim\(\$3/);
         assert.deepEqual(params, [row.published_at.toISOString(), id, term]);
         return { rows: [] };
     });
@@ -73,6 +84,17 @@ test("educator search uses public fields and keeps the search term on subsequent
 test("private profiles suppress platform links and validate explicit choices", () => {
     assert.deepEqual(visibilityInput({ bio: " hello ", visible: false, showPlatform: true }), { bio: "hello", visible: false, showPlatform: false });
     assert.throws(() => visibilityInput({ bio: "", visible: "true", showPlatform: false }), { code: "INVALID_PROFILE" });
+});
+
+test("the subscriptions directory filters by authenticated viewer and returns only public subscription state", async () => {
+    const viewer = "bbbbbbbb-bbbb-4bbb-abbb-bbbbbbbbbbbb";
+    const result = await listPublicEducators(undefined, "science", async (sql, params) => {
+        assert.match(sql, /p\.visible IS TRUE/);
+        assert.match(sql, /AND EXISTS \(SELECT 1 FROM public\.educator_subscriptions s\s+WHERE s\.educator_id=p\.educator_id AND s\.subscriber_id=\$2\)/);
+        assert.deepEqual(params, ["science", viewer]);
+        return { rows: [{ ...row, subscribed: true, subscriber_count: "42", subscriber_id: viewer }] };
+    }, { id: viewer, followingOnly: true });
+    assert.deepEqual(result.educators[0], { ...publicEducator(row), subscription: { subscribed: true, subscriberCount: 42 } });
 });
 
 test("visit totals include UTC dates within the selected period, including zero-activity days", () => {

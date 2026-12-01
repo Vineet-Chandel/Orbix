@@ -1,4 +1,4 @@
-import type { EducatorAnalytics, EducatorAnalyticsRange, EducatorDirectoryPage, EducatorVisibility, EducatorVisibilityUpdate } from "../../../shared/educatorWorkspace";
+import type { EducatorAnalytics, EducatorAnalyticsRange, EducatorDirectoryPage, EducatorSubscription, EducatorVisibility, EducatorVisibilityUpdate } from "../../../shared/educatorWorkspace";
 import { createApi } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn } from "@reduxjs/toolkit/query";
 import type { EducatorConnectedPlatform, EducatorPlatform, EducatorPlatformPreview, EducatorStatus, RegistrationCapabilities } from "../../../shared/educatorPlatforms";
@@ -8,6 +8,10 @@ type SavedPlatformPreview = {
     profile: (EducatorPlatformPreview & { syncedAt?: string }) | null;
     refreshFailed?: boolean;
 };
+type UsernameStatus = { username: string; updatedAt: string | null; remaining: number };
+type SubscriptionKey = { id: string; viewer: string | null };
+type DirectoryKey = { search: string; following: boolean; viewer: string | null };
+const subscriptionPath = (id: string) => `/public/${encodeURIComponent(id)}/subscription`;
 
 const baseQuery: BaseQueryFn<{ path: string; body?: object }, unknown, { status: number; message: string; code?: string }> =
     async ({ path, body }, { signal }) => {
@@ -22,8 +26,17 @@ const baseQuery: BaseQueryFn<{ path: string; body?: object }, unknown, { status:
 export const educatorApi = createApi({
     reducerPath: "educatorApi",
     baseQuery,
-    tagTypes: ["EducatorAccount", "EducatorVisibility", "EducatorPlatformPreview"],
+    tagTypes: ["EducatorAccount", "EducatorVisibility", "EducatorPlatformPreview", "EducatorDirectory", "EducatorSubscription", "EducatorUsername"],
     endpoints: builder => ({
+        educatorUsername: builder.query<UsernameStatus, void>({
+            query: () => ({ path: "/settings/username" }),
+            providesTags: ["EducatorUsername"],
+            keepUnusedDataFor: 0,
+        }),
+        updateEducatorUsername: builder.mutation<UsernameStatus, { username: string; currentPassword: string }>({
+            query: body => ({ path: "/settings/username", body }),
+            invalidatesTags: (result) => result ? ["EducatorUsername", "EducatorAccount", "EducatorDirectory"] : [],
+        }),
         educatorVisibility: builder.query<EducatorVisibility, void>({
             query: () => ({ path: "/visibility" }), keepUnusedDataFor: 0, providesTags: ["EducatorVisibility"],
         }),
@@ -35,21 +48,60 @@ export const educatorApi = createApi({
                 form.set("banner", banner);
                 return { path: "/visibility", body: form };
             },
-            invalidatesTags: (_result, error, update) => error ? [] : update.identity ? ["EducatorVisibility", "EducatorAccount"] : ["EducatorVisibility"],
+            invalidatesTags: (_result, error, update) => error ? [] : [
+                "EducatorVisibility", "EducatorDirectory", ...(update.names ? ["EducatorAccount" as const] : []),
+            ],
         }),
         educatorAnalytics: builder.query<EducatorAnalytics, EducatorAnalyticsRange>({
             query: days => ({ path: `/analytics?days=${days}` }), keepUnusedDataFor: 0,
         }),
-        educatorDirectory: builder.infiniteQuery<EducatorDirectoryPage, string, string | null>({
-            query: ({ queryArg: search, pageParam }) => {
+        educatorDirectory: builder.infiniteQuery<EducatorDirectoryPage, DirectoryKey, string | null>({
+            query: ({ queryArg: { search, following }, pageParam }) => {
                 const params = new URLSearchParams();
                 if (search) params.set("search", search);
+                if (following) params.set("following", "true");
                 if (pageParam) params.set("cursor", pageParam);
                 const query = params.toString();
                 return { path: query ? `/public?${query}` : "/public" };
             },
             infiniteQueryOptions: { initialPageParam: null, getNextPageParam: lastPage => lastPage.nextCursor ?? undefined },
+            providesTags: (result, _error, key) => ["EducatorDirectory",
+                ...(key.following ? [{ type: "EducatorDirectory" as const, id: "subscriptions" }] : []),
+                ...(result?.pages.flatMap(page => page.educators.map(profile => ({
+                    type: "EducatorSubscription" as const, id: profile.publicId,
+                }))) ?? []),
+            ],
             keepUnusedDataFor: 0,
+        }),
+        educatorSubscription: builder.query<EducatorSubscription, SubscriptionKey>({
+            query: ({ id }) => ({ path: subscriptionPath(id) }),
+            providesTags: (_result, _error, { id }) => [{ type: "EducatorSubscription", id }],
+            keepUnusedDataFor: 0,
+        }),
+        setEducatorSubscription: builder.mutation<EducatorSubscription, SubscriptionKey & { subscribed: boolean }>({
+            query: ({ id, subscribed }) => ({ path: subscriptionPath(id), body: { subscribed } }),
+            async onQueryStarted({ id, viewer }, { dispatch, getState, queryFulfilled }) {
+                try {
+                    const { data } = await queryFulfilled;
+                    dispatch(educatorApi.util.updateQueryData("educatorSubscription", { id, viewer }, () => data));
+                    const directories = educatorApi.util.selectCachedArgsForQuery(getState(), "educatorDirectory");
+                    for (const directory of directories) {
+                        if (directory.viewer !== viewer) continue;
+                        dispatch(educatorApi.util.updateQueryData("educatorDirectory", directory, draft => {
+                            for (const page of draft.pages) {
+                                const profile = page.educators.find(profile => profile.publicId === id);
+                                if (!profile) continue;
+                                if (directory.following && !data.subscribed) {
+                                    page.educators = page.educators.filter(profile => profile.publicId !== id);
+                                } else profile.subscription = data;
+                            }
+                        }));
+                    }
+                } catch { /* The button keeps the last confirmed state and reports failed changes. */ }
+            },
+            invalidatesTags: (result, _error, { id }) => result ? [
+                { type: "EducatorSubscription", id }, { type: "EducatorDirectory", id: "subscriptions" },
+            ] : [],
         }),
         educatorCapabilities: builder.query<RegistrationCapabilities, void>({ query: () => ({ path: "/signup/capabilities" }) }),
         educatorStatus: builder.query<EducatorStatus, void>({
@@ -60,6 +112,18 @@ export const educatorApi = createApi({
         }),
         educatorPlatforms: builder.query<{ platforms: EducatorConnectedPlatform[] }, void>({
             query: () => ({ path: "/platforms" }), keepUnusedDataFor: 0, providesTags: ["EducatorAccount"],
+        }),
+        setEducatorPlatformVisibility: builder.mutation<{ showOnPublicProfile: boolean }, { platformId: string; show: boolean }>({
+            query: body => ({ path: "/settings/platform/visibility", body }),
+            async onQueryStarted({ platformId }, { dispatch, queryFulfilled }) {
+                try {
+                    const { data } = await queryFulfilled;
+                    dispatch(educatorApi.util.updateQueryData("educatorPlatforms", undefined, draft => {
+                        const platform = draft.platforms.find(entry => entry.id === platformId);
+                        if (platform) platform.showOnPublicProfile = data.showOnPublicProfile;
+                    }));
+                } catch { /* The card reports the failure and keeps the saved preference. */ }
+            },
         }),
         educatorSavedPreview: builder.query<SavedPlatformPreview, string>({
             query: id => ({ path: `/platform/preview?platformId=${encodeURIComponent(id)}` }),
@@ -76,14 +140,13 @@ export const educatorApi = createApi({
                 } catch { /* The mutation exposes the error and keeps the saved snapshot visible. */ }
             },
         }),
-        educatorSessions: builder.query<{ sessions: {createdAt: string; expiresAt: string; current: boolean}[] }, void>({
-            query: () => ({ path: "/settings/sessions" }), keepUnusedDataFor: 0,
-        }),
     }),
 });
 
 export const {
+    useEducatorUsernameQuery, useUpdateEducatorUsernameMutation,
     useEducatorCapabilitiesQuery, useEducatorStatusQuery, useEducatorPreviewQuery,
     useEducatorVisibilityQuery, useUpdateEducatorVisibilityMutation, useEducatorAnalyticsQuery, useEducatorDirectoryInfiniteQuery,
-    useEducatorPlatformsQuery, useEducatorSavedPreviewQuery, useRefreshEducatorPlatformMutation, useEducatorSessionsQuery,
+    useEducatorPlatformsQuery, useEducatorSavedPreviewQuery, useRefreshEducatorPlatformMutation,
+    useSetEducatorPlatformVisibilityMutation, useEducatorSubscriptionQuery, useSetEducatorSubscriptionMutation,
 } = educatorApi;

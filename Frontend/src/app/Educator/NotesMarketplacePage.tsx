@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { notePublicPath, type PublicNote, type PublicNoteListing } from "../../../../shared/educatorNotes";
+import { notePublicPath, type PublicNote, type PublicNoteFolder, type PublicNoteListing } from "../../../../shared/educatorNotes";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { NoteCheckout } from "./NoteCheckout";
+import { NoteFolderActions, noteFolderApiPath } from "./NoteFolderActions";
 import { NoteBuyerView, notePrice } from "./NoteBuyerView";
 
 const notesApi = "/educators/marketplace/notes";
 const navigation = "inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-bold hover:bg-[#FFF8DB]";
 
 export default function NotesMarketplacePage() {
-    const { noteId } = useParams();
+    const { noteId, folderId } = useParams();
     return <main className="min-h-dvh bg-[#FAF6EE] px-4 py-5 text-neutral-900 sm:px-7 lg:px-10">
-        {noteId ? <NotePage key={noteId} id={noteId} /> : <MarketplaceIndex />}
+        {folderId ? <PublicFolderPage key={folderId} id={folderId} /> : noteId ? <NotePage key={noteId} id={noteId} /> : <MarketplaceIndex />}
     </main>;
 }
 
@@ -98,6 +99,38 @@ function NotePage({ id }: { id: string }) {
     </div>;
 }
 
+function PublicFolderPage({ id }: { id: string }) {
+    const [folder, setFolder] = useState<PublicNoteFolder | null>(null);
+    const [error, setError] = useState("");
+    const [retry, setRetry] = useState(0);
+    useEffect(() => {
+        const controller = new AbortController();
+        void apiFetch<PublicNoteFolder>(noteFolderApiPath(id), { signal: controller.signal })
+            .then(result => { if (!controller.signal.aborted) setFolder(result); })
+            .catch(failure => {
+                if (!controller.signal.aborted) {
+                    setError(failure.status === 404 ? "This notes folder is unavailable." : "Could not load the folder.");
+                }
+            });
+        return () => controller.abort();
+    }, [id, retry]);
+
+    return <section className="mx-auto max-w-screen-xl space-y-5">
+        <nav aria-label="Notes"><Link to="/notes" className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Notes Marketplace</Link></nav>
+        {folder ? <>
+            <header className="space-y-2">
+                <h1 className="break-words text-3xl font-black">{folder.name}</h1>
+                <p className="text-sm font-bold text-neutral-700">By {folder.creatorName}</p>
+                {folder.description && <p className="max-w-2xl whitespace-pre-wrap break-words text-sm">{folder.description}</p>}
+                <NoteFolderActions folder={folder} initialLiked={folder.liked} />
+            </header>
+            {folder.notes.length > 0 ? <MarketplaceNoteCards notes={folder.notes} /> : <p className="text-sm">This folder has no published notes yet.</p>}
+        </> : error ? <div className="space-y-2"><p role="alert">{error}</p>
+            <button type="button" className={navigation} onClick={() => { setError(""); setRetry(attempt => attempt + 1); }}>Try again</button>
+        </div> : <div className="flex min-h-48"><WorkspacePanelLoader label="Loading folder…" /></div>}
+    </section>;
+}
+
 function MarketplaceIndex() {
     const [params] = useSearchParams();
     const requested = params.get("page") ?? "";
@@ -126,8 +159,17 @@ function MarketplaceListings({ page }: { page: number }) {
     if (!result) return <div className="flex min-h-48"><WorkspacePanelLoader label="Loading notes…" /></div>;
 
     return <>
-        {result.notes.length > 0 ? <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {result.notes.map(note => <li key={note.id} className="min-w-0">
+        {result.notes.length > 0 ? <MarketplaceNoteCards notes={result.notes} /> : <p className="text-sm">There are no published notes on this page.</p>}
+        {(page > 1 || (result.hasMore && page < 1000)) && <nav className="flex flex-wrap gap-3" aria-label="Marketplace pages">
+            {page > 1 && <Link to={page === 2 ? "/notes" : `/notes?page=${page - 1}`} className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Previous</Link>}
+            {result.hasMore && page < 1000 && <Link to={`/notes?page=${page + 1}`} className={navigation}>Next <ArrowRight size={16} aria-hidden="true" /></Link>}
+        </nav>}
+    </>;
+}
+
+function MarketplaceNoteCards({ notes }: { notes: PublicNoteListing[] }) {
+    return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {notes.map(note => <li key={note.id} className="min-w-0">
                 <Link to={notePublicPath(note.id)} className="flex h-full flex-col items-start gap-2 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000] hover:bg-[#FFF8DB]">
                     <FileText size={22} aria-hidden="true" />
                     <h2 className="break-words text-lg font-black">{note.title}</h2>
@@ -139,10 +181,5 @@ function MarketplaceListings({ page }: { page: number }) {
                     </div>
                 </Link>
             </li>)}
-        </ul> : <p className="text-sm">There are no published notes on this page.</p>}
-        {(page > 1 || (result.hasMore && page < 1000)) && <nav className="flex flex-wrap gap-3" aria-label="Marketplace pages">
-            {page > 1 && <Link to={page === 2 ? "/notes" : `/notes?page=${page - 1}`} className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Previous</Link>}
-            {result.hasMore && page < 1000 && <Link to={`/notes?page=${page + 1}`} className={navigation}>Next <ArrowRight size={16} aria-hidden="true" /></Link>}
-        </nav>}
-    </>;
+        </ul>;
 }

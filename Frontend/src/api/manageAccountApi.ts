@@ -301,7 +301,8 @@ export type ArchiveCategoryKey =
     | "resumes"
     | "security"
     | "support"
-    | "network";
+    | "network"
+    | "analytics";
 
 export interface ArchiveCategoryMeta {
     id: ArchiveCategoryKey;

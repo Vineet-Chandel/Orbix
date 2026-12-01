@@ -1,11 +1,8 @@
-import { noteFolderKey, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes";
-import type { EducatorNote, NoteCataloguePreferences } from "../../../../shared/educatorNotes";
+import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences } from "../../../../shared/educatorNotes";
 
 export const noteStatusLabels = { draft: "Unlisted", published: "Published", unlisted: "Unlisted" };
-export const othersKey = noteFolderKey(OTHER_NOTE_SUBJECT);
 
-export interface NoteFolder {
-    key: string;
+export interface NoteFolder extends EducatorNoteFolder {
     label: string;
     notes: EducatorNote[];
     latestPublication: string;
@@ -20,19 +17,18 @@ export function latestPublishedNotes(notes: EducatorNote[]) {
         .slice(0, 6);
 }
 
-export function buildNoteFolders(notes: EducatorNote[], preferences: NoteCataloguePreferences): NoteFolder[] {
-    const otherFolder = { key: othersKey, label: OTHER_NOTE_SUBJECT, notes: [], latestPublication: "" };
-    const groups = new Map<string, NoteFolder>([[othersKey, otherFolder]]);
+export function buildNoteFolders(notes: EducatorNote[], preferences: NoteCataloguePreferences, folders: EducatorNoteFolder[]): NoteFolder[] {
+    const groups = new Map<string, NoteFolder>(folders.map(folder => [
+        folder.id, { ...folder, label: folder.name, notes: [], latestPublication: "" },
+    ]));
     for (const note of notes) {
-        const key = noteFolderKey(note.subject);
-        const label = note.subject.trim().replace(/\s+/gu, " ");
-        const folder = groups.get(key) ?? { key, label, notes: [], latestPublication: "" };
+        const folder = groups.get(note.folderId);
+        if (!folder) continue;
         folder.notes.push(note);
         if (note.status === "published") {
             const publishedAt = note.publishedAt ?? note.firstPublishedAt ?? "";
             if (publishedAt > folder.latestPublication) folder.latestPublication = publishedAt;
         }
-        groups.set(key, folder);
     }
 
     const manualRanks = new Map(preferences.folderOrder.map((key, index) => [key, index]));

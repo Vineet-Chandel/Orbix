@@ -113,51 +113,14 @@ export class OrbixErrorBoundary extends Component<
         // ROUTE LEVEL ERROR FALLBACK
         // =========================================================================
         if (level === "route") {
-            return (
-                <div
-                    className="min-h-[60vh] w-full flex items-center justify-center p-4 sm:p-6"
-                    role="alert"
-                >
-                    <div className="max-w-md w-full rounded-3xl bg-white border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 text-center space-y-5">
-                        <div className="w-14 h-14 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-black mx-auto">
-                            <AlertOctagon className="w-7 h-7 stroke-[2.5]" />
-                        </div>
-
-                        <div className="space-y-2">
-                            <span className="inline-block px-3 py-0.5 rounded-full bg-black text-white text-[10px] font-black uppercase tracking-widest">
-                                {isChunkError ? "Network Interruption" : "Route Error"}
-                            </span>
-                            <h2 className="text-xl font-black text-black tracking-tight leading-snug">
-                                {isChunkError ? "Failed to Load Page Resource" : "Page Couldn't Be Rendered"}
-                            </h2>
-                            <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">
-                                {isChunkError
-                                    ? "This page could not load. Check your connection and try again, or reload the page."
-                                    : "An unexpected error occurred while loading this view. Please try again."}
-                            </p>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                            <button
-                                type="button"
-                                onClick={this.handleReset}
-                                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ef56e] text-black border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
-                            >
-                                <RotateCcw className="w-4 h-4 stroke-[2.5]" />
-                                <span>Try Again</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={this.handleHardReload}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
-                            >
-                                <RefreshCw className="w-4 h-4 stroke-[2.5]" />
-                                <span>Reload</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            );
+            return <OrbixRouteErrorCard
+                label={isChunkError ? "Network Interruption" : "Route Error"}
+                title={isChunkError ? "Failed to Load Page Resource" : "Page Couldn't Be Rendered"}
+                description={isChunkError
+                    ? "This page could not load. Check your connection and try again, or reload the page."
+                    : "An unexpected error occurred while loading this view. Please try again."}
+                onRetry={this.handleReset} onReload={this.handleHardReload}
+            />;
         }
 
         // =========================================================================
@@ -215,6 +178,60 @@ export class OrbixErrorBoundary extends Component<
             </div>
         );
     }
+}
+
+export function OrbixRouteErrorCard({ label, title, description, onRetry, onReload, secondaryAction }: {
+    label: string;
+    title: string;
+    description: string;
+    onRetry?: () => void;
+    onReload?: () => void;
+    secondaryAction?: ReactNode;
+}) {
+    return (
+        <div
+            className="min-h-[60vh] w-full flex items-center justify-center p-4 sm:p-6"
+            role="alert"
+        >
+            <div className="max-w-md w-full rounded-3xl bg-white border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 text-center space-y-5">
+                <div className="w-14 h-14 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-black mx-auto">
+                    <AlertOctagon className="w-7 h-7 stroke-[2.5]" />
+                </div>
+
+                <div className="space-y-2">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-black text-white text-[10px] font-black uppercase tracking-widest">
+                        {label}
+                    </span>
+                    <h2 className="text-xl font-black text-black tracking-tight leading-snug">
+                        {title}
+                    </h2>
+                    <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">
+                        {description}
+                    </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    {onRetry && <button
+                        type="button"
+                        onClick={onRetry}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ef56e] text-black border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                    >
+                        <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+                        <span>Try Again</span>
+                    </button>}
+                    {onReload && <button
+                        type="button"
+                        onClick={onReload}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF6EE] hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                    >
+                        <RefreshCw className="w-4 h-4 stroke-[2.5]" />
+                        <span>Reload</span>
+                    </button>}
+                    {secondaryAction}
+                </div>
+            </div>
+        </div>
+    );
 }
 
 export default OrbixErrorBoundary;

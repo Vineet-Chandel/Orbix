@@ -4,10 +4,10 @@ import { NeoSelect } from "../../components/NeoSelect";
 import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
-import type { EducatorStatus } from "../../../../shared/educatorPlatforms";
+import { educatorPlatforms, type EducatorStatus } from "../../../../shared/educatorPlatforms";
 import { educatorAnalyticsRanges, educatorPublicPath, type EducatorAnalyticsRange, type EducatorVisibility } from "../../../../shared/educatorWorkspace";
 import { cardClass, linkClass } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
-import { useEducatorAnalyticsQuery, useEducatorVisibilityQuery, useUpdateEducatorVisibilityMutation } from "../../store/educatorApi";
+import { useEducatorAnalyticsQuery, useEducatorPlatformsQuery, useEducatorVisibilityQuery, useUpdateEducatorVisibilityMutation } from "../../store/educatorApi";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 
 import { EducatorNotes } from "./EducatorNotes";
@@ -123,18 +123,23 @@ function VisibilityForm({ initial, account, onBack }: {
     initial: EducatorVisibility; account: EducatorStatus; onBack?: () => void;
 }) {
     const [update, result] = useUpdateEducatorVisibilityMutation();
+    const platforms = useEducatorPlatformsQuery();
     const saved = result.data ?? initial;
     async function togglePrivacy(visible: boolean) {
         const platformId = saved.platformId ?? null;
         await update({ bio: saved.bio, visible, showPlatform: Boolean(platformId), platformId });
     }
 
-    return <AccountPrivacyView user={account} isPublic={saved.visible} isUpdating={result.isLoading}
-        onTogglePrivacy={togglePrivacy} onBack={onBack} educatorControls={<div className="space-y-3">
-            <Link className={`${linkClass} block text-sm`} to="/educator/status">Edit or preview your public profile</Link>
-            {saved.visible && saved.publicId && <Link className={`${linkClass} block text-sm`} to={educatorPublicPath(saved.publicId)}>Open public profile</Link>}
-            {result.error && <ToastFeedback message={"message" in result.error ? result.error.message || "Could not save visibility." : "Could not save visibility."} />}
-        </div>} />;
+    return <>
+        <AccountPrivacyView user={account} isPublic={saved.visible} isUpdating={result.isLoading}
+            onTogglePrivacy={togglePrivacy} onBack={onBack} creator={{
+                publicProfileHref: saved.publicId ? educatorPublicPath(saved.publicId) : undefined,
+                platformCount: platforms.data?.platforms.length,
+                primaryPlatform: account.platform?.verifiedAt ? educatorPlatforms[account.platform.platform].label : undefined,
+                emailVerified: Boolean(account.emailVerifiedAt),
+            }} />
+        {result.error && <ToastFeedback message={"message" in result.error ? result.error.message || "Could not save visibility." : "Could not save visibility."} />}
+    </>;
 }
 
 export function EducatorPrivacy({ onBack }: { onBack?: () => void }) {

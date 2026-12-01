@@ -1,3 +1,4 @@
+import { evaluateUsername, UsernameRulesIndicator } from "../UsernameRulesIndicator";
 import { ToastFeedback } from "../../../context/ToastContext";
 import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import { NeoSelect } from "../../../components/NeoSelect";
@@ -7,7 +8,7 @@ import { EDUCATOR_WORKSPACE_PATH } from "../../../../../shared/educatorWorkspace
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { educatorPlatforms, registrationPlatforms, teachingCategories } from "../../../../../shared/educatorPlatforms";
+import { educatorPlatforms, registrationPlatforms } from "../../../../../shared/educatorPlatforms";
 import type { AlreadyLinkedEducatorPlatform, EducatorPlatformAccount, RegistrationPlatform, EducatorPlatformPreview, FacebookSignupPage } from "../../../../../shared/educatorPlatforms";
 import { educatorApi, useEducatorCapabilitiesQuery } from "../../../store/educatorApi";
 import { useAppDispatch } from "../../../store";
@@ -292,7 +293,7 @@ export function EducatorPlatformProof({ onComplete, submitLabel, isAdditional = 
 
 export function EducatorSignup() {
     const landing = useEducatorLanding();
-    const [draft, setDraft] = useState({ firstName: "", lastName: "", email: "", creatorName: "", category: "",
+    const [draft, setDraft] = useState({ firstName: "", lastName: "", email: "", username: "",
         password: "", passwordConfirm: "", termsAccepted: false, privacyPolicyAccepted: false, isAgeConfirmed: false });
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [code, setCode] = useState("");
@@ -304,6 +305,9 @@ export function EducatorSignup() {
     }
     function sendCode() {
         void run(async () => {
+            if (!evaluateUsername(draft.username).isValid) throw new EducatorApiError(400, "INVALID_USERNAME", "Choose a valid Creator username.");
+            const { available } = await educatorRequest<{ available: boolean }>("/signup/username", { username: draft.username });
+            if (!available) throw new EducatorApiError(409, "USERNAME_TAKEN", "That Creator username is already taken.");
             await educatorRequest("/signup/code", { email: draft.email });
             setCode("");
             setStep(2);
@@ -345,13 +349,9 @@ export function EducatorSignup() {
                 </div>
                 <FormInput name="email" label="Email address" type="email" required maxLength={254} autoComplete="email" value={draft.email}
                     onChange={event => set("email", event.target.value)} />
-                <section className={`${cardClass} space-y-3`}>
-                    <h2 className="text-lg font-black">Creator profile</h2>
-                    <FormInput name="creatorName" label="Creator or channel name" required maxLength={100} value={draft.creatorName}
-                        onChange={event => set("creatorName", event.target.value)} />
-                    <NeoSelect label="Teaching category (optional)" value={draft.category} onChange={value => set("category", value)}
-                        options={[{ value: "", label: "Choose a category" }, ...teachingCategories.map(value => ({ value, label: value }))]} />
-                </section>
+                <FormInput name="username" label="Creator username" required maxLength={20} autoComplete="username"
+                    placeholder="Unique Creator username" value={draft.username} onChange={event => set("username", event.target.value.toLowerCase())} />
+                <UsernameRulesIndicator username={draft.username} hasInput={Boolean(draft.username)} />
                 <PasswordFields password={draft.password} confirmation={draft.passwordConfirm}
                     onPassword={value => set("password", value)} onConfirm={value => set("passwordConfirm", value)} />
                 <div className="flex flex-col gap-3.5 pt-2">
@@ -410,22 +410,22 @@ export function EducatorSignin({ initialEmail, onForgotPassword }: { initialEmai
     return <form className="space-y-4" aria-busy={busy} onSubmit={event => {
         event.preventDefault();
         void run(async () => {
-            const response = await educatorRequest<{challengeId?:string}>("/signin", { email, password, challengeId, code });
+            const response = await educatorRequest<{challengeId?:string}>("/signin", { identifier: email, password, challengeId, code });
             if (response.challengeId) { setChallengeId(response.challengeId); setCode(""); }
             else landing("signin");
         });
     }}>
-        <FormInput disabled={Boolean(challengeId)} name="email" label="Educator email" type="email" required autoComplete="username" maxLength={254}
+        <FormInput disabled={Boolean(challengeId)} name="identifier" label="Creator email or username" required autoComplete="username" maxLength={254}
             value={email} onChange={event => setEmail(event.target.value)} />
         <FormInput disabled={Boolean(challengeId)} name="password" label="Password" type="password" required autoComplete="current-password" maxLength={72}
             value={password} onChange={event => setPassword(event.target.value)} />
         {challengeId && <>
-            <p className="text-sm">Enter the sign-in code sent to {email}.</p>
+            <p className="text-sm">Enter the sign-in code sent to your verified email.</p>
             <CodeInput code={code} onCode={setCode} />
             <button type="button" disabled={busy} className={linkClass} onClick={() => { setChallengeId(""); setCode(""); }}>Restart sign-in</button>
         </>}
         <div className="text-right"><button type="button" className={`${linkClass} text-xs`} disabled={busy}
-            onClick={() => onForgotPassword(email)}>Forgot password?</button></div>
+            onClick={() => onForgotPassword(email.includes("@") ? email : "")}>Forgot password?</button></div>
         <ErrorText message={error} />
         <PrimaryButton busy={busy}>{busy ? "Signing in…" : "Sign in as educator"}</PrimaryButton>
     </form>;

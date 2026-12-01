@@ -1,9 +1,12 @@
+import { archiveChecksum } from "../../services/account/archiveChecksum.js";
+import { educatorDisplayName, educatorUsername } from "../../services/educators/identity.js";
 import { raw, Router } from "express";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
 import pg from "pg";
 import bcrypt from "bcrypt";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 import { pool, query } from "../../database/client.js";
 import { createRedisClient } from "../../redis/client.js";
 import { FIXED_WINDOW_LUA_SCRIPT } from "../../services/verification/verificationRateLimiter.js";
@@ -12,21 +15,24 @@ import { dispatchEmail, executeDirectProviderDispatch, generateVerificationEmail
 import { sendEducatorWelcome } from "../../services/email/educatorWelcome.js";
 import { checkOwnershipProof } from "../../services/educators/proof.js";
 import { EducatorError } from "../../services/educators/errors.js";
-import { digestSession, emailAddress, emailCodeHash, educatorPassword, generateOtp, sameCodeHash, uuidPattern } from "../../services/educators/credentials.js";
+import { digestSession, emailAddress, emailCodeHash, educatorPassword, generateOtp, sameCodeHash, uuidPattern, type EducatorEmailCodePurpose, type EducatorSecurityCodePurpose } from "../../services/educators/credentials.js";
+import { maskIpAddress, parseUserAgentAndDevice } from "../../services/session/deviceParser.js";
+import { resolveApproximateLocation } from "../../services/session/geolocationService.js";
 import { facebookAuthorize, facebookConfig, facebookManagedPages, facebookPageMetadata, isVerificationProvider, normalizeReference, parsePlatform, platformCapabilities } from "../../services/educators/platforms.js";
 import { fetchEducatorProfile, previewProfile } from "../../services/educators/providerCache.js";
 import { ValidationError } from "../../validators/SignupValidator.js";
 import type { EducatorPlatform, EducatorPlatformPreview, FacebookSignupPage, RegistrationPlatform, VerificationProvider } from "../../../../shared/educatorPlatforms.js";
-import { EDUCATOR_PLATFORM_LIMIT, registrationPlatforms, teachingCategories } from "../../../../shared/educatorPlatforms.js";
+import { EDUCATOR_PLATFORM_LIMIT, registrationPlatforms } from "../../../../shared/educatorPlatforms.js";
 
 import { authenticate, optionalAuthenticate, requirePersonalAccount } from "../../middlewares/auth.middleware.js";
 import { EDUCATOR_PUBLIC_ID } from "../../../../shared/educatorWorkspace.js";
 import { findPublicEducator, listPublicEducators, PUBLIC_EDUCATOR_ELIGIBILITY, visibilityInput } from "../../services/educators/publicProfiles.js";
+import { educatorSubscription, setEducatorSubscription, subscriptionProfileId } from "../../services/educators/subscriptions.js";
 import { deleteProfileBanner, readBannerForm, serveProfileBanner, uploadProfileBanner } from "../../services/educators/profileBanner.js";
 import { analyticsRange, buildAnalytics } from "../../services/educators/workspaceAnalytics.js";
 import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash } from "../../services/educators/session.js";
 
-import { NOTE_MAX_BYTES } from "../../../../shared/educatorNotes.js";
+import { NOTE_MAX_BYTES, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
 import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
 import { noteFormat, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
 import { renderNotePreview } from "../../services/educators/notePreview.js";
@@ -34,6 +40,8 @@ import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } f
 
 import { razorpayConfig } from "../../services/educators/notePaymentProvider.js";
 import { applyNotePaymentWebhook, confirmNotePayment, noteCheckoutStatus, purchasedNoteSource, startNoteCheckout } from "../../services/educators/notePayments.js";
+
+import { changeNoteFolder, ensureNoteFolder, listNoteFolders, publicNoteFolder, recordNoteFolderShare, setNoteFolderLike } from "../../services/educators/noteFolders.js";
 
 export const educatorRouter = Router();
 const rateRedis = createRedisClient(undefined, "ratelimit");
@@ -261,13 +269,14 @@ async function issueEmailCode(req: Request, res: Response, purpose: "signup" | "
     res.json({ challengeId: id });
 }
 
-async function checkEmailCode(client: PoolClient, body: any, purpose: "signup" | "reset" | "signin" | "enable-otp" | "disable-otp", email: string) {
+async function checkEmailCode(client: PoolClient, body: any, purpose: EducatorEmailCodePurpose, email: string, sessionHash: string | null = null) {
     const { challengeId, code } = body;
     if (typeof challengeId !== "string" || !uuidPattern.test(challengeId) || typeof code !== "string" || !/^\d{6}$/.test(code)) return false;
     const { rows } = await client.query(
         `UPDATE public.educator_email_challenges SET attempts = attempts + 1
-         WHERE id = $1 AND email = $2 AND purpose = $3 AND attempts < 5 AND expires_at > clock_timestamp()
-         RETURNING code_hash`, [challengeId, email, purpose]);
+         WHERE id = $1 AND email = $2 AND purpose = $3 AND session_hash IS NOT DISTINCT FROM $4::char(64)
+           AND attempts < 5 AND expires_at > clock_timestamp()
+         RETURNING code_hash`, [challengeId, email, purpose, sessionHash]);
     if (!rows[0] || !sameCodeHash(rows[0].code_hash, emailCodeHash(challengeId, purpose, email, code))) return false;
     await client.query("DELETE FROM public.educator_email_challenges WHERE id = $1", [challengeId]);
     return true;
@@ -477,9 +486,7 @@ endpoint("post", "/signup", async (req, res) => {
     await limit(res, "signup-ip", req.ip || "", 20, 900);
     const firstName = nameField(body.firstName, "first name", 50);
     const lastName = nameField(body.lastName, "last name", 50);
-    const creatorName = nameField(body.creatorName, "creator name", 100);
-    const category = body.category || "";
-    if (category !== "" && !teachingCategories.includes(category)) throw new EducatorError(400, "INVALID_CATEGORY", "Choose a teaching category.");
+    const username = educatorUsername(body.username);
     const platform = registrationPlatform(body.platform);
     const reference = normalizeReference(platform, body.reference);
     if (body.termsAccepted !== true || body.privacyPolicyAccepted !== true || body.isAgeConfirmed !== true) {
@@ -498,16 +505,16 @@ endpoint("post", "/signup", async (req, res) => {
             || !attempt.external_id || !attempt.lookup_reference || !attempt.proof_current) throw platformProofRequired();
     };
     assertProof((await query(proofSql, [attemptToken])).rows[0]);
-    const hash = await bcrypt.hash(password, 12);
+    const [hash, device] = await Promise.all([bcrypt.hash(password, 12), sessionDeviceDetails(req)]);
     await transaction(async client => {
         const attempt = (await client.query(`${proofSql} FOR UPDATE`, [attemptToken])).rows[0];
         assertProof(attempt);
         const platformId = randomUUID();
         const account = await client.query(
-            `INSERT INTO public.educator_accounts (id, email, password_hash, first_name, last_name, creator_name, category, email_verified_at, consent_version, primary_platform_id)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'v1.0', $9) ON CONFLICT (email) DO NOTHING`,
-            [id, email, hash, firstName, lastName, creatorName, category, attempt.email_verified_at, platformId]);
-        if (!account.rowCount) throw new EducatorError(409, "EDUCATOR_EXISTS", "Could not create the account. If you already registered, sign in or reset your password.");
+            `INSERT INTO public.educator_accounts (id, email, password_hash, first_name, last_name, username, email_verified_at, consent_version, primary_platform_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, 'v1.0', $8) ON CONFLICT DO NOTHING`,
+            [id, email, hash, firstName, lastName, username, attempt.email_verified_at, platformId]);
+        if (!account.rowCount) throw new EducatorError(409, "EDUCATOR_EXISTS", "That email or username is already registered.");
         await client.query(`INSERT INTO public.educator_platform_accounts (id, educator_id, platform, reference) VALUES ($1, $2, $3, $4)`,
             [platformId, id, platform, reference]);
         const claim = await client.query(`INSERT INTO public.verified_educator_platforms
@@ -516,7 +523,10 @@ endpoint("post", "/signup", async (req, res) => {
             [platformId, platform, attempt.external_id, attempt.verified_url, attempt.lookup_reference, attempt.verified_profile]);
         if (!claim.rowCount) throw claimConflict();
         await client.query("DELETE FROM public.educator_signup_attempts WHERE token_hash = $1", [attemptToken]);
-        await createSession(client, req, id, token);
+        await client.query(`INSERT INTO public.educator_public_profiles (educator_id, public_id, visible, published_at)
+            VALUES ($1, $2, true, now())`, [id, randomUUID()]);
+        await ensureNoteFolder(client, id, OTHER_NOTE_SUBJECT);
+        await createSession(client, req, id, token, device);
     });
     void sendEducatorWelcome(email, firstName).catch(() => console.warn("Educator welcome email failed"));
     res.cookie(sessionCookie, token, { ...cookieOptions(), maxAge: sessionMs });
@@ -524,46 +534,77 @@ endpoint("post", "/signup", async (req, res) => {
     res.status(201).json({ success: true });
 });
 
-async function createSession(client: PoolClient, req: Request, id: string, token: string) {
-    const previous = tokenHash(req);
-    if (previous) await client.query("DELETE FROM public.educator_sessions WHERE token_hash = $1", [previous]);
-    await client.query(`INSERT INTO public.educator_sessions (token_hash, educator_id, expires_at)
-        VALUES ($1, $2, now() + interval '7 days')`, [digestSession(token), id]);
+async function sessionDeviceDetails(req: Request) {
+    const { deviceName, deviceType, browser, operatingSystem } = parseUserAgentAndDevice(req);
+    const candidate = req.ip?.replace(/^::ffff:/, "") ?? "";
+    const ip = isIP(candidate) ? candidate : "";
+    const location = await resolveApproximateLocation(ip);
+    return { deviceName: deviceName.slice(0, 120), deviceType, browser, operatingSystem,
+        ipAddressMasked: ip ? maskIpAddress(ip) : "Masked", locationSummary: location.locationSummary.slice(0, 180) };
 }
 
-async function securityCode(res: Response, email: string, purpose: "signin" | "enable-otp" | "disable-otp") {
+async function createSession(client: PoolClient, req: Request, id: string, token: string, device: Awaited<ReturnType<typeof sessionDeviceDetails>>) {
+    const previous = tokenHash(req);
+    if (previous) await client.query("DELETE FROM public.educator_sessions WHERE token_hash = $1", [previous]);
+    await client.query(`INSERT INTO public.educator_sessions (token_hash, educator_id, expires_at, device_details)
+        VALUES ($1, $2, now() + interval '7 days', $3)`, [digestSession(token), id, device]);
+}
+
+async function securityCode(res: Response, email: string, purpose: EducatorSecurityCodePurpose, sessionHash: string | null = null) {
     await limit(res, "security-code", email, 5, 900);
     const id = randomUUID();
     const code = generateOtp();
-    await query(`INSERT INTO public.educator_email_challenges(id,email,purpose,code_hash,expires_at)
-        VALUES ($1,$2,$3,$4,now()+interval '10 minutes')`,[id,email,purpose,emailCodeHash(id,purpose,email,code)]);
+    const inserted = await query(`INSERT INTO public.educator_email_challenges(id,email,purpose,code_hash,expires_at,session_hash)
+        SELECT $1,$2,$3,$4,now()+interval '10 minutes',$5::char(64)
+        WHERE $5 IS NULL OR EXISTS (
+            SELECT 1 FROM public.educator_sessions WHERE token_hash=$5 AND expires_at>clock_timestamp()
+        )`, [id,email,purpose,emailCodeHash(id,purpose,email,code),sessionHash]);
+    if (!inserted.rowCount) throw signInRequired();
     const text = `Your Orbix educator security code is ${code}. It expires in 10 minutes.`;
     const sent = await executeDirectProviderDispatch({to:email,subject:"Orbix educator security code",text,html:`<p>${text}</p>`,logContext:"Educator security code"});
-    if (!sent.success || sent.simulated || sent.sandboxRestricted) throw new EducatorError(503,"EMAIL_DELIVERY_FAILED","Request a new code in a moment.");
+    if (!sent.success || sent.simulated || sent.sandboxRestricted) {
+        await query("DELETE FROM public.educator_email_challenges WHERE id=$1", [id]);
+        throw new EducatorError(503,"EMAIL_DELIVERY_FAILED","Request a new code in a moment.");
+    }
+    if (sessionHash) {
+        // A delivered replacement retires older codes for this action on this device.
+        await query(`DELETE FROM public.educator_email_challenges AS previous
+            USING public.educator_email_challenges AS delivered
+            WHERE delivered.id=$1 AND previous.email=delivered.email
+                AND previous.purpose=delivered.purpose AND previous.session_hash=delivered.session_hash
+                AND previous.id<>delivered.id AND previous.expires_at<=delivered.expires_at`, [id]);
+    }
     return id;
 }
 
 endpoint("post", "/signin", async (req, res) => {
-    const email = emailAddress(req.body?.email);
+    const raw = req.body?.identifier ?? req.body?.email;
+    if (typeof raw !== "string" || raw.length > 254 || raw.includes("\0")) throw invalidLogin();
+    const byEmail = raw.trim().includes("@");
+    const identifier = raw.trim().toLowerCase();
+    if (!identifier) throw invalidLogin();
     await limit(res, "signin-ip", req.ip || "", 35, 900);
-    await limit(res, "signin-email", email, 10, 900);
     const password = req.body?.password;
     if (typeof password !== "string" || Buffer.byteLength(password) > 72 || password.includes("\0")) throw invalidLogin();
-    const { rows } = await query("SELECT id, password_hash, status, login_otp FROM public.educator_accounts WHERE email = $1", [email]);
+    const { rows } = await query(`SELECT id, email, username, password_hash, status, login_otp
+        FROM public.educator_accounts WHERE ${byEmail ? "email" : "username"} = $1`, [identifier]);
+    await limit(res, "signin-email", rows[0]?.email ?? identifier, 10, 900);
     const account = rows[0];
     const matches = await bcrypt.compare(password, account?.password_hash || dummyPassword);
     if (!matches || !["active", "verification_required"].includes(account?.status)) throw invalidLogin();
+    const email = account.email;
     if (account.login_otp && !req.body?.challengeId) {
         res.json({challengeId: await securityCode(res,email,"signin")});
         return;
     }
     const token = randomBytes(32).toString("base64url");
+    const device = await sessionDeviceDetails(req);
     const authenticated = await transaction(async client => {
-        const current = (await client.query("SELECT password_hash, status, email, login_otp FROM public.educator_accounts WHERE id = $1 FOR UPDATE", [account.id])).rows[0];
-        if (!current || !["active", "verification_required"].includes(current.status) || current.email !== email || current.password_hash !== account.password_hash) throw invalidLogin();
+        const current = (await client.query("SELECT password_hash, status, email, username, login_otp FROM public.educator_accounts WHERE id = $1 FOR UPDATE", [account.id])).rows[0];
+        if (!current || !["active", "verification_required"].includes(current.status) || current.email !== email || (!byEmail && current.username !== identifier) || current.password_hash !== account.password_hash) throw invalidLogin();
         if (current.login_otp && !await checkEmailCode(client,req.body,"signin",email)) return false;
         await client.query("UPDATE public.educator_accounts SET deactivated_at = NULL WHERE id = $1 AND deactivated_at IS NOT NULL", [account.id]);
-        await createSession(client, req, account.id, token);
+        await createSession(client, req, account.id, token, device);
         return true;
     });
     if (!authenticated) throw invalidCode();
@@ -572,7 +613,7 @@ endpoint("post", "/signin", async (req, res) => {
 });
 
 function invalidLogin() {
-    return new EducatorError(401, "INVALID_LOGIN", "Check your educator email and password.");
+    return new EducatorError(401, "INVALID_LOGIN", "Check your Creator email or username and password.");
 }
 
 endpoint("post", "/recovery/reset", async (req, res) => {
@@ -611,8 +652,8 @@ endpoint("post", "/signout", async (req, res) => {
 endpoint("get", "/status", async (req, res) => {
     const id = await educatorId(req, true);
     const { rows } = await query(`
-        SELECT e.id, e.first_name AS "firstName", e.last_name AS "lastName", e.email, e.creator_name AS "creatorName",
-               e.category, e.status, e.login_otp AS "loginOtp", e.email_verified_at AS "emailVerifiedAt",
+        SELECT e.id, e.first_name AS "firstName", e.last_name AS "lastName", e.email, e.username, ${educatorDisplayName} AS "creatorName",
+               v.profile_metadata->>'avatar' AS "avatarUrl", e.status, e.login_otp AS "loginOtp", e.email_verified_at AS "emailVerifiedAt",
                CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object('id', p.id, 'platform', p.platform, 'reference', p.reference,
                     'verifiedAt', v.verified_at, 'canonicalUrl', v.canonical_url) END AS platform
         FROM public.educator_accounts e LEFT JOIN LATERAL (
@@ -639,12 +680,32 @@ endpoint("post", "/preview", async (req, res) => {
 endpoint("get", "/platforms", async (req, res) => {
     const id = await educatorId(req, true);
     const { rows } = await query(`SELECT p.id, p.platform, p.reference, v.verified_at AS "verifiedAt",
-        v.canonical_url AS "canonicalUrl", COALESCE(e.primary_platform_id=p.id,false) AS "isPrimary"
+        v.canonical_url AS "canonicalUrl", COALESCE(e.primary_platform_id=p.id,false) AS "isPrimary",
+        p.show_on_public_profile AS "showOnPublicProfile"
         FROM public.educator_accounts e JOIN public.educator_platform_accounts p ON p.educator_id=e.id
         JOIN public.verified_educator_platforms v ON v.platform_account_id=p.id
         WHERE e.id=$1 AND p.platform <> 'x'
         ORDER BY "isPrimary" DESC,p.created_at,p.id`, [id]);
     res.json({ platforms: rows });
+});
+
+endpoint("post", "/settings/platform/visibility", async (req, res) => {
+    const id = await educatorId(req);
+    const { platformId, show } = req.body ?? {};
+    if (typeof platformId !== "string" || !uuidPattern.test(platformId) || typeof show !== "boolean") {
+        throw new EducatorError(400, "INVALID_PLATFORM", "Choose a connected platform and its public visibility.");
+    }
+    await limit(res, "platform-visibility", id, 40, 60);
+    await transaction(async client => {
+        await lockAccount(client, id, req);
+        const { rowCount } = await client.query(`UPDATE public.educator_platform_accounts p
+            SET show_on_public_profile=$3
+            FROM public.educator_accounts e, public.verified_educator_platforms v
+            WHERE e.id=$1 AND p.educator_id=e.id AND p.id=$2 AND v.platform_account_id=p.id
+                AND p.platform <> 'x' AND p.id IS DISTINCT FROM e.primary_platform_id`, [id, platformId, show]);
+        if (!rowCount) throw new EducatorError(409, "PLATFORM_CHANGED", "Choose a verified secondary platform.");
+    });
+    res.json({ showOnPublicProfile: show });
 });
 
 type SavedPlatformSnapshot = EducatorPlatformPreview & { syncedAt?: string };
@@ -740,9 +801,8 @@ endpoint("post", "/platform", async (req) => {
     throw platformProofRequired();
 });
 
-async function confirmPassword(req: Request, res: Response, id: string) {
+async function confirmPassword(req: Request, res: Response, id: string, current = req.body?.currentPassword) {
     await limit(res, "confirm-password", id, 10, 900);
-    const current = req.body?.currentPassword;
     const { rows: [account] } = await query("SELECT email, password_hash FROM public.educator_accounts WHERE id = $1", [id]);
     if (!account || typeof current !== "string" || Buffer.byteLength(current) > 72 || current.includes("\0")
         || !await bcrypt.compare(current, account.password_hash)) {
@@ -751,17 +811,59 @@ async function confirmPassword(req: Request, res: Response, id: string) {
     return account;
 }
 
+endpoint("post", "/signup/username", async (req, res) => {
+    await limit(res, "username-check", req.ip || "", 40, 60);
+    const username = educatorUsername(req.body?.username);
+    const { rowCount } = await query("SELECT 1 FROM public.educator_accounts WHERE username=$1", [username]);
+    res.json({ available: !rowCount });
+});
+
+endpoint("get", "/settings/username", async (req, res) => {
+    const id = await educatorId(req);
+    const { rows: [result] } = await query(`SELECT username, username_updated_at AS "updatedAt",
+        2-cardinality(ARRAY(SELECT changed FROM unnest(username_changes) changed
+            WHERE changed >= now()-interval '30 days')) AS remaining
+        FROM public.educator_accounts WHERE id=$1`, [id]);
+    res.json(result);
+});
+
+endpoint("post", "/settings/username", async (req, res) => {
+    const id = await educatorId(req);
+    await limit(res, "change-username", id, 10, 900);
+    const username = educatorUsername(req.body?.username);
+    const confirmed = await confirmPassword(req, res, id);
+    try {
+        const result = await transaction(async client => {
+            await lockAccount(client, id, req);
+            const { rows: [current] } = await client.query("SELECT password_hash FROM public.educator_accounts WHERE id=$1", [id]);
+            if (current?.password_hash !== confirmed.password_hash) throw invalidLogin();
+            const { rows: [result] } = await client.query(`UPDATE public.educator_accounts SET username=$2,
+                username_updated_at=now(), username_changes=array_append(
+                    ARRAY(SELECT changed FROM unnest(username_changes) changed WHERE changed >= now()-interval '30 days'), now())
+                WHERE id=$1 AND username <> $2
+                    AND cardinality(ARRAY(SELECT changed FROM unnest(username_changes) changed
+                        WHERE changed >= now()-interval '30 days')) < 2
+                RETURNING username, username_updated_at AS "updatedAt", 2-cardinality(username_changes) AS remaining`, [id, username]);
+            if (!result) throw new EducatorError(409, "USERNAME_UNCHANGED", "Choose a different username. You can make two changes every 30 days.");
+            return result;
+        });
+        res.json(result);
+    } catch (error) {
+        if (error instanceof pg.DatabaseError && error.constraint === "educator_accounts_username_key") {
+            throw new EducatorError(409, "USERNAME_TAKEN", "That Creator username is already taken.");
+        }
+        throw error;
+    }
+});
+
 endpoint("post", "/settings/profile", async (req, res) => {
     const id = await educatorId(req);
     await limit(res, "edit-profile", id, 20, 60);
     const first = nameField(req.body?.firstName, "first name", 50);
     const last = nameField(req.body?.lastName, "last name", 50);
-    const creator = nameField(req.body?.creatorName, "creator name", 100);
-    const category = req.body?.category;
-    if (category !== "" && !teachingCategories.includes(category)) throw new EducatorError(400, "INVALID_CATEGORY", "Choose a teaching category.");
     await transaction(async client => {
         await lockAccount(client, id, req);
-        await client.query("UPDATE public.educator_accounts SET first_name=$2,last_name=$3,creator_name=$4,category=$5 WHERE id=$1", [id, first, last, creator, category]);
+        await client.query("UPDATE public.educator_accounts SET first_name=$2,last_name=$3 WHERE id=$1", [id, first, last]);
     });
     res.json({ success: true });
 });
@@ -832,6 +934,7 @@ endpoint("post", "/settings/email/confirm", async (req, res) => {
     if (typeof revision !== "string" || !uuidPattern.test(revision) || ![oldCode,newCode].every(value => typeof value === "string" && /^\d{6}$/.test(value))) throw invalidCode();
     await limit(res,"email-change-confirm",id,15,900);
     const token = randomBytes(32).toString("base64url");
+    const device = await sessionDeviceDetails(req);
     const result = await transaction(async client => {
         await lockAccount(client,id,req);
         const {rows:[change]} = await client.query(`UPDATE public.educator_email_changes SET attempts=attempts+1
@@ -847,7 +950,7 @@ endpoint("post", "/settings/email/confirm", async (req, res) => {
         }
         await client.query("DELETE FROM public.educator_email_challenges WHERE email IN ($1,$2) AND purpose<>'signup'",[change.old_email,change.new_email]);
         await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1",[id]);
-        await createSession(client,req,id,token);
+        await createSession(client,req,id,token,device);
         return change.old_email;
     });
     if (!result) throw invalidCode();
@@ -869,9 +972,7 @@ endpoint("post", "/settings/login-otp", async (req, res) => {
     const changed = await transaction(async client => {
         await lockAccount(client,id,req);
         if (!await checkEmailCode(client,req.body,purpose,account.email)) return false;
-        await client.query("UPDATE public.educator_accounts SET login_otp=$2 WHERE id=$1",[id,enabled]);
-        await client.query("DELETE FROM public.educator_email_challenges WHERE email=$1 AND purpose IN ('signin','enable-otp','disable-otp')",[account.email]);
-        await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1 AND token_hash<>$2",[id,tokenHash(req)]);
+        await updateLoginOtp(client, req, id, account.email, enabled);
         return true;
     });
     if (!changed) throw invalidCode();
@@ -883,67 +984,282 @@ endpoint("post", "/settings/password", async (req, res) => {
     const id = await educatorId(req);
     const password = educatorPassword(req.body?.password, req.body?.passwordConfirm);
     const account = await confirmPassword(req, res, id);
-    const hash = await bcrypt.hash(password, 12);
+    if (password === req.body.currentPassword) throw new EducatorError(400, "PASSWORD_UNCHANGED", "Choose a different password.");
+    const [hash, device] = await Promise.all([bcrypt.hash(password, 12), sessionDeviceDetails(req)]);
     const token = randomBytes(32).toString("base64url");
     await transaction(async client => {
         await lockAccount(client, id, req);
-        await client.query("UPDATE public.educator_accounts SET password_hash=$2 WHERE id=$1", [id, hash]);
-        await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1", [id]);
-        await client.query("DELETE FROM public.educator_email_challenges WHERE email=$1 AND purpose<>'signup'", [account.email]);
-        await createSession(client, req, id, token);
+        await rotateEducatorPassword(client, req, id, account.email, hash, token, device);
     });
+    passwordChanged(res, token, account.email);
+});
+
+async function rotateEducatorPassword(client: PoolClient, req: Request, id: string, email: string, hash: string, token: string,
+    device: Awaited<ReturnType<typeof sessionDeviceDetails>>) {
+    await client.query("UPDATE public.educator_accounts SET password_hash=$2 WHERE id=$1", [id, hash]);
+    await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1", [id]);
+    await client.query("DELETE FROM public.educator_email_challenges WHERE email=$1 AND purpose<>'signup'", [email]);
+    await createSession(client, req, id, token, device);
+}
+
+function passwordChanged(res: Response, token: string, email: string) {
     res.cookie(sessionCookie, token, { ...cookieOptions(), maxAge: sessionMs });
-    notify(account.email, "Orbix educator password changed", "Your educator password changed. Other sessions have been signed out.");
+    notify(email, "Orbix educator password changed", "Your educator password changed. Other sessions have been signed out.");
+    res.json({ success: true });
+}
+
+async function sendSessionSecurityCode(req: Request, res: Response, purpose: "settings-reset" | "settings-enable-otp") {
+    const id = await educatorId(req);
+    const sessionHash = tokenHash(req);
+    if (!sessionHash) throw signInRequired();
+    const { rows: [account] } = await query("SELECT email FROM public.educator_accounts WHERE id=$1 AND email_verified_at IS NOT NULL", [id]);
+    if (!account) throw signInRequired();
+    await limit(res, purpose, id, 1, 60);
+    const challengeId = await securityCode(res, account.email, purpose, sessionHash);
+    res.json({ success: true, challengeId, cooldownSeconds: 60 });
+}
+
+endpoint("post", "/settings/password/reset/send", (req, res) => sendSessionSecurityCode(req, res, "settings-reset"));
+endpoint("post", "/settings/password/reset/verify", async (req, res) => {
+    const id = await educatorId(req);
+    const sessionHash = tokenHash(req);
+    if (!sessionHash) throw signInRequired();
+    await limit(res, "settings-reset-verify", id, 20, 900);
+    const proof = randomBytes(32).toString("base64url");
+    const verified = await transaction(async client => {
+        await lockAccount(client, id, req);
+        const { rows: [account] } = await client.query("SELECT email FROM public.educator_accounts WHERE id=$1", [id]);
+        if (!await checkEmailCode(client, req.body ?? {}, "settings-reset", account.email, sessionHash)) return false;
+        await client.query(`INSERT INTO public.educator_email_challenges (id,email,purpose,code_hash,expires_at,session_hash)
+            VALUES ($1,$2,'settings-reset-proof',$3,now()+interval '5 minutes',$4)`, [randomUUID(), account.email, digestSession(proof), sessionHash]);
+        return true;
+    });
+    if (!verified) throw invalidCode();
+    res.json({ success: true, resetProofToken: proof });
+});
+
+endpoint("post", "/settings/password/reset/complete", async (req, res) => {
+    const id = await educatorId(req);
+    const proof = req.body?.resetProofToken;
+    if (typeof proof !== "string" || !/^[\w-]{43}$/.test(proof)) throw invalidCode();
+    await limit(res, "settings-reset-complete", id, 10, 900);
+    const password = educatorPassword(req.body?.newPassword, req.body?.confirmPassword);
+    const token = randomBytes(32).toString("base64url");
+    const device = await sessionDeviceDetails(req);
+    const email = await transaction(async client => {
+        await lockAccount(client, id, req);
+        const { rows: [account] } = await client.query("SELECT email,password_hash FROM public.educator_accounts WHERE id=$1", [id]);
+        const claimed = await client.query(`DELETE FROM public.educator_email_challenges WHERE purpose='settings-reset-proof'
+            AND email=$1 AND session_hash=$2 AND code_hash=$3 AND expires_at>clock_timestamp()`, [account.email, tokenHash(req), digestSession(proof)]);
+        if (!claimed.rowCount) return null;
+        if (await bcrypt.compare(password, account.password_hash)) throw new EducatorError(400, "PASSWORD_UNCHANGED", "Choose a different password.");
+        await rotateEducatorPassword(client, req, id, account.email, await bcrypt.hash(password, 12), token, device);
+        return account.email;
+    });
+    if (!email) throw invalidCode();
+    passwordChanged(res, token, email);
+});
+
+endpoint("post", "/settings/login-otp/setup/send", (req, res) => sendSessionSecurityCode(req, res, "settings-enable-otp"));
+endpoint("post", "/settings/login-otp/setup/verify", async (req, res) => {
+    const id = await educatorId(req);
+    const sessionHash = tokenHash(req);
+    if (!sessionHash) throw signInRequired();
+    await limit(res, "settings-enable-otp-verify", id, 20, 900);
+    const email = await transaction(async client => {
+        await lockAccount(client, id, req);
+        const { rows: [account] } = await client.query("SELECT email FROM public.educator_accounts WHERE id=$1", [id]);
+        if (!await checkEmailCode(client, req.body ?? {}, "settings-enable-otp", account.email, sessionHash)) return null;
+        await updateLoginOtp(client, req, id, account.email, true);
+        return account.email;
+    });
+    if (!email) throw invalidCode();
+    notify(email, "Orbix educator sign-in verification changed", "Email verification for educator sign-in was enabled.");
     res.json({ success: true });
 });
 
+endpoint("post", "/settings/login-otp/disable", async (req, res) => {
+    const id = await educatorId(req);
+    const { email } = await confirmPassword(req, res, id);
+    await transaction(async client => {
+        await lockAccount(client, id, req);
+        await updateLoginOtp(client, req, id, email, false);
+    });
+    notify(email, "Orbix educator sign-in verification changed", "Email verification for educator sign-in was disabled.");
+    res.json({ success: true });
+});
+
+async function updateLoginOtp(client: PoolClient, req: Request, id: string, email: string, enabled: boolean) {
+    await client.query("UPDATE public.educator_accounts SET login_otp=$2 WHERE id=$1", [id, enabled]);
+    await client.query(`DELETE FROM public.educator_email_challenges WHERE email=$1
+        AND purpose IN ('signin','enable-otp','disable-otp','settings-enable-otp')`, [email]);
+    await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1 AND token_hash<>$2", [id, tokenHash(req)]);
+}
+
 endpoint("get", "/settings/sessions", async (req, res) => {
     const id = await educatorId(req);
-    const { rows } = await query(`SELECT created_at AS "createdAt", expires_at AS "expiresAt", token_hash=$2 AS current
-        FROM public.educator_sessions WHERE educator_id=$1 AND expires_at>now() ORDER BY (token_hash=$2) DESC, created_at DESC LIMIT 50`, [id, tokenHash(req)]);
-    res.json({ sessions: rows });
+    const { rows } = await query(`SELECT session_id AS "sessionId", device_details AS device,
+        created_at AS "createdAt", expires_at AS "expiresAt", token_hash=$2 AS current
+        FROM public.educator_sessions WHERE educator_id=$1 AND expires_at>now() ORDER BY (token_hash=$2) DESC, created_at DESC`, [id, tokenHash(req)]);
+    const sessions = rows.map(({ device, current, ...session }) => ({
+        deviceName: device.deviceName ?? "Unknown device",
+        deviceType: device.deviceType ?? "desktop",
+        browser: device.browser ?? "Unknown browser",
+        operatingSystem: device.operatingSystem ?? "unknown OS",
+        ipAddressMasked: device.ipAddressMasked ?? "Masked",
+        locationSummary: device.locationSummary ?? "Location unavailable",
+        ...session,
+        current,
+        isCurrentSession: current,
+    }));
+    res.json({ sessions, overview: { currentSession: sessions.find(session => session.current) ?? null, activeSessions: sessions } });
+});
+
+endpoint("post", "/settings/sessions/revoke", async (req, res) => {
+    const id = await educatorId(req);
+    const sessionId = req.body?.sessionId;
+    if (typeof sessionId !== "string" || !uuidPattern.test(sessionId)) throw new EducatorError(400, "INVALID_SESSION", "Choose a valid device session.");
+    const revoked = await transaction(async client => {
+        await lockAccount(client, id, req);
+        return client.query(`DELETE FROM public.educator_sessions
+            WHERE educator_id=$1 AND token_hash<>$2 AND session_id=$3 AND expires_at>clock_timestamp()`, [id, tokenHash(req), sessionId]);
+    });
+    if (!revoked.rowCount) throw new EducatorError(404, "SESSION_UNAVAILABLE", "This device session is unavailable. Refresh your sessions and try again.");
+    res.json({ success: true });
 });
 
 endpoint("post", "/settings/sessions/revoke-others", async (req, res) => {
     const id = await educatorId(req);
-    await transaction(async client => {
+    const revoked = await transaction(async client => {
         await lockAccount(client, id, req);
-        await client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1 AND token_hash<>$2", [id, tokenHash(req)]);
+        return client.query("DELETE FROM public.educator_sessions WHERE educator_id=$1 AND token_hash<>$2 AND expires_at>clock_timestamp()", [id, tokenHash(req)]);
     });
-    res.json({ success: true });
+    res.json({ success: true, revokedCount: revoked.rowCount ?? 0 });
 });
 
-endpoint("post", "/settings/export", async (req, res) => {
-    const id = await educatorId(req);
-    await limit(res, "account-export", id, 4, 3600);
-    await confirmPassword(req, res, id);
-    const data = await transaction(async client => {
-        await lockAccount(client, id, req);
-        const { rows: [profile] } = await client.query(`SELECT e.first_name, e.last_name, e.creator_name, e.email,
-            e.email_verified_at,e.category,e.created_at,e.consent_version,e.consent_at,e.login_otp,e.anonymous_telemetry,
-            p.bio,p.visible,p.public_id,(p.public_platform_id IS NOT NULL) AS share_platform,
-            (p.banner_id IS NOT NULL) AS has_banner,
-            a.platform,a.reference,v.verified_at,v.canonical_url
-            FROM public.educator_accounts e JOIN public.educator_platform_accounts a ON a.id=e.primary_platform_id
-            JOIN public.verified_educator_platforms v ON v.platform_account_id=a.id
-            LEFT JOIN public.educator_public_profiles p ON p.educator_id=e.id WHERE e.id=$1`, [id]);
-        const { rows: visits } = await client.query(`SELECT visit_day,visits FROM public.educator_profile_daily_visits
-            WHERE educator_id=$1 ORDER BY visit_day`,[id]);
-        const { rows: platforms } = await client.query(`SELECT p.platform, p.reference, v.canonical_url,
-            v.verified_at, p.id = e.primary_platform_id AS is_primary FROM public.educator_platform_accounts p
-            JOIN public.educator_accounts e ON e.id = p.educator_id
-            LEFT JOIN public.verified_educator_platforms v ON v.platform_account_id = p.id
-            WHERE p.educator_id = $1
-            ORDER BY is_primary DESC, p.created_at`, [id]);
-        const { rows: helpTickets } = await client.query(`SELECT t.id, t.ticket_number, t.category, t.subject, t.description,
+const creatorArchiveQueries = {
+    identity: `SELECT e.id, e.first_name, e.last_name, e.username, e.email, e.created_at, e.consent_version,
+        e.consent_at, e.anonymous_telemetry, p.bio, p.visible, p.public_id,
+        (p.banner_id IS NOT NULL) AS has_banner
+        FROM public.educator_accounts e LEFT JOIN public.educator_public_profiles p ON p.educator_id=e.id
+        WHERE e.id=$1`,
+    platforms: `SELECT p.platform, p.reference, v.canonical_url, v.verified_at,
+        p.id=e.primary_platform_id AS is_primary, (p.id=e.primary_platform_id OR p.show_on_public_profile) AS public_visible
+        FROM public.educator_platform_accounts p JOIN public.educator_accounts e ON e.id=p.educator_id
+        LEFT JOIN public.verified_educator_platforms v ON v.platform_account_id=p.id
+        WHERE p.educator_id=$1 ORDER BY is_primary DESC, p.created_at, p.id`,
+    security: `SELECT email_verified_at, username_updated_at, username_changes, login_otp
+        FROM public.educator_accounts WHERE id=$1`,
+    analytics: `SELECT visit_day,visits FROM public.educator_profile_daily_visits WHERE educator_id=$1 ORDER BY visit_day`,
+    support: `SELECT t.id, t.ticket_number, t.category, t.subject, t.description,
             t.status, t.priority, t.contact_email, t.created_at, t.updated_at,
             (SELECT json_agg(json_build_object('sender_type', m.sender_type, 'message', m.message, 'created_at', m.created_at)
                 ORDER BY m.created_at) FROM public.help_ticket_messages m WHERE m.ticket_id = t.id) AS messages
             FROM public.help_tickets t
-            WHERE t.source_account_type = 'educator' AND t.source_account_id = $1 ORDER BY t.created_at DESC`, [id]);
-        return {profile, visits, platforms, helpTickets};
+            WHERE t.source_account_type = 'educator' AND t.source_account_id = $1 ORDER BY t.created_at DESC`,
+};
+type CreatorArchiveCategory = keyof typeof creatorArchiveQueries;
+const creatorArchiveCategories = Object.keys(creatorArchiveQueries) as CreatorArchiveCategory[];
+const creatorExportLimit = 5;
+const creatorExportCooldown = 60;
+
+async function creatorArchiveHistory(db: { query: (sql: string, params: string[]) => Promise<{ rows: Record<string, unknown>[] }> }, id: string) {
+    const { rows } = await db.query(`SELECT export_id AS "exportId", requested_categories AS categories,
+        sha256_checksum AS "sha256Checksum", file_size_bytes AS "fileSizeBytes",
+        created_at AS "createdAt", expires_at AS "expiresAt",
+        count(*) OVER ()::int AS used,
+        greatest(0, ceil(extract(epoch FROM (created_at + interval '60 seconds' - now()))))::int AS cooldown
+        FROM public.educator_data_exports WHERE user_id=$1 AND created_at > now()-interval '24 hours'
+        ORDER BY created_at DESC, export_id DESC LIMIT 5`, [id]);
+    return {
+        used: Number(rows[0]?.used ?? 0), cooldown: Number(rows[0]?.cooldown ?? 0),
+        recent: rows.map(({ used: _used, cooldown: _cooldown, ...item }) => item),
+    };
+}
+
+endpoint("get", "/settings/export/info", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const id = await educatorId(req);
+    const { rows: [account] } = await query("SELECT email FROM public.educator_accounts WHERE id=$1", [id]);
+    if (!account) throw signInRequired();
+    const { used, cooldown, recent } = await creatorArchiveHistory({ query }, id);
+    res.json({
+        success: true, availableCategories: [], primaryEmail: account.email, hasPasswordAuth: true,
+        dailyLimit: creatorExportLimit, dailyExportsUsed: used, dailyExportsRemaining: Math.max(0, creatorExportLimit-used),
+        cooldownRemainingSeconds: cooldown, canExport: used < creatorExportLimit, recentExports: recent,
     });
-    res.json(data);
+});
+
+endpoint("post", "/settings/export/request-code", async (req, res) => {
+    const id = await educatorId(req);
+    await limit(res, "archive-code-resend", id, 1, 60);
+    const { rows: [account] } = await query("SELECT email FROM public.educator_accounts WHERE id=$1", [id]);
+    if (!account) throw signInRequired();
+    const challengeId = await securityCode(res, account.email, "archive-export");
+    res.json({ success: true, challengeId, cooldownSeconds: 60, message: "Archive authorization code sent to your verified email." });
+});
+
+endpoint("post", "/settings/export", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const id = await educatorId(req);
+    await limit(res, "account-export", id, 12, 60);
+    const { categories = "all", stepUpOtp, stepUpPassword, currentPassword, challengeId } = req.body ?? {};
+    if (categories !== "all" && (!Array.isArray(categories) || categories.length === 0
+        || categories.length > creatorArchiveCategories.length || categories.some(key => typeof key !== "string" || !Object.hasOwn(creatorArchiveQueries, key)))) {
+        throw new EducatorError(400, "INVALID_CATEGORIES", "Choose at least one valid archive category.");
+    }
+    const selected: CreatorArchiveCategory[] = categories === "all" ? creatorArchiveCategories : [...new Set(categories as CreatorArchiveCategory[])];
+    const requestPassword = stepUpPassword ?? currentPassword;
+    const confirmed = stepUpOtp === undefined ? await confirmPassword(req, res, id, requestPassword) : null;
+    const result = await transaction(async client => {
+        await lockAccount(client, id, req);
+        const { used, cooldown } = await creatorArchiveHistory(client, id);
+        if (used >= creatorExportLimit || cooldown > 0) {
+            throw new EducatorError(429, "EXPORT_LIMIT", used >= creatorExportLimit
+                ? "You’ve reached the five-export limit for the last 24 hours." : `Wait ${cooldown} seconds before generating another archive.`);
+        }
+        const { rows: [account] } = await client.query("SELECT email, username, password_hash FROM public.educator_accounts WHERE id=$1", [id]);
+        if (!account || (confirmed && account.password_hash !== confirmed.password_hash)) throw signInRequired();
+        if (!confirmed && !await checkEmailCode(client, { challengeId, code: stepUpOtp }, "archive-export", account.email)) return null;
+        const data: Record<string, unknown> = {};
+        const recordCounts: Record<string, number> = {};
+        for (const key of selected) {
+            const { rows } = await client.query(creatorArchiveQueries[key], [id]);
+            data[key] = rows;
+            recordCounts[key] = rows.length;
+        }
+        const exportId = randomUUID();
+        const exportTimestamp = new Date().toISOString();
+        const executiveSummary = { overview: "Orbix Creator Data Archive", includedCategories: selected, recordCountsSummary: recordCounts };
+        const { sha256Checksum, fileSizeBytes } = archiveChecksum(executiveSummary, data);
+        const archivePayload = { archiveManifest: { exportId, exportTimestamp, schemaVersion: "2.1.0",
+            issuer: "Orbix Data Privacy & Security Engine", subject: { userId: id, username: account.username },
+            sha256Checksum, fileSizeBytes, recordCounts,
+            integrityVerification: "SHA-256 of the JSON object containing executiveSummary and data, formatted with two-space indentation.",
+        }, executiveSummary, data };
+        const filename = `orbix-creator-data-archive-${account.username}-${exportTimestamp.slice(0, 10)}.json`;
+        await client.query(`INSERT INTO public.educator_data_exports
+            (user_id, export_id, requested_categories, sha256_checksum, file_size_bytes, record_counts, expires_at)
+            VALUES ($1,$2,$3,$4,$5,$6,now()+interval '24 hours')`,
+            [id, exportId, selected, sha256Checksum, fileSizeBytes, JSON.stringify(recordCounts)]);
+        await rateRedis.set(`educator:archive:payload:${exportId}`, JSON.stringify({ filename, archivePayload }), "EX", 86400);
+        return { success: true, exportId, filename, sha256Checksum, fileSizeBytes, recordCounts, archivePayload };
+    });
+    if (!result) throw invalidCode();
+    res.json(result);
+});
+
+endpoint("get", "/settings/export/download/:exportId", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const id = await educatorId(req);
+    const exportId = req.params.exportId;
+    const unavailable = () => new EducatorError(404, "EXPORT_NOT_FOUND", "This archive is unavailable or has expired.");
+    if (typeof exportId !== "string" || !uuidPattern.test(exportId)) throw unavailable();
+    if (!(await query("SELECT 1 FROM public.educator_data_exports WHERE user_id=$1 AND export_id=$2 AND expires_at>now()", [id, exportId])).rowCount) throw unavailable();
+    const payload = await rateRedis.get(`educator:archive:payload:${exportId}`);
+    if (!payload) throw unavailable();
+    const { filename, archivePayload } = JSON.parse(payload);
+    res.attachment(filename).type("application/json").send(JSON.stringify(archivePayload, null, 2));
 });
 
 endpoint("post", "/settings/platform/primary", async (req, res) => {
@@ -1029,7 +1345,9 @@ endpoint("post", "/settings/platform/confirm", async (req, res) => {
             await client.query(`UPDATE public.verified_educator_platforms SET canonical_url=$2,lookup_reference=$3,
                 profile_metadata=$4,metadata_refresh_after=NULL WHERE platform_account_id=$1`, [platformId,proof.verified_url,proof.lookup_reference,proof.verified_profile]);
         } else {
-            await client.query("INSERT INTO public.educator_platform_accounts(id,educator_id,platform,reference) VALUES ($1,$2,$3,$4)", [platformId,id,platform,reference]);
+            await client.query(`INSERT INTO public.educator_platform_accounts(id,educator_id,platform,reference,show_on_public_profile)
+                VALUES ($1,$2,$3,$4, COALESCE((SELECT show_on_public_profile FROM public.educator_platform_accounts
+                    WHERE id=$5 AND educator_id=$2),true))`, [platformId,id,platform,reference,target]);
             const claim = await client.query(`INSERT INTO public.verified_educator_platforms(platform_account_id,platform,external_id,canonical_url,lookup_reference,profile_metadata)
                 VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING`, [platformId,platform,proof.external_id,proof.verified_url,proof.lookup_reference,proof.verified_profile]);
             if (!claim.rowCount) throw claimConflict();
@@ -1105,19 +1423,12 @@ endpoint("post", "/visibility", async (req, res) => {
         if (!req.file) throw new EducatorError(400, "INVALID_BANNER", "Choose a banner to upload.");
     }
     const { visible, bio, showPlatform } = visibilityInput(req.body || {});
+    const names = req.body?.names;
+    const firstName = names === undefined ? undefined : nameField(names?.firstName, "first name", 50);
+    const lastName = names === undefined ? undefined : nameField(names?.lastName, "last name", 50);
     const removeBanner = req.body.removeBanner;
     if ((removeBanner !== undefined && typeof removeBanner !== "boolean") || (removeBanner && req.file)) {
         throw new EducatorError(400, "INVALID_BANNER", "Choose whether to replace or remove your banner.");
-    }
-    const identity = req.body?.identity;
-    let creatorName: string | undefined;
-    let category: string | undefined;
-    if (identity !== undefined) {
-        creatorName = nameField(identity?.creatorName, "creator name", 100);
-        category = identity?.category;
-        if (typeof category !== "string" || (category !== "" && !teachingCategories.includes(category))) {
-            throw new EducatorError(400, "INVALID_CATEGORY", "Choose a teaching category.");
-        }
     }
     const bannerId = req.file ? randomUUID() : null;
     const changeBanner = Boolean(bannerId || removeBanner);
@@ -1142,9 +1453,8 @@ endpoint("post", "/visibility", async (req, res) => {
                 throw new EducatorError(409, "PLATFORM_CHANGED", "Choose a currently verified platform from your profile.");
             }
         }
-        if (creatorName !== undefined) {
-            await client.query("UPDATE public.educator_accounts SET creator_name=$2, category=$3 WHERE id=$1",
-                [id, creatorName, category]);
+        if (firstName !== undefined && lastName !== undefined) {
+            await client.query("UPDATE public.educator_accounts SET first_name=$2,last_name=$3 WHERE id=$1", [id, firstName, lastName]);
         }
         const previousBanner = changeBanner
             ? (await client.query("SELECT banner_id FROM public.educator_public_profiles WHERE educator_id = $1", [id])).rows[0]?.banner_id
@@ -1172,11 +1482,35 @@ endpoint("post", "/visibility", async (req, res) => {
     res.json(result.profile);
 });
 
+educatorRouter.get("/public", optionalAuthenticate);
 endpoint("get", "/public", async (req, res) => {
-    res.json(await listPublicEducators(req.query.cursor, req.query.search));
+    res.setHeader("Cache-Control", "private, no-store");
+    const viewer = req.user?.accountType === "personal" ? req.user.id : undefined;
+    const followingOnly = req.query.following === "true";
+    if (followingOnly && !viewer) throw new EducatorError(401, "PERSONAL_ACCOUNT_REQUIRED", "Sign in with a Personal account to view subscriptions.");
+    res.json(await listPublicEducators(req.query.cursor, req.query.search, undefined, viewer ? { id: viewer, followingOnly } : undefined));
+});
+
+educatorRouter.get("/public/:publicId/subscription", optionalAuthenticate);
+endpoint("get", "/public/:publicId/subscription", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const viewer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json(await educatorSubscription(subscriptionProfileId(req.params.publicId), viewer));
+});
+
+educatorRouter.post("/public/:publicId/subscription", authenticate, requirePersonalAccount);
+endpoint("post", "/public/:publicId/subscription", async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const id = subscriptionProfileId(req.params.publicId);
+    const viewer = req.user!.id;
+    const subscribed: unknown = req.body?.subscribed;
+    if (typeof subscribed !== "boolean") throw new EducatorError(400, "INVALID_SUBSCRIPTION", "Choose whether to subscribe to this educator.");
+    await limit(res, "educator-subscription", viewer, 60, 60);
+    res.json(await transaction(client => setEducatorSubscription(client, id, viewer, subscribed)));
 });
 
 endpoint("get", "/public/:publicId", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const profile = await findPublicEducator(req.params.publicId);
     if (!profile) throw new EducatorError(404, "PROFILE_UNAVAILABLE", "This educator profile is unavailable.");
     res.json(profile);
@@ -1289,6 +1623,42 @@ endpoint("get", "/marketplace/notes/:id/download", async (req, res) => {
     sendNoteDownload(res, id, await purchasedNoteSource(id, buyer));
 });
 
+educatorRouter.get("/marketplace/folders/:id", optionalAuthenticate);
+endpoint("get", "/marketplace/folders/:id", async (req, res) => {
+    const viewer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json(await publicNoteFolder(noteId(req.params.id), viewer));
+});
+
+educatorRouter.post("/marketplace/folders/:id/like", authenticate, requirePersonalAccount);
+endpoint("post", "/marketplace/folders/:id/like", async (req, res) => {
+    const buyer = req.user!.id;
+    const liked: unknown = req.body?.liked;
+    if (typeof liked !== "boolean") throw new EducatorError(400, "NOTE_FOLDER_LIKE", "Choose whether to like the folder.");
+    await limit(res, "note-folder-like", buyer, 40, 60);
+    res.json(await transaction(client => setNoteFolderLike(client, noteId(req.params.id), buyer, liked)));
+});
+
+endpoint("post", "/marketplace/folders/:id/share", async (req, res) => {
+    await limit(res, "note-folder-share", req.ip ?? "unknown", 20, 60);
+    res.json(await transaction(client => recordNoteFolderShare(client, noteId(req.params.id), noteId(req.body?.requestId))));
+});
+
+async function noteCatalogueSnapshot(owner: string) {
+    const [notes, catalogue, folders] = await Promise.all([listNotes(owner), readNoteCatalogue(owner), listNoteFolders(owner)]);
+    return { notes, catalogue, folders, checkoutEnabled: Boolean(razorpayConfig()) };
+}
+
+endpoint("post", "/workspace/notes/folders/:id", async (req, res) => {
+    const owner = await educatorId(req);
+    const id = noteId(req.params.id);
+    await limit(res, "note-folder-settings", owner, 30, 60);
+    await transaction(async client => {
+        await lockNoteOwner(client, owner, tokenHash(req)!);
+        return changeNoteFolder(client, owner, id, req.body ?? {});
+    });
+    res.json(await noteCatalogueSnapshot(owner));
+});
+
 endpoint("get", "/workspace/notes/:id/preview/:page", async (req, res) => {
     const owner = await educatorId(req);
     const image = await notePreviewPage(noteId(req.params.id), req.params.page, owner);
@@ -1297,8 +1667,7 @@ endpoint("get", "/workspace/notes/:id/preview/:page", async (req, res) => {
 
 endpoint("get", "/workspace/notes", async (req, res) => {
     const owner = await educatorId(req);
-    const [notes, catalogue] = await Promise.all([listNotes(owner), readNoteCatalogue(owner)]);
-    res.json({ notes, catalogue, checkoutEnabled: Boolean(razorpayConfig()) });
+    res.json(await noteCatalogueSnapshot(owner));
 });
 
 endpoint("get", "/workspace/notes/:id", async (req, res) => {
@@ -1326,7 +1695,7 @@ endpoint("post", "/workspace/notes", async (req, res) => {
         await lockNoteOwner(client, owner, tokenHash(req)!);
         return createNote(client, owner, id, details);
     });
-    res.json({ note });
+    res.json({ note, folders: await listNoteFolders(owner) });
 });
 
 endpoint("post", "/workspace/notes/:id/details", async (req, res) => {
@@ -1339,7 +1708,7 @@ endpoint("post", "/workspace/notes/:id/details", async (req, res) => {
         await lockNoteOwner(client, owner, tokenHash(req)!);
         return updateNote(client, owner, id, revision, details);
     });
-    res.json({ note });
+    res.json({ note, folders: await listNoteFolders(owner) });
 });
 
 endpoint("post", "/workspace/notes/:id/status", async (req, res) => {

@@ -53,14 +53,14 @@ const authenticateHelpAccount: RequestHandler = (req, res, next) => {
     }
     const token = educatorSessionHash(req);
     if (!token) return res.status(401).json({ success: false, message: "Sign in to your educator account." });
-    return query(`SELECT e.id, e.email, e.creator_name FROM public.educator_sessions s
+    return query(`SELECT e.id, e.email, e.username FROM public.educator_sessions s
         JOIN public.educator_accounts e ON e.id = s.educator_id
         WHERE s.token_hash = $1 AND s.expires_at > now() AND e.deactivated_at IS NULL
             AND e.status IN ('active', 'verification_required')`, [token])
         .then(({ rows: [account] }) => {
             if (!account) return res.status(401).json({ success: false, message: "Sign in to your educator account." });
             res.locals.helpAccount = {
-                id: account.id, type: "educator", email: account.email, name: account.creator_name,
+                id: account.id, type: "educator", email: account.email, name: account.username,
                 userId: null, username: null,
             } satisfies HelpAccount;
             next();

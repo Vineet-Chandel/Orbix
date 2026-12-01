@@ -158,7 +158,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {/* ========================================================================= */}
             {/* 1. ACCOUNT CENTER (PROMINENT HERO SECTION)                                */}
             {/* ========================================================================= */}
-            {(!query || (educator ? "account center verify verification platform email privacy password security sessions manage export deactivation" : "account center verify verification college university enrollment degree privacy password manage").includes(query)) && (
+            {(!query || (educator ? "account center verify verification platform email privacy password security sessions manage export archive username" : "account center verify verification college university enrollment degree privacy password manage").includes(query)) && (
                 <div className="space-y-2.5">
                     <div className="flex items-center justify-between px-1">
                         <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
@@ -191,7 +191,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             {displayName}
                                         </h3>
                                         <span className="text-xs font-mono font-bold text-neutral-600">
-                                            {educator ? user?.email : `@${user?.username ?? ""}`}
+                                            {user?.username ? `@${user.username}` : educator ? user?.email : "@"}
                                         </span>
                                     </div>
                                     <p className="text-xs text-neutral-600 font-medium truncate">
@@ -281,7 +281,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             Password and Security
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Password credentials, 2FA & active devices
+                                            {educator ? "Password, email sign-in codes & active devices" : "Password credentials, 2FA & active devices"}
                                         </p>
                                     </div>
                                 </div>
@@ -303,7 +303,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             Manage Account
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Email updates, data archive export & deactivation
+                                            {educator ? "Email updates, username changes & data archive export" : "Email updates, data archive export & deactivation"}
                                         </p>
                                     </div>
                                 </div>

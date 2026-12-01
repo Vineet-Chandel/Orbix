@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { educatorPlatforms } from "../../../../shared/educatorPlatforms";
 import { educatorPublicPath, type PublicEducator } from "../../../../shared/educatorWorkspace";
 import { buildApiUrl } from "../../api/apiClient";
+import { EducatorPlatformDisplayCard } from "./EducatorPlatformCard";
 import { OrbixLogo } from "../../components/OrbixLogo";
 import { cardClass, linkClass } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
 import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
@@ -35,6 +36,7 @@ export function EducatorProfileCard({ profile, preview = false, actions }: {
             <GraduationCap aria-hidden="true" className="size-12 rounded-xl border-2 border-black bg-[#FFE566] p-2" />
             <div className="space-y-2">
                 <Heading className="break-words text-3xl font-black">{profile.creatorName}</Heading>
+                {profile.username && <p className="break-all font-mono text-sm font-bold text-neutral-700">@{profile.username}</p>}
                 <PublicEducatorTags profile={profile} />
             </div>
             {actions}
@@ -43,7 +45,13 @@ export function EducatorProfileCard({ profile, preview = false, actions }: {
             <h2 className="text-lg font-black">About</h2>
             <ClubMarkdownRenderer content={profile.bio} allowRawHtml={false} className="break-words" />
         </section>}
-        {profile.platform && <section className={`${cardClass} space-y-2`}>
+        {Boolean(profile.platforms?.length) && <section className={`${cardClass} space-y-3`}>
+            <h2 className="text-lg font-black">Find me online</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+                {profile.platforms?.map(platform => <EducatorPlatformDisplayCard key={platform.id} account={platform} profile={platform.profile} />)}
+            </div>
+        </section>}
+        {!profile.platforms?.length && profile.platform && <section className={`${cardClass} space-y-2`}>
             <h2 className="text-lg font-black">Find me online</h2>
             <a className={`${linkClass} break-words text-sm`} href={profile.platform.url} target="_blank" rel="noopener noreferrer">
                 Visit {educatorPlatforms[profile.platform.name].label} profile
@@ -52,7 +60,7 @@ export function EducatorProfileCard({ profile, preview = false, actions }: {
     </>;
 }
 
-export function PublicEducatorIdentity({ profile }: { profile: PublicEducator }) {
+export function PublicEducatorIdentity({ profile, subscription }: { profile: PublicEducator; subscription?: React.ReactNode }) {
     const [feedback, setFeedback] = useState("");
     const [showLink, setShowLink] = useState(false);
     const path = educatorPublicPath(profile.publicId);
@@ -74,6 +82,7 @@ export function PublicEducatorIdentity({ profile }: { profile: PublicEducator })
             <Link to="/" className="inline-flex items-center gap-2 text-lg font-black"><OrbixLogo className="size-8" />Orbix</Link>
             <EducatorProfileCard profile={profile} actions={<>
                 <div className="flex flex-wrap gap-3">
+                    {subscription}
                     <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-black bg-black px-3 text-sm font-bold text-white focus-visible:outline focus-visible:outline-offset-4" onClick={() => void share(false)}>
                         <Share2 size={16} aria-hidden="true" />Share profile
                     </button>

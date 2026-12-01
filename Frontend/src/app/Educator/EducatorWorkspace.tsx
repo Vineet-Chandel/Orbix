@@ -31,6 +31,7 @@ export default function EducatorWorkspace() {
             : { to: "/educator", label: "Overview" });
     const isNotes = section.to === "/educator/content/notes";
     const isSettings = section.to === "/educator/settings";
+    const settingsHasContent = isSettings && Boolean(status.data);
     if (status.data && !status.data.platform?.verifiedAt && pathname !== "/educator/status")
         return <Navigate to="/educator/status" replace />;
     return (
@@ -48,14 +49,14 @@ export default function EducatorWorkspace() {
                 tabIndex={-1}
                 className={`${surface} mb-[var(--mobile-dock-clearance)] min-h-0 min-w-0 flex-1 overflow-y-auto focus:outline-none lg:mb-0`}
             >
-                <div className={`mx-auto flex min-h-full w-full flex-col gap-5 p-4 sm:p-6 ${isSettings ? "lg:p-8" : isNotes ? "" : "max-w-6xl"}`}>
+                <div className={`mx-auto flex min-h-full w-full flex-col ${settingsHasContent ? "" : "gap-5 p-4 sm:p-6"} ${isSettings || isNotes ? "" : "max-w-6xl"}`}>
                     {!isSettings && (!isNotes || !status.data) && <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
                         {isNotes ? "Notes Catalog" : section.label}
                     </h1>}
-                    {status.error && status.data && <>
+                    {status.error && status.data && <div className={isSettings ? "px-4 pt-4 sm:px-6 lg:px-8" : "contents"}>
                         <ToastFeedback message="Couldn’t refresh account details." />
                         <button className="self-start font-bold underline" onClick={() => void status.refetch()}>Try again</button>
-                    </>}
+                    </div>}
                     {status.isLoading ? (
                         <div className="flex min-h-52 flex-1">
                             <WorkspacePanelLoader label="Opening educator workspace…" />

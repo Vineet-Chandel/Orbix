@@ -46,6 +46,7 @@ export const APP_ROUTE_PATTERNS = [
   "/educators/:publicId",
   "/notes",
   "/notes/:noteId",
+  "/notes/folders/:folderId",
   "/educator",
   "/educator/content",
   "/educator/content/:type",
