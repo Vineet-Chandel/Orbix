@@ -18,7 +18,6 @@ import {
     X,
     GraduationCap,
     ShieldCheck,
-    Wifi,
     WifiOff,
     ServerCrash,
     AlertTriangle,
@@ -26,15 +25,10 @@ import {
     Lock,
     RefreshCw,
     Trophy,
-    Terminal,
-    ChevronDown,
-    ChevronUp,
-    Copy,
     Home,
     Clock,
     Settings,
     ShieldAlert,
-    Lightbulb,
     Sparkles,
     FolderKanban,
 } from "lucide-react";
@@ -95,8 +89,6 @@ export interface ProfileDiagnosis {
         bg: string;
         text: string;
     };
-    statusCode?: number;
-    details?: string;
     suggestedHandle?: string;
 }
 
@@ -125,8 +117,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-amber-100",
                 text: "text-amber-900",
             },
-            statusCode: 0,
-            details: "Client browser reports navigator.onLine = false",
+
+
             suggestedHandle,
         };
     }
@@ -138,7 +130,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "NOT_FOUND",
                     title: "Profile Not Found",
                     subtitle: `The handle '@${cleanUser}' is not registered on Orbix or does not exist.`,
-                    badgeText: "404 · HANDLE NOT REGISTERED",
+                    badgeText: "HANDLE NOT REGISTERED",
                     badgeStyle: {
                         bg: "bg-neutral-100",
                         border: "border-neutral-300",
@@ -149,8 +141,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-[#FAF6EE]",
                         text: "text-neutral-900",
                     },
-                    statusCode: 404,
-                    details: err.details || "The requested profile could not be located in database.",
+
+
                     suggestedHandle,
                 };
             case "PRIVATE":
@@ -158,7 +150,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "PRIVATE",
                     title: "This Profile is Private",
                     subtitle: `Developer '@${cleanUser}' has configured their profile visibility to private. Only the profile owner can view their showcase and connected platforms.`,
-                    badgeText: "403 · PROFILE VISIBILITY: PRIVATE",
+                    badgeText: "PROFILE VISIBILITY: PRIVATE",
                     badgeStyle: {
                         bg: "bg-indigo-50",
                         border: "border-indigo-300",
@@ -169,8 +161,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-indigo-100",
                         text: "text-indigo-900",
                     },
-                    statusCode: 403,
-                    details: err.details || "Access restricted by profile privacy settings.",
+
+
                     suggestedHandle,
                 };
             case "RATE_LIMITED":
@@ -178,7 +170,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "RATE_LIMITED",
                     title: "Rate Limit Exceeded",
                     subtitle: "Too many profile lookup requests were made in a short time. Please wait a few moments and try again.",
-                    badgeText: "429 · TOO MANY REQUESTS",
+                    badgeText: "TOO MANY REQUESTS",
                     badgeStyle: {
                         bg: "bg-orange-50",
                         border: "border-orange-300",
@@ -189,8 +181,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-orange-100",
                         text: "text-orange-900",
                     },
-                    statusCode: 429,
-                    details: err.details || "Rate limit threshold reached for this IP/session.",
+
+
                     suggestedHandle,
                 };
             case "SERVER_ERROR":
@@ -198,7 +190,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "SERVER_ERROR",
                     title: "Server Temporarily Unavailable",
                     subtitle: `Orbix servers encountered an issue while retrieving stats for '@${cleanUser}'. This is usually temporary.`,
-                    badgeText: `${err.status || 500} · SERVER ERROR`,
+                    badgeText: "TEMPORARILY UNAVAILABLE",
                     badgeStyle: {
                         bg: "bg-rose-50",
                         border: "border-rose-300",
@@ -209,8 +201,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-rose-100",
                         text: "text-rose-900",
                     },
-                    statusCode: err.status || 500,
-                    details: err.details || err.message,
+
+
                     suggestedHandle,
                 };
             case "INVALID_USERNAME":
@@ -218,7 +210,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "INVALID_USERNAME",
                     title: "Invalid Developer Handle",
                     subtitle: `The handle '@${cleanUser}' contains unsupported characters. Usernames should be 3-20 characters using letters, numbers, dots, underscores, or hyphens.`,
-                    badgeText: "400 · INVALID HANDLE FORMAT",
+                    badgeText: "INVALID HANDLE FORMAT",
                     badgeStyle: {
                         bg: "bg-neutral-100",
                         border: "border-neutral-300",
@@ -229,8 +221,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-amber-100",
                         text: "text-amber-900",
                     },
-                    statusCode: 400,
-                    details: err.details || "Handle failed format validation.",
+
+
                     suggestedHandle,
                 };
             case "NETWORK_ERROR":
@@ -238,7 +230,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 return {
                     kind: "NETWORK_ERROR",
                     title: "Unable to Connect to Server",
-                    subtitle: `Could not establish a connection to the Orbix backend server for '@${cleanUser}'. Please check your network connection or verify that the backend server is running.`,
+                    subtitle: "Could not connect to Orbix. Check your internet connection and try again.",
                     badgeText: "NETWORK / SERVER UNREACHABLE",
                     badgeStyle: {
                         bg: "bg-amber-50",
@@ -250,8 +242,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-amber-100",
                         text: "text-amber-900",
                     },
-                    statusCode: 0,
-                    details: err.details || err.message || "Failed to fetch from /api/profile/public",
+
+
                     suggestedHandle,
                 };
         }
@@ -271,7 +263,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
         return {
             kind: "NETWORK_ERROR",
             title: "Unable to Connect to Server",
-            subtitle: `Could not establish a connection to the Orbix backend server for '@${cleanUser}'. Please check your internet connection or verify the backend server is running.`,
+            subtitle: "Could not connect to Orbix. Check your internet connection and try again.",
             badgeText: "NETWORK / SERVER UNREACHABLE",
             badgeStyle: {
                 bg: "bg-amber-50",
@@ -283,8 +275,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-amber-100",
                 text: "text-amber-900",
             },
-            statusCode: 0,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -294,7 +286,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "NOT_FOUND",
             title: "Profile Not Found",
             subtitle: `The handle '@${cleanUser}' could not be found or does not exist.`,
-            badgeText: "404 · PROFILE NOT FOUND",
+            badgeText: "PROFILE NOT FOUND",
             badgeStyle: {
                 bg: "bg-neutral-100",
                 border: "border-neutral-300",
@@ -305,8 +297,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-[#FAF6EE]",
                 text: "text-neutral-900",
             },
-            statusCode: 404,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -316,7 +308,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "PRIVATE",
             title: "This Profile is Private",
             subtitle: `Developer '@${cleanUser}' has marked their profile as private.`,
-            badgeText: "403 · PRIVATE PROFILE",
+            badgeText: "PRIVATE PROFILE",
             badgeStyle: {
                 bg: "bg-indigo-50",
                 border: "border-indigo-300",
@@ -327,8 +319,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-indigo-100",
                 text: "text-indigo-900",
             },
-            statusCode: 403,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -338,7 +330,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "RATE_LIMITED",
             title: "Rate Limit Exceeded",
             subtitle: "Too many profile lookup requests were made in a short time. Please wait a moment and try again.",
-            badgeText: "429 · TOO MANY REQUESTS",
+            badgeText: "TOO MANY REQUESTS",
             badgeStyle: {
                 bg: "bg-orange-50",
                 border: "border-orange-300",
@@ -349,8 +341,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-orange-100",
                 text: "text-orange-900",
             },
-            statusCode: 429,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -360,7 +352,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "SERVER_ERROR",
             title: "Server Temporarily Unavailable",
             subtitle: `Orbix servers encountered an issue while retrieving stats for '@${cleanUser}'. This is usually temporary.`,
-            badgeText: `${status || 500} · SERVER ERROR`,
+            badgeText: "TEMPORARILY UNAVAILABLE",
             badgeStyle: {
                 bg: "bg-rose-50",
                 border: "border-rose-300",
@@ -371,8 +363,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-rose-100",
                 text: "text-rose-900",
             },
-            statusCode: status || 500,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -392,8 +384,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             bg: "bg-neutral-100",
             text: "text-neutral-900",
         },
-        statusCode: status,
-        details: msg,
+
+
         suggestedHandle,
     };
 }
@@ -675,10 +667,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
     const [loading, setLoading] = useState(() => !isDemoProfileUsername(username));
     const [rawError, setRawError] = useState<any>(null);
     const [isRetrying, setIsRetrying] = useState<boolean>(false);
-    const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
-    const [isClientOnline, setIsClientOnline] = useState<boolean>(() => {
-        return typeof navigator !== "undefined" ? navigator.onLine : true;
-    });
     const [cardFace, setCardFace] = useState<"front" | "back">("front");
     const [activeField, setActiveField] = useState<"practice" | "development" | "projects">("practice");
     const [userProjects, setUserProjects] = useState<ProjectItem[]>(() => {
@@ -725,45 +713,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
     const cardContainerRef = useRef<HTMLDivElement>(null);
     const developerInfoRef = useRef<HTMLDivElement>(null);
     const [containerWidth, setContainerWidth] = useState<number>(0);
-
-    // Online/Offline status listeners
-    useEffect(() => {
-        const handleOnline = () => setIsClientOnline(true);
-        const handleOffline = () => setIsClientOnline(false);
-        window.addEventListener("online", handleOnline);
-        window.addEventListener("offline", handleOffline);
-        return () => {
-            window.removeEventListener("online", handleOnline);
-            window.removeEventListener("offline", handleOffline);
-        };
-    }, []);
-
-    const handleCopyDiagnostics = () => {
-        const diag = diagnoseProfileError(rawError, username);
-        const payload = JSON.stringify(
-            {
-                app: "Orbix",
-                route: `/profile/u/${username}`,
-                targetUsername: username,
-                kind: diag.kind,
-                httpStatus: diag.statusCode || 0,
-                technicalDetails: diag.details,
-                browserOnline: isClientOnline,
-                timestamp: new Date().toISOString(),
-            },
-            null,
-            2
-        );
-
-        navigator.clipboard.writeText(payload).then(
-            () => {
-                toast.success("Diagnostic technical details copied to clipboard!", { title: "Copied" });
-            },
-            () => {
-                toast.error("Failed to copy diagnostics", { title: "Error" });
-            }
-        );
-    };
 
     const handleRetry = () => {
         if (!username) return;
@@ -1056,41 +1005,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                             </div>
                         )}
 
-                        {/* Network Diagnostic Box */}
-                        {diag.kind === "NETWORK_ERROR" && (
-                            <div className="mb-6 p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black/15 text-left text-xs space-y-2">
-                                <span className="text-[11px] font-mono font-bold text-neutral-700 uppercase tracking-wider block">
-                                    Connection Health Check
-                                </span>
-                                <div className="flex items-center justify-between text-neutral-700">
-                                    <span>Browser Internet Status:</span>
-                                    <span className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] ${isClientOnline ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"}`}>
-                                        {isClientOnline ? (
-                                            <>
-                                                <Wifi className="w-2.5 h-2.5 text-emerald-700" />
-                                                <span>ONLINE</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <WifiOff className="w-2.5 h-2.5 text-rose-700" />
-                                                <span>OFFLINE</span>
-                                            </>
-                                        )}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between text-neutral-700">
-                                    <span>Backend Endpoint:</span>
-                                    <span className="font-mono text-[11px] text-neutral-900 truncate max-w-[220px]">
-                                        /api/profile/public/{username}
-                                    </span>
-                                </div>
-                                <div className="pt-2 border-t border-black/10 text-neutral-500 text-[11px] leading-relaxed flex items-center gap-1.5">
-                                    <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                                    <span><strong>Developer Tip:</strong> If running in development, ensure the backend server is active on <code className="bg-neutral-200/80 px-1 py-0.5 rounded font-mono text-neutral-900">localhost:3000</code>.</span>
-                                </div>
-                            </div>
-                        )}
-
                         {/* Not Found Callout */}
                         {diag.kind === "NOT_FOUND" && (
                             <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-300 text-left text-xs flex items-center gap-3">
@@ -1142,43 +1056,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                 <Home className="w-4 h-4" />
                                 <span>Home</span>
                             </Link>
-                        </div>
-
-                        {/* Collapsible Technical Diagnostics */}
-                        <div className="pt-4 border-t border-neutral-200 text-left">
-                            <button
-                                type="button"
-                                onClick={() => setShowDiagnostics((prev) => !prev)}
-                                className="w-full flex items-center justify-between text-xs font-mono font-bold text-neutral-500 hover:text-black py-1 cursor-pointer transition-colors"
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <Terminal className="w-3.5 h-3.5" />
-                                    <span>Technical Diagnostic Info</span>
-                                </span>
-                                {showDiagnostics ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                            </button>
-
-                            {showDiagnostics && (
-                                <div className="mt-3 p-3 rounded-xl bg-neutral-900 text-neutral-200 font-mono text-[11px] space-y-1.5 overflow-x-auto shadow-inner">
-                                    <div className="flex items-center justify-between pb-1 mb-1 border-b border-neutral-800">
-                                        <span className="text-neutral-400">Diagnostic Snapshot:</span>
-                                        <button
-                                            type="button"
-                                            onClick={handleCopyDiagnostics}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[10px] cursor-pointer transition-colors"
-                                        >
-                                            <Copy className="w-3 h-3" />
-                                            <span>Copy</span>
-                                        </button>
-                                    </div>
-                                    <div><span className="text-neutral-500">Error Kind:</span> <span className="text-amber-400">{diag.kind}</span></div>
-                                    <div><span className="text-neutral-500">HTTP Status:</span> <span className="text-sky-400">{diag.statusCode || "0 (No Response / Network Error)"}</span></div>
-                                    <div><span className="text-neutral-500">Target Handle:</span> <span className="text-white">@{username}</span></div>
-                                    <div><span className="text-neutral-500">Browser Online:</span> <span className={isClientOnline ? "text-emerald-400" : "text-rose-400"}>{isClientOnline ? "true" : "false"}</span></div>
-                                    <div><span className="text-neutral-500">Details:</span> <span className="text-neutral-300 break-all">{diag.details || "None"}</span></div>
-                                    <div><span className="text-neutral-500">Timestamp:</span> <span className="text-neutral-400">{new Date().toISOString()}</span></div>
-                                </div>
-                            )}
                         </div>
                     </div>
                 </main>

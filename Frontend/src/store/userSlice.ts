@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
 import { buildApiUrl } from "../api/apiClient";
 
@@ -159,7 +160,7 @@ export const fetchUserProfile = createAsyncThunk<User, { force?: boolean } | voi
             }
 
             const errData = await response.json().catch(() => null);
-            throw new Error(errData?.message || `Failed to fetch profile (${response.status})`);
+            throw new Error(publicErrorMessage(errData?.message, response.status, errData?.code, "Failed to fetch profile. Please try again."));
         })();
 
         inFlightFetchPromise = fetchPromise;

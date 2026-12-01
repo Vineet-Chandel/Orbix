@@ -230,15 +230,10 @@ export function uploadClubImageToCloudinary(
                         publicId: response.public_id || config.publicId,
                     });
                 } catch {
-                    reject(new Error("Failed to parse Cloudinary response."));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             } else {
-                try {
-                    const errRes = JSON.parse(xhr.responseText);
-                    reject(new Error(errRes.error?.message || `Upload failed with HTTP ${xhr.status}`));
-                } catch {
-                    reject(new Error(`Upload failed with HTTP ${xhr.status}`));
-                }
+                reject(new Error("Upload failed. Please try again."));
             }
         });
 

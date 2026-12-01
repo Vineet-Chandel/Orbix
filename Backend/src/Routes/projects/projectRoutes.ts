@@ -146,7 +146,7 @@ projectRouter.get("/github-app/callback", async (req: Request, res: Response) =>
     try {
         const incomingState = req.query.state as string;
         if (!incomingState) {
-            return res.redirect(`${frontendUrl}/dashboard?tab=projects&gh_error=Missing+authorization+state`);
+            return res.redirect(`${frontendUrl}/dashboard?tab=projects&gh_error=GitHub+connection+expired.+Please+try+again.`);
         }
 
         // Verify HMAC-SHA256 state signature and expiry
@@ -168,7 +168,7 @@ projectRouter.get("/github-app/callback", async (req: Request, res: Response) =>
         console.error("[Projects API] /github-app/callback error:", err);
         return res.redirect(
             `${frontendUrl}/dashboard?tab=projects&gh_error=${encodeURIComponent(
-                err.message || "GitHub authorization failed"
+                "Couldn’t connect to GitHub. Please try again."
             )}`
         );
     }

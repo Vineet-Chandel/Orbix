@@ -1922,7 +1922,7 @@ export async function fetchKaggleDetailed(username: string): Promise<PortalFetch
             success: false,
             code: "NETWORK_ERROR",
             statusCode: 504,
-            message: err.message || "Network error connecting to Kaggle. Please check your network and try again.",
+            message: "We couldn’t reach Kaggle. Please try again shortly.",
         };
     }
 
@@ -4559,7 +4559,7 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
                     portal: item.portal,
                     username: item.username,
                     status: "error",
-                    message: `Service error checking ${item.portal}: ${err?.message || "Request timed out"}`,
+                    message: "Couldn’t check this profile right now. Please try again shortly.",
                     lastSyncAt: nowIso,
                 };
             }

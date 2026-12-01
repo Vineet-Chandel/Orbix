@@ -94,7 +94,7 @@ export class OrbixErrorBoundary extends Component<
                         <p className="text-xs font-medium text-neutral-600 max-w-sm mx-auto">
                             {isChunkError
                                 ? "A temporary network drop interrupted loading this section."
-                                : "An isolated rendering issue occurred in this section."}
+                                : "We couldn’t display this section. Please try again."}
                         </p>
                     </div>
                     <button
@@ -114,8 +114,8 @@ export class OrbixErrorBoundary extends Component<
         // =========================================================================
         if (level === "route") {
             return <OrbixRouteErrorCard
-                label={isChunkError ? "Network Interruption" : "Route Error"}
-                title={isChunkError ? "Failed to Load Page Resource" : "Page Couldn't Be Rendered"}
+                label={isChunkError ? "Network Interruption" : "Page Unavailable"}
+                title="We couldn’t load this page"
                 description={isChunkError
                     ? "This page could not load. Check your connection and try again, or reload the page."
                     : "An unexpected error occurred while loading this view. Please try again."}

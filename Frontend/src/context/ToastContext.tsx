@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
 import { parseError } from "../utils/errorParser";
+import { publicErrorMessage, safePublicErrorText } from "../../../shared/publicErrors.js";
 
 export type ToastType = "error" | "success" | "warning" | "info";
 
@@ -168,8 +169,9 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             const newToast: ToastItem = {
                 id,
                 type,
-                title: options?.title || defaultTitles[type],
-                message,
+                title: (type === "error" || type === "warning" ? safePublicErrorText(options?.title) : options?.title)
+                    || defaultTitles[type],
+                message: type === "error" || type === "warning" ? publicErrorMessage(message) : message,
                 duration,
             };
 

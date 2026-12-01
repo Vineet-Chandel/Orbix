@@ -100,7 +100,8 @@ export const handleUploadSignature = async (req: Request, res: Response) => {
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
                 success: false,
-                message: "Photo upload service is not configured. Please contact the administrator.",
+                code: "UPLOAD_UNAVAILABLE",
+                message: "We couldn’t upload your file right now. Please try again shortly.",
             });
         }
 

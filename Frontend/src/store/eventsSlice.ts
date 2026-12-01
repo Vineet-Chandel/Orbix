@@ -119,7 +119,7 @@ export const fetchEvents = createAsyncThunk(
             const endpoint = buildApiUrl(`/api/events?${search.toString()}`);
             const res = await fetch(endpoint);
             if (!res.ok) {
-                throw new Error(`Failed to fetch events: ${res.statusText}`);
+                throw new Error("Couldn’t load events. Please try again.");
             }
             const data = await res.json();
             return data;

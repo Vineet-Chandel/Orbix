@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/clubSettingsApi.ts
 
 const API_BASE = "/api/club/settings";
@@ -101,7 +102,7 @@ export async function fetchClubSettingsStatus(): Promise<ClubSettingsStatusRespo
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to fetch club settings status (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch club settings status. Please try again."));
     }
 
     return data;
@@ -121,7 +122,7 @@ export async function updateClubPrivacy(params: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to update club privacy (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to update club privacy. Please try again."));
     }
 
     return data;
@@ -141,7 +142,7 @@ export async function changeClubPassword(payload: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to update password (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to update password. Please try again."));
     }
 
     return data;
@@ -157,7 +158,7 @@ export async function sendClubEmailVerificationOtp(email?: string) {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to send verification code (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to send verification code. Please try again."));
     }
 
     return data;
@@ -173,7 +174,7 @@ export async function confirmClubEmailVerificationOtp(otp: string) {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to confirm verification code (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to confirm verification code. Please try again."));
     }
 
     return data;

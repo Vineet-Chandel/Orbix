@@ -1,6 +1,7 @@
 import type { EducatorPlatform, PlatformCapabilities } from "../../../shared/educatorPlatforms";
 import type { EducatorNote, NoteFormat } from "../../../shared/educatorNotes";
 import { buildApiUrl } from "./apiClient";
+import { connectionErrorMessage, publicErrorMessage } from "../../../shared/publicErrors.js";
 
 export class EducatorApiError extends Error {
     readonly status: number;
@@ -26,14 +27,15 @@ async function sendEducatorRequest<T>(path: string, options: RequestInit): Promi
     const response = await fetch(buildApiUrl(`/educators${path}`), options);
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) {
-        throw new EducatorApiError(response.status, data?.code || "REQUEST_FAILED", data?.message || "Orbix could not complete this request. Try again.");
+        const code = typeof data?.code === "string" ? data.code : "REQUEST_FAILED";
+        throw new EducatorApiError(response.status, code, publicErrorMessage(data?.message, response.status, code));
     }
     return data as T;
 }
 
 export function educatorFormError(error: unknown) {
     return error instanceof EducatorApiError ? error.message
-        : "Could not reach Orbix. Check your connection and try again.";
+        : connectionErrorMessage;
 }
 
 export function providerEnabled(platform: EducatorPlatform, capabilities?: PlatformCapabilities) {

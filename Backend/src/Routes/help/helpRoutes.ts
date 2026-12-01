@@ -82,7 +82,8 @@ helpRouter.post("/upload-signature", authenticateHelpAccount, async (req: Reques
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
                 success: false,
-                message: "Cloudinary upload service is not configured.",
+                code: "UPLOAD_UNAVAILABLE",
+                message: "We couldn’t upload your file right now. Please try again shortly.",
             });
         }
 
@@ -142,7 +143,8 @@ helpRouter.post("/upload", authenticateHelpAccount, async (req: Request, res: Re
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
                 success: false,
-                message: "Cloudinary upload service is not configured.",
+                code: "UPLOAD_UNAVAILABLE",
+                message: "We couldn’t upload your file right now. Please try again shortly.",
             });
         }
 

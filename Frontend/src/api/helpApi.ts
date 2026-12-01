@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/helpApi.ts
 
 import { buildApiUrl } from "./apiClient";
@@ -152,7 +153,7 @@ export async function createHelpTicket(payload: CreateTicketPayload, audience: H
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to create ticket (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to create ticket. Please try again."));
     }
 
     return data;
@@ -172,7 +173,7 @@ export async function fetchUserHelpTickets(audience: HelpAudience = "default"): 
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch tickets (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch tickets. Please try again."));
     }
 
     return data;
@@ -191,7 +192,7 @@ export async function fetchHelpTicketDetail(ticketId: string, audience: HelpAudi
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch ticket detail (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch ticket detail. Please try again."));
     }
 
     return data;
@@ -216,7 +217,7 @@ export async function sendTicketReply(
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to send reply (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to send reply. Please try again."));
     }
 
     return data;
@@ -237,7 +238,7 @@ export async function fetchHelpCategories(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch categories (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch categories. Please try again."));
     }
 
     return data;
@@ -272,7 +273,7 @@ export async function fetchHelpFAQs(params?: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch FAQs (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch FAQs. Please try again."));
     }
 
     return data;
@@ -297,7 +298,7 @@ export async function submitFAQFeedback(
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to submit feedback (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to submit feedback. Please try again."));
     }
 
     return data;
@@ -389,10 +390,10 @@ export async function uploadHelpScreenshot(
                             secureUrl: response.secure_url,
                         });
                     } catch {
-                        reject(new Error("Failed to parse Cloudinary response."));
+                        reject(new Error("Upload failed. Please try again."));
                     }
                 } else {
-                    reject(new Error(`Cloudinary upload returned status ${xhr.status}`));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             });
 

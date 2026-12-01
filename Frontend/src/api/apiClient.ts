@@ -1,3 +1,5 @@
+import { connectionErrorMessage, publicErrorMessage } from "../../../shared/publicErrors.js";
+
 /**
  * Orbix Standardized API Client
  *
@@ -79,28 +81,19 @@ export async function apiFetch<T = any>(
             headers: mergedHeaders,
             credentials: "include",
         });
-    } catch (networkErr: any) {
+    } catch (networkErr: unknown) {
+        if (networkErr instanceof Error && networkErr.name === "AbortError") throw networkErr;
         if (typeof navigator !== "undefined" && !navigator.onLine) {
-            const offlineError = new Error("You appear to be offline. Please verify your internet connection.") as any;
-            offlineError.isOffline = true;
-            offlineError.status = 0;
-            offlineError.originalError = networkErr;
-            throw offlineError;
+            throw Object.assign(new Error("You appear to be offline. Check your internet connection and try again."),
+                { isOffline: true, status: 0 }, { originalError: networkErr });
         }
-        throw networkErr;
+        throw new Error(connectionErrorMessage, { cause: networkErr });
     }
 
     if (!response.ok) {
-        let errMessage = `Request failed with status ${response.status}`;
-        try {
-            const errData = await response.json();
-            errMessage = errData.message || errData.error || errMessage;
-        } catch {
-            // response was not JSON
-        }
-        const error = new Error(errMessage) as any;
-        error.status = response.status;
-        throw error;
+        const data = await response.json().catch(() => null);
+        throw Object.assign(new Error(publicErrorMessage(data?.message, response.status, data?.code)),
+            { status: response.status, code: typeof data?.code === "string" ? data.code : undefined });
     }
 
     const contentType = response.headers.get("content-type");

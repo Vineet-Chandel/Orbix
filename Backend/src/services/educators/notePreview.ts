@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { NOTE_PREVIEW_MAX_PAGES } from "../../../../shared/educatorNotes.js";
+import { publicErrorMessage } from "../../../../shared/publicErrors.js";
 import { EducatorError } from "./errors.js";
 
 const run = promisify(execFile);
@@ -28,10 +29,8 @@ export async function renderNotePreview(source: Buffer): Promise<Buffer[]> {
             if (code === "ENOENT" || code === "EACCES") {
                 const reason = code === "ENOENT" ? "renderer_missing" : "renderer_permission";
                 console.warn(JSON.stringify({ event: "note_preview_unavailable", reason }));
-                const message = process.env.NODE_ENV !== "production"
-                    ? "Install Poppler (pdftoppm) or set NOTES_PDF_RENDERER to its executable path, then retry. Your draft is saved."
-                    : "PDF preview rendering is temporarily unavailable. Your draft is saved.";
-                throw new EducatorError(503, "NOTE_PREVIEW_UNAVAILABLE", message);
+                const errorCode = "NOTE_PREVIEW_UNAVAILABLE";
+                throw new EducatorError(503, errorCode, publicErrorMessage(undefined, 503, errorCode));
             }
             throw new EducatorError(422, "NOTE_PREVIEW_FAILED", "This PDF could not be rendered. Try exporting it as a new, unprotected PDF.");
         }

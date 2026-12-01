@@ -1,5 +1,6 @@
 import { createConnection } from "node:net";
 import { NOTE_UPLOAD_MAX_MB, noteUploadMaxBytes, type NoteFormat } from "../../../../shared/educatorNotes.js";
+import { publicErrorMessage } from "../../../../shared/publicErrors.js";
 import { EducatorError } from "./errors.js";
 
 const oleHeader = Buffer.from("d0cf11e0a1b11ae1", "hex");
@@ -32,11 +33,8 @@ export function validateNoteSource(source: unknown, format: NoteFormat): Buffer 
 
 function scannerUnavailable(reason: "configuration" | "connection" | "timeout" | "response") {
     console.warn(JSON.stringify({ event: "note_scanner_unavailable", reason }));
-    const development = process.env.NODE_ENV !== "production";
-    const message = development
-        ? "The note scanner is unavailable. Check that ClamAV is running and reachable, then retry the upload. Your draft is saved."
-        : "Document scanning is temporarily unavailable. Your draft is saved. Please retry the upload later.";
-    return new EducatorError(503, "NOTE_SCANNER_UNAVAILABLE", message);
+    const code = "NOTE_SCANNER_UNAVAILABLE";
+    return new EducatorError(503, code, publicErrorMessage(undefined, 503, code));
 }
 
 export async function scanNoteSource(source: Buffer): Promise<void> {

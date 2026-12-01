@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/verificationApi.ts
 
 const API_BASE = "/api/settings/verification";
@@ -53,7 +54,7 @@ export async function fetchVerificationStatus(): Promise<VerificationStatusRespo
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Failed to fetch verification status (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch verification status. Please try again."));
     }
 
     return data;
@@ -72,7 +73,7 @@ export async function sendVerificationOtp(email?: string): Promise<SendOtpRespon
 
     const data = await res.json();
     if (!res.ok) {
-        const error: any = new Error(data?.message || `Failed to send verification code (${res.status})`);
+        const error: any = new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to send verification code. Please try again."));
         error.cooldownRemainingSeconds = data?.cooldownRemainingSeconds || 0;
         throw error;
     }
@@ -93,7 +94,7 @@ export async function verifyEmailOtp(otp: string): Promise<VerifyOtpResponse> {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data?.message || `Verification failed (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Verification failed. Please try again."));
     }
 
     return data;

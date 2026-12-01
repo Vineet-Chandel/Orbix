@@ -63,7 +63,7 @@ app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {
     if (err instanceof SyntaxError && 'body' in err) {
-        res.status(400).json({ success: false, message: "Invalid JSON payload" });
+        res.status(400).json({ success: false, message: "We couldn’t read the information you sent. Check it and try again." });
         return;
     }
     next(err);
@@ -202,6 +202,9 @@ app.get('/', (req: Request, res: Response) => {
 
 
 
+app.use('/api', (_req, res) => {
+    res.status(404).json({ success: false, message: "We couldn’t find what you requested." });
+});
 app.use(safeUnhandledError);
 
 const PORT = process.env.PORT || 3000;

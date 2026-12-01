@@ -350,7 +350,8 @@ endpoint("post", "/signup/platform/challenge", async (req, res) => {
         WHERE token_hash = $1 AND email_verified_at IS NOT NULL AND expires_at > clock_timestamp()`, [token, platform, reference, challengeId])
         .catch(error => {
             if (platform === "twitch" && error?.code === "23514" && error.constraint === "educator_signup_attempts_platform_check") {
-                throw new EducatorError(503, "TWITCH_SCHEMA_UPDATE_REQUIRED", "Twitch verification requires an Orbix database update. Contact support or choose another platform.");
+                res.locals.educatorDatabaseCode = error.code;
+                throw new EducatorError(503, "PROVIDER_UNAVAILABLE", "Twitch verification is temporarily unavailable. Try again later or choose another platform.");
             }
             throw error;
         });

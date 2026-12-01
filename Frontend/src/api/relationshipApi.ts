@@ -348,7 +348,7 @@ export async function fetchUserConnectionsList(
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to fetch connections (${res.status})`);
+        throw new Error("Failed to fetch connections. Please try again.");
     }
 
     return res.json();
@@ -377,7 +377,7 @@ export async function fetchBlockedUsersList(
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to fetch blocked users (${res.status})`);
+        throw new Error("Failed to fetch blocked users. Please try again.");
     }
 
     return res.json();
@@ -458,7 +458,7 @@ export async function fetchPendingRequests(
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to fetch pending requests (${res.status})`);
+        throw new Error("Failed to fetch pending requests. Please try again.");
     }
 
     return res.json();
@@ -489,7 +489,7 @@ export async function fetchRelationshipQuota(): Promise<{
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to fetch quota (${res.status})`);
+        throw new Error("Failed to fetch quota. Please try again.");
     }
 
     return res.json();

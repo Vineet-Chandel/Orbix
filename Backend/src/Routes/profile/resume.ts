@@ -528,7 +528,8 @@ export const handleDirectResumeUpload = async (req: Request, res: Response) => {
         if (!isCloudinaryConfigured()) {
             return res.status(503).json({
                 success: false,
-                message: "Cloudinary is not configured. Please ensure CLOUDINARY_CLOUD_NAME, API_KEY, and API_SECRET are set.",
+                code: "UPLOAD_UNAVAILABLE",
+                message: "We couldn’t upload your file right now. Please try again shortly.",
             });
         }
 
