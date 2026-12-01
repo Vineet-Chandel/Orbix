@@ -164,10 +164,10 @@ test("profile verification provides a single platform preview and keeps verifica
 test("creator profile verification waits for a successful lookup on each handle-based platform", async (testContext) => {
     testContext.after(() => { store.dispatch(educatorApi.util.resetApiState()); });
     const capabilities = { youtube: true, instagram: true, facebook: false, twitch: false };
-    const render = (platform: "youtube" | "instagram" | "twitch" | "facebook", reference = "example") => renderToStaticMarkup(<Provider store={store}><MemoryRouter>
+    const render = (platform: "youtube" | "instagram" | "twitch" | "facebook", reference = "example") => renderToStaticMarkup(<Provider store={store}><ToastProvider><MemoryRouter>
         <EducatorPlatformProof isAdditional submitLabel="Add platform" onComplete={async () => {}}
             initialAccount={{ id: "platform-account", platform, reference, verifiedAt: null, canonicalUrl: null }} />
-    </MemoryRouter></Provider>);
+    </MemoryRouter></ToastProvider></Provider>);
     await store.dispatch(educatorApi.util.upsertQueryData("educatorCapabilities", undefined, capabilities));
     const disabledTwitch = render("twitch");
     assert.match(disabledTwitch, /Twitch verification needs to be enabled by Orbix/);

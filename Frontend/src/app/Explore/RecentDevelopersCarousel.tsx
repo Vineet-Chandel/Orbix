@@ -7,9 +7,9 @@ import {
     GraduationCap,
     MapPin,
 } from "lucide-react";
-import { ExploreConnectButton } from "./ExploreConnectButton";
+import { ConnectButton } from "../../components/ConnectButton";
+import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
-import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { getPlatformIcon } from "../../utils/platformLinks";
 import { fetchExploreProfiles, type ExploreDeveloper } from "../../utils/profileApi";
 
@@ -164,15 +164,6 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
         }
     };
 
-    const handleSelect = (username: string) => {
-        onSelectCandidate(username);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        const mainEl = document.querySelector("main");
-        if (mainEl) {
-            mainEl.scrollTo({ top: 0, behavior: "smooth" });
-        }
-    };
-
     if (developers.length === 0) {
         return null;
     }
@@ -221,16 +212,18 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                 key={candidate.id || candidate.username}
                                 className="relative isolate rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all flex flex-col justify-between overflow-hidden group animate-in fade-in duration-300 w-full min-w-0"
                             >
+                                <DeveloperCardProfileButton candidate={candidate} onSelect={onSelectCandidate} />
                                 <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
-                                    {/* Top Row: Enlarged Avatar + Name + Verification + Score */}
+                                    {/* Top Row: Avatar + Name + Verification + Score */}
                                     <div className="flex items-start justify-between gap-2.5 sm:gap-3 min-w-0">
                                         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                                            <div className="relative z-10 shrink-0">
-                                                <EnlargeableAvatar
+                                            <div className="relative shrink-0">
+                                                <img
                                                     src={avatar}
-                                                    alt={candidate.displayName}
-                                                    displayName={candidate.displayName}
-                                                    username={candidate.username}
+                                                    alt="" referrerPolicy="no-referrer"
+                                                    onError={({ currentTarget }) => {
+                                                        if (currentTarget.getAttribute("src") !== DEFAULT_AVATAR_URL) currentTarget.src = DEFAULT_AVATAR_URL;
+                                                    }}
                                                     className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-black shadow-[2.5px_2.5px_0px_#000]"
                                                 />
                                                 {candidate.isOpenToWork && (
@@ -244,10 +237,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
                                                     <h3 className="font-black text-sm sm:text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                        <button type="button" onClick={() => handleSelect(candidate.username)}
-                                                            className="block max-w-full cursor-pointer truncate text-left after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
-                                                            {candidate.displayName}
-                                                        </button>
+                                                        {candidate.displayName}
                                                     </h3>
                                                     {Boolean(candidate.isVerifiedCoder) && (
                                                         <span title="Verified Developer (Email OTP Verified)" className="shrink-0">
@@ -352,9 +342,15 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
 
                                 {/* Connection action */}
                                 <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex items-center gap-2">
-                                    <ExploreConnectButton name={candidate.displayName} connecting={isConnecting}
-                                        requested={isRequested} animateConfirmation={justRequested}
-                                        onConnect={() => void handleLocalConnect(candidate)} />
+                                    <div className="relative z-10 inline-flex">
+                                        <ConnectButton
+                                            name={candidate.displayName}
+                                            connecting={isConnecting}
+                                            requested={isRequested}
+                                            animateConfirmation={justRequested}
+                                            onConnect={() => void handleLocalConnect(candidate)}
+                                        />
+                                    </div>
                                 </div>
                             </article>
                         );

@@ -200,7 +200,7 @@ export const ClubSidebar = ({
     ];
 
     const accountItems: DockItem[] = [
-        { id: "profile", label: "Manage Profile", icon: <Edit3 size={16} />, path: "/club/profile", color: "#a2ff86", current: activeTab === "profile" },
+        { id: "profile", iconMotion: "edit", label: "Manage Profile", icon: <Edit3 size={16} />, path: "/club/profile", color: "#a2ff86", current: activeTab === "profile" },
         { id: "public-page", label: "Public Club Page", icon: <Globe size={16} />, path: `/clubs/${club.slug || club.clubUsername || club.id}`, color: "#38BDF8" },
         {
             id: "notifications",
@@ -228,6 +228,7 @@ export const ClubSidebar = ({
         return (
             <Link
                 key={item.id}
+                data-sidebar-motion={item.id === "clubs" ? "building" : item.id}
                 to={item.path}
                 aria-current={isCurrentActive ? "page" : undefined}
                 className={`flex items-center h-10 sm:h-11 rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${
@@ -248,6 +249,7 @@ export const ClubSidebar = ({
                     {/* SVG Icon: DEAD-CENTER in container */}
                     <div className="w-10 sm:w-11 h-10 sm:h-11 flex items-center justify-center flex-shrink-0">
                         <span
+                            data-sidebar-icon=""
                             className={`w-5 h-5 flex items-center justify-center transition-colors ${
                                 isCurrentActive
                                     ? "text-black"
@@ -311,13 +313,14 @@ export const ClubSidebar = ({
             >
                 <Link
                     to="/club/dashboard"
+                    data-sidebar-motion="brand"
                     className={`flex items-center group cursor-pointer ${
                         isExpanded ? "gap-2.5 min-w-0 flex-1" : "justify-center mx-auto"
                     }`}
                     title="Orbix — Empowering Dev Workflows"
                 >
                     {/* Pure Black Orbix Brand Star Logo (DEAD CENTER when collapsed) */}
-                    <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 flex items-center justify-center flex-shrink-0" data-sidebar-icon="">
                         <OrbixLogo className="w-full h-full text-black" />
                     </div>
 
@@ -373,6 +376,7 @@ export const ClubSidebar = ({
                     onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                     className="w-full h-14 flex items-center rounded-xl hover:bg-black/5 border-2 border-transparent hover:border-black/25 transition-all cursor-pointer group text-left relative"
                     title={`${club.name} (${club.college_name})`}
+                    data-sidebar-motion="chevron"
                     aria-expanded={isProfileMenuOpen}
                     aria-haspopup="menu"
                 >
@@ -403,6 +407,7 @@ export const ClubSidebar = ({
                                 </span>
                             </div>
                             <ChevronDown
+                                data-sidebar-icon=""
                                 className={`w-4 h-4 text-black transition-transform duration-200 flex-shrink-0 ${
                                     isProfileMenuOpen ? "rotate-180" : ""
                                 }`}
@@ -429,6 +434,7 @@ export const ClubSidebar = ({
 
                         {accountItems.map((item) => {
                             const props = {
+                                "data-sidebar-motion": item.iconMotion ?? item.id,
                                 className: `flex w-full items-center gap-2.5 rounded-xl border-2 border-transparent px-3 py-2 text-left font-bold transition-colors hover:bg-black/5 aria-[current=page]:border-black aria-[current=page]:bg-[#a2ff86] aria-[current=page]:font-black ${item.id === "signout" ? "text-rose-600" : "text-neutral-800"}`,
                                 "aria-current": item.current ? "page" as const : undefined,
                                 onClick: () => {
@@ -438,7 +444,7 @@ export const ClubSidebar = ({
                             };
                             const content = (
                                 <>
-                                    {item.icon}
+                                    <span data-sidebar-icon="" className="flex shrink-0">{item.icon}</span>
                                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                                     {item.badge !== undefined && (
                                         <span className="rounded-full border border-black bg-[#FF6B6B] px-1.5 text-[10px] font-black text-black">
@@ -480,10 +486,12 @@ export const ClubSidebar = ({
                         id: category.id,
                         label: category.dockLabel,
                         icon: category.items[0].icon,
+                        iconMotion: category.items[0].id,
                         shaderColor: category.color,
                         badge: category.id === "people-collaboration" ? teamPendingCount || undefined : undefined,
                         items: category.items.map((item) => ({
                             ...item,
+                            iconMotion: item.id === "clubs" ? "building" : item.id,
                             current: activeTab === item.id,
                             color: category.color,
                         })),

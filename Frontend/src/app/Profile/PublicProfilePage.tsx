@@ -37,6 +37,7 @@ import { ProjectDetailModal } from "../../components/projects/ProjectDetailModal
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { fetchUserProjects } from "../../api/projectApi";
 import type { ProjectItem } from "../../types/project";
+import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { RelationshipActionButton } from "../../components/RelationshipActionButton";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { OrbixLogo } from "../../components/OrbixLogo";
@@ -554,7 +555,8 @@ export const getCleanDisplayHandle = (url: string, label?: string, platform?: st
 
 export interface PublicProfilePageProps {
     overrideUsername?: string;
-    isEmbedded?: boolean;
+    layout?: "page" | "showcase" | "explore";
+    onBlock?: (profile: PublicProfileData) => void;
 }
 
 function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
@@ -634,14 +636,17 @@ function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
     </>;
 }
 
-export default function PublicProfilePage({ overrideUsername, isEmbedded = false }: PublicProfilePageProps = {}) {
+export default function PublicProfilePage({ overrideUsername, layout = "page", onBlock }: PublicProfilePageProps = {}) {
+    const inExplore = layout === "explore";
+    const isShowcase = layout === "showcase";
+    const showPageChrome = layout === "page";
     const params = useParams<{ username: string }>();
     const username = overrideUsername || params.username;
     const toast = useToast();
     const { user } = useAppSelector((state) => state.user);
     const isDemo = isDemoProfileUsername(username);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-    const showSidebarShell = !isEmbedded && Boolean(user);
+    const showSidebarShell = showPageChrome && Boolean(user);
     const handleOpenMobileSidebar = showSidebarShell ? () => setIsMobileSidebarOpen(true) : undefined;
 
     const wrapWithSidebar = (content: ReactNode) => {
@@ -809,7 +814,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
         return () => {
             isMounted = false;
         };
-    }, [username, isEmbedded]);
+    }, [username]);
 
     // Build connectedPortals dictionary from profile platforms (or enhanced demo portals)
     const connectedPortals: Record<string, any> = useMemo(() => {
@@ -881,7 +886,9 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
     // Loading Skeleton
     if (loading) {
-        if (isEmbedded) {
+        if (inExplore) return <div className="flex min-h-64"><WorkspacePanelLoader label="Loading profile…" /></div>;
+
+        if (isShowcase) {
             return (
                 <div className="w-full p-8 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] animate-pulse">
                     <div className="h-48 bg-neutral-200 rounded-2xl mb-4" />
@@ -899,7 +906,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 <div className="fixed inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
                 {/* Orbix Brand Header */}
-                <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+                <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
                 {/* Loading Center Card */}
                 <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
@@ -915,7 +922,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     </div>
                 </main>
 
-                {!isEmbedded && <ProfileFooter />}
+                <ProfileFooter />
             </div>
         );
     }
@@ -924,8 +931,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
     if (rawError || !profile) {
         const diag = diagnoseProfileError(rawError, username);
 
-        // If this component is embedded in a showcase (e.g. Hero on landing page)
-        if (isEmbedded) {
+        if (!showPageChrome) {
             return (
                 <div className="w-full p-6 text-center rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000]">
                     <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-black/20 flex items-center justify-center mx-auto mb-3">
@@ -951,7 +957,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 <div className="fixed inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
                 {/* Orbix Brand Header */}
-                <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+                <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
                 {/* Main Error Diagnosis Card */}
                 <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
@@ -1061,7 +1067,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 </main>
 
                 {/* Orbix Footer */}
-                {!isEmbedded && <ProfileFooter />}
+                <ProfileFooter />
             </div>
         );
     }
@@ -1071,10 +1077,14 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
         profile.avatarUrl ||
         DEFAULT_AVATAR_URL;
 
+    const ProfileContent = inExplore ? "section" : "main";
+    const contentWidth = inExplore ? "w-full" : "w-full max-w-[1600px] mx-auto";
+    const pageStyles = isShowcase ? "pb-4 embedded-showcase-container bg-[#FAF6EE]" : "min-h-screen pb-16 bg-[#FAF6EE] relative scroll-smooth";
+
     return wrapWithSidebar(
-        <div className={`${isEmbedded ? "pb-4 public-profile-page embedded-showcase-container bg-[#FAF6EE]" : "public-profile-page min-h-screen pb-16 bg-[#FAF6EE] relative scroll-smooth"} text-neutral-900 font-sans antialiased selection:bg-black selection:text-white`}>
+        <div className={`public-profile-page ${inExplore ? "min-w-0" : pageStyles} text-neutral-900 font-sans antialiased selection:bg-black selection:text-white`}>
             {/* Eye-friendly subtle canvas dot grid cached on GPU without fixed viewport re-rasterization */}
-            {!isEmbedded && (
+            {showPageChrome && (
                 <div
                     className="absolute inset-0 h-full w-full bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70"
                     style={{ willChange: "transform", transform: "translateZ(0)" }}
@@ -1082,7 +1092,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
             )}
 
             {/* Minimal Orbix Header — Navigates to "/" (Hidden when embedded in hero showcase) */}
-            <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+            <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
             {/* Private Profile Banner for Owner */}
             {profile.isPublic === false && profile.isOwner && (
@@ -1107,9 +1117,12 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
             )}
 
             {/* Profile Showcase Container - Full Width */}
-            <main className={`w-full px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 ${isEmbedded ? "pb-4" : "pb-16"} min-w-0`}>
+            <ProfileContent
+                aria-label={inExplore ? `${profile.displayName}’s developer profile` : undefined}
+                className={`w-full min-w-0 ${inExplore ? "" : `px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 ${isShowcase ? "pb-4" : "pb-16"}`}`}
+            >
                 {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
-                <div className="w-full max-w-[1600px] mx-auto mb-10">
+                <div className={`${contentWidth} mb-10`}>
                     {/* Header Strip with Controls */}
                     <div className="w-full flex items-center justify-between mb-3 px-1 flex-wrap gap-2.5">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1594,13 +1607,15 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                                     initialState={(profile as any).relationship?.state}
                                                     initialPayload={(profile as any).relationship}
                                                     className="w-full"
+                                                    animateConnect
+                                                    onStateChange={() => invalidatePublicProfileClientCache(profile.username)}
                                                 />
                                             </div>
                                             <motion.button
                                                 type="button"
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}
-                                                onClick={() => setIsBlockModalOpen(true)}
+                                                onClick={() => onBlock ? onBlock(profile) : setIsBlockModalOpen(true)}
                                                 className="p-2 rounded-xl bg-white hover:bg-rose-50 text-neutral-600 hover:text-rose-600 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer transition-colors"
                                                 title="Block User"
                                             >
@@ -1674,7 +1689,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 {/* PRACTICE & DEVELOPMENT ACTIVITY & PERFORMANCE SECTION */}
                 {/* ========================================================================= */}
                 {profile.isPublic === false && !profile.isOwner ? (
-                    <section className="w-full max-w-[1600px] mx-auto space-y-6">
+                    <section className={`${contentWidth} space-y-6`}>
                         <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-8 sm:p-12 text-center shadow-[6px_6px_0px_#000] space-y-4">
                             <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFE566] border-2 border-black flex items-center justify-center shadow-[3px_3px_0px_#000]">
                                 <Lock className="w-7 h-7 text-black stroke-[2.5]" />
@@ -1696,7 +1711,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                         </div>
                     </section>
                 ) : (
-                    <section className="w-full max-w-[1600px] mx-auto space-y-6">
+                    <section className={`${contentWidth} space-y-6`}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
                                 <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
@@ -1847,7 +1862,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     <section
                         aria-label="Flagship Projects Showcase"
                         style={{ contentVisibility: "auto", containIntrinsicSize: "600px" }}
-                        className="w-full max-w-[1600px] mx-auto space-y-6 mt-14 sm:mt-20 pt-2"
+                        className={`${contentWidth} space-y-6 mt-14 sm:mt-20 pt-2`}
                     >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
@@ -1876,10 +1891,9 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                         </div>
                     </section>
                 )}
-            </main>
+            </ProfileContent>
 
-            {/* Heavy Modals: Only rendered when viewing the full profile page, completely omitted in embedded hero showcase */}
-            {!isEmbedded && (
+            {!isShowcase && (
                 <>
                     {/* Project Architecture Deep-Dive Modal */}
                     <ProjectDetailModal
@@ -1918,7 +1932,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
                     {/* Confirmation Modal for Blocking User */}
                     <ConfirmationModal
-                        isOpen={isBlockModalOpen}
+                        isOpen={!onBlock && isBlockModalOpen}
                         title={`Block @${profile.username}?`}
                         message={`Blocking @${profile.username} will end any connection, cancel pending requests, and prevent them from viewing your profile or sending notifications.`}
                         confirmLabel="Block User"

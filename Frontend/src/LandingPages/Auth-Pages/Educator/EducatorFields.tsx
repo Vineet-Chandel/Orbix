@@ -34,10 +34,6 @@ export function VerificationPrimaryButton({ busy, children, type = "submit", ...
     </OrbixButton>;
 }
 
-export function ErrorText({ message }: { message: string }) {
-    return message ? <p role="alert" className="rounded-xl border-2 border-rose-700 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{message}</p> : null;
-}
-
 export function OpenPlatformLink({ url, label }: { url: string; label: string }) {
     return (
         <a href={url} target="_blank" rel="noreferrer" aria-label={`Open link to ${label} (opens in a new tab)`}

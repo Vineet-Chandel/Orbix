@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from "react";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
 import { ProfileCardActionMenu } from "../../components/media/ProfileCardActionMenu";
-import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import {
     Compass,
     Search,
@@ -18,11 +17,12 @@ import {
     WifiOff,
 } from "lucide-react";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
-import { type ExploreDeveloper } from "../../utils/profileApi";
+import { invalidatePublicProfileClientCache, type ExploreDeveloper } from "../../utils/profileApi";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 const PublicProfilePage = lazyWithRetry(() => import("../Profile/PublicProfilePage"));
 import { EducatorDirectory } from "./EducatorDirectory";
-import { ExploreConnectButton } from "./ExploreConnectButton";
+import { ConnectButton } from "../../components/ConnectButton";
+import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
 import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
 import { RecentDevelopersCarousel } from "./RecentDevelopersCarousel";
 import { useToast } from "../../context/ToastContext";
@@ -119,7 +119,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     }), [search, selectedCollege, sortBy, developerPageSize]);
     const [settledDeveloperQuery, setSettledDeveloperQuery] = useState<typeof developerQuery | null>(null);
     const educatorDirectory = useEducatorDirectoryInfiniteQuery({ search, following, viewer: directoryViewer }, {
-        skip: !isOnline || !!selectedUsername,
+        skip: !isOnline,
         refetchOnMountOrArgChange: true,
     });
     const directoriesLoading = isOnline && (
@@ -144,6 +144,45 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
     // References to control scroll container and fetch lock
     const containerRef = useRef<HTMLElement | null>(null);
+    const developerGridRef = useRef<HTMLDivElement>(null);
+    const backToCatalogRef = useRef<HTMLButtonElement>(null);
+    const catalogPosition = useRef<{ username: string; top: number; left: number } | null>(null);
+
+    const selectCandidate = (username: string) => {
+        if (!selectedUsername) {
+            catalogPosition.current = {
+                username,
+                top: containerRef.current?.scrollTop ?? 0,
+                left: developerGridRef.current?.scrollLeft ?? 0,
+            };
+        }
+        setOpenMenuId(null);
+        setSelectedUsername(username);
+    };
+
+    useLayoutEffect(() => {
+        const container = containerRef.current;
+        if (!selectedUsername || !container) return;
+        container.scrollTop = 0;
+        if (!container.contains(document.activeElement)) {
+            backToCatalogRef.current?.focus({ preventScroll: true });
+        }
+    }, [selectedUsername]);
+
+    useLayoutEffect(() => {
+        const position = catalogPosition.current;
+        const container = containerRef.current;
+        if (selectedUsername || directoriesLoading || !position || !container) return;
+
+        container.scrollTop = position.top;
+        const grid = developerGridRef.current;
+        if (grid) {
+            grid.scrollLeft = position.left;
+            Array.from(grid.querySelectorAll<HTMLButtonElement>("[data-developer-profile]"))
+                .find(button => button.dataset.developerProfile === position.username)?.focus({ preventScroll: true });
+        }
+        catalogPosition.current = null;
+    }, [directoriesLoading, selectedUsername]);
     const isFetchingRef = useRef<boolean>(false);
     const activeRequest = useRef<{ abort: () => void } | null>(null);
     const requestSequence = useRef(0);
@@ -309,6 +348,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         try {
             const action = await dispatch(sendExploreConnectionRequestThunk(candidate));
             if (sendExploreConnectionRequestThunk.fulfilled.match(action)) {
+                invalidatePublicProfileClientCache(candidate.username);
                 toast.success(`Connection request sent to @${candidate.username}!`, {
                     title: "Request Sent",
                 });
@@ -354,6 +394,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
             if (blockUserThunk.fulfilled.match(action)) {
                 toast.success(`User @${target.username} blocked.`);
                 setBlockTarget(null);
+                if (selectedUsername?.toLowerCase() === target.username.toLowerCase()) setSelectedUsername(null);
             } else {
                 toast.error((action.payload as string) || "Failed to block user.");
             }
@@ -436,13 +477,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
     const handlePreviousCandidate = () => {
         if (currentCandidateIndex > 0) {
-            setSelectedUsername(filteredDevelopers[currentCandidateIndex - 1].username);
+            selectCandidate(filteredDevelopers[currentCandidateIndex - 1].username);
         }
     };
 
     const handleNextCandidate = () => {
         if (currentCandidateIndex >= 0 && currentCandidateIndex < filteredDevelopers.length - 1) {
-            setSelectedUsername(filteredDevelopers[currentCandidateIndex + 1].username);
+            selectCandidate(filteredDevelopers[currentCandidateIndex + 1].username);
         }
     };
 
@@ -509,11 +550,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                 {/* CASE 1: EMBEDDED PROFILE INSPECTOR MODE (NO REDIRECTION)                 */}
                 {/* ========================================================================= */}
                 {selectedUsername ? (
-                    <div className="space-y-5 animate-in fade-in duration-200 overflow-hidden">
+                    <>
                         {/* Top Inspection Navigation Bar */}
                         <div className="relative z-10 p-3 sm:p-4 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-3 overflow-hidden">
                             <div className="flex items-center gap-3 flex-wrap">
                                 <button
+                                    ref={backToCatalogRef}
                                     type="button"
                                     onClick={() => setSelectedUsername(null)}
                                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer transition-transform hover:-translate-x-0.5"
@@ -551,7 +593,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     <button
                                         type="button"
                                         onClick={handleNextCandidate}
-                                        disabled={currentCandidateIndex >= filteredDevelopers.length - 1}
+                                        disabled={currentCandidateIndex < 0 || currentCandidateIndex >= filteredDevelopers.length - 1}
                                         className="p-2 rounded-xl bg-white text-black hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                                         title="Next Candidate"
                                     >
@@ -561,26 +603,31 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             </div>
                         </div>
 
-                        {/* Public Profile View Component */}
-                        <div className="rounded-2xl border-2 border-black shadow-[4px_4px_0px_#000] bg-white overflow-hidden">
-                            <React.Suspense fallback={<div className="flex min-h-64"><WorkspacePanelLoader label="Loading profile…" /></div>}>
-                                <PublicProfilePage
-                                    overrideUsername={selectedUsername}
-                                    isEmbedded={true}
-                                />
-                            </React.Suspense>
-                        </div>
+                        <React.Suspense fallback={<div className="flex min-h-64"><WorkspacePanelLoader label="Loading profile…" /></div>}>
+                            <PublicProfilePage
+                                key={selectedUsername}
+                                overrideUsername={selectedUsername}
+                                layout="explore"
+                                onBlock={(profile) => setBlockTarget({
+                                    userId: profile.id || profile.username,
+                                    username: profile.username,
+                                    displayName: profile.displayName,
+                                    avatarUrl: profile.photoUrl || profile.avatarUrl,
+                                    headline: profile.headline,
+                                })}
+                            />
+                        </React.Suspense>
 
                         {/* Recent Developers 2-Card Auto-Moving Carousel (Explore exclusive) */}
                         <RecentDevelopersCarousel
                             currentUsername={selectedUsername}
-                            onSelectCandidate={(username) => setSelectedUsername(username)}
+                            onSelectCandidate={selectCandidate}
                             onConnect={handleConnect}
                             connectingIds={connectingIds}
                             renderCardActionMenu={renderCardActionMenu}
                             fallbackDevelopers={filteredDevelopers}
                         />
-                    </div>
+                    </>
                 ) : directoriesLoading ? (
                     <div className="flex min-h-64">
                         <WorkspacePanelLoader label="Loading developers and educators…" />
@@ -681,7 +728,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     </p>
                                 </div>
                             ) : (
-                                <div className={exploreCardGridClass}>
+                                <div ref={developerGridRef} className={exploreCardGridClass}>
                                     {filteredDevelopers.map((candidate) => {
                                         const avatar =
                                             (candidate.photoUrl && candidate.photoUrl !== DEFAULT_AVATAR_URL)
@@ -695,16 +742,18 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                 key={candidate.id || candidate.username}
                                                 className={`${exploreCardClass} group max-md:snap-start`}
                                             >
+                                                <DeveloperCardProfileButton candidate={candidate} onSelect={selectCandidate} />
                                                 <div className="p-3 md:p-5 space-y-4">
                                                     {/* Top Row: Avatar + Name + Verification + Score */}
                                                     <div className="flex items-start justify-between gap-3">
                                                         <div className="flex items-center gap-3 min-w-0">
-                                                            <div className="relative z-10 shrink-0">
-                                                                <EnlargeableAvatar
+                                                            <div className="relative shrink-0">
+                                                                <img
                                                                     src={avatar}
-                                                                    alt={candidate.displayName}
-                                                                    displayName={candidate.displayName}
-                                                                    username={candidate.username}
+                                                                    alt="" referrerPolicy="no-referrer"
+                                                                    onError={({ currentTarget }) => {
+                                                                        if (currentTarget.getAttribute("src") !== DEFAULT_AVATAR_URL) currentTarget.src = DEFAULT_AVATAR_URL;
+                                                                    }}
                                                                     className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl object-cover border-2 border-black shadow-[2.5px_2.5px_0px_#000]"
                                                                 />
                                                                 {candidate.isOpenToWork && (
@@ -718,10 +767,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-1.5">
                                                                     <h3 className="font-black text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                                        <button type="button" onClick={() => setSelectedUsername(candidate.username)}
-                                                                            className="block max-w-full cursor-pointer truncate text-left after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
-                                                                            {candidate.displayName}
-                                                                        </button>
+                                                                        {candidate.displayName}
                                                                     </h3>
                                                                     {Boolean(candidate.isVerifiedCoder) && (
                                                                         <span title="Verified Developer (Email OTP Verified)">
@@ -826,8 +872,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
                                                 {/* Connection action */}
                                                 <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex max-md:flex-wrap items-center gap-2">
-                                                    <ExploreConnectButton name={candidate.displayName} connecting={isConnecting}
-                                                        onConnect={() => void handleConnect(candidate)} />
+                                                    <div className="relative z-10 inline-flex">
+                                                        <ConnectButton
+                                                            name={candidate.displayName}
+                                                            connecting={isConnecting}
+                                                            onConnect={() => void handleConnect(candidate)}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </article>
                                         );

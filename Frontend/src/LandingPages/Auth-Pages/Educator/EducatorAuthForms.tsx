@@ -1,5 +1,5 @@
 import { evaluateUsername, UsernameRulesIndicator } from "../UsernameRulesIndicator";
-import { ToastFeedback } from "../../../context/ToastContext";
+import { ToastFeedback, useToast } from "../../../context/ToastContext";
 import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import { NeoSelect } from "../../../components/NeoSelect";
 import { NeoCheckbox } from "../../../components/NeoCheckbox";
@@ -19,14 +19,21 @@ import { PasswordStrengthIndicator } from "../PasswordStrengthIndicator";
 import { evaluatePassword } from "../passwordValidator";
 import { OrbixButton } from "../../../components/ui/button/OrbixButton";
 import { debounceProfileLookup } from "../../../utils/debounceProfileLookup";
-import { cardClass, ErrorText, linkClass, ProfilePreview, PrimaryButton, VerificationActions, VerificationPrimaryButton } from "./EducatorFields";
+import { cardClass, linkClass, ProfilePreview, PrimaryButton, VerificationActions, VerificationPrimaryButton } from "./EducatorFields";
 
-export function useFormTask() {
+export function useFormTask(errorToastTitle?: string) {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    const toast = useToast();
     const busyRef = useRef(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+
+    function reportError(message: string) {
+        if (errorToastTitle) toast.error(message, { title: errorToastTitle });
+        else setError(message);
+    }
+
     async function run(work: () => Promise<void>) {
         if (busyRef.current) return;
         busyRef.current = true;
@@ -37,11 +44,11 @@ export function useFormTask() {
             if (error instanceof EducatorApiError && error.code === "EDUCATOR_SESSION_REQUIRED") {
                 navigate("/auth/signin?tab=educator", { replace: true });
                 dispatch(educatorApi.util.resetApiState());
-            } else setError(educatorFormError(error));
+            } else reportError(educatorFormError(error));
         }
         finally { setBusy(false); busyRef.current = false; }
     }
-    return { busy, error, setError, run };
+    return { busy, error, setError, reportError, run };
 }
 
 function useEducatorLanding() {
@@ -109,7 +116,7 @@ export function EducatorPlatformProof({ onComplete, submitLabel, isAdditional = 
     const [pages, setPages] = useState<FacebookSignupPage[] | null>(null);
     const [pageId, setPageId] = useState("");
     const [message, setMessage] = useState("");
-    const localTask = useFormTask();
+    const localTask = useFormTask("Platform Verification Failed");
     const { busy, error, setError, run } = dialog?.task ?? localTask;
     const selectPlacement = dialog ? "inline" : "auto";
     const option = platform ? educatorPlatforms[platform] : null;
@@ -233,7 +240,7 @@ export function EducatorPlatformProof({ onComplete, submitLabel, isAdditional = 
                     {!challenge && !verified && !alreadyLinked && canLookUp && <>
                         {!currentLookup && <p role="status" className="text-sm">Finding {option?.label} profile…</p>}
                         {currentLookup?.profile && <ProfilePreview profile={currentLookup.profile} compact={Boolean(dialog)} />}
-                        {dialog ? <ToastFeedback message={currentLookup?.error ?? ""} /> : <ErrorText message={currentLookup?.error ?? ""} />}
+                        <ToastFeedback message={currentLookup?.error ?? ""} />
                         {currentLookup?.retryable && <button type="button" className={linkClass} onClick={() => {
                             setLookup(null);
                             setLookupRetry(previous => previous + 1);
@@ -283,10 +290,7 @@ export function EducatorPlatformProof({ onComplete, submitLabel, isAdditional = 
         {dialog ? <>
             <ToastFeedback message={message} type="info" />
             <ToastFeedback message={error} />
-        </> : <>
-            {message && <p role="status">{message}</p>}
-            <ErrorText message={error} />
-        </>}
+        </> : message && <p role="status">{message}</p>}
         <VerificationActions busy={busy} onCancel={dialog?.onCancel}>{primaryAction}</VerificationActions>
     </fieldset>;
 }
@@ -297,7 +301,7 @@ export function EducatorSignup() {
         password: "", passwordConfirm: "", termsAccepted: false, privacyPolicyAccepted: false, isAgeConfirmed: false });
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [code, setCode] = useState("");
-    const { busy, error, setError, run } = useFormTask();
+    const { busy, reportError, run } = useFormTask("Registration Failed");
     const hasAcceptedRequirements = draft.termsAccepted && draft.privacyPolicyAccepted && draft.isAgeConfirmed;
     const hasCompleteCode = /^\d{6}$/.test(code);
     function set<K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) {
@@ -318,7 +322,7 @@ export function EducatorSignup() {
         if (step === 1) {
             if (!hasAcceptedRequirements) return;
             const validation = passwordError(draft.password, draft.passwordConfirm);
-            if (validation) { setError(validation); return; }
+            if (validation) { reportError(validation); return; }
             sendCode();
         } else if (step === 2) {
             if (!hasCompleteCode) return;
@@ -395,7 +399,6 @@ export function EducatorSignup() {
                 });
             }}>Back to account details</button>}
         </fieldset>
-        <ErrorText message={error} />
         {step < 3 && <PrimaryButton busy={busy} disabled={step === 1 ? !hasAcceptedRequirements : step === 2 && !hasCompleteCode}>{step === 1 ? "Send email verification code" : "Verify email"}</PrimaryButton>}
     </form>;
 }
@@ -406,7 +409,7 @@ export function EducatorSignin({ initialEmail, onForgotPassword }: { initialEmai
     const [password, setPassword] = useState("");
     const [challengeId,setChallengeId] = useState("");
     const [code,setCode] = useState("");
-    const { busy, error, run } = useFormTask();
+    const { busy, run } = useFormTask("Sign-in Failed");
     return <form className="space-y-4" aria-busy={busy} onSubmit={event => {
         event.preventDefault();
         void run(async () => {
@@ -426,7 +429,6 @@ export function EducatorSignin({ initialEmail, onForgotPassword }: { initialEmai
         </>}
         <div className="text-right"><button type="button" className={`${linkClass} text-xs`} disabled={busy}
             onClick={() => onForgotPassword(email.includes("@") ? email : "")}>Forgot password?</button></div>
-        <ErrorText message={error} />
         <PrimaryButton busy={busy}>{busy ? "Signing in…" : "Sign in as educator"}</PrimaryButton>
     </form>;
 }
@@ -437,7 +439,7 @@ export function EducatorRecovery({ initialEmail, onBack, onSuccess }: { initialE
     const [passwordConfirm, setConfirm] = useState("");
     const [challengeId, setChallengeId] = useState("");
     const [code, setCode] = useState("");
-    const { busy, error, setError, run } = useFormTask();
+    const { busy, reportError, run } = useFormTask("Password Recovery Failed");
     function sendCode() {
         void run(async () => {
             const result = await educatorRequest<{ challengeId: string }>("/recovery/code", { email });
@@ -449,7 +451,7 @@ export function EducatorRecovery({ initialEmail, onBack, onSuccess }: { initialE
         event.preventDefault();
         if (!challengeId) { sendCode(); return; }
         const validation = passwordError(password, passwordConfirm);
-        if (validation) { setError(validation); return; }
+        if (validation) { reportError(validation); return; }
         void run(async () => {
             await educatorRequest("/recovery/reset", { email, password, passwordConfirm, challengeId, code });
             onSuccess(email);
@@ -461,13 +463,12 @@ export function EducatorRecovery({ initialEmail, onBack, onSuccess }: { initialE
                 <p role="status" className="break-words text-sm">If an educator account uses <strong>{email}</strong>, a recovery code will arrive shortly.</p>
                 <CodeInput code={code} onCode={setCode} />
                 <div className="flex flex-wrap justify-between gap-3 text-xs">
-                    <button type="button" className={linkClass} onClick={() => { setChallengeId(""); setCode(""); setError(""); }}>Change email</button>
+                    <button type="button" className={linkClass} onClick={() => { setChallengeId(""); setCode(""); }}>Change email</button>
                     <button type="button" className={linkClass} onClick={sendCode}>Send a new code</button>
                 </div>
                 <PasswordFields password={password} confirmation={passwordConfirm} onPassword={setPassword} onConfirm={setConfirm} />
             </>}
         </fieldset>
-        <ErrorText message={error} />
         <PrimaryButton busy={busy}>{busy ? "Please wait…" : challengeId ? "Reset password" : "Send recovery code"}</PrimaryButton>
         <button type="button" className={`${linkClass} text-xs`} disabled={busy} onClick={onBack}>Back to educator sign-in</button>
     </form>;

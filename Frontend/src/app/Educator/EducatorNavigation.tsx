@@ -9,8 +9,8 @@ import { MobileNavigationDock, type DockTab } from "../common/MobileNavigationDo
 import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import { useEducatorSignOut } from "./EducatorSignOut";
 
-const overview = { to: "/educator", label: "Overview", icon: LayoutDashboard, color: "#FFE566" };
-const analytics = { to: "/educator/analytics", label: "Analytics", icon: ChartNoAxesColumn, color: "#38BDF8" };
+const overview = { key: "overview", to: "/educator", label: "Overview", icon: LayoutDashboard, color: "#FFE566" };
+const analytics = { key: "bars", to: "/educator/analytics", label: "Analytics", icon: ChartNoAxesColumn, color: "#38BDF8" };
 
 export const educatorContentDestinations = [
     { key: "notes", to: "/educator/content/notes", label: "Notes", icon: FileText, color: "#a2ff86" },
@@ -19,8 +19,8 @@ export const educatorContentDestinations = [
 ] as const;
 
 const accountLinks = [
-    { to: "/educator/status", label: "Profile", icon: UserRound, color: "#a2ff86" },
-    { to: "/educator/settings", label: "Settings", icon: Settings, color: "#FAF6EE" },
+    { key: "profile", to: "/educator/status", label: "Profile", icon: UserRound, color: "#a2ff86" },
+    { key: "settings", to: "/educator/settings", label: "Settings", icon: Settings, color: "#FAF6EE" },
 ] as const;
 
 export const educatorDestinations = [overview, ...educatorContentDestinations, analytics, ...accountLinks];
@@ -80,8 +80,9 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
         };
     }, [open]);
 
-    const dockTabs: DockTab[] = [overview, analytics].map(({ to, label, icon: Icon, color }) => ({
+    const dockTabs: DockTab[] = [overview, analytics].map(({ key, to, label, icon: Icon, color }) => ({
         id: to,
+        iconMotion: key,
         path: to,
         label,
         icon: <Icon className="size-5 stroke-[2.3]" aria-hidden="true" />,
@@ -90,10 +91,12 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
     dockTabs.splice(1, 0, {
         id: contentIndex,
         label: "Content",
+        iconMotion: "book",
         icon: <BookOpen className="size-5 stroke-[2.3]" aria-hidden="true" />,
         shaderColor: "#a2ff86",
-        items: educatorContentDestinations.map(({ to, label, icon: Icon, color }) => ({
+        items: educatorContentDestinations.map(({ key, to, label, icon: Icon, color }) => ({
             id: to,
+            iconMotion: key,
             path: to,
             label,
             current: currentPath === to,
@@ -110,8 +113,9 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
             icon: <WorkspaceAvatar src={avatar} mobile />,
             shaderColor: "#ff80d7",
             items: [
-                ...accountLinks.map(({ to, label, icon: Icon, color }) => ({
+                ...accountLinks.map(({ key, to, label, icon: Icon, color }) => ({
                     id: to,
+                    iconMotion: key,
                     label,
                     path: to,
                     current: currentPath === to,
@@ -139,9 +143,10 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                     <Link
                         to="/educator"
                         aria-label="Orbix Educator overview"
+                        data-sidebar-motion="brand"
                         className="flex items-center gap-2.5 overflow-hidden border-b-2 border-black/15 px-1 pb-3 pt-0.5"
                     >
-                        <OrbixLogo className="size-10 shrink-0" />
+                        <OrbixLogo data-sidebar-icon="" className="size-10 shrink-0" />
                         <span
                             className={`whitespace-nowrap ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
                         >
@@ -153,9 +158,10 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                         aria-label="Educator navigation"
                         className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-0.5 pb-2 pr-1 pt-2.5"
                     >
-                        {educatorDestinations.map(({ to, label, icon: Icon }) => (
+                        {educatorDestinations.map(({ key, to, label, icon: Icon }) => (
                             <NavLink
                                 key={to}
+                                data-sidebar-motion={key}
                                 to={to}
                                 end={to === "/educator"}
                                 aria-label={label}
@@ -168,7 +174,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                     />
                                 )}
                                 <span className="grid w-11 shrink-0 place-items-center">
-                                    <Icon className="size-5 stroke-[2.2]" aria-hidden="true" />
+                                    <Icon data-sidebar-icon="" className="size-5 stroke-[2.2]" aria-hidden="true" />
                                 </span>
                                 <span
                                     className={`whitespace-nowrap pl-0.5 ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
@@ -190,6 +196,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                 ref={trigger}
                                 type="button"
                                 aria-label="Educator account menu"
+                                data-sidebar-motion="chevron"
                                 aria-expanded={open}
                                 aria-controls={open ? menuId : undefined}
                                 title={`${accountName} (${account.email})`}
@@ -204,6 +211,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                     </span>
                                 </span>
                                 <ChevronDown
+                                    data-sidebar-icon=""
                                     aria-hidden="true"
                                     className={`mr-2 size-4 shrink-0 stroke-[2.5] transition-transform ${open ? "rotate-180" : ""}`}
                                 />
@@ -217,9 +225,10 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                         <p className="truncate font-black">{accountName}</p>
                                         <p className="truncate text-[11px] font-bold text-neutral-600">{account.email}</p>
                                     </div>
-                                    {accountLinks.map(({ to, label, icon: Icon }) => (
-                                        <Link key={to} to={to} onClick={() => setOpen(false)} className={menuRow}>
+                                    {accountLinks.map(({ key, to, label, icon: Icon }) => (
+                                        <Link key={to} to={to} data-sidebar-motion={key} onClick={() => setOpen(false)} className={menuRow}>
                                             <Icon
+                                                data-sidebar-icon=""
                                                 aria-hidden="true"
                                                 className="size-3.5 shrink-0 stroke-[2.5] text-neutral-700"
                                             />
@@ -230,6 +239,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                     <button
                                         type="button"
                                         disabled={busy}
+                                        data-sidebar-motion="signout"
                                         onClick={() => {
                                             trigger.current?.focus();
                                             setOpen(false);
@@ -237,7 +247,7 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                                         }}
                                         className="flex min-h-9 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-black text-rose-700 hover:bg-rose-100/60 disabled:opacity-60"
                                     >
-                                        <LogOut aria-hidden="true" className="size-3.5 shrink-0 stroke-[2.5]" /> Sign out
+                                        <LogOut data-sidebar-icon="" aria-hidden="true" className="size-3.5 shrink-0 stroke-[2.5]" /> Sign out
                                     </button>
                                 </div>
                             )}
