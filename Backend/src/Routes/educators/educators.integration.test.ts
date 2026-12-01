@@ -156,6 +156,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await pool.query(await readFile(new URL("../../database/migrations/088_educator_note_visibility.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/089_educator_note_purchases.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/090_educator_note_verification.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/098_educator_note_review_rejection.sql", import.meta.url), "utf8"));
     if (!(await pool.query("SELECT to_regclass('public.educator_note_folders') AS table")).rows[0].table) {
         await pool.query(await readFile(new URL("../../database/migrations/091_educator_note_folders.sql", import.meta.url), "utf8"));
     }
@@ -173,6 +174,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
     if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='educator_sessions' AND column_name='session_id'")).rowCount) {
         await pool.query(await readFile(new URL("../../database/migrations/097_educator_security_sessions.sql", import.meta.url), "utf8"));
     }
+    await pool.query(await readFile(new URL("../../database/migrations/099_educator_note_pdf_upload_limit.sql", import.meta.url), "utf8"));
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
@@ -290,7 +292,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const { PDFDocument } = createRequire(import.meta.url)("pdf-lib") as typeof import("pdf-lib");
         const pdf = await PDFDocument.create();
         for (let page = 1; page <= 6; page++) pdf.addPage().drawText(`Test notes page ${page}`, { x: 72, y: 700 });
-        const document = Buffer.from(await pdf.save());
+        const smallDocument = Buffer.from(await pdf.save());
+        const trailer = smallDocument.lastIndexOf("startxref");
+        assert.ok(trailer > 0);
+        // Pad before the final pointer to keep the PDF valid and the internal offsets intact.
+        const document = Buffer.concat([smallDocument.subarray(0, trailer),
+            Buffer.alloc(10 * 1024 * 1024, 0x0a), smallDocument.subarray(trailer)]);
         pdf.addPage().drawText("Revised edition", { x: 72, y: 700 });
         const revisedDocument = Buffer.from(await pdf.save());
         let expectedSource = document;
@@ -303,10 +310,14 @@ test("educator signup, recovery, session isolation and transactional ownership",
         };
         let verdict = "stream: Eicar-Test-Signature FOUND\0";
         const scanner = createServer(socket => {
-            let request = Buffer.alloc(0);
+            const chunks: Buffer[] = [];
+            let received = 0;
             socket.on("data", chunk => {
-                request = Buffer.concat([request, typeof chunk === "string" ? Buffer.from(chunk) : chunk]);
-                if (request.length < expectedSource.length + 18) return;
+                const bytes = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+                chunks.push(bytes);
+                received += bytes.length;
+                if (received < expectedSource.length + 18) return;
+                const request = Buffer.concat(chunks, received);
                 assert.equal(request.subarray(0, 9).toString(), "zINSTREAM");
                 assert.equal(request.readUInt32BE(10), expectedSource.length);
                 assert.deepEqual(request.subarray(14, -4), expectedSource);
@@ -353,7 +364,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await api(`${notes}/${id}/details`, { ...listing, revision: draft.revision }, second, 404);
         await api(`${notes}/${id}/status`, { action: "publish", rights: true, revision: draft.revision }, educator, 409);
         assert.equal((await upload(second, draft.revision, 404)).code, "NOTE_NOT_FOUND");
-        assert.equal((await upload(educator, draft.revision, 422, "docx")).code, "NOTE_INVALID_DOCUMENT");
+        assert.equal((await upload(educator, draft.revision, 422, "docx", smallDocument)).code, "NOTE_INVALID_DOCUMENT");
         assert.equal((await upload(educator, draft.revision, 503)).code, "NOTE_SCANNER_UNAVAILABLE");
         process.env.NOTES_CLAMD_HOST = "127.0.0.1";
         process.env.NOTES_CLAMD_PORT = String((scanner.address() as AddressInfo).port);
@@ -361,12 +372,27 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await api(notes, undefined, educator)).data.notes[0].format, null);
         verdict = "stream: OK\0";
         const { note: uploaded } = await upload(educator, draft.revision, 200);
+        assert.equal(uploaded.status, "unlisted");
+        assert.equal(uploaded.verificationRequestedAt, null);
         assert.equal(uploaded.format, "pdf");
         assert.equal(uploaded.fileSize, document.length);
-        assert.equal(uploaded.previewPageCount, 4);
+        assert.equal(uploaded.previewPageCount, 3);
         assert.equal((await preview(`${notes}/${id}/preview/1`, educator)).status, 200);
         assert.equal((await preview(`${notes}/${id}/preview/1`, second)).status, 404);
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        await pool.query("DELETE FROM public.educator_note_preview_pages WHERE note_id = $1", [id]);
+        await pool.query("UPDATE public.educator_note_sources SET preview_page_count = 0 WHERE note_id = $1", [id]);
+        const restorePath = `${notes}/${id}/preview`;
+        await api(restorePath, {}, undefined, 401);
+        await api(restorePath, {}, second, 404);
+        assert.equal((await api(`${notes}/${id}`, undefined, educator)).data.note.previewPageCount, 0);
+        const restored = (await api(restorePath, {}, educator)).data.note;
+        assert.deepEqual(restored, uploaded);
+        assert.deepEqual((await api(restorePath, {}, educator)).data.note, restored);
+        for (let page = 1; page <= 3; page++) {
+            assert.equal((await preview(`${restorePath}/${page}`, educator)).status, 200);
+            assert.equal((await preview(`${market}/${id}/preview/${page}`)).status, 404);
+        }
         await api(`${market}/${id}`, undefined, undefined, 404);
         assert.equal((await upload(educator, draft.revision, 409)).code, "NOTE_CHANGED");
         const statusPath = `${notes}/${id}/status`;
@@ -396,14 +422,23 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await api(`${market}/${id}`, undefined, undefined, 404);
         await api(statusPath, { action: "publish", rights: true, revision: requested.revision }, educator, 409);
         await api(statusPath, { action: "publish", revision: approved.revision }, educator, 400);
+        const { note: reuploaded } = await upload(educator, approved.revision, 200);
+        assert.equal(reuploaded.status, "unlisted");
+        assert.equal(reuploaded.verified, false);
+        assert.equal(reuploaded.verificationRequestedAt, null);
+        assert.equal(reuploaded.revision, approved.revision + 1);
+        await api(statusPath, { action: "publish", rights: true, revision: reuploaded.revision }, educator, 409);
+        const { data: { note: resubmitted } } = await review(reuploaded.revision);
+        assert.equal((await approve(resubmitted.revision)).rowCount, 1);
+        const { data: { note: reapproved } } = await api(`${notes}/${id}`, undefined, educator);
         const { data: { note: published } } = await api(statusPath,
-            { action: "publish", rights: true, revision: approved.revision }, educator);
+            { action: "publish", rights: true, revision: reapproved.revision }, educator);
         assert.equal(published.status, "published");
         assert.ok(published.firstPublishedAt);
         assert.equal(published.publishedAt, published.firstPublishedAt);
         const { data: buyer } = await api(`${market}/${id}`);
         assert.equal(buyer.course, "B.Tech");
-        assert.equal(buyer.previewPageCount, 4);
+        assert.equal(buyer.previewPageCount, 3);
         assert.equal(buyer.likeCount, 0);
         assert.equal(buyer.liked, false);
         assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorName", "description", "id", "likeCount", "liked",
@@ -421,11 +456,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
             assert.deepEqual(data, { liked, likeCount: Number(liked) });
             assert.equal((await api(`${market}/${id}`, undefined, buyerCookie)).data.liked, liked);
         }
-        const publicPage = await preview(`${market}/${id}/preview/4`);
+        const publicPage = await preview(`${market}/${id}/preview/3`);
         assert.equal(publicPage.headers.get("Content-Type"), "image/jpeg");
         assert.equal(publicPage.headers.get("Cache-Control"), "private, no-store");
         assert.deepEqual(Buffer.from(await publicPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
-        assert.equal((await preview(`${market}/${id}/preview/5`)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/4`)).status, 404);
+        assert.equal((await preview(`${notes}/${id}/preview/4`, educator)).status, 404);
         const razorpayKey = "rzp_test_orbix";
         const razorpaySecret = "integration-checkout-only";
         const webhookSecret = "integration-webhook-only";
@@ -527,7 +563,29 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await assert.rejects(pool.query("UPDATE public.educator_notes SET status = 'published' WHERE id = $1", [id]), { code: "23514" });
         const { data: { note: replacementRequest } } = await review(replaced.revision);
         assert.equal((await approve(requested.revision)).rowCount, 0);
-        assert.equal((await approve(replacementRequest.revision)).rowCount, 1);
+        const { note: replacedWhilePending } = await upload(educator, replacementRequest.revision, 200, "pdf", revisedDocument);
+        assert.equal(replacedWhilePending.status, "unlisted");
+        assert.equal(replacedWhilePending.verified, false);
+        assert.equal(replacedWhilePending.verificationRequestedAt, null);
+        assert.equal((await approve(replacementRequest.revision)).rowCount, 0);
+        const { data: { note: latestRequest } } = await review(replacedWhilePending.revision);
+        const reject = (revision: number) => pool.query(`UPDATE public.educator_notes
+            SET status = 'unlisted', verification_requested_at = NULL, verification_rejected_at = now()
+            WHERE id = $1 AND revision = $2 AND verification_requested_at IS NOT NULL AND NOT verified`, [id, revision]);
+        assert.equal((await reject(replacementRequest.revision)).rowCount, 0);
+        assert.equal((await reject(latestRequest.revision)).rowCount, 1);
+        const { data: { note: rejected } } = await api(`${notes}/${id}`, undefined, educator);
+        assert.equal(rejected.status, "unlisted");
+        assert.equal(rejected.verified, false);
+        assert.equal(rejected.verificationRequestedAt, null);
+        assert.ok(rejected.verificationRejectedAt);
+        assert.equal(rejected.revision, latestRequest.revision + 1);
+        await api(statusPath, { action: "publish", rights: true, revision: rejected.revision }, educator, 409);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        const { data: { note: retriedRequest } } = await review(rejected.revision);
+        assert.equal(retriedRequest.verificationRejectedAt, null);
+        assert.ok(retriedRequest.verificationRequestedAt);
+        assert.equal((await approve(retriedRequest.revision)).rowCount, 1);
         const { data: { note: approvedReplacement } } = await api(`${notes}/${id}`, undefined, educator);
         assert.equal(approvedReplacement.status, "unlisted");
         assert.deepEqual(Buffer.from(await (await preview(download, buyerCookie)).arrayBuffer()), revisedDocument);
@@ -537,11 +595,11 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const { data: { note: revoked } } = await api(`${notes}/${id}`, undefined, educator);
         assert.equal(revoked.status, "unlisted");
         assert.equal(revoked.verificationRequestedAt, null);
-        assert.equal((await upload(educator, republished.revision, 409)).code, "NOTE_CHANGED");
+        assert.equal((await api(statusPath, { action: "publish", rights: true, revision: republished.revision }, educator, 409)).data.code, "NOTE_CHANGED");
         assert.equal((await preview(download, buyerCookie)).status, 200);
         const { data: { notes: [metadata] } } = await api(notes, undefined, educator);
         assert.deepEqual(Object.keys(metadata).sort(), ["course", "description", "fileSize", "firstPublishedAt", "folderId", "format", "id",
-            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRequestedAt", "verified"]);
+            "previewPageCount", "pricePaise", "publishedAt", "revision", "sample", "status", "subject", "title", "updatedAt", "verificationRejectedAt", "verificationRequestedAt", "verified"]);
         const { rows: [stored] } = await pool.query("SELECT source_bytes FROM public.educator_note_sources WHERE note_id = $1", [id]);
         assert.deepEqual(stored.source_bytes, revisedDocument);
         const discardId = randomUUID();

@@ -78,7 +78,7 @@ Provider calls in automated tests are mocked. A successful Graph API Explorer as
 
 ## Notes verification
 
-Apply migration 090 before deploying the updated API. Existing published notes move to Unlisted and require review. Buyers can still download the last published original. Changes to note content or the original document clear approval and remove the listing from the marketplace. Price-only changes retain approval.
+Apply migrations 090 and 098 before deploying the updated API. Migration 090 moves previously unverified published notes to Unlisted. Buyers can still download the last published original. Changes to note content or the original document clear approval and remove the listing from the marketplace. Price-only changes retain approval.
 
 Use the trusted database role to review the submitted revision. List the pending queue and record the revision before reviewing the note:
 
@@ -100,4 +100,14 @@ WHERE id = $1 AND revision = $2
 RETURNING id, revision, verified, status;
 ```
 
-Approval leaves the note unlisted until the creator publishes it. To decline a pending submission, clear its `verification_requested_at` using the same ID and revision checks. To revoke approval, set `verified = false` for the reviewed ID and revision. The database takes the listing down immediately.
+Approval leaves the note unlisted until the creator publishes it. To reject a pending submission, use the trusted database role and bind the same ID and exact reviewed revision:
+
+```sql
+UPDATE public.educator_notes
+SET status = 'unlisted', verification_requested_at = NULL, verification_rejected_at = now()
+WHERE id = $1 AND revision = $2
+  AND verification_requested_at IS NOT NULL AND NOT verified
+RETURNING id, revision, verification_rejected_at;
+```
+
+The creator sees Rejected until they submit again or replace the document. To revoke an existing approval, set `verified = false` for the reviewed ID and revision. The database takes the listing down immediately.

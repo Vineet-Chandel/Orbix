@@ -1,13 +1,14 @@
-export const NOTE_MAX_BYTES = 10 * 1024 * 1024;
 export const NOTE_DESCRIPTION_MIN_LENGTH = 20;
 export const NOTE_DESCRIPTION_MAX_LENGTH = 2000;
 export const NOTE_MIN_PRICE_PAISE = 100;
 export const NOTE_MAX_PRICE_PAISE = 1_000_000;
-export const NOTE_PREVIEW_MAX_PAGES = 4;
+export const NOTE_PREVIEW_MAX_PAGES = 3;
 export const noteFolderPublicPath = (id: string) => `/notes/folders/${id}`;
 export const notePublicPath = (id: string) => `/notes/${id}`;
 
 export type NoteFormat = "pdf" | "doc" | "docx";
+export const NOTE_UPLOAD_MAX_MB = { pdf: 60, doc: 10, docx: 10 } as const satisfies Record<NoteFormat, number>;
+export const noteUploadMaxBytes = (format: NoteFormat) => NOTE_UPLOAD_MAX_MB[format] * 1024 * 1024;
 export type NoteStatus = "draft" | "published" | "unlisted";
 
 export interface NoteDetails {
@@ -26,6 +27,7 @@ export interface EducatorNote extends NoteDetails {
     status: NoteStatus;
     verified: boolean;
     verificationRequestedAt: string | null;
+    verificationRejectedAt: string | null;
     format: NoteFormat | null;
     fileSize: number | null;
     firstPublishedAt: string | null;

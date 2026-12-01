@@ -2,6 +2,13 @@ import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences } from 
 
 export const noteStatusLabels = { draft: "Unlisted", published: "Published", unlisted: "Unlisted" };
 
+export function noteCheckoutStatusLabel(note: EducatorNote, folderListed: boolean) {
+    if (note.verificationRejectedAt) return "Rejected";
+    if (!note.verified && note.verificationRequestedAt) return "Under verification";
+    if (note.status === "published" && note.verified && note.format && folderListed) return "Published";
+    return "Unlisted";
+}
+
 export interface NoteFolder extends EducatorNoteFolder {
     label: string;
     notes: EducatorNote[];

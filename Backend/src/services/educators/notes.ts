@@ -1,15 +1,16 @@
 import type { PoolClient } from "pg";
 import { query } from "../../database/client.js";
-import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_LISTING_LIMIT, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, OTHER_NOTE_SUBJECT, noteFolderKey, noteFolderSorts, type EducatorNote, type NoteCataloguePreferences, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes.js";
+import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_LISTING_LIMIT, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, NOTE_PREVIEW_MAX_PAGES, OTHER_NOTE_SUBJECT, noteFolderKey, noteFolderSorts, type EducatorNote, type NoteCataloguePreferences, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes.js";
 import { uuidPattern } from "./credentials.js";
 import { ensureNoteFolder } from "./noteFolders.js";
 import { EducatorError } from "./errors.js";
 
 const storageLimit = 250 * 1024 * 1024;
 const noteColumns = `n.id, n.folder_id AS "folderId", n.title, n.subject, n.course, n.description, n.sample, n.price_paise AS "pricePaise",
-    n.revision, n.status, n.verified, n.verification_requested_at AS "verificationRequestedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
+    n.revision, n.status, n.verified, n.verification_requested_at AS "verificationRequestedAt",
+    n.verification_rejected_at AS "verificationRejectedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
     CASE WHEN n.status = 'published' THEN n.rights_confirmed_at END AS "publishedAt",
-    s.format, s.byte_size AS "fileSize", coalesce(s.preview_page_count, 0) AS "previewPageCount"`;
+    s.format, s.byte_size AS "fileSize", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
 const noteFrom = "FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id AND f.deleted_at IS NULL LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
 const noteMissing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 
@@ -170,7 +171,10 @@ export async function storeNoteSource(client: PoolClient, owner: string, id: str
         VALUES ($1,$2,$3,$4) ON CONFLICT (note_id) DO UPDATE SET format = excluded.format, byte_size = excluded.byte_size,
         source_bytes = excluded.source_bytes, scanned_at = now()`, [id, format, source.length, source]);
     await replaceNotePreview(client, id, pages);
-    await client.query("UPDATE public.educator_notes SET revision = revision+1, updated_at = now() WHERE educator_id = $1 AND id = $2 AND revision = $3", [owner, id, revision]);
+    // The source trigger may already have advanced the locked note's revision.
+    await client.query(`UPDATE public.educator_notes SET status = 'unlisted', verified = false,
+        verification_requested_at = NULL, verification_rejected_at = NULL,
+        revision = greatest(revision, $3::integer + 1), updated_at = now() WHERE educator_id = $1 AND id = $2`, [owner, id, revision]);
     return findNote(client, owner, id);
 }
 
@@ -182,8 +186,15 @@ export async function replaceNotePreview(client: PoolClient, id: string, pages: 
     await client.query("UPDATE public.educator_note_sources SET preview_page_count = $2 WHERE note_id = $1", [id, pages.length]);
 }
 
+export async function restoreMissingNotePreview(client: PoolClient, owner: string, id: string, revision: number, pages: Buffer[]) {
+    const listing = await currentNote(client, owner, id, revision);
+    if (listing.previewPageCount > 0) return listing;
+    await replaceNotePreview(client, id, pages);
+    return { ...listing, previewPageCount: pages.length };
+}
+
 function sampleRequired() {
-    return new EducatorError(400, "NOTE_SAMPLE_REQUIRED", "Upload a multi-page PDF or add a sample excerpt of at least 30 characters.");
+    return new EducatorError(400, "NOTE_SAMPLE_REQUIRED", "Upload a PDF with preview pages or add a sample excerpt of at least 30 characters.");
 }
 
 function hasBuyerSample(sample: string, previewPageCount: number) {
@@ -200,7 +211,7 @@ export async function changeNoteStatus(client: PoolClient, owner: string, id: st
         if (listing.verified || listing.verificationRequestedAt) return listing;
         if (!listing.format) throw new EducatorError(409, "NOTE_SOURCE_REQUIRED", "Upload a document before requesting verification.");
         if (!hasBuyerSample(listing.sample, listing.previewPageCount)) throw sampleRequired();
-        await client.query(`UPDATE public.educator_notes SET verification_requested_at=now()
+        await client.query(`UPDATE public.educator_notes SET verification_requested_at=now(), verification_rejected_at=NULL
             WHERE educator_id=$1 AND id=$2`, [owner, id]);
     } else if (action === "publish" && listing.status !== "published") {
         if (!listing.verified) throw new EducatorError(409, "NOTE_VERIFICATION_REQUIRED", "Orbix must verify this note before you can publish it.");

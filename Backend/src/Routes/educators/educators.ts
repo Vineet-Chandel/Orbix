@@ -32,9 +32,9 @@ import { deleteProfileBanner, readBannerForm, serveProfileBanner, uploadProfileB
 import { analyticsRange, buildAnalytics } from "../../services/educators/workspaceAnalytics.js";
 import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash } from "../../services/educators/session.js";
 
-import { NOTE_MAX_BYTES, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
-import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
-import { noteFormat, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
+import { noteUploadMaxBytes, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
+import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, restoreMissingNotePreview, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
+import { noteFormat, noteUploadSizeMessage, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
 import { renderNotePreview } from "../../services/educators/notePreview.js";
 import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } from "../../services/educators/noteMarketplace.js";
 
@@ -1549,8 +1549,17 @@ endpoint("get", "/analytics", async (req, res) => {
     res.json(buildAnalytics(days, today, rows));
 });
 
-const noteBody = raw({ type: "application/octet-stream", limit: NOTE_MAX_BYTES, inflate: false });
+const pdfNoteBody = raw({ type: "application/octet-stream", limit: noteUploadMaxBytes("pdf"), inflate: false });
+const wordNoteBody = raw({ type: "application/octet-stream", limit: noteUploadMaxBytes("docx"), inflate: false });
 const noteUploads = new Set<string>();
+
+function reserveNoteProcessing(res: Response, owner: string) {
+    if (noteUploads.size >= 4 || noteUploads.has(owner)) {
+        res.setHeader("Retry-After", "5");
+        throw new EducatorError(429, "NOTE_UPLOAD_BUSY", "Document processing is busy. Try again in a moment.");
+    }
+    noteUploads.add(owner);
+}
 
 endpoint("get", "/marketplace/notes", async (req, res) => {
     const page = typeof req.query.page === "string" && /^\d{1,4}$/.test(req.query.page) ? Number(req.query.page) : 1;
@@ -1665,6 +1674,32 @@ endpoint("get", "/workspace/notes/:id/preview/:page", async (req, res) => {
     res.type("jpeg").send(image);
 });
 
+endpoint("post", "/workspace/notes/:id/preview", async (req, res) => {
+    const owner = await educatorId(req);
+    const id = noteId(req.params.id);
+    await limit(res, "notes-preview", owner, 8, 60);
+    const listing = await readNote(owner, id);
+    if (listing.format !== "pdf") throw new EducatorError(400, "NOTE_PREVIEW_FORMAT", "Only PDFs have page previews.");
+    if (listing.previewPageCount > 0) {
+        res.json({ note: listing });
+        return;
+    }
+
+    reserveNoteProcessing(res, owner);
+    try {
+        const source = await readNoteSource(owner, id);
+        await checkSourceUpload(owner, id, listing.revision);
+        const pages = await renderNotePreview(source.bytes);
+        const note = await transaction(async client => {
+            await lockNoteOwner(client, owner, tokenHash(req)!);
+            return restoreMissingNotePreview(client, owner, id, listing.revision, pages);
+        });
+        res.json({ note });
+    } finally {
+        noteUploads.delete(owner);
+    }
+});
+
 endpoint("get", "/workspace/notes", async (req, res) => {
     const owner = await educatorId(req);
     res.json(await noteCatalogueSnapshot(owner));
@@ -1740,18 +1775,15 @@ endpoint("post", "/workspace/notes/:id/source", async (req, res) => {
 
     // Authenticate before accepting a body, and bound buffered files per API process.
     await checkSourceUpload(owner, id, revision);
-    if (noteUploads.size >= 4 || noteUploads.has(owner)) {
-        res.setHeader("Retry-After", "5");
-        throw new EducatorError(429, "NOTE_UPLOAD_BUSY", "Uploads are busy. Try again in a moment.");
-    }
-    noteUploads.add(owner);
+    reserveNoteProcessing(res, owner);
     try {
-        const deadline = setTimeout(() => req.destroy(), 45_000);
+        const noteBody = format === "pdf" ? pdfNoteBody : wordNoteBody;
+        const deadline = setTimeout(() => req.destroy(), format === "pdf" ? 120_000 : 45_000);
         try {
             await new Promise<void>((resolve, reject) => noteBody(req, res, error => {
                 if (!error) return resolve();
                 reject(error.status === 413
-                    ? new EducatorError(413, "NOTE_SIZE", "Choose a non-empty file up to 10 MB.")
+                    ? new EducatorError(413, "NOTE_SIZE", noteUploadSizeMessage(format))
                     : new EducatorError(400, "NOTE_UPLOAD_INVALID", "The file upload could not be read. Try again."));
             }));
         } finally {

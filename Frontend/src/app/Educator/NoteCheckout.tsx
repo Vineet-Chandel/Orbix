@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
 import { notePublicPath } from "../../../../shared/educatorNotes";
-import { notePrice } from "./NoteBuyerView";
+import { notePrice, notePurchasePrompt } from "./NoteBuyerView";
 
 type Proof = {
     razorpay_payment_id: string;
@@ -120,6 +120,7 @@ export function NoteCheckout({ id, endpoint, pricePaise }: { id: string; endpoin
 
     if (status?.purchased) return <a className={action} href={buildApiUrl(`${endpoint}/download`)} download>Download purchased note</a>;
     return <div className="space-y-2">
+        {status && !status.refunded && pricePaise !== undefined && <p className="text-sm font-semibold">{notePurchasePrompt}</p>}
         {status?.refunded ? <p className="text-sm text-neutral-700">Payment refunded.</p> : status?.enabled ? (
             <div className="flex flex-wrap gap-3">
                 {pricePaise !== undefined && <button type="button" className={action} disabled={busy} onClick={() => void buy()}>

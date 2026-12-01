@@ -9,7 +9,7 @@ import { EDUCATOR_WORKSPACE_PATH } from "../../../../shared/educatorWorkspace";
 import { EducatorContent, EducatorContentType } from "./WorkspacePages";
 import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView } from "./NoteBuyerView";
-import { buildNoteFolders } from "./noteCatalogue";
+import { buildNoteFolders, noteCheckoutStatusLabel } from "./noteCatalogue";
 import { defaultNoteCatalogue } from "../../../../shared/educatorNotes";
 import type { EducatorNote } from "../../../../shared/educatorNotes";
 import { PublicEducatorIdentity, PublicEducatorTags } from "./PublicEducatorIdentity";
@@ -332,7 +332,8 @@ test("notes catalogue limits latest publications and opens the complete subject 
     const notes: EducatorNote[] = Array.from({ length: 8 }, (_, index) => {
         const publishedAt = `2026-11-0${index + 1}T00:00:00.000Z`;
         return { id: String(index), folderId: "math", title: `Listing ${index}`, subject: index % 2 ? "Math" : " MATH ", course: "",
-            description: "", sample: "", pricePaise: 10000, revision: 1, status: "published", verified: true, verificationRequestedAt: publishedAt,
+            description: "", sample: "", pricePaise: 10000, revision: 1, status: "published", verified: true,
+            verificationRequestedAt: publishedAt, verificationRejectedAt: null,
             format: "pdf", fileSize: 100, firstPublishedAt: publishedAt, publishedAt, updatedAt: publishedAt, previewPageCount: 0 };
     });
     const draft: EducatorNote = { ...notes[0]!, id: "draft", folderId: "others", title: "Unpublished listing", subject: "",
@@ -380,10 +381,15 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.match(render("math", items, [{ ...folders[0]!, name: "Renamed folder", key: "renamed folder" }]), /Renamed folder/);
     const reviewed = { ...unlisted, id: "reviewed", title: "Reviewed listing", verified: true };
     const pending = { ...unlisted, id: "pending", title: "Pending listing", verificationRequestedAt: notes[7]!.publishedAt };
-    const reviewCatalogue = render(null, [...items, reviewed, pending]);
+    const rejected = { ...unlisted, id: "rejected", title: "Rejected listing", verificationRejectedAt: notes[7]!.publishedAt };
+    const reviewCatalogue = render(null, [...items, reviewed, pending, rejected]);
     const reviewSection = reviewCatalogue.match(/<section[^>]*aria-labelledby="unlisted-notes">.*?<\/section>/)?.[0] ?? "";
     assert.match(reviewSection, /aria-label="Edit Reviewed listing".*Verified by Orbix/);
     assert.match(reviewSection, /aria-label="Edit Pending listing".*Awaiting Orbix review/);
+    assert.match(reviewSection, /aria-label="Edit Rejected listing".*Verification rejected/);
+    assert.deepEqual([draft, unlisted, reviewed, pending, rejected, notes[7]!].map(note => noteCheckoutStatusLabel(note, true)),
+        ["Unlisted", "Unlisted", "Unlisted", "Under verification", "Rejected", "Published"]);
+    assert.equal(noteCheckoutStatusLabel(notes[7]!, false), "Unlisted");
     assert.doesNotMatch(reviewSection, /Edit (Listing|Hidden listing|Unpublished listing)/);
     assert.doesNotMatch(catalogue, /Unlisted notes/);
     const fileFormats = render("math", [
@@ -398,17 +404,26 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.deepEqual(buildNoteFolders(items, { sort: "newest", folderOrder: [] }, folders).map(folder => folder.key), ["math", "others"]);
 });
 
-test("buyer view displays note details, formatted content and the supplied sample pages", () => {
-    const html = renderToStaticMarkup(<NoteBuyerView note={{ title: "Operating Systems", subject: "Systems", course: "B.Tech",
-        description: "**Process scheduling** and memory management.", sample: "", pricePaise: 14950 }}
+test("buyer view caps legacy samples at three pages and puts checkout below them", () => {
+    const note = { title: "Operating Systems", subject: "Systems", course: "B.Tech",
+        description: "**Process scheduling** and memory management.", sample: "Excerpt for documents without sample pages.", pricePaise: 14950 };
+    const html = renderToStaticMarkup(<NoteBuyerView note={note}
         creatorName="Digital Lab" previewPageCount={4} pageUrl={page => `/preview/${page}`}
-        liked likeCount={2} onLike={() => {}} onShare={() => {}} />);
+        liked likeCount={2} onLike={() => {}} onShare={() => {}} checkout={<button>Buy note</button>} />);
     assert.match(html, /<h1[^>]*>Operating Systems<\/h1>/);
     assert.match(html, /B\.Tech/);
     assert.match(html, /<strong[^>]*>Process scheduling<\/strong>/);
     assert.match(html, /₹149\.50/);
     assert.match(html, /Liked · 2/);
     assert.match(html, /Share/);
-    assert.equal((html.match(/alt="Note preview page /g) ?? []).length, 4);
-    assert.doesNotMatch(html, /\/preview\/5/);
+    assert.equal((html.match(/alt="Note preview page /g) ?? []).length, 3);
+    assert.doesNotMatch(html, /Free preview|\/preview\/4/);
+    assert.doesNotMatch(html, /Excerpt for documents/);
+    assert.ok(html.indexOf("Buy note") > html.indexOf('alt="Note preview page 3"'));
+    const creatorPreview = renderToStaticMarkup(<NoteBuyerView preview note={note} previewPageCount={1} pageUrl={page => `/preview/${page}`} />);
+    assert.match(creatorPreview, /alt="Note preview page 1".*Purchase this note to access the complete document\./);
+    const restoring = renderToStaticMarkup(<NoteBuyerView preview note={{ ...note, sample: "" }}
+        previewPageCount={0} pageUrl={page => `/preview/${page}`} sampleFeedback={<p role="status">Preparing PDF preview…</p>} />);
+    assert.match(restoring, /role="status">Preparing PDF preview…/);
+    assert.doesNotMatch(restoring, /Upload a PDF/);
 });

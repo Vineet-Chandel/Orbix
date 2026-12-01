@@ -154,7 +154,7 @@ export function NotesCatalogue({ notes, folderRecords, onFolderChange, preferenc
     const active = folders.find(folder => folder.id === folderKey);
     const listedIds = new Set(folderRecords.filter(folder => folder.listed).map(folder => folder.id));
     const latest = latestPublishedNotes(notes.filter(note => listedIds.has(note.folderId)));
-    const unlisted = notes.filter(note => note.status === "unlisted" && (note.verified || note.verificationRequestedAt));
+    const unlisted = notes.filter(note => note.status === "unlisted" && (note.verified || note.verificationRequestedAt || note.verificationRejectedAt));
 
     async function saveSort(sort: NoteFolderSort, folderOrder?: string[]) {
         if (saving) return;
@@ -241,7 +241,7 @@ export function NotesCatalogue({ notes, folderRecords, onFolderChange, preferenc
             <h2 id="unlisted-notes" className="text-lg font-black">Unlisted notes</h2>
             <ul className={catalogueGrid}>
                 {unlisted.map(note => <NoteCard key={note.id} note={note} onEdit={onEdit} showSubject
-                    reviewStatus={note.verified ? "Verified by Orbix" : "Awaiting Orbix review"} />)}
+                    reviewStatus={note.verified ? "Verified by Orbix" : note.verificationRejectedAt ? "Verification rejected" : "Awaiting Orbix review"} />)}
             </ul>
         </section>}
         <section className="space-y-3" aria-labelledby="note-folder-grid">

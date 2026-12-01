@@ -10,7 +10,7 @@ export const publicNoteFrom = `FROM public.educator_notes n
 export const publicNoteEligibility = `f.deleted_at IS NULL AND f.is_listed AND n.status = 'published' AND n.verified IS TRUE AND e.status = 'active' AND e.deactivated_at IS NULL
     AND e.email_verified_at IS NOT NULL`;
 export const publicNoteFields = `n.id, n.title, n.subject, n.course, n.price_paise AS "pricePaise",
-    e.username AS "creatorName", coalesce(s.preview_page_count, 0) AS "previewPageCount"`;
+    e.username AS "creatorName", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
 const pageSize = 24;
 const missing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 

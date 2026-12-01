@@ -1,5 +1,5 @@
 import { createConnection } from "node:net";
-import { NOTE_MAX_BYTES, type NoteFormat } from "../../../../shared/educatorNotes.js";
+import { NOTE_UPLOAD_MAX_MB, noteUploadMaxBytes, type NoteFormat } from "../../../../shared/educatorNotes.js";
 import { EducatorError } from "./errors.js";
 
 const oleHeader = Buffer.from("d0cf11e0a1b11ae1", "hex");
@@ -11,9 +11,13 @@ export function noteFormat(value: unknown): NoteFormat {
     throw new EducatorError(400, "NOTE_FORMAT", "Choose a PDF, DOC, or DOCX file.");
 }
 
+export function noteUploadSizeMessage(format: NoteFormat) {
+    return `Choose a non-empty file up to ${NOTE_UPLOAD_MAX_MB[format]} MB.`;
+}
+
 export function validateNoteSource(source: unknown, format: NoteFormat): Buffer {
-    if (!Buffer.isBuffer(source) || source.length === 0 || source.length > NOTE_MAX_BYTES) {
-        throw new EducatorError(400, "NOTE_SIZE", "Choose a non-empty file up to 10 MB.");
+    if (!Buffer.isBuffer(source) || source.length === 0 || source.length > noteUploadMaxBytes(format)) {
+        throw new EducatorError(400, "NOTE_SIZE", noteUploadSizeMessage(format));
     }
 
     // Check container markers without unpacking or executing an uploaded document.
@@ -43,7 +47,8 @@ export async function scanNoteSource(source: Buffer): Promise<void> {
 
     await new Promise<void>((resolve, reject) => {
         const socket = createConnection({ host, port });
-        const deadline = setTimeout(() => finish(scannerUnavailable("timeout")), 25_000);
+        const scanTimeout = source.length > noteUploadMaxBytes("docx") ? 60_000 : 25_000;
+        const deadline = setTimeout(() => finish(scannerUnavailable("timeout")), scanTimeout);
         let reply = "";
         let finished = false;
         function finish(error?: EducatorError) {

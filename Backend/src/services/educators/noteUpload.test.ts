@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PoolClient } from "pg";
-import { NOTE_MAX_BYTES } from "../../../../shared/educatorNotes.js";
 import { noteFormat, validateNoteSource } from "./noteUpload.js";
-import { changeNoteStatus, noteRevision, readNoteDetails } from "./notes.js";
+import { changeNoteStatus, noteRevision, readNoteDetails, restoreMissingNotePreview } from "./notes.js";
 
 test("upload validation bounds bytes and rejects mismatched note format markers", () => {
     const pdf = Buffer.from("%PDF-1.7\nTest document\n%%EOF\n");
@@ -18,8 +17,21 @@ test("upload validation bounds bytes and rejects mismatched note format markers"
     }
     assert.throws(() => validateNoteSource(Buffer.from("%PDF-1.7\ntruncated"), "pdf"), { code: "NOTE_INVALID_DOCUMENT" });
     assert.throws(() => validateNoteSource(Buffer.alloc(0), "pdf"), { code: "NOTE_SIZE" });
-    assert.throws(() => validateNoteSource(Buffer.alloc(NOTE_MAX_BYTES + 1), "pdf"), { code: "NOTE_SIZE" });
     assert.throws(() => noteFormat("docm"), { code: "NOTE_FORMAT" });
+});
+
+test("the PDF upload limit is 60 MiB and the Word limit is 10 MiB", () => {
+    const pdfLimit = 60 * 1024 * 1024;
+    const source = Buffer.alloc(pdfLimit + 1);
+    source.write("%PDF-1.7\n");
+    source.write("%%EOF\n", pdfLimit - 6);
+    const pdf = source.subarray(0, pdfLimit);
+    assert.equal(validateNoteSource(pdf, "pdf"), pdf);
+    assert.throws(() => validateNoteSource(source, "pdf"), { code: "NOTE_SIZE", message: /60 MB/ });
+    for (const format of ["doc", "docx"] as const) {
+        assert.throws(() => validateNoteSource(source.subarray(0, 10 * 1024 * 1024 + 1), format),
+            { code: "NOTE_SIZE", message: /10 MB/ });
+    }
 });
 
 test("listing details validate exact prices and PostgreSQL-safe Unicode text", () => {
@@ -69,4 +81,29 @@ test("only an approved revision can publish and submitting for review is idempot
     row = { ...row, revision: 3, verified: true };
     await assert.rejects(changeNoteStatus(client, owner, id, 2, "publish", true), { code: "NOTE_CHANGED" });
     assert.equal((await changeNoteStatus(client, owner, id, 3, "publish", true))?.status, "published");
+});
+
+test("missing PDF previews are saved in order for the same revision and preserve review status", async () => {
+    const listing = { revision: 2, status: "unlisted", verified: true, previewPageCount: 0 };
+    const writes: { sql: string; params: unknown[] }[] = [];
+    const client = { query: async (sql: string, params: unknown[]) => {
+        if (sql.startsWith("SELECT")) {
+            assert.match(sql, /FOR UPDATE OF n/);
+            assert.deepEqual(params, ["owner", "note"]);
+            return { rows: [listing] };
+        }
+        writes.push({ sql, params });
+        return { rows: [] };
+    } } as unknown as PoolClient;
+    const pages = [Buffer.from("first"), Buffer.from("second"), Buffer.from("third")];
+
+    await assert.rejects(restoreMissingNotePreview(client, "owner", "note", 1, pages), { code: "NOTE_CHANGED" });
+    assert.equal(writes.length, 0);
+    assert.deepEqual(await restoreMissingNotePreview(client, "owner", "note", 2, pages),
+        { ...listing, previewPageCount: 3 });
+    assert.deepEqual(writes.map(write => write.params), [["note"], ["note", pages], ["note", 3]]);
+    assert.match(writes[1]!.sql, /WITH ORDINALITY/);
+    listing.previewPageCount = 3;
+    assert.equal(await restoreMissingNotePreview(client, "owner", "note", 2, pages), listing);
+    assert.equal(writes.length, 3);
 });
