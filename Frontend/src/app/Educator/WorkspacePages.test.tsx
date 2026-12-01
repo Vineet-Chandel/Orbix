@@ -8,9 +8,15 @@ import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { EDUCATOR_WORKSPACE_PATH } from "../../../../shared/educatorWorkspace";
 import { EducatorContent, EducatorContentType } from "./WorkspacePages";
 import { NotesCatalogue } from "./NotesCatalogue";
+import { NoteCreationDialog } from "./NoteCreationDialog";
+import { NoteDeleteDialog } from "./NoteDeleteDialog";
+import { FolderEditorFields } from "./FolderEditorFields";
+import { PricingBreakdownCard } from "./PricingBreakdownCard";
+import { notePricingBreakdown } from "./noteCatalogueHelpers";
+import PersonalNotesView from "./PersonalNotesView";
 import { NoteBuyerView } from "./NoteBuyerView";
 import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
-import { buildNoteFolders, noteCheckoutStatusLabel } from "./noteCatalogue";
+import { buildNoteFolders, moveFolderKey, noteCheckoutStatusLabel } from "./noteCatalogue";
 import { defaultNoteCatalogue } from "../../../../shared/educatorNotes";
 import type { EducatorNote } from "../../../../shared/educatorNotes";
 import { PublicEducatorIdentity, PublicEducatorTags } from "./PublicEducatorIdentity";
@@ -35,10 +41,12 @@ test("workspace opens the Notes manager and keeps Roadmaps and Blogs as coming s
         </Routes></MemoryRouter></ToastProvider>);
         if (kind === "notes") {
             assert.match(page, /<h1[^>]*>Notes Catalog<\/h1>/);
-            const newNote = page.match(/<button[^>]*>[^]*?New Note[^]*?<\/button>/)?.[0];
-            assert.ok(newNote);
-            assert.match(newNote, /lucide-plus/);
-            assert.doesNotMatch(newNote, /lucide-arrow-right/);
+            const newAction = page.match(/<button[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?<\/button>/)?.[0];
+            assert.ok(newAction);
+            assert.match(newAction, /lucide-plus/);
+            assert.match(newAction, />New<\/span>/);
+            assert.match(newAction, /bg-\[#a2ff86\].*text-black/);
+            assert.doesNotMatch(page, /New Note|New Folder/);
             assert.doesNotMatch(page, /Coming soon/);
         } else {
             assert.match(page, /Coming soon/);
@@ -46,6 +54,13 @@ test("workspace opens the Notes manager and keeps Roadmaps and Blogs as coming s
         }
         assert.equal(page.includes('href="/blogs"'), kind === "blogs");
     }
+});
+
+test("the creation chooser reuses both animated catalogue illustrations", () => {
+    const html = renderToStaticMarkup(<NoteCreationDialog onClose={() => {}} onFolder={() => {}} onNote={() => {}} />);
+    assert.match(html, /<dialog[^>]*aria-labelledby=/);
+    assert.match(html, /note-folder-tile[\s\S]*note-folder-sheet[\s\S]*New folder/);
+    assert.match(html, /note-catalogue-card[\s\S]*note-card-front-page[\s\S]*New note/);
 });
 
 test("public labels show ownership only for an opted-in, verified platform", () => {
@@ -379,6 +394,8 @@ test("notes catalogue limits latest publications and opens the complete subject 
             preferences={defaultNoteCatalogue} folderKey={folderKey} onFolderChange={async () => {}}
             onFolder={() => {}} onEdit={() => {}} onNew={() => {}} onPreferences={() => {}} onRefresh={() => {}} /></ToastProvider></MemoryRouter>);
     const catalogue = render(null);
+    assert.match(catalogue, /aria-label="Sort folders"/);
+    assert.doesNotMatch(catalogue, /<select\b/);
     assert.equal((catalogue.match(/aria-label="Edit Listing /g) ?? []).length, 6);
     const artworkPanels = /class="block h-24 w-full overflow-hidden rounded-xl pt-1 sm:h-28"/g;
     assert.equal((catalogue.match(artworkPanels) ?? []).length, 8);
@@ -407,6 +424,21 @@ test("notes catalogue limits latest publications and opens the complete subject 
     assert.match(mathFolder, /aria-label="Folder view"/);
     assert.match(mathFolder, /aria-label="Share folder"/);
     assert.doesNotMatch(render(null, items, folders.map(folder => ({ ...folder, listed: false }))), /Latest Published/);
+    assert.doesNotMatch(catalogue, /Unlisted folders/);
+    const mixedFolders = render(null, items, [{ ...folders[0]!, listed: false }, folders[1]!]);
+    const listedSection = mixedFolders.match(/<section[^>]*aria-labelledby="note-folder-grid">.*?<\/section>/)?.[0] ?? "";
+    const unlistedFolderSection = mixedFolders.match(/<section[^>]*aria-labelledby="unlisted-folders">.*?<\/section>/)?.[0] ?? "";
+    assert.match(listedSection, /Others/);
+    assert.doesNotMatch(listedSection, /Math/);
+    assert.match(unlistedFolderSection, /Math[\s\S]*Unlisted folder/);
+    assert.doesNotMatch(unlistedFolderSection, /Others/);
+    const allUnlisted = render(null, items, folders.map(folder => ({ ...folder, listed: false })));
+    assert.doesNotMatch(allUnlisted, /Subject folders/);
+    assert.match(allUnlisted, /Unlisted folders[\s\S]*Sort folders[\s\S]*Math[\s\S]*Others/);
+    const openedUnlisted = render("math", items, [{ ...folders[0]!, listed: false }, folders[1]!]);
+    assert.match(openedUnlisted, /Unlisted folder/);
+    assert.doesNotMatch(openedUnlisted, /Published ·/);
+    assert.match(openedUnlisted, /Unlisted ·/);
     assert.match(render("math", items, [{ ...folders[0]!, name: "Renamed folder", key: "renamed folder" }]), /Renamed folder/);
     const reviewed = { ...unlisted, id: "reviewed", title: "Reviewed listing", verified: true };
     const pending = { ...unlisted, id: "pending", title: "Pending listing", verificationRequestedAt: notes[7]!.publishedAt };
@@ -429,6 +461,10 @@ test("notes catalogue limits latest publications and opens the complete subject 
     ]);
     assert.deepEqual([...fileFormats.matchAll(/<\/svg>(PDF|DOC|DOCX)<\/span>/g)].map(match => match[1]).sort(), ["DOC", "DOCX", "PDF"]);
     assert.deepEqual(buildNoteFolders(items, { sort: "manual", folderOrder: ["others", "previously-deleted"] }, folders).map(folder => folder.key), ["others", "math"]);
+    const manualOrder = moveFolderKey(["math", "others"], "math", 1);
+    assert.deepEqual(manualOrder, ["others", "math"]);
+    assert.deepEqual(buildNoteFolders(items, { sort: "manual", folderOrder: manualOrder }, folders).map(folder => folder.key), manualOrder);
+    assert.equal(moveFolderKey(manualOrder, "others", -1), manualOrder);
     assert.deepEqual(buildNoteFolders(items, { sort: "most-notes", folderOrder: [] }, folders).map(folder => folder.key), ["math", "others"]);
     assert.deepEqual(buildNoteFolders(items, { sort: "newest", folderOrder: [] }, folders).map(folder => folder.key), ["math", "others"]);
 });
@@ -470,4 +506,85 @@ test("buyer Markdown keeps headings and suppresses fragment navigation", () => {
     const club = renderToStaticMarkup(<ClubMarkdownRenderer content={content} />);
     assert.match(club, /<h1[^>]*id="process-management"/);
     assert.match(club, /href="#process-management"/);
+});
+
+
+test("NoteDeleteDialog renders consequences summary, password eye toggle, error alert, and styled actions", () => {
+    const html = renderToStaticMarkup(
+        <NoteDeleteDialog
+            itemKind="note"
+            title="Operating Systems Unit 3"
+            error="Incorrect creator password."
+            onCancel={() => {}}
+            onConfirm={() => {}}
+        />,
+    );
+    assert.match(html, /role="alertdialog"/);
+    assert.match(html, /Operating Systems Unit 3/);
+    assert.match(html, /Previous buyers keep permanent read access/i);
+    assert.match(html, /type="password"/);
+    assert.match(html, /Show creator account password/);
+    assert.match(html, /Incorrect creator password\./);
+    assert.match(html, /Cancel/);
+    assert.match(html, /Delete note/);
+
+    const folderHtml = renderToStaticMarkup(
+        <NoteDeleteDialog itemKind="folder" title="Algorithms" onCancel={() => {}} onConfirm={() => {}} />,
+    );
+    assert.match(folderHtml, /Delete this folder permanently\?/);
+    assert.match(folderHtml, /Delete folder/);
+});
+
+test("folder fields use the shared editor steps and buyer preview", () => {
+    const breakdown = notePricingBreakdown(10000);
+    assert.equal(breakdown.platformFeePaise, 500);
+    assert.equal(breakdown.processingFeePaise, 236);
+    assert.equal(breakdown.estimatedNetPaise, 9264);
+
+    const cardHtml = renderToStaticMarkup(<PricingBreakdownCard pricePaise={10000} subjectLabel="Folder price" />);
+    assert.match(cardHtml, /Orbix platform commission \(5%\)/);
+    assert.match(cardHtml, /₹100\.00/);
+    assert.match(cardHtml, /₹92\.64/);
+
+    const renderFolder = (showPreview: boolean) => renderToStaticMarkup(
+        <MemoryRouter>
+            <ToastProvider>
+                <FolderEditorFields
+                    showPreview={showPreview}
+                    operation={null}
+                    setOperation={() => {}}
+                    folder={null}
+                    notesInFolder={[]}
+                    onClose={() => {}}
+                    onSyncSnapshot={() => {}}
+                    onEditNote={() => {}}
+                    onCreateNoteInFolder={() => {}}
+                />
+            </ToastProvider>
+        </MemoryRouter>,
+    );
+    const fields = renderFolder(false);
+    assert.match(fields, /aria-label="Publishing steps"/);
+    assert.match(fields, /Details[\s\S]*Notes[\s\S]*Verification[\s\S]*Publish/);
+    assert.match(fields, /Folder bundle price \(₹\)/);
+    assert.match(fields, /Create unlisted folder/);
+    const preview = renderFolder(true);
+    assert.match(preview, /orbix-note-buyer/);
+    assert.match(preview, /Untitled folder/);
+    assert.match(preview, /Buy full folder/);
+    assert.match(preview, /Included notes \(0\)/);
+    assert.doesNotMatch(preview, /Document sample|Create unlisted folder/);
+});
+
+test("PersonalNotesView links Marketplace and Creator Portal for buying and selling", () => {
+    const html = renderToStaticMarkup(
+        <MemoryRouter>
+            <PersonalNotesView />
+        </MemoryRouter>,
+    );
+    assert.match(html, /My Notes/);
+    assert.match(html, /href="\/notes"/);
+    assert.match(html, /Browse &amp; Buy Notes/);
+    assert.match(html, /href="\/educator\/content\/notes"/);
+    assert.match(html, /Sell Your Notes/);
 });

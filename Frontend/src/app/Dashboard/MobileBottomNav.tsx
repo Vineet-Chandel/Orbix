@@ -20,6 +20,7 @@ import {
     Link2,
     Settings,
     LogOut,
+    BookOpen,
 } from "lucide-react";
 import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import type { SidebarTab } from "./Sidebar";
@@ -78,6 +79,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             icon: <FolderGit2 className="w-5 h-5 stroke-[2.3]" />,
             path: "/projects",
             color: "#38BDF8",
+        },
+        {
+            id: "my-notes",
+            label: "My Notes",
+            icon: <BookOpen className="w-5 h-5 stroke-[2.3]" />,
+            path: "/my-notes",
+            color: "#A2FF86",
         },
         {
             id: "resume",
@@ -211,11 +219,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             location.pathname.startsWith("/trends") ||
             location.pathname.startsWith("/leaderboard") ||
             location.pathname.startsWith("/projects") ||
+            location.pathname.startsWith("/my-notes") ||
             location.pathname.startsWith("/resume") ||
             activeTab === "explore" ||
             activeTab === "trends" ||
             activeTab === "leaderboard" ||
             activeTab === "projects" ||
+            activeTab === "my-notes" ||
             activeTab === "resume"
         ) {
             return "explore";

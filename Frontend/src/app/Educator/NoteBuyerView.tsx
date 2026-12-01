@@ -2,7 +2,7 @@ import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Heart, Share2, ShieldCheck, UserRound } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { NOTE_PREVIEW_MAX_PAGES, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes";
+import { NOTE_PREVIEW_MAX_PAGES, type EducatorNote, type NoteDetails, type NoteFormat } from "../../../../shared/educatorNotes";
 import { useToast } from "../../context/ToastContext";
 import { NoteDocumentViewer } from "./NoteDocumentViewer";
 import { notePrice } from "./noteCatalogue";
@@ -46,10 +46,11 @@ function descriptionExcerpt(markdown: string) {
     return clean.length > 160 ? `${clean.slice(0, 160).trimEnd().replace(/\s+\S*$/, "")}…` : clean;
 }
 
-export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false, liked, likeCount, liking, onLike, onShare, feedback, sampleFeedback, checkout }: {
+export function NoteBuyerView({ note, previewPageCount = 0, pageUrl, folderNotes, preview = false, liked, likeCount, liking, onLike, onShare, feedback, sampleFeedback, checkout }: {
     note: BuyerNote;
-    previewPageCount: number;
-    pageUrl: (page: number) => string;
+    previewPageCount?: number;
+    pageUrl?: (page: number) => string;
+    folderNotes?: Pick<EducatorNote, "id" | "title" | "format">[];
     preview?: boolean;
     liked?: boolean;
     likeCount?: number;
@@ -65,8 +66,9 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false
     const Title = preview ? "h3" : "h1";
     const pageCount = Math.min(previewPageCount, NOTE_PREVIEW_MAX_PAGES);
     const totalPages = note.pageCount ?? 0;
+    const item = folderNotes ? "folder" : "note";
     const purchase: BuyerCheckout | undefined = preview ? {
-        label: "Get full access", pricePaise: note.pricePaise, ready: true,
+        label: folderNotes ? "Buy full folder" : "Get full access", pricePaise: note.pricePaise, ready: true,
         onPurchase: () => toast.info("Checkout is disabled in Buyer Preview."),
     } : checkout;
     const priceLabel = purchase?.pricePaise == null ? null : notePrice.format(purchase.pricePaise / 100).replace(/\.00$/, "");
@@ -74,14 +76,14 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false
     const format = [note.format?.toUpperCase(), totalPages > 0 ? `${totalPages} ${totalPages === 1 ? "page" : "pages"}` : null].filter(Boolean).join(" · ");
     const date = note.updatedAt ? new Date(note.updatedAt) : undefined;
     const updated = date && Number.isFinite(date.getTime()) ? noteDate.format(date) : null;
-    const saveLabel = liked ? "Remove from saved notes" : "Save note";
+    const saveLabel = liked ? `Remove from saved ${item}s` : `Save ${item}`;
     const intro = note.description ? descriptionExcerpt(note.description) : "";
 
     return <div className="orbix-note-buyer mx-auto grid min-w-0 max-w-[96rem] gap-5 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-neutral-900 dark:text-white lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)] lg:items-start lg:gap-8 lg:pb-0 xl:gap-12">
         <div className="orbix-note-details contents min-w-0 lg:col-start-2 lg:row-start-1 lg:block">
             <header className="order-1 min-w-0 space-y-2 sm:space-y-3">
                 {identity && <p className={`break-words text-sm ${muted}`}>{identity}</p>}
-                <Title className="break-words text-2xl font-black leading-[1.17] tracking-tight sm:text-3xl xl:text-[2.15rem]">{note.title || "Untitled note"}</Title>
+                <Title className="break-words text-2xl font-black leading-[1.17] tracking-tight sm:text-3xl xl:text-[2.15rem]">{note.title || `Untitled ${item}`}</Title>
                 <div className="flex min-h-11 min-w-0 items-center justify-between gap-1 sm:gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                         {note.creatorName && <>
@@ -104,13 +106,13 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false
                             </div>
                         </>}
                     </div>
-                    <div className="flex shrink-0 items-center" role="group" aria-label="Note actions">
+                    <div className="flex shrink-0 items-center" role="group" aria-label={folderNotes ? "Folder actions" : "Note actions"}>
                         <motion.button type="button" className={secondary} aria-label={saveLabel} title={likeCount ? `${saveLabel} · ${likeCount} saves` : saveLabel}
                             disabled={liking || (!preview && !onLike)} aria-pressed={Boolean(liked)} whileTap={reduced ? undefined : { scale: 0.95 }}
                             onClick={preview ? () => toast.info("Saving is disabled in Buyer Preview.") : onLike}>
                             <Heart size={18} aria-hidden="true" fill={liked ? "currentColor" : "none"} />
                         </motion.button>
-                        <motion.button type="button" className={secondary} aria-label="Share note" title="Share note" disabled={!preview && !onShare}
+                        <motion.button type="button" className={secondary} aria-label={`Share ${item}`} title={`Share ${item}`} disabled={!preview && !onShare}
                             whileTap={reduced ? undefined : { scale: 0.95 }} onClick={preview ? () => toast.info("Sharing is disabled in Buyer Preview.") : onShare}>
                             <Share2 size={17} aria-hidden="true" />
                         </motion.button>
@@ -145,7 +147,7 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false
                 </div>
             </section>}
             <div className="orbix-note-disclosures order-5 min-w-0 divide-y divide-black/10 border-t border-black/10 dark:divide-white/15 dark:border-white/15 lg:mt-4">
-                {note.description && <NoteDisclosure title="About these notes" showReadLabel>
+                {note.description && <NoteDisclosure title={folderNotes ? "About this folder" : "About these notes"} showReadLabel>
                     <div className="min-w-0 overflow-x-auto break-words dark:rounded-xl dark:bg-white dark:px-3 dark:text-black [&_h3]:!text-base [&_h3]:!font-semibold [&_h4]:!text-sm [&_h4]:!font-medium [&_h5]:!text-sm [&_h6]:!text-sm [&_h5]:!normal-case [&_h6]:!normal-case">
                         <Suspense fallback={<p role="status" className="py-2 text-sm">Loading description…</p>}>
                             <Markdown content={note.description} allowRawHtml={false} headingOffset={2} headingAnchors={false} />
@@ -161,9 +163,18 @@ export function NoteBuyerView({ note, previewPageCount, pageUrl, preview = false
                 </NoteDisclosure>}
             </div>
         </div>
-        <section aria-label="Document sample" className="order-2 min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
+        <section aria-label={folderNotes ? "Included notes" : "Document sample"} className="order-2 min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
             {sampleFeedback}
-            {pageCount > 0
+            {folderNotes ? <div className="min-w-0 rounded-xl bg-[#f0efea] p-4 dark:bg-neo-darkCard sm:p-5">
+                <h3 className="text-sm font-semibold">Included notes ({folderNotes.length})</h3>
+                {folderNotes.length > 0 ? <ul className="mt-3 divide-y divide-black/10 dark:divide-white/15">
+                    {folderNotes.map(entry => <li key={entry.id} className="flex items-start gap-3 py-3 text-sm">
+                        <FileText size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 break-words font-medium">{entry.title}</span>
+                        {entry.format && <span className={`shrink-0 text-xs ${muted}`}>{entry.format.toUpperCase()}</span>}
+                    </li>)}
+                </ul> : <p className={`mt-2 text-sm ${muted}`}>No published notes in this folder yet.</p>}
+            </div> : pageCount > 0 && pageUrl
                 ? <NoteDocumentViewer key={pageUrl(1)} sample pageCount={pageCount} pageUrl={pageUrl} />
                 : <div className="min-w-0 rounded-xl bg-[#f0efea] p-4 dark:bg-neo-darkCard">
                     <h2 className="text-sm font-medium">{note.sample ? "Free sample excerpt" : "Document preview"}</h2>

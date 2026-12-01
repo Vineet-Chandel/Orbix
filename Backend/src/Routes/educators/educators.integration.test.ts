@@ -177,6 +177,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await pool.query(await readFile(new URL("../../database/migrations/099_educator_note_pdf_upload_limit.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/100_educator_note_document_upload_limit.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/101_educator_note_page_count.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/102_educator_note_deletion.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/103_educator_note_folder_commerce.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/104_educator_note_folder_key.sql", import.meta.url), "utf8"));
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
@@ -624,15 +627,86 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.deepEqual(stored.source_bytes, revisedDocument);
         const discardId = randomUUID();
         const { data: { note: discarded } } = await api(notes, { ...listing, id: discardId }, educator);
-        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision }, educator);
+        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision }, educator, 403);
+        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision, currentPassword: "wrong" }, educator, 403);
+        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision, currentPassword: passwords.password }, second, 404);
+        await api(`${notes}/${discardId}/status`, { action: "discard", revision: discarded.revision, currentPassword: passwords.password }, educator);
+        assert.equal((await pool.query("SELECT 1 FROM public.educator_notes WHERE id=$1", [discardId])).rowCount, 0);
         assert.equal((await api(notes, undefined, educator)).data.notes.length, 1);
-        await api(settings, { action: "delete" }, second, 404);
-        const deleted = (await api(settings, { action: "delete" }, educator)).data;
+
+        const { data: { note: finalRequest } } = await review(revoked.revision);
+        assert.equal((await approve(finalRequest.revision)).rowCount, 1);
+        const { data: { note: finalApproval } } = await api(`${notes}/${id}`, undefined, educator);
+        const { data: { note: liveNote } } = await api(statusPath, { action: "publish", rights: true, revision: finalApproval.revision }, educator);
+        await api(`${market}/${id}`, undefined, undefined);
+        assert.equal((await api(statusPath, { action: "discard", revision: liveNote.revision, currentPassword: passwords.password }, educator)).data.note, null);
+        assert.deepEqual((await api(notes, undefined, educator)).data.notes, []);
+        await api(`${notes}/${id}`, undefined, educator, 404);
+        await api(`${market}/${id}`, undefined, undefined, 404);
+        assert.equal((await preview(`${notes}/${id}/source`, educator)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
+
+        await api(settings, { action: "delete", currentPassword: "wrong" }, educator, 403);
+        await api(settings, { action: "delete", currentPassword: passwords.password }, second, 404);
+        const deleted = (await api(settings, { action: "delete", currentPassword: passwords.password }, educator)).data;
         assert.deepEqual(deleted.notes, []);
         assert.ok(!deleted.folders.some((folder: { id: string }) => folder.id === folderId));
         await api(publicFolder, undefined, undefined, 404);
         await api(`${notes}/${id}`, undefined, educator, 404);
         assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
+
+        // 4-step folder creation, verification, price changes, bundle purchase, personal library & deletion preservation.
+        const bundleFolderRes = await api(`${notes}/folders`, { name: "Algorithms Bundle", description: "Complete graphs & DP pack", pricePaise: 29900 }, educator, 201);
+        const bundleFolderId = bundleFolderRes.data.folder.id;
+        assert.equal(bundleFolderRes.data.folder.listed, false);
+        assert.equal(bundleFolderRes.data.folder.status, "unlisted");
+        await api(`/marketplace/folders/${bundleFolderId}`, undefined, undefined, 404);
+        await api(`${notes}/folders/${bundleFolderId}/status`, { action: "submit", revision: bundleFolderRes.data.folder.revision }, educator, 409);
+
+        const bundledNoteId = randomUUID();
+        const { data: { note: bundledNote } } = await api(notes, {
+            id: bundledNoteId, title: "Graph Shortest Paths", subject: "Algorithms Bundle", course: "CS",
+            description: "Dijkstra and Bellman-Ford derivations with proof notes.", pricePaise: 9900, sampleText: "Detailed graph derivation excerpt for public preview.",
+        }, educator);
+        await nativeFetch(`${base}/api/educators${notes}/${bundledNoteId}/source`, {
+            method: "POST", body: document, headers: { "X-Forwarded-For": ip, Cookie: educator, "X-Orbix-Educator": "1", "Content-Type": "application/pdf", "X-Note-Revision": String(bundledNote.revision), "X-Note-Format": "pdf" },
+        });
+        await api(`${notes}/${bundledNoteId}/status`, { action: "submit", revision: 2 }, educator);
+        await pool.query("UPDATE public.educator_notes SET verified = true WHERE id = $1", [bundledNoteId]);
+        await api(`${notes}/${bundledNoteId}/status`, { action: "publish", revision: 3, rights: true }, educator);
+
+        const folderSubmitted = await api(`${notes}/folders/${bundleFolderId}/status`, { action: "submit", revision: bundleFolderRes.data.folder.revision }, educator);
+        await pool.query("UPDATE public.educator_note_folders SET verified = true WHERE id = $1", [bundleFolderId]);
+        const folderPublished = await api(`${notes}/folders/${bundleFolderId}/status`, { action: "publish", revision: folderSubmitted.data.folder.revision, rights: true }, educator);
+        assert.equal(folderPublished.data.folder.status, "published");
+        assert.equal(folderPublished.data.folder.listed, true);
+
+        const repricedFolder = await api(`${notes}/folders/${bundleFolderId}/details`, { revision: folderPublished.data.folder.revision, pricePaise: 34900 }, educator);
+        assert.equal(repricedFolder.data.folder.verified, true);
+        assert.equal(repricedFolder.data.folder.status, "published");
+        const marketFolderList = (await api("/marketplace/folders")).data.folders;
+        assert.ok(marketFolderList.some((item: { id: string; pricePaise: number }) => item.id === bundleFolderId && item.pricePaise === 34900));
+
+        const buyerLibraryBeforeBundle = (await api("/marketplace/library", undefined, buyerCookie)).data.folders;
+        assert.ok(buyerLibraryBeforeBundle.some((item: { folderId: string; notes: Array<{ id: string }> }) => item.folderId === folderId && item.notes.some(n => n.id === id)));
+
+        const folderCheckoutOrder = await api(`/marketplace/folders/${bundleFolderId}/checkout`, { expectedPricePaise: 34900 }, buyerCookie);
+        assert.equal(folderCheckoutOrder.data.amount, 34900);
+        const folderPaymentId = `pay_${randomUUID().replace(/-/g, "").slice(0, 14)}`;
+        await pool.query("UPDATE public.educator_note_folder_purchases SET razorpay_payment_id = $2, captured_at = now() WHERE razorpay_order_id = $1", [folderCheckoutOrder.data.orderId, folderPaymentId]);
+        assert.equal((await api(`${market}/${bundledNoteId}/checkout`, undefined, buyerCookie)).data.purchased, true);
+        const updatedLibrary = (await api("/marketplace/library", undefined, buyerCookie)).data.folders;
+        const purchasedFolderEntry = updatedLibrary.find((item: { folderId: string }) => item.folderId === bundleFolderId);
+        assert.equal(purchasedFolderEntry?.purchasedAsFolder, true);
+        assert.ok(purchasedFolderEntry?.notes.some((n: { id: string }) => n.id === bundledNoteId));
+
+        await api(`${notes}/folders/${bundleFolderId}`, { action: "delete", currentPassword: passwords.password }, educator);
+        await api(`/marketplace/folders/${bundleFolderId}`, undefined, undefined, 404);
+        await api(`${market}/${bundledNoteId}`, undefined, undefined, 404);
+        assert.equal((await api(`${market}/${bundledNoteId}/read`, undefined, buyerCookie)).data.title, "Graph Shortest Paths");
+        const libraryAfterDelete = (await api("/marketplace/library", undefined, buyerCookie)).data.folders;
+        assert.equal(libraryAfterDelete.find((item: { folderId: string }) => item.folderId === bundleFolderId)?.stillListed, false);
         refunded = listing.pricePaise;
         paymentStatus = "refunded";
         assert.equal((await sendWebhook("refund.processed", { refund: { entity: { payment_id: paymentId } } })).status, 200);

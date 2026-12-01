@@ -11,7 +11,7 @@ const noteColumns = `n.id, n.folder_id AS "folderId", n.title, n.subject, n.cour
     n.verification_rejected_at AS "verificationRejectedAt", n.first_published_at AS "firstPublishedAt", n.updated_at AS "updatedAt",
     CASE WHEN n.status = 'published' THEN n.rights_confirmed_at END AS "publishedAt",
     s.format, s.page_count AS "pageCount", s.byte_size AS "fileSize", least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
-const noteFrom = "FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id AND f.deleted_at IS NULL LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
+const noteFrom = "FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id AND f.deleted_at IS NULL AND n.deleted_at IS NULL LEFT JOIN public.educator_note_sources s ON s.note_id = n.id";
 const noteMissing = () => new EducatorError(404, "NOTE_NOT_FOUND", "This note listing is unavailable.");
 
 export function noteId(value: unknown): string {
@@ -121,7 +121,8 @@ export async function createNote(client: PoolClient, owner: string, id: string, 
     const existing = await findNote(client, owner, id);
     if (existing) return existing;
     const { rows: [usage] } = await client.query<{ listings: number }>(
-        `SELECT count(*)::int AS listings FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id WHERE n.educator_id=$1 AND f.deleted_at IS NULL`, [owner]);
+        `SELECT count(*)::int AS listings FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id
+        WHERE n.educator_id=$1 AND f.deleted_at IS NULL AND n.deleted_at IS NULL`, [owner]);
     if (usage!.listings >= NOTE_LISTING_LIMIT) {
         throw new EducatorError(409, "NOTE_LIMIT", "Your workspace has reached its 100-listing limit.");
     }
@@ -145,7 +146,7 @@ export async function updateNote(client: PoolClient, owner: string, id: string, 
 export async function checkSourceUpload(owner: string, id: string, revision: number) {
     const { rows: [listing] } = await query(`SELECT n.revision
         FROM public.educator_notes n JOIN public.educator_note_folders f ON f.id=n.folder_id
-        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL`, [owner, id]);
+        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL AND n.deleted_at IS NULL`, [owner, id]);
     if (!listing) throw noteMissing();
     if (listing.revision !== revision) throw new EducatorError(409, "NOTE_CHANGED", "This listing changed. Refresh your notes and try again.");
 }
@@ -154,7 +155,7 @@ export async function readNoteSource(owner: string, id: string): Promise<{ forma
     const { rows: [source] } = await query(`SELECT s.format, s.source_bytes AS bytes
         FROM public.educator_note_sources s JOIN public.educator_notes n ON n.id = s.note_id
         JOIN public.educator_note_folders f ON f.id=n.folder_id
-        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL`, [owner, id]);
+        WHERE n.educator_id=$1 AND n.id=$2 AND f.deleted_at IS NULL AND n.deleted_at IS NULL`, [owner, id]);
     if (!source) throw noteMissing();
     return source;
 }
@@ -203,8 +204,22 @@ function hasBuyerSample(sample: string, previewPageCount: number) {
 
 export async function changeNoteStatus(client: PoolClient, owner: string, id: string, revision: number, action: unknown, rights: unknown) {
     const listing = await currentNote(client, owner, id, revision);
-    if (action === "discard" && listing.status !== "published" && !listing.firstPublishedAt) {
-        await client.query("DELETE FROM public.educator_notes WHERE educator_id = $1 AND id = $2", [owner, id]);
+    if (action === "discard") {
+        // Checkout shares the note lock. Keep the original for existing note or folder orders.
+        const purchases = await client.query(
+            `SELECT 1 FROM public.educator_note_purchases WHERE note_id = $1
+             UNION ALL
+             SELECT 1 FROM public.educator_note_folder_purchase_items WHERE note_id = $1
+             LIMIT 1`,
+            [id],
+        );
+        if (purchases.rowCount) {
+            await client.query(`UPDATE public.educator_notes SET deleted_at=now(), status='unlisted', verified=false,
+                verification_requested_at=NULL, verification_rejected_at=NULL, revision=revision+1, updated_at=now()
+                WHERE educator_id=$1 AND id=$2`, [owner, id]);
+        } else {
+            await client.query("DELETE FROM public.educator_notes WHERE educator_id = $1 AND id = $2", [owner, id]);
+        }
         return null;
     }
     if (action === "request-verification" && listing.status === "unlisted") {

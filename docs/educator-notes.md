@@ -32,6 +32,8 @@ Originals are stored in a dedicated PostgreSQL table and committed atomically wi
 
 Apply `101_educator_note_page_count.sql` before deploying the preview and reader API. New uploads record the count from the scanned PDF or converted Word document. For existing sources, run `node --import tsx scripts/backfill_educator_note_previews.ts --page-count-only` from Backend to populate listing totals without changing the authorized samples.
 
+Apply `102_educator_note_deletion.sql` before deploying note deletion. Creators can delete any saved note from Verification. Deletion removes the note from the workspace and marketplace. Files linked to checkout orders are retained for payment reconciliation and buyer access.
+
 Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` on the API. Enable automatic capture and subscribe the signed webhook at `/api/educators/marketplace/razorpay/webhook` to `payment.captured` and `refund.processed`. Use test-mode credentials to verify the checkout and refund lifecycle before enabling live payments. Orbix currently uses the stored INR price as the complete buyer charge. Creator payout settlement and a marketplace-specific refund policy are separate rollout requirements.
 
 The paid reader checks the Personal account and captured, unrefunded purchase on every page request. Buyers receive individually rendered JPEGs with private, no-store responses. The creator workspace retains its authenticated source export. Reader rendering uses the same Poppler and LibreOffice tools as preview generation. Allow up to 90 seconds for a legacy Word reader request and keep Word conversion isolated as described above. Readers can still capture pages they can see.

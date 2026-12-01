@@ -28,7 +28,7 @@ export const ROUTE_ALIASES: Record<string, string> = {
     '/orbit': '/platforms', '/event-calendar': '/events-showcase', '/blog': '/blogs',
     ...Object.fromEntries(Object.entries(DOC_ALIASES).filter(([alias, slug]) => alias !== slug).map(([alias, slug]) => [`/docs/${alias}`, `/docs/${slug}`])),
 };
-const PRIVATE_PREFIXES = ['/auth', '/educator', '/club', '/staff', '/dashboard', '/settings', '/workspace', '/notifications', '/inbox', '/activity', '/applications', '/profile', '/u', '/resume', '/projects', '/reports', '/trends', '/explore', '/college-clubs', '/campus-clubs', '/college-events', '/club-announcements', '/wallet', '/certificates'];
+const PRIVATE_PREFIXES = ['/auth', '/educator', '/club', '/staff', '/dashboard', '/settings', '/workspace', '/notifications', '/inbox', '/activity', '/applications', '/profile', '/u', '/resume', '/projects', '/my-notes', '/reports', '/trends', '/explore', '/college-clubs', '/campus-clubs', '/college-events', '/club-announcements', '/wallet', '/certificates'];
 export interface RoutePolicy { path: string; page?: PageDefinition; redirect?: string | undefined; kind: 'static' | 'club' | 'educator' | 'event' | 'events' | 'clubs' | 'private' | 'utility' | 'missing'; indexable: boolean; status: number }
 export function routePolicy(rawPath: string): RoutePolicy {
     let path: string;

@@ -1,14 +1,23 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { notePublicPath, noteReaderPath, type PublicNote, type PublicNoteFolder, type PublicNoteListing } from "../../../../shared/educatorNotes";
+import {
+    notePublicPath,
+    noteReaderPath,
+    type MarketplaceFolderListing,
+    type PublicNote,
+    type PublicNoteFolder,
+    type PublicNoteListing,
+} from "../../../../shared/educatorNotes";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { useNoteCheckout } from "./NoteCheckout";
 import { NoteFolderActions, noteFolderApiPath } from "./NoteFolderActions";
+import { OrbixButton } from "../../components/ui/button/OrbixButton";
+import { CatalogueTile, DocumentArt, FolderArt } from "./NoteCatalogueTiles";
+import { catalogueGrid, formatNoteRupees } from "./noteCatalogueHelpers";
 import { useToast } from "../../context/ToastContext";
 import { NoteBuyerView } from "./NoteBuyerView";
-import { notePrice } from "./noteCatalogue";
 
 const notesApi = "/educators/marketplace/notes";
 const navigation = "inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-black bg-white px-3 text-sm font-bold hover:bg-[#FFF8DB]";
@@ -116,6 +125,13 @@ function PublicFolderPage({ id }: { id: string }) {
     const [folder, setFolder] = useState<PublicNoteFolder | null>(null);
     const [error, setError] = useState("");
     const [retry, setRetry] = useState(0);
+    const checkout = useNoteCheckout({
+        id,
+        endpoint: noteFolderApiPath(id),
+        pricePaise: folder?.pricePaise ?? undefined,
+        onPriceChanged: () => setRetry(attempt => attempt + 1),
+    });
+
     useEffect(() => {
         const controller = new AbortController();
         void apiFetch<PublicNoteFolder>(noteFolderApiPath(id), { signal: controller.signal })
@@ -128,16 +144,96 @@ function PublicFolderPage({ id }: { id: string }) {
         return () => controller.abort();
     }, [id, retry]);
 
+    const ownedIds = folder
+        ? new Set(checkout.purchased ? folder.notes.map(note => note.id) : folder.ownedNoteIds)
+        : new Set<string>();
+    const ownsAll = Boolean(folder && folder.notes.length > 0 && ownedIds.size >= folder.notes.length);
+
     return <section className="mx-auto max-w-screen-xl space-y-5">
-        <nav aria-label="Notes"><Link to="/notes" className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Notes Marketplace</Link></nav>
+        <nav aria-label="Notes" className="flex flex-wrap items-center justify-between gap-3">
+            <Link to="/notes" className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Notes Marketplace</Link>
+            <Link to="/my-notes" className={navigation}>My Notes Library</Link>
+        </nav>
         {folder ? <>
-            <header className="space-y-2">
-                <h1 className="break-words text-3xl font-black">{folder.name}</h1>
-                <p className="text-sm font-bold text-neutral-700">By {folder.creatorName}</p>
-                {folder.description && <p className="max-w-2xl whitespace-pre-wrap break-words text-sm">{folder.description}</p>}
+            <header className="rounded-2xl border-2 border-black bg-white p-5 shadow-[4px_4px_0_#000] space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-black bg-[#F3F1FB] px-2.5 py-0.5 text-xs font-black">
+                                <Layers size={13} aria-hidden="true" /> Subject Folder
+                            </span>
+                            {folder.creatorPublicId && (
+                                <Link to={`/educators/${folder.creatorPublicId}`} className="text-xs font-black underline underline-offset-4">
+                                    Creator profile
+                                </Link>
+                            )}
+                        </div>
+                        <h1 className="break-words text-3xl font-black">{folder.name}</h1>
+                        <p className="text-sm font-bold text-neutral-700">By {folder.creatorName}</p>
+                        {folder.description && <p className="max-w-2xl whitespace-pre-wrap break-words text-sm">{folder.description}</p>}
+                    </div>
+
+                    {folder.bundleAvailable && folder.pricePaise !== null && (
+                        <div className="min-w-[240px] rounded-2xl border-2 border-black bg-[#FCFBF7] p-4 shadow-[3px_3px_0_#000]">
+                            <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600">Full Folder Bundle</p>
+                            <p className="mt-1 text-2xl font-black text-neutral-950">{formatNoteRupees(folder.pricePaise)}</p>
+                            <p className="text-xs font-medium text-neutral-600">
+                                Includes all {folder.notes.length} note{folder.notes.length === 1 ? "" : "s"} in this folder
+                            </p>
+                            <div className="mt-3 space-y-2">
+                                {checkout.purchased ? (
+                                    <div className="space-y-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-black bg-[#a2ff86] px-3 py-1.5 text-xs font-black">
+                                            <CheckCircle2 size={14} aria-hidden="true" /> Owned via folder bundle
+                                        </span>
+                                        <div>
+                                            <Link to="/my-notes" className={navigation}>Open in My Notes</Link>
+                                        </div>
+                                    </div>
+                                ) : ownsAll ? (
+                                    <div className="space-y-2">
+                                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-black bg-[#a2ff86] px-3 py-1.5 text-xs font-black">
+                                            <CheckCircle2 size={14} aria-hidden="true" /> You already own all notes
+                                        </span>
+                                        <div>
+                                            <Link to="/my-notes" className={navigation}>Open in My Notes</Link>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {ownedIds.size > 0 && (
+                                            <p className="text-[11px] font-semibold text-neutral-700">
+                                                You own {ownedIds.size} of {folder.notes.length} notes individually. Buying this folder unlocks the remaining notes and groups everything together.
+                                            </p>
+                                        )}
+                                        <OrbixButton
+                                            type="button"
+                                            variant="black"
+                                            size="md"
+                                            fullWidth
+                                            loading={Boolean(checkout.busy)}
+                                            disabled={Boolean(checkout.disabled) || !checkout.ready}
+                                            onClick={checkout.onPurchase}
+                                        >
+                                            {checkout.label}
+                                        </OrbixButton>
+                                        {checkout.notice && (
+                                            <p className="text-[11px] font-bold text-neutral-700">{checkout.notice}</p>
+                                        )}
+                                        {checkout.onRecover && (
+                                            <OrbixButton type="button" variant="white" size="sm" onClick={checkout.onRecover}>
+                                                {checkout.recoverLabel ?? "Verify payment"}
+                                            </OrbixButton>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
                 <NoteFolderActions folder={folder} initialLiked={folder.liked} />
             </header>
-            {folder.notes.length > 0 ? <MarketplaceNoteCards notes={folder.notes} /> : <p className="text-sm">This folder has no published notes yet.</p>}
+            {folder.notes.length > 0 ? <MarketplaceNoteCards notes={folder.notes} ownedIds={ownedIds} /> : <p className="text-sm">This folder has no published notes yet.</p>}
         </> : error ? <div className="space-y-2"><p role="alert">{error}</p>
             <button type="button" className={navigation} onClick={() => { setError(""); setRetry(attempt => attempt + 1); }}>Try again</button>
         </div> : <div className="flex min-h-48"><WorkspacePanelLoader label="Loading folder…" /></div>}
@@ -149,19 +245,31 @@ function MarketplaceIndex() {
     const requested = params.get("page") ?? "";
     const page = /^\d{1,4}$/.test(requested) ? Math.min(1000, Math.max(1, Number(requested))) : 1;
     return <section className="mx-auto max-w-screen-xl space-y-5">
-        <h1 className="text-3xl font-black">Notes Marketplace</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-3xl font-black">Notes Marketplace</h1>
+            <Link to="/my-notes" className={navigation}>My Notes Library</Link>
+        </div>
         <MarketplaceListings key={page} page={page} />
     </section>;
 }
 
 function MarketplaceListings({ page }: { page: number }) {
-    const [result, setResult] = useState<{ notes: PublicNoteListing[]; hasMore: boolean } | null>(null);
+    const [result, setResult] = useState<{ notes: PublicNoteListing[]; hasMore: boolean; folders: MarketplaceFolderListing[] } | null>(null);
     const [error, setError] = useState(false);
     const [retry, setRetry] = useState(0);
     useEffect(() => {
         const controller = new AbortController();
-        void apiFetch<{ notes: PublicNoteListing[]; hasMore: boolean }>(notesApi, { params: { page }, signal: controller.signal })
-            .then(data => { if (!controller.signal.aborted) setResult(data); })
+        void Promise.all([
+            apiFetch<{ notes: PublicNoteListing[]; hasMore: boolean }>(notesApi, { params: { page }, signal: controller.signal }),
+            page === 1
+                ? apiFetch<{ folders: MarketplaceFolderListing[] }>("/educators/marketplace/folders", { signal: controller.signal }).catch(() => ({ folders: [] as MarketplaceFolderListing[] }))
+                : Promise.resolve({ folders: [] as MarketplaceFolderListing[] }),
+        ])
+            .then(([notesData, folderData]) => {
+                if (!controller.signal.aborted) {
+                    setResult({ notes: notesData.notes, hasMore: notesData.hasMore, folders: folderData.folders ?? [] });
+                }
+            })
             .catch(() => { if (!controller.signal.aborted) setError(true); });
         return () => controller.abort();
     }, [page, retry]);
@@ -171,28 +279,47 @@ function MarketplaceListings({ page }: { page: number }) {
     </div>;
     if (!result) return <div className="flex min-h-48"><WorkspacePanelLoader label="Loading notes…" /></div>;
 
-    return <>
-        {result.notes.length > 0 ? <MarketplaceNoteCards notes={result.notes} /> : <p className="text-sm">There are no published notes on this page.</p>}
+    return <div className="space-y-8">
+        {result.folders.length > 0 && (
+            <section className="space-y-3" aria-label="Published folder bundles">
+                <h2 className="text-xl font-black">Subject Folder Bundles</h2>
+                <div className={catalogueGrid}>
+                    {result.folders.map(folder => (
+                        <CatalogueTile
+                            key={folder.id}
+                            kind="folder"
+                            art={<FolderArt name={folder.name} />}
+                            title={folder.name}
+                            subtitle={`${folder.noteCount} note${folder.noteCount === 1 ? "" : "s"} · ${folder.creatorName}`}
+                            status={`Bundle ${formatNoteRupees(folder.pricePaise)}`}
+                            actionLabel={`Open bundle ${folder.name}`}
+                            to={`/notes/folders/${folder.id}`}
+                        />
+                    ))}
+                </div>
+            </section>
+        )}
+        <section className="space-y-3" aria-label="Published individual notes">
+            {result.folders.length > 0 && <h2 className="text-xl font-black">Individual Notes</h2>}
+            {result.notes.length > 0 ? <MarketplaceNoteCards notes={result.notes} /> : <p className="text-sm">There are no published notes on this page.</p>}
+        </section>
         {(page > 1 || (result.hasMore && page < 1000)) && <nav className="flex flex-wrap gap-3" aria-label="Marketplace pages">
             {page > 1 && <Link to={page === 2 ? "/notes" : `/notes?page=${page - 1}`} className={navigation}><ArrowLeft size={16} aria-hidden="true" /> Previous</Link>}
             {result.hasMore && page < 1000 && <Link to={`/notes?page=${page + 1}`} className={navigation}>Next <ArrowRight size={16} aria-hidden="true" /></Link>}
         </nav>}
-    </>;
+    </div>;
 }
 
-function MarketplaceNoteCards({ notes }: { notes: PublicNoteListing[] }) {
-    return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {notes.map(note => <li key={note.id} className="min-w-0">
-                <Link to={notePublicPath(note.id)} className="flex h-full flex-col items-start gap-2 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000] hover:bg-[#FFF8DB]">
-                    <FileText size={22} aria-hidden="true" />
-                    <h2 className="break-words text-lg font-black">{note.title}</h2>
-                    <p className="break-words text-sm">{[note.subject, note.course].filter(Boolean).join(" · ")}</p>
-                    <p className="break-words text-sm text-neutral-700">By {note.creatorName}</p>
-                    <div className="mt-auto flex flex-wrap gap-2 pt-2 text-sm font-bold">
-                        <span className="rounded-lg border border-black bg-[#a2ff86] px-2 py-1">{notePrice.format(note.pricePaise / 100)}</span>
-                        {note.previewPageCount > 0 && <span className="rounded-lg border border-black px-2 py-1">{note.previewPageCount}-page preview</span>}
-                    </div>
-                </Link>
-            </li>)}
-        </ul>;
+function MarketplaceNoteCards({ notes, ownedIds }: { notes: PublicNoteListing[]; ownedIds?: Set<string> }) {
+    return <div className={catalogueGrid}>
+        {notes.map(note => {
+            const isOwned = Boolean(ownedIds?.has(note.id));
+            const status = isOwned ? "Owned · Read now" : formatNoteRupees(note.pricePaise);
+            return <CatalogueTile key={note.id} art={<DocumentArt format={null} subject={note.subject} />}
+                title={note.title} subtitle={[note.subject, note.course, `By ${note.creatorName}`].filter(Boolean).join(" · ")}
+                status={note.previewPageCount > 0 ? `${status} · ${note.previewPageCount}-page preview` : status}
+                actionLabel={`${isOwned ? "Read" : "Open"} ${note.title}`}
+                to={isOwned ? noteReaderPath(note.id) : notePublicPath(note.id)} />;
+        })}
+    </div>;
 }

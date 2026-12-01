@@ -115,6 +115,7 @@ export const APP_ROUTE_PATTERNS = [
   "/settings",
   "/resume",
   "/projects",
+  "/my-notes",
   "/wallet",
   "/certificates",
   "/workspace",

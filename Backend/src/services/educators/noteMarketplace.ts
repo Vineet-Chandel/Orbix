@@ -8,7 +8,7 @@ export const publicNoteFrom = `FROM public.educator_notes n
     JOIN public.educator_accounts e ON e.id = n.educator_id
     JOIN public.educator_note_folders f ON f.id = n.folder_id
     JOIN public.educator_note_sources s ON s.note_id = n.id`;
-export const publicNoteEligibility = `f.deleted_at IS NULL AND f.is_listed AND n.status = 'published' AND n.verified IS TRUE AND e.status = 'active' AND e.deactivated_at IS NULL
+export const publicNoteEligibility = `f.deleted_at IS NULL AND f.is_listed AND n.deleted_at IS NULL AND n.status = 'published' AND n.verified IS TRUE AND e.status = 'active' AND e.deactivated_at IS NULL
     AND e.email_verified_at IS NOT NULL`;
 const baseNoteFields = `n.id, n.title, n.subject, n.course, n.price_paise AS "pricePaise",
     least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount"`;
@@ -46,7 +46,7 @@ export async function notePreviewPage(id: string, page: unknown, owner?: string)
         JOIN public.educator_notes n ON n.id = p.note_id JOIN public.educator_accounts e ON e.id = n.educator_id
         JOIN public.educator_note_folders f ON f.id = n.folder_id
         JOIN public.educator_note_sources s ON s.note_id = n.id
-        WHERE p.page_number <= s.preview_page_count AND p.note_id = $1 AND p.page_number = $2 AND ${owner ? "n.educator_id = $3 AND f.deleted_at IS NULL" : publicNoteEligibility}`,
+        WHERE p.page_number <= s.preview_page_count AND p.note_id = $1 AND p.page_number = $2 AND ${owner ? "n.educator_id = $3 AND f.deleted_at IS NULL AND n.deleted_at IS NULL" : publicNoteEligibility}`,
     owner ? [id, Number(page), owner] : [id, Number(page)]);
     if (!row) throw missing();
     return row.jpeg_bytes;

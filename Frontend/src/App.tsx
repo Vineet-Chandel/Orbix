@@ -31,6 +31,7 @@ const EducatorWorkspace = lazyWithRetry(() => import("./app/Educator/EducatorWor
 const PublicEducatorPage = lazyWithRetry(() => import("./app/Educator/PublicEducatorPage"));
 const NoteReaderPage = lazyWithRetry(() => import("./app/Educator/NoteReaderPage"));
 const NotesMarketplacePage = lazyWithRetry(() => import("./app/Educator/NotesMarketplacePage"));
+const PersonalNotesView = lazyWithRetry(() => import("./app/Educator/PersonalNotesView"));
 const EducatorOverview = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorOverview })));
 const EducatorContent = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContent })));
 const EducatorContentType = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContentType })));
@@ -296,6 +297,7 @@ const App = () => {
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/resume" element={<Dashboard />} />
                     <Route path="/projects" element={<Dashboard />} />
+                    <Route path="/my-notes" element={<PersonalNotesView />} />
                     <Route path="/wallet" element={<Navigate to="/activity?tab=certificates" replace />} />
                     <Route path="/certificates" element={<Navigate to="/activity?tab=certificates" replace />} />
                     <Route path="/workspace" element={<Dashboard />} />

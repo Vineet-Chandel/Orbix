@@ -1,74 +1,187 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { noteFolderPublicPath, type EducatorNoteFolder } from "../../../../shared/educatorNotes";
-import { educatorFormError } from "../../api/educatorApi";
-import { ConfirmationModal } from "../../components/ConfirmationModal";
-import NeoCheckbox from "../../components/NeoCheckbox";
-import { linkClass, PrimaryButton } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
+import { useState, type FormEvent } from "react";
+import { Trash2 } from "lucide-react";
+import { NOTE_FOLDER_MAX_PRICE_PAISE, type EducatorNoteFolder } from "../../../../shared/educatorNotes";
+import { OrbixButton } from "../../components/ui/button/OrbixButton";
+import { NoteDeleteDialog } from "./NoteDeleteDialog";
+import { PricingBreakdownCard } from "./PricingBreakdownCard";
 
-export type FolderChange = { action: "save"; name: string; description: string; listed: boolean } | { action: "delete" };
-const field = "mt-1.5 w-full rounded-lg border border-neutral-400 bg-white p-2.5 text-sm font-normal";
+export type FolderChange =
+    | { action: "save"; name: string; description: string; listed: boolean; pricePaise?: number | null }
+    | { action: "delete"; currentPassword: string };
 
-export function NoteFolderSettings({ folder, onChange }: {
+export function NoteFolderSettings({
+    folder,
+    onChange,
+}: {
     folder: EducatorNoteFolder;
-    onChange: (id: string, change: FolderChange) => Promise<void>;
+    onChange: (folderId: string, change: FolderChange) => Promise<boolean | void>;
 }) {
     const [name, setName] = useState(folder.name);
     const [description, setDescription] = useState(folder.description);
     const [listed, setListed] = useState(folder.listed);
+    const [priceRupees, setPriceRupees] = useState(
+        folder.pricePaise ? String(Math.round(folder.pricePaise / 100)) : "",
+    );
     const [busy, setBusy] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
-    const [error, setError] = useState("");
-    const dirty = name.trim() !== folder.name || description.trim() !== folder.description || listed !== folder.listed;
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [formError, setFormError] = useState<string | null>(null);
 
-    async function apply(change: FolderChange) {
-        if (busy) return;
-        setError("");
+    const parsedPricePaise = (() => {
+        const trimmed = priceRupees.trim();
+        if (!trimmed) return null;
+        const num = Number(trimmed);
+        if (!Number.isInteger(num)) return NaN;
+        const paise = num * 100;
+        if (paise < 100 || paise > NOTE_FOLDER_MAX_PRICE_PAISE) return NaN;
+        return paise;
+    })();
+
+    async function handleSave(event: FormEvent) {
+        event.preventDefault();
+        setFormError(null);
+        if (Number.isNaN(parsedPricePaise)) {
+            setFormError("Folder price must be empty or a whole rupee amount between ₹1 and ₹1,00,000.");
+            return;
+        }
         setBusy(true);
         try {
-            await onChange(folder.id, change);
-        } catch (failure) {
-            setError(educatorFormError(failure));
-            setConfirmDelete(false);
+            await onChange(folder.id, {
+                action: "save",
+                name: name.trim(),
+                description: description.trim(),
+                listed,
+                pricePaise: parsedPricePaise,
+            });
         } finally {
             setBusy(false);
         }
     }
 
-    return <section aria-label="Folder settings" className="max-w-2xl space-y-5 rounded-2xl border-2 border-black bg-white p-4 sm:p-6">
-        <form className="space-y-4" onSubmit={event => {
-            event.preventDefault();
-            void apply({ action: "save", name, description, listed });
-        }}>
-            <fieldset disabled={busy} className="space-y-4">
-                <label className="block text-sm font-bold">Folder name
-                    <input className={field} required maxLength={80} value={name} onChange={event => setName(event.target.value)} />
-                </label>
-                <label className="block text-sm font-bold">Public description <span className="font-normal text-neutral-600">(optional)</span>
-                    <textarea className={field} rows={2} maxLength={300} value={description} onChange={event => setDescription(event.target.value)} />
-                </label>
-                <div className="space-y-1">
-                    <NeoCheckbox checked={!listed} label="Unlist the entire folder" onCheckedChange={value => setListed(!value)} />
-                    <p className="text-xs text-neutral-600">Hides the folder and its notes from the marketplace. Listing it again restores access to published notes.</p>
+    async function handleDelete(currentPassword: string) {
+        setDeleteError(null);
+        setBusy(true);
+        try {
+            const ok = await onChange(folder.id, { action: "delete", currentPassword });
+            if (ok !== false) {
+                setConfirmDelete(false);
+            } else {
+                setDeleteError("Incorrect creator password or folder could not be deleted.");
+            }
+        } catch (err) {
+            setDeleteError(err instanceof Error && err.message ? err.message : "Incorrect creator password or folder could not be deleted.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="space-y-6">
+            <form
+                onSubmit={(event) => void handleSave(event)}
+                className="space-y-4 rounded-[22px] border-2 border-black bg-white p-6 shadow-[4px_4px_0_#000]"
+            >
+                <div className="grid gap-4 md:grid-cols-2">
+                    <label className="block space-y-1.5">
+                        <span className="text-xs font-black text-neutral-900">Folder name</span>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            maxLength={80}
+                            required
+                            className="w-full rounded-xl border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium outline-none"
+                        />
+                    </label>
+                    <label className="block space-y-1.5">
+                        <span className="text-xs font-black text-neutral-900">Folder listing price (₹, optional)</span>
+                        <input
+                            type="number"
+                            min={1}
+                            max={100000}
+                            step={1}
+                            value={priceRupees}
+                            onChange={(event) => setPriceRupees(event.target.value)}
+                            placeholder="Leave blank if notes are sold only individually"
+                            className="w-full rounded-xl border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium outline-none"
+                        />
+                    </label>
                 </div>
-            </fieldset>
-            {error && <p role="alert" className="text-sm font-semibold text-rose-800">{error}</p>}
-            <div className="flex flex-wrap items-center justify-end gap-3">
-                {folder.listed && <Link to={noteFolderPublicPath(folder.id)} className={`${linkClass} text-sm`} target="_blank" rel="noopener noreferrer">Open public folder</Link>}
-                <div className="w-fit"><PrimaryButton type="submit" busy={busy && !confirmDelete} disabled={!dirty || busy}>Save settings</PrimaryButton></div>
+
+                <label className="block space-y-1.5">
+                    <span className="text-xs font-black text-neutral-900">Folder summary</span>
+                    <textarea
+                        rows={3}
+                        value={description}
+                        onChange={(event) => setDescription(event.target.value)}
+                        maxLength={600}
+                        className="w-full rounded-xl border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium outline-none"
+                    />
+                </label>
+
+                {!Number.isNaN(parsedPricePaise) && parsedPricePaise !== null && (
+                    <PricingBreakdownCard pricePaise={parsedPricePaise} subjectLabel="Folder bundle listing price" />
+                )}
+
+                <label className="flex items-start gap-3 rounded-xl border border-black/15 bg-[#FCFBF7] p-3.5 text-xs font-medium text-neutral-800">
+                    <input
+                        type="checkbox"
+                        checked={listed}
+                        onChange={(event) => setListed(event.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-black"
+                    />
+                    <span>
+                        Show this folder in public Subject folders (unchecking hides the entire folder and unlists all published notes inside it).
+                    </span>
+                </label>
+
+                {formError && (
+                    <div role="alert" className="rounded-xl border-2 border-[#FF3D68] bg-[#FFF1F3] px-3.5 py-2 text-xs font-bold text-[#B41439]">
+                        {formError}
+                    </div>
+                )}
+
+                <div className="flex justify-end">
+                    <OrbixButton type="submit" variant="black" size="md" loading={busy} loadingLabel="Saving...">
+                        Save folder settings
+                    </OrbixButton>
+                </div>
+            </form>
+
+            <div className="rounded-[22px] border-2 border-black bg-[#FFF8F9] p-6 shadow-[4px_4px_0_#000]">
+                <h3 className="text-base font-black text-neutral-950">Delete folder</h3>
+                <p className="mt-1 text-xs font-medium text-neutral-700">
+                    Removes this folder from your catalog and takes public links offline. Existing buyers keep read access to any purchased note or folder copy.
+                </p>
+                <div className="mt-4">
+                    <OrbixButton
+                        type="button"
+                        variant="danger-solid"
+                        size="sm"
+                        icon={Trash2}
+                        disabled={busy}
+                        onClick={() => {
+                            setDeleteError(null);
+                            setConfirmDelete(true);
+                        }}
+                    >
+                        Delete folder
+                    </OrbixButton>
+                </div>
             </div>
-        </form>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/15 pt-4">
-            <div>
-                <h3 className="text-sm font-black">Delete folder</h3>
-                <p className="text-xs text-neutral-600">Removes the folder and its notes. Existing buyers retain their downloads.</p>
-            </div>
-            <button type="button" disabled={busy} onClick={() => setConfirmDelete(true)}
-                className="rounded-lg border-2 border-rose-800 px-3 py-2 text-sm font-bold text-rose-800 hover:bg-rose-50">Delete folder</button>
+
+            {confirmDelete && (
+                <NoteDeleteDialog
+                    itemKind="folder"
+                    title={folder.name}
+                    busy={busy}
+                    error={deleteError}
+                    onCancel={() => {
+                        if (!busy) setConfirmDelete(false);
+                    }}
+                    onConfirm={handleDelete}
+                />
+            )}
         </div>
-        <ConfirmationModal isOpen={confirmDelete} title="Delete this folder?"
-            description="This removes the folder, its notes and its public link. Existing buyers retain their downloads."
-            confirmText="Delete folder permanently" isLoading={busy} onClose={() => setConfirmDelete(false)}
-            onConfirm={() => apply({ action: "delete" })} />
-    </section>;
+    );
 }

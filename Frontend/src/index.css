@@ -1164,7 +1164,7 @@ html.dark body:has(.blog-container) {
 }
 
 .note-folder-art[data-open],
-.note-folder-tile:focus-visible,
+.note-folder-tile:focus-within,
 .note-folder-tile:active {
   --note-folder-open: 1;
 }
@@ -1194,7 +1194,7 @@ html.dark body:has(.blog-container) {
   ) rotate(calc(var(--note-sheet-angle) * var(--note-folder-open, 0)));
 }
 
-.note-catalogue-card:is(:focus-visible, :active) {
+.note-catalogue-card:is(:focus-within, :active) {
   --note-pages-open: 1;
 }
 

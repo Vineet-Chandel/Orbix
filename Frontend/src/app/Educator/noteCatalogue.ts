@@ -18,6 +18,15 @@ export interface NoteFolder extends EducatorNoteFolder {
 
 const names = new Intl.Collator("en-IN", { numeric: true, sensitivity: "base" });
 
+export function moveFolderKey(keys: string[], key: string, destination: number): string[] {
+    const origin = keys.indexOf(key);
+    if (origin === -1 || destination < 0 || destination >= keys.length || origin === destination) return keys;
+    const order = [...keys];
+    order.splice(origin, 1);
+    order.splice(destination, 0, key);
+    return order;
+}
+
 export function latestPublishedNotes(notes: EducatorNote[]) {
     return notes.filter(note => note.status === "published" && note.verified)
         .sort((a, b) => (b.publishedAt ?? b.firstPublishedAt ?? "").localeCompare(a.publishedAt ?? a.firstPublishedAt ?? "")

@@ -40,8 +40,9 @@ import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } f
 
 import { razorpayConfig } from "../../services/educators/notePaymentProvider.js";
 import { applyNotePaymentWebhook, confirmNotePayment, noteCheckoutStatus, purchasedNoteSource, startNoteCheckout } from "../../services/educators/notePayments.js";
+import { confirmFolderPayment, folderCheckoutStatus, listBuyerNotesLibrary, startFolderCheckout } from "../../services/educators/noteFolderPayments.js";
 
-import { changeNoteFolder, ensureNoteFolder, listNoteFolders, publicNoteFolder, recordNoteFolderShare, setNoteFolderLike } from "../../services/educators/noteFolders.js";
+import { changeNoteFolder, changeNoteFolderStatus, createNoteFolder, deleteNoteFolder, ensureNoteFolder, listMarketplaceFolders, listNoteFolders, publicNoteFolder, readFolderDetails, recordNoteFolderShare, setNoteFolderLike, updateNoteFolderDetails } from "../../services/educators/noteFolders.js";
 
 export const educatorRouter = Router();
 const rateRedis = createRedisClient(undefined, "ratelimit");
@@ -1666,6 +1667,37 @@ endpoint("get", "/marketplace/notes/:id/read/:page", async (req, res) => {
     });
 });
 
+endpoint("get", "/marketplace/folders", async (_req, res) => {
+    res.json({ folders: await listMarketplaceFolders() });
+});
+
+educatorRouter.get("/marketplace/library", authenticate, requirePersonalAccount);
+endpoint("get", "/marketplace/library", async (req, res) => {
+    res.json({ folders: await listBuyerNotesLibrary(req.user!.id) });
+});
+
+educatorRouter.get("/marketplace/folders/:id/checkout", optionalAuthenticate);
+endpoint("get", "/marketplace/folders/:id/checkout", async (req, res) => {
+    const buyer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json({
+        ...await folderCheckoutStatus(noteId(req.params.id), buyer),
+        account: buyer ? "personal" : req.user ? "other" : "guest",
+    });
+});
+
+educatorRouter.post("/marketplace/folders/:id/checkout", authenticate, requirePersonalAccount);
+endpoint("post", "/marketplace/folders/:id/checkout", async (req, res) => {
+    await limit(res, "note-checkout", req.user!.id, 20, 60);
+    const result = await transaction(client => startFolderCheckout(client, noteId(req.params.id), req.user!.id, req.body?.expectedPricePaise));
+    res.json(result);
+});
+
+educatorRouter.post("/marketplace/folders/:id/checkout/confirm", authenticate, requirePersonalAccount);
+endpoint("post", "/marketplace/folders/:id/checkout/confirm", async (req, res) => {
+    await limit(res, "note-checkout", req.user!.id, 20, 60);
+    res.json(await confirmFolderPayment(req.user!.id, { folderId: req.params.id, ...(req.body ?? {}) }));
+});
+
 educatorRouter.get("/marketplace/folders/:id", optionalAuthenticate);
 endpoint("get", "/marketplace/folders/:id", async (req, res) => {
     const viewer = req.user?.accountType === "personal" ? req.user.id : null;
@@ -1691,12 +1723,60 @@ async function noteCatalogueSnapshot(owner: string) {
     return { notes, catalogue, folders, checkoutEnabled: Boolean(razorpayConfig()) };
 }
 
+endpoint("post", "/workspace/notes/folders", async (req, res) => {
+    const owner = await educatorId(req);
+    await limit(res, "note-folder-settings", owner, 30, 60);
+    const folder = await transaction(async client => {
+        await lockNoteOwner(client, owner, tokenHash(req)!);
+        return createNoteFolder(client, owner, req.body ?? {});
+    });
+    res.status(201).json({ folder, ...(await noteCatalogueSnapshot(owner)) });
+});
+
+endpoint("get", "/workspace/notes/folders/:id", async (req, res) => {
+    const owner = await educatorId(req);
+    res.json({ folder: await readFolderDetails(owner, noteId(req.params.id)) });
+});
+
+endpoint("post", "/workspace/notes/folders/:id/details", async (req, res) => {
+    const owner = await educatorId(req);
+    const id = noteId(req.params.id);
+    const revision = noteRevision(req.body?.revision);
+    await limit(res, "note-folder-settings", owner, 30, 60);
+    const folder = await transaction(async client => {
+        await lockNoteOwner(client, owner, tokenHash(req)!);
+        return updateNoteFolderDetails(client, owner, id, revision, req.body ?? {});
+    });
+    res.json({ folder, ...(await noteCatalogueSnapshot(owner)) });
+});
+
+endpoint("post", "/workspace/notes/folders/:id/status", async (req, res) => {
+    const owner = await educatorId(req);
+    const id = noteId(req.params.id);
+    const revision = noteRevision(req.body?.revision);
+    await limit(res, "note-folder-settings", owner, 30, 60);
+    if (req.body?.action === "discard") {
+        await confirmPassword(req, res, owner);
+    }
+    const result = await transaction(async client => {
+        await lockNoteOwner(client, owner, tokenHash(req)!);
+        return changeNoteFolderStatus(client, owner, id, revision, req.body?.action, req.body?.rights);
+    });
+    res.json({ ...result, ...(await noteCatalogueSnapshot(owner)) });
+});
+
 endpoint("post", "/workspace/notes/folders/:id", async (req, res) => {
     const owner = await educatorId(req);
     const id = noteId(req.params.id);
     await limit(res, "note-folder-settings", owner, 30, 60);
+    if (req.body?.action === "delete") {
+        await confirmPassword(req, res, owner);
+    }
     await transaction(async client => {
         await lockNoteOwner(client, owner, tokenHash(req)!);
+        if (req.body?.action === "delete") {
+            return deleteNoteFolder(client, owner, id);
+        }
         return changeNoteFolder(client, owner, id, req.body ?? {});
     });
     res.json(await noteCatalogueSnapshot(owner));
@@ -1785,6 +1865,9 @@ endpoint("post", "/workspace/notes/:id/status", async (req, res) => {
     await limit(res, "notes-write", owner, 40, 60);
     const id = noteId(req.params.id);
     const revision = noteRevision(req.body?.revision);
+    if (req.body?.action === "discard") {
+        await confirmPassword(req, res, owner);
+    }
     const note = await transaction(async client => {
         await lockNoteOwner(client, owner, tokenHash(req)!);
         return changeNoteStatus(client, owner, id, revision, req.body?.action, req.body?.rights);

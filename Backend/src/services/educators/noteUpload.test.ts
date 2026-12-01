@@ -110,3 +110,36 @@ test("missing PDF previews are saved in order for the same revision and preserve
     assert.equal(await restoreMissingNotePreview(client, "owner", "note", 2, pages), listing);
     assert.equal(writes.length, 3);
 });
+
+test("deletion accepts every note stage and keeps records for existing orders", async () => {
+    const firstPublishedAt = "2026-11-30T13:00:00Z";
+    const stages = [
+        { status: "unlisted", firstPublishedAt: null, verified: false, verificationRequestedAt: null },
+        { status: "unlisted", firstPublishedAt: null, verified: false, verificationRequestedAt: firstPublishedAt },
+        { status: "unlisted", firstPublishedAt, verified: true, verificationRequestedAt: firstPublishedAt },
+        { status: "published", firstPublishedAt, verified: true, verificationRequestedAt: firstPublishedAt },
+    ];
+    for (const stage of stages) {
+        for (const hasOrder of [false, true]) {
+            const writes: string[] = [];
+            const client = { query: async (sql: string, params: unknown[]) => {
+                if (sql.startsWith("SELECT 1 FROM public.educator_note_purchases")) {
+                    assert.deepEqual(params, ["note"]);
+                    return { rowCount: Number(hasOrder) };
+                }
+                assert.deepEqual(params, ["owner", "note"]);
+                if (sql.startsWith("SELECT")) {
+                    assert.match(sql, /FOR UPDATE OF n/);
+                    return { rows: [{ ...stage, revision: 2 }] };
+                }
+                writes.push(sql);
+                return { rowCount: 1 };
+            } } as unknown as PoolClient;
+            await assert.rejects(changeNoteStatus(client, "owner", "note", 1, "discard", false), { code: "NOTE_CHANGED" });
+            assert.equal(writes.length, 0);
+            assert.equal(await changeNoteStatus(client, "owner", "note", 2, "discard", false), null);
+            assert.equal(writes.length, 1);
+            assert.match(writes[0]!, hasOrder ? /UPDATE.*deleted_at=now\(\).*status='unlisted'/ : /^DELETE FROM public\.educator_notes/);
+        }
+    }
+});

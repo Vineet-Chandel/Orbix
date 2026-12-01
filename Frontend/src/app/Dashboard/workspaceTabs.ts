@@ -18,6 +18,7 @@ export function getWorkspaceTab(path: string): SidebarTab {
     if (path.includes("/settings")) return "settings";
     if (path.includes("/resume")) return "resume";
     if (path.includes("/projects")) return "projects";
+    if (path.includes("/my-notes")) return "my-notes";
     if (path.includes("/blogs") || path.includes("/blog")) return "blogs";
     if (path.includes("/docs")) return "docs";
     if (path.includes("/onboarding") || path.includes("/connect")) return "connect-platform";

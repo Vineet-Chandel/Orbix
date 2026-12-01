@@ -2,6 +2,7 @@ export const NOTE_DESCRIPTION_MIN_LENGTH = 20;
 export const NOTE_DESCRIPTION_MAX_LENGTH = 2000;
 export const NOTE_MIN_PRICE_PAISE = 100;
 export const NOTE_MAX_PRICE_PAISE = 1_000_000;
+export const NOTE_FOLDER_MAX_PRICE_PAISE = 10_000_000;
 export const NOTE_PREVIEW_MAX_PAGES = 3;
 export const NOTE_UPLOAD_MAX_PAGES = 300;
 export const noteFolderPublicPath = (id: string) => `/notes/folders/${id}`;
@@ -45,6 +46,14 @@ export interface EducatorNoteFolder {
     name: string;
     description: string;
     listed: boolean;
+    pricePaise?: number | null;
+    status?: "unlisted" | "published";
+    revision?: number;
+    verified?: boolean;
+    verificationRequestedAt?: string | null;
+    verificationRejectedAt?: string | null;
+    firstPublishedAt?: string | null;
+    updatedAt?: string;
     likeCount: number;
     shareCount: number;
 }
@@ -54,10 +63,51 @@ export interface PublicNoteFolder {
     name: string;
     description: string;
     creatorName: string;
+    creatorPublicId?: string | null;
+    creatorVerified?: boolean;
+    pricePaise: number | null;
+    bundleAvailable: boolean;
+    purchased?: boolean;
+    ownedNoteIds?: string[];
     likeCount: number;
     shareCount: number;
     liked: boolean;
+    updatedAt?: string;
     notes: PublicNoteListing[];
+}
+
+export interface MarketplaceFolderListing {
+    id: string;
+    name: string;
+    description: string;
+    creatorName: string;
+    pricePaise: number;
+    noteCount: number;
+}
+
+export interface PurchasedLibraryNote {
+    id: string;
+    folderId: string;
+    title: string;
+    subject: string;
+    course: string;
+    format: NoteFormat;
+    pageCount: number | null;
+    pricePaise: number;
+    purchasedAt: string;
+    stillListed: boolean;
+}
+
+export interface PurchasedLibraryFolder {
+    folderId: string;
+    key: string;
+    name: string;
+    creatorName: string;
+    creatorPublicId: string | null;
+    purchasedAsFolder: boolean;
+    stillListed: boolean;
+    purchasedAt: string;
+    notes: PurchasedLibraryNote[];
 }
 
 export interface PublicNoteListing {

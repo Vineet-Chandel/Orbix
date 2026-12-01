@@ -28,9 +28,14 @@ function NoteReader({ id }: { id: string }) {
 
     return <main className="min-h-dvh bg-[#FAF6EE] p-3 text-neutral-900 dark:bg-neo-darkBg dark:text-white sm:p-6">
         <div className="mx-auto max-w-5xl space-y-4">
-            <Link className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline focus-visible:outline" to={notePublicPath(id)}>
-                <ArrowLeft size={17} aria-hidden="true" /> Back to note
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+                <Link className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline focus-visible:outline" to={notePublicPath(id)}>
+                    <ArrowLeft size={17} aria-hidden="true" /> Back to note
+                </Link>
+                <Link className="inline-flex min-h-11 items-center gap-2 font-bold text-neutral-700 underline-offset-4 hover:text-black hover:underline focus-visible:outline" to="/my-notes">
+                    My Notes Library
+                </Link>
+            </div>
             {details ? <>
                 <h1 className="break-words text-xl font-black sm:text-3xl">{details.title}</h1>
                 <section className="min-w-0 rounded-2xl border-2 border-black bg-white p-2.5 shadow-[3px_3px_0px_#000] dark:border-neo-darkBorder dark:bg-neo-darkCard sm:p-4">

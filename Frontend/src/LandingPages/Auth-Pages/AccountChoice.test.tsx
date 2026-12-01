@@ -9,6 +9,7 @@ import { store } from "../../store";
 import SignInPage from "./Signin/Landing";
 import SignUpPage from "./Signup/Landing";
 import { AccountChoice } from "./AccountChoice";
+import { FormInput } from "./FormInput";
 import { ProfilePreview } from "./Educator/EducatorFields";
 import { authParams, parseAccountChoice, getPartnerRegistrationIntro } from "./authChoice";
 
@@ -102,4 +103,27 @@ test("discovery previews show hidden counts and never imply ownership", () => {
     assert.doesNotMatch(result, /Ownership verified/);
     const verified = renderToStaticMarkup(createElement(ProfilePreview, { profile: data, verified: true }));
     assert.match(verified, /Ownership verified/);
+});
+
+test("Partner login and registration password inputs include accessible visibility toggles", () => {
+    const clubSignin = renderAuth(SignInPage, "/auth/signin", undefined, "club");
+    const educatorSignin = renderAuth(SignInPage, "/auth/signin", undefined, "educator");
+    const clubSignup = renderAuth(SignUpPage, "/auth/signup", { acceptedRegistration: "club" }, "club");
+    const educatorSignup = renderAuth(SignUpPage, "/auth/signup", { acceptedRegistration: "educator" }, "educator");
+
+    assert.match(clubSignin, /<button[^>]*type="button"[^>]*aria-pressed="false"[^>]*aria-label="Show club account password"[^>]*>[\s\S]*?lucide-eye-off/);
+    assert.match(educatorSignin, /<button[^>]*type="button"[^>]*aria-pressed="false"[^>]*aria-label="Show password"[^>]*>[\s\S]*?lucide-eye-off/);
+
+    assert.match(clubSignup, /aria-label="Show club account password"/);
+    assert.match(clubSignup, /aria-label="Show confirm password"/);
+    assert.equal((clubSignup.match(/lucide-eye-off/g) ?? []).length, 2);
+
+    assert.match(educatorSignup, /aria-label="Show password"/);
+    assert.match(educatorSignup, /aria-label="Show confirm password"/);
+    assert.equal((educatorSignup.match(/lucide-eye-off/g) ?? []).length, 2);
+
+    const passwordByType = renderToStaticMarkup(createElement(FormInput, { label: "Current password", type: "password" }));
+    assert.match(passwordByType, /aria-pressed="false"[^>]*aria-label="Show current password"/);
+    const emailInput = renderToStaticMarkup(createElement(FormInput, { label: "Email", type: "email" }));
+    assert.doesNotMatch(emailInput, /<button/);
 });

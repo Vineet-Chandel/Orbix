@@ -2,7 +2,7 @@ import { ToastFeedback, useToast } from "../../context/ToastContext";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Download, FileText, Info, Plus, RefreshCw, X } from "lucide-react";
+import { Download, FileText, Globe, Info, Lock, Plus, RefreshCw, ShieldAlert, Trash2, Users, X } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 import { buildApiUrl } from "../../api/apiClient";
 import { NOTE_DESCRIPTION_MIN_LENGTH, NOTE_DESCRIPTION_MAX_LENGTH, NOTE_UPLOAD_MAX_BYTES, NOTE_UPLOAD_MAX_MB, NOTE_UPLOAD_MAX_PAGES, NOTE_MAX_PRICE_PAISE, NOTE_MIN_PRICE_PAISE, defaultNoteCatalogue, notePublicPath } from "../../../../shared/educatorNotes";
@@ -10,16 +10,20 @@ import type { EducatorStatus } from "../../../../shared/educatorPlatforms";
 import type { EducatorNote, EducatorNoteFolder, NoteCataloguePreferences, NoteDetails, NoteFormat } from "../../../../shared/educatorNotes";
 import { educatorFormError, educatorRequest, uploadEducatorNote } from "../../api/educatorApi";
 import { cardClass, linkClass, PrimaryButton } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
+import { OrbixButton } from "../../components/OrbixButton";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import NeoCheckbox from "../../components/NeoCheckbox";
 import { ClubMarkdownEditor } from "../Club/Profile/ClubMarkdownEditor";
 import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView } from "./NoteBuyerView";
+import { NoteDeleteDialog } from "./NoteDeleteDialog";
+import { FolderEditorFields, type FolderOperation } from "./FolderEditorFields";
+import { CatalogueEditorSteps, catalogueEditorInput as inputClass } from "./CatalogueEditorSteps";
+import { NoteCreationDialog } from "./NoteCreationDialog";
 import type { FolderChange } from "./NoteFolderSettings";
 import { buildNoteFolders, noteCheckoutStatusLabel, notePrice, noteStatusLabels } from "./noteCatalogue";
 
 const notesPath = "/workspace/notes";
-const inputClass = "mt-1.5 block w-full rounded-lg border border-neutral-400 bg-white px-3 py-2.5 text-sm font-normal focus:border-black focus:outline focus:outline-1";
 const editorSteps = ["Details", "Upload", "Verification", "Publish"] as const;
 const platformCommissionPercent = 5;
 const estimatedProcessingFeeBasisPoints = 236; // 2% gateway fee plus 18% GST on the fee.
@@ -220,7 +224,6 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     const [subject, setSubject] = useState(note?.subject ?? initialSubject);
     const [course, setCourse] = useState(note?.course ?? "");
     const subjectList = useId();
-    const stepIndicator = useId();
     const reducedMotion = useReducedMotion();
     const [description, setDescription] = useState(note?.description ?? "");
     const [sample, setSample] = useState(note?.sample ?? "");
@@ -230,7 +233,8 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     const file = selectedDocument?.file;
     const selectedFormat = selectedDocument?.format;
     const [rights, setRights] = useState(false);
-    const [confirmDiscard, setConfirmDiscard] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [reviewRefresh, setReviewRefresh] = useState(0);
     const [reviewRefreshError, setReviewRefreshError] = useState(false);
     const toast = useToast();
@@ -250,7 +254,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     const checkoutStatus = note ? noteCheckoutStatusLabel(note, folderListed) : "Unlisted";
 
     useEffect(() => {
-        if (!noteId || dirty || working || (!pending && (showPreview || step !== "Verification"))) return;
+        if (!noteId || dirty || working || confirmDelete || (!pending && (showPreview || step !== "Verification"))) return;
         const controller = new AbortController();
         let timer: ReturnType<typeof setTimeout> | undefined;
         async function syncReview() {
@@ -271,7 +275,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
             controller.abort();
             clearTimeout(timer);
         };
-    }, [noteId, pending, showPreview, step, dirty, working, reviewRefresh, onSync]);
+    }, [noteId, pending, showPreview, step, dirty, working, confirmDelete, reviewRefresh, onSync]);
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -344,19 +348,28 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
         }
     }
 
-    async function updateStatus(action: NoteAction) {
+    async function updateStatus(action: NoteAction, currentPassword?: string) {
         if (!note || working) return;
         setWorking(action);
+        if (action === "discard") setDeleteError(null);
         try {
             const response = await educatorRequest<{ note: EducatorNote | null }>(`${notesPath}/${note.id}/status`,
-                { revision: note.revision, action, rights });
+                { revision: note.revision, action, rights, ...(currentPassword ? { currentPassword } : {}) });
             if (response.note) {
                 const message = action === "request-verification" ? "Submitted for Orbix verification."
                     : action === "publish" ? "Listing published in the Notes Marketplace." : "Listing unlisted.";
                 onChange(response.note, message);
-            } else onDiscard(note.id);
+            } else {
+                setConfirmDelete(false);
+                onDiscard(note.id);
+            }
         } catch (failure) {
-            toast.error(educatorFormError(failure));
+            const message = educatorFormError(failure);
+            if (action === "discard") {
+                setDeleteError(message);
+            } else {
+                toast.error(message);
+            }
         } finally {
             setWorking(null);
         }
@@ -375,24 +388,12 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
     if (showPreview) return <>{buyerPreview}</>;
     return <>
         {buyerPreview}
-        <ol aria-label="Publishing steps" className="mb-6 grid grid-cols-4 border-b border-black/10">
-            {editorSteps.map((item, index) => <li key={item} className="min-w-0">
-                <button type="button" aria-current={step === item ? "step" : undefined}
-                    disabled={Boolean(working) || (item === "Upload" && !note)
-                        || (item === "Verification" && !note?.format) || (item === "Publish" && !note)}
-                    onClick={() => onStep(item)}
-                    className={`relative flex min-h-12 w-full flex-col items-center justify-center gap-1 px-1 py-1 text-center text-[11px] font-bold leading-tight focus-visible:outline focus-visible:outline-offset-2 disabled:opacity-50 sm:flex-row sm:gap-2 sm:text-sm ${step === item ? "text-black" : "text-neutral-600 hover:text-black"}`}>
-                    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-[#FAF6EE]">
-                        {(item === "Details" && note && !dirty) || (item === "Upload" && note?.format) || (item === "Verification" && note?.verified) || (item === "Publish" && note?.status === "published")
-                            ? <Check size={13} /> : index + 1}
-                    </span>
-                    {item}
-                    {step === item && <motion.span aria-hidden="true" layoutId={stepIndicator}
-                        transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                        className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 bg-black" />}
-                </button>
-            </li>)}
-        </ol>
+        <CatalogueEditorSteps steps={editorSteps} step={step} busy={Boolean(working)} onStep={onStep}
+            canOpen={item => item === "Details" || Boolean(note)}
+            completed={item => Boolean(
+                (item === "Details" && note && !dirty) || (item === "Upload" && note?.format)
+                || (item === "Verification" && note?.verified) || (item === "Publish" && note?.status === "published"),
+            )} />
 
         <motion.div key={step} initial={reducedMotion ? false : { x: 12 * direction, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.22, ease: "easeOut" }}>
@@ -478,6 +479,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                         </h3>
                         <p className="mt-1 text-sm text-neutral-600">
                             {dirty ? "Save your changes before requesting review."
+                                : note.status === "published" ? "This note is published. You can manage it in Publish."
                                 : note.verified ? "You can publish this note when you’re ready."
                                 : pending ? "Your note stays unlisted during review."
                                 : !note.format ? "Upload the original document to request review."
@@ -495,23 +497,60 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                 {reviewRefreshError && <p role="alert" className="text-sm text-red-800">Could not refresh verification status.</p>}
                 {!pending && <div className="flex flex-wrap items-center justify-end gap-3 border-t border-black/10 pt-4">
                     {note.verified
-                        ? <div className="w-fit"><PrimaryButton type="button" disabled={Boolean(working)} onClick={() => onStep("Publish")}>Continue to publish</PrimaryButton></div>
+                        ? <div className="w-fit"><PrimaryButton type="button" disabled={Boolean(working)} onClick={() => onStep("Publish")}>
+                            {note.status === "published" ? "Manage publication" : "Continue to publish"}
+                        </PrimaryButton></div>
                         : <div className="w-fit"><PrimaryButton type="button" busy={working === "request-verification"}
                             disabled={Boolean(working) || !readyForReview} onClick={() => void updateStatus("request-verification")}>
                             {rejected ? "Resubmit for verification" : "Submit for verification"}
                         </PrimaryButton></div>}
                 </div>}
-                {!note.firstPublishedAt && (confirmDiscard
-                    ? <div className="space-y-2 text-sm">
-                        <p>Delete this unlisted note and its document?</p>
-                        <div className="flex flex-wrap gap-4">
-                            <button type="button" className={linkClass} disabled={Boolean(working)} onClick={() => setConfirmDiscard(false)}>Keep note</button>
-                            <button type="button" className={`${linkClass} text-red-800`} disabled={Boolean(working)}
-                                onClick={() => void updateStatus("discard")}>{working === "discard" ? "Deleting…" : "Delete permanently"}</button>
+                <div className="rounded-2xl border-2 border-black bg-[#FFF8F9] p-5 shadow-[4px_4px_0_#000]" aria-label="Delete note danger zone">
+                    <div className="flex items-start gap-3.5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-[#FF3D68] text-white shadow-[2px_2px_0_#000]">
+                            <ShieldAlert size={20} aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-2.5">
+                            <span className="inline-block rounded-full border border-black/20 bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#B41439]">
+                                Danger Zone · Note Deletion
+                            </span>
+                            <h4 className="text-base font-black text-neutral-950">Remove this note from your catalog</h4>
+                            <ul className="space-y-1.5 text-xs font-medium text-neutral-700">
+                                <li className="flex items-start gap-2">
+                                    <Globe size={14} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden="true" />
+                                    <span>Public marketplace listing, preview pages, and share links stop working immediately (404).</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <Trash2 size={14} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden="true" />
+                                    <span>Removed from your Creator Catalog; any unpurchased files are permanently erased.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <Users size={14} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden="true" />
+                                    <span>Existing buyers retain permanent read access inside their Personal Library.</span>
+                                </li>
+                            </ul>
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3">
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-neutral-700">
+                                    <Lock size={14} aria-hidden="true" />
+                                    Creator password confirmation required
+                                </span>
+                                <OrbixButton
+                                    variant="danger-solid"
+                                    size="sm"
+                                    icon={<Trash2 size={15} aria-hidden="true" />}
+                                    aria-haspopup="dialog"
+                                    disabled={Boolean(working)}
+                                    onClick={() => {
+                                        setDeleteError(null);
+                                        setConfirmDelete(true);
+                                    }}
+                                >
+                                    Delete note
+                                </OrbixButton>
+                            </div>
                         </div>
                     </div>
-                    : <button type="button" className="text-sm font-semibold text-red-800 underline underline-offset-4" disabled={Boolean(working)}
-                        onClick={() => setConfirmDiscard(true)}>Delete unlisted note</button>)}
+                </div>
             </section>}
 
             {note && step === "Publish" && <section className="space-y-4" aria-label="Publish settings">
@@ -573,6 +612,10 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                 </div>
             </section>}
         </motion.div>
+        {note && step === "Verification" && confirmDelete && <NoteDeleteDialog title={note.title} busy={working === "discard"}
+            error={deleteError}
+            onCancel={() => { setDeleteError(null); setConfirmDelete(false); }}
+            onConfirm={(password) => void updateStatus("discard", password)} />}
     </>;
 }
 
@@ -581,6 +624,8 @@ export function EducatorNotes() {
     const [folders, setFolders] = useState<EducatorNoteFolder[]>([]);
     const [checkoutEnabled, setCheckoutEnabled] = useState(false);
     const [catalogue, setCatalogue] = useState(defaultNoteCatalogue);
+    const [savingCatalogue, setSavingCatalogue] = useState(false);
+    const [choosingCreation, setChoosingCreation] = useState(false);
     const [folderKey, setFolderKey] = useState<string | null>(null);
     const [initialSubject, setInitialSubject] = useState("");
     const [selection, setSelection] = useState<string | "new" | null>(null);
@@ -589,6 +634,8 @@ export function EducatorNotes() {
     const [error, setError] = useState("");
     const toast = useToast();
     const [working, setWorking] = useState<NoteOperation>(null);
+    const [folderWorking, setFolderWorking] = useState<FolderOperation>(null);
+    const [folderSelection, setFolderSelection] = useState<string | null>(null);
     const [showPreview, setShowPreview] = useState(false);
     const [previewOpened, setPreviewOpened] = useState(false);
     const [step, setStep] = useState<EditorStep>("Details");
@@ -599,7 +646,12 @@ export function EducatorNotes() {
     const pressedBackdrop = useRef(false);
     const active = notes.find(note => note.id === selection);
     const inFolder = folders.some(folder => folder.id === folderKey);
-    const isEditing = selection === "new" || Boolean(active);
+    const folderMode = folderSelection !== null;
+    const editedFolder = folders.find(folder => folder.id === folderSelection);
+    const editorStatus = folderMode ? editedFolder && (editedFolder.status === "published" ? "Published" : editedFolder.listed ? "Listed" : "Unlisted")
+        : active && noteStatusLabels[active.status];
+    const editorBusy = Boolean(working || folderWorking);
+    const isEditing = folderMode || selection === "new" || Boolean(active);
     useEffect(() => {
         if (!isEditing) return;
         const dialog = editorDialog.current;
@@ -624,13 +676,20 @@ export function EducatorNotes() {
         setShowPreview(preview);
     }
 
-    function closeEditor() {
-        editorDialog.current?.close();
-        setSelection(null);
+    function resetEditorView() {
         setShowPreview(false);
         setPreviewOpened(false);
         modeScroll.current = { editor: 0, preview: 0 };
         setStep("Details");
+        setDirection(1);
+        if (editorPanel.current) editorPanel.current.scrollTop = 0;
+    }
+
+    function closeEditor() {
+        editorDialog.current?.close();
+        resetEditorView();
+        setSelection(null);
+        setFolderSelection(null);
     }
 
     function addNote(subject = "") {
@@ -675,6 +734,21 @@ export function EducatorNotes() {
         toast.success(feedback);
     }
 
+    async function saveCatalogue(next: NoteCataloguePreferences) {
+        if (savingCatalogue) return;
+        setSavingCatalogue(true);
+        setCatalogue(next);
+        try {
+            const result = await educatorRequest<{ catalogue: NoteCataloguePreferences }>(`${notesPath}/catalogue`, next);
+            setCatalogue(result.catalogue);
+        } catch (failure) {
+            setCatalogue(catalogue);
+            toast.error(educatorFormError(failure));
+        } finally {
+            setSavingCatalogue(false);
+        }
+    }
+
     async function onFolderChange(id: string, change: FolderChange) {
         const result = await educatorRequest<{
             notes: EducatorNote[]; folders: EducatorNoteFolder[]; catalogue?: NoteCataloguePreferences;
@@ -684,47 +758,48 @@ export function EducatorNotes() {
         if (result.catalogue) setCatalogue(result.catalogue);
         if (change.action === "delete") setFolderKey(current => current === id ? null : current);
         toast.success(change.action === "delete" ? "Folder deleted." : "Folder settings saved.");
+        return true;
     }
 
     return <section className="space-y-4" aria-labelledby="notes-catalog-title">
         <header className="flex items-center justify-between gap-3">
             <h1 id="notes-catalog-title" className="text-2xl font-black tracking-tight sm:text-3xl">Notes Catalog</h1>
-            {!inFolder && <div className="shrink-0">
-                <PrimaryButton type="button" aria-haspopup="dialog" showArrow={false} onClick={() => addNote()} disabled={loading || Boolean(error)}>
-                    <Plus size={16} aria-hidden="true" /> New Note
-                </PrimaryButton>
-            </div>}
+            {!inFolder && <OrbixButton variant="lime" aria-haspopup="dialog" icon={<Plus size={16} aria-hidden="true" />}
+                onClick={() => setChoosingCreation(true)} disabled={loading || Boolean(error)}>New</OrbixButton>}
         </header>
         {loading ? <div className="flex min-h-32"><WorkspacePanelLoader label="Loading notes…" /></div>
             : error ? <div className={`${cardClass} space-y-2`}><ToastFeedback message={error} />
-                <button type="button" className={linkClass} onClick={refresh}>Try again</button></div>
-            : <NotesCatalogue notes={notes} folderRecords={folders} onFolderChange={onFolderChange} preferences={catalogue} onPreferences={setCatalogue}
+                <OrbixButton variant="white" shadow="none" onClick={refresh}>Try again</OrbixButton></div>
+            : <NotesCatalogue notes={notes} folderRecords={folders} onFolderChange={onFolderChange} preferences={catalogue} onPreferences={saveCatalogue}
+                savingPreferences={savingCatalogue}
                 folderKey={folderKey} onFolder={setFolderKey} onNew={addNote} onRefresh={refresh}
-                onEdit={setSelection} />}
-        {isEditing && <dialog data-toast-host="viewport" ref={editorDialog} aria-labelledby="note-editor-title" aria-busy={Boolean(working)}
+                onEdit={setSelection} onManageFolder={folder => setFolderSelection(folder.id)} />}
+        {choosingCreation && <NoteCreationDialog onClose={() => setChoosingCreation(false)} onNote={() => addNote()}
+            onFolder={() => setFolderSelection("new")} />}
+        {isEditing && <dialog data-toast-host="viewport" ref={editorDialog} aria-labelledby="note-editor-title" aria-busy={editorBusy}
             className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none place-items-center overflow-hidden border-0 bg-transparent p-2 text-neutral-900 backdrop:bg-black/60 open:grid"
             onCancel={event => {
                 event.preventDefault();
-                if (!working) closeEditor();
+                if (!editorBusy) closeEditor();
             }}
             onPointerDown={event => { pressedBackdrop.current = event.target === event.currentTarget; }}
             onClick={event => {
-                if (pressedBackdrop.current && event.target === event.currentTarget && !working) closeEditor();
+                if (pressedBackdrop.current && event.target === event.currentTarget && !editorBusy) closeEditor();
                 pressedBackdrop.current = false;
             }}>
             <div className={`orbix-note-editor-panel flex h-[calc(100dvh-1rem)] w-full max-w-[100rem] flex-col overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_#000] sm:h-[90dvh] sm:w-[90vw] ${showPreview ? "dark:border-neo-darkBorder dark:bg-neo-darkBg dark:text-white" : ""}`}>
                 <header className="z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b border-black/10 px-4 py-3 dark:border-white/15 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
                     <div className="min-w-0">
-                        <h2 id="note-editor-title" className="text-xl font-black">{active ? "Edit note" : "New note"}</h2>
-                        {active && <p className={`text-xs font-medium text-neutral-600 ${showPreview ? "dark:text-neutral-300" : ""}`}>{noteStatusLabels[active.status]}</p>}
+                        <h2 id="note-editor-title" className="text-xl font-black">{folderMode ? editedFolder ? "Edit folder" : "New folder" : active ? "Edit note" : "New note"}</h2>
+                        {editorStatus && <p className={`text-xs font-medium text-neutral-600 ${showPreview ? "dark:text-neutral-300" : ""}`}>{editorStatus}</p>}
                     </div>
-                    <div className="col-span-2 row-start-2 inline-flex justify-self-start rounded-xl bg-[#f0efea] p-1 text-black sm:col-span-1 sm:row-start-auto sm:justify-self-center" role="group" aria-label="Note editor view">
+                    <div className="col-span-2 row-start-2 inline-flex justify-self-start rounded-xl bg-[#f0efea] p-1 text-black sm:col-span-1 sm:row-start-auto sm:justify-self-center" role="group" aria-label={folderMode ? "Folder editor view" : "Note editor view"}>
                         {(["Editor", "Buyer preview"] as const).map((label, index) => <button key={label} type="button"
-                            aria-pressed={showPreview === Boolean(index)} disabled={Boolean(working)}
+                            aria-pressed={showPreview === Boolean(index)} disabled={editorBusy}
                             onClick={() => selectMode(Boolean(index))}
                             className={`rounded-lg px-3 py-1.5 text-sm font-bold focus-visible:outline ${showPreview === Boolean(index) ? "bg-[#a2ff86]" : "hover:bg-white"}`}>{label}</button>)}
                     </div>
-                    <button type="button" aria-label="Close note editor" disabled={Boolean(working)} onClick={closeEditor}
+                    <button type="button" aria-label={folderMode ? "Close folder editor" : "Close note editor"} disabled={editorBusy} onClick={closeEditor}
                         className="col-start-2 row-start-1 grid size-11 shrink-0 place-items-center justify-self-end rounded-xl hover:bg-black/5 focus-visible:outline focus-visible:outline-offset-2 disabled:opacity-50 dark:hover:bg-neutral-500/15 sm:col-start-3">
                         <X size={18} aria-hidden="true" />
                     </button>
@@ -732,7 +807,29 @@ export function EducatorNotes() {
                 <div ref={editorPanel} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${showPreview
                     ? "p-3 sm:p-6 lg:p-8 [--note-buyer-height:calc(90dvh-8rem)]"
                     : "space-y-3 p-4 sm:p-6"}`}>
-                    <NoteEditor key={active ? `${active.id}:${active.revision}` : "new"} note={active ?? null}
+                    {folderMode ? <FolderEditorFields
+                        folder={editedFolder ?? null}
+                        notesInFolder={editedFolder ? notes.filter(note => note.folderId === editedFolder.id) : []}
+                        showPreview={showPreview} operation={folderWorking} setOperation={setFolderWorking}
+                        onClose={closeEditor}
+                        onSyncSnapshot={payload => {
+                            if (payload.notes) setNotes(payload.notes);
+                            if (payload.folders) setFolders(payload.folders);
+                            if (payload.catalogue) setCatalogue(payload.catalogue);
+                            if (payload.folder) setFolderSelection(payload.folder.id);
+                            else if (payload.folder === null) setFolderKey(current => current === folderSelection ? null : current);
+                        }}
+                        onEditNote={note => {
+                            resetEditorView();
+                            setFolderSelection(null);
+                            setSelection(note.id);
+                        }}
+                        onCreateNoteInFolder={subject => {
+                            resetEditorView();
+                            setFolderSelection(null);
+                            addNote(subject);
+                        }}
+                    /> : <NoteEditor key={active ? `${active.id}:${active.revision}` : "new"} note={active ?? null}
                         initialSubject={initialSubject} subjects={buildNoteFolders(notes, defaultNoteCatalogue, folders).map(folder => folder.label)}
                         onChange={onChange} onSync={onSync} working={working} setWorking={setWorking} showPreview={showPreview} previewOpened={previewOpened}
                         checkoutEnabled={checkoutEnabled} folderListed={folders.some(folder => folder.id === active?.folderId && folder.listed)}
@@ -743,9 +840,9 @@ export function EducatorNotes() {
                         }}
                         onDiscard={id => {
                             setNotes(current => current.filter(note => note.id !== id));
-                            toast.success("Unlisted note deleted.");
+                            toast.success("Note deleted.");
                             closeEditor();
-                        }} />
+                        }} />}
                 </div>
             </div>
         </dialog>}
