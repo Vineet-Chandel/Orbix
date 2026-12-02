@@ -1,193 +1,649 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen, ChevronDown, Compass, GraduationCap, PanelLeft, Store, UserRound, UsersRound } from "lucide-react";
+import {
+    ArrowRight,
+    ArrowUp,
+    ArrowUpRight,
+    Award,
+    BookOpen,
+    Brain,
+    Calendar,
+    CheckCircle2,
+    Compass,
+    CreditCard,
+    FileText,
+    GraduationCap,
+    Layers,
+    ShieldCheck,
+    Sparkles,
+    Store,
+    Trophy,
+    User,
+    Users,
+} from "lucide-react";
 import { OrbixLogo } from "../../components/OrbixLogo";
-import { GuideAccountLinks, GuideAccountPreview, OrbixGuideTopicPreview } from "./OrbixGuidePreviews";
-import { guideChapters, type GuideTopic } from "./orbixGuideContent";
+import type { AccountChoiceValue } from "../Auth-Pages/authChoice";
+import {
+    guideChapters,
+    platformMetrics,
+    type GuideChapter,
+    type GuideLinkIcon,
+    type GuideTopic,
+} from "./orbixGuideContent";
+import {
+    GuideAccountLinks,
+    GuideAccountPreview,
+    GuideEcosystemTopology,
+    OrbixGuideTopicPreview,
+} from "./OrbixGuidePreviews";
 
-const chapterStyles = {
-    personal: { icon: UserRound, color: "bg-[#DDF8CB]", accent: "border-l-[#83BA5E]", choice: "personal", purpose: "Build your profile, track progress and learn" },
-    community: { icon: UsersRound, color: "bg-[#EAE0FF]", accent: "border-l-[#A58BD2]", choice: "club", purpose: "Run a club, coordinate teammates and host events" },
-    creator: { icon: GraduationCap, color: "bg-[#FFE4DF]", accent: "border-l-[#E9A293]", choice: "educator", purpose: "Teach, publish resources and grow an audience" },
-    marketplace: { icon: Store, color: "bg-[#FFF0B8]", accent: "border-l-[#D4AE4B]" },
-} as const;
+const CHAPTER_THEMES: Record<string, { tint: string; iconBg: string; icon: ReactNode }> = {
+    personal: {
+        tint: "bg-[#DDF8CB]",
+        iconBg: "bg-[#B8F291]",
+        icon: <User className="h-5 w-5" aria-hidden="true" />,
+    },
+    community: {
+        tint: "bg-[#EAE0FF]",
+        iconBg: "bg-[#D8C5FF]",
+        icon: <Users className="h-5 w-5" aria-hidden="true" />,
+    },
+    creator: {
+        tint: "bg-[#FFE4DF]",
+        iconBg: "bg-[#FFC7BD]",
+        icon: <GraduationCap className="h-5 w-5" aria-hidden="true" />,
+    },
+    marketplace: {
+        tint: "bg-[#FFF0B8]",
+        iconBg: "bg-[#FFE280]",
+        icon: <Store className="h-5 w-5" aria-hidden="true" />,
+    },
+    trust: {
+        tint: "bg-[#E0F2FE]",
+        iconBg: "bg-[#BAE6FD]",
+        icon: <ShieldCheck className="h-5 w-5" aria-hidden="true" />,
+    },
+};
 
-const contents = [
-    { id: "welcome", title: "Get started", topics: [{ id: "choose-account", title: "Choose your account" }] },
+const accountChoice: Partial<Record<GuideChapter["id"], Exclude<AccountChoiceValue, "partner">>> = {
+    personal: "personal",
+    community: "club",
+    creator: "educator",
+};
+
+const linkIcons: Record<GuideLinkIcon, ReactNode> = {
+    layers: <Layers className="h-3.5 w-3.5" aria-hidden="true" />,
+    card: <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />,
+    shield: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />,
+    trophy: <Trophy className="h-3.5 w-3.5" aria-hidden="true" />,
+    calendar: <Calendar className="h-3.5 w-3.5" aria-hidden="true" />,
+    book: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+    compass: <Compass className="h-3.5 w-3.5" aria-hidden="true" />,
+    store: <Store className="h-3.5 w-3.5" aria-hidden="true" />,
+    award: <Award className="h-3.5 w-3.5" aria-hidden="true" />,
+    users: <Users className="h-3.5 w-3.5" aria-hidden="true" />,
+    file: <FileText className="h-3.5 w-3.5" aria-hidden="true" />,
+    sparkles: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />,
+    check: <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />,
+    brain: <Brain className="h-3.5 w-3.5" aria-hidden="true" />,
+};
+
+const headerButtonClass =
+    "inline-flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FAF6EE] hover:shadow-[4px_4px_0px_#000] active:translate-x-0 active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
+
+const primaryCtaClass =
+    "inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#B8F291] px-4 py-2.5 text-xs font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#a6ea79] hover:shadow-[4px_4px_0px_#000] active:translate-x-0 active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
+
+const accountTrackCards: readonly {
+    href: string;
+    title: string;
+    subtitle: string;
+    badge: string;
+    bg: string;
+    icon: ReactNode;
+}[] = [
+    {
+        href: "#personal",
+        title: "Personal Account",
+        subtitle: "16 coding platforms, 3D Digital Card, projects showcase, résumé intelligence & live leaderboards.",
+        badge: "Developers & Students",
+        bg: "bg-[#DDF8CB]",
+        icon: <User className="h-4 w-4 text-black" aria-hidden="true" />,
+    },
+    {
+        href: "#community",
+        title: "Community Account",
+        subtitle: "Verified college clubs hosting Campus or Pan-India events, QR gate passes & Club Credibility.",
+        badge: "Partner · Campus Clubs",
+        bg: "bg-[#EAE0FF]",
+        icon: <Users className="h-4 w-4 text-black" aria-hidden="true" />,
+    },
+    {
+        href: "#creator",
+        title: "Creator Account",
+        subtitle: "Verified educators publishing reviewed PDF/DOCX notes, subject folders & channel analytics.",
+        badge: "Partner · Educators",
+        bg: "bg-[#FFE4DF]",
+        icon: <GraduationCap className="h-4 w-4 text-black" aria-hidden="true" />,
+    },
+];
+
+const navChapters = [
+    {
+        id: "welcome",
+        title: "Get started",
+        topics: [
+            { id: "platform-topology", title: "How workspaces connect" },
+            { id: "choose-account", title: "Choose your account" },
+        ],
+    },
     ...guideChapters,
 ];
-const sectionIds = contents.flatMap(chapter => [chapter.id, ...chapter.topics.map(topic => topic.id)]);
-const sectionOffset = "scroll-mt-24 lg:scroll-mt-8";
-const textLink = "inline-flex items-center gap-1.5 font-bold underline decoration-black/30 underline-offset-4 hover:decoration-black focus-visible:outline focus-visible:outline-offset-4";
+
+const trackedIds = navChapters.flatMap((c) => [c.id, ...c.topics.map((t) => t.id)]);
+const chapterById = new Map<string, string>(
+    navChapters.flatMap((c) => [[c.id, c.id], ...c.topics.map((t) => [t.id, c.id] as const)])
+);
 
 function useGuideSection() {
     const [active, setActive] = useState("welcome");
 
     useEffect(() => {
-        const sections = sectionIds.flatMap(id => {
-            const section = document.getElementById(id);
-            return section ? [section] : [];
-        });
-        let frame = 0;
-        const update = () => {
-            frame = 0;
-            const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-            const hash = window.location.hash.slice(1);
-            const lastTarget = sections.find(section => section.id === hash && section.getBoundingClientRect().top >= 0);
-            const current = atBottom ? lastTarget ?? sections.at(-1) : sections.findLast(section => section.getBoundingClientRect().top <= 124);
-            setActive(current?.id || "welcome");
+        const readHash = () => {
+            const id = window.location.hash.slice(1);
+            if (trackedIds.includes(id)) setActive(id);
         };
-        const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(update);
-        };
-        update();
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
-        window.addEventListener("hashchange", schedule);
+        readHash();
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((e) => e.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+                if (visible) setActive(visible.target.id);
+            },
+            { rootMargin: "-90px 0px -65% 0px", threshold: 0 }
+        );
+
+        for (const id of trackedIds) {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        }
+
+        window.addEventListener("hashchange", readHash);
         return () => {
-            window.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
-            window.removeEventListener("hashchange", schedule);
-            cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener("hashchange", readHash);
         };
     }, []);
 
     return active;
 }
 
-function GuideContents({ active, onNavigate }: { active: string; onNavigate?: () => void }) {
-    return <nav aria-label="Orbix guide contents">
-        <ul className="space-y-3">
-            {contents.map(({ id, title, topics }) => {
-                const selected = id === active || topics.some(topic => topic.id === active);
-                return <li key={id} className="min-w-0">
-                    <a href={`#${id}`} onClick={onNavigate} aria-current={active === id ? "location" : undefined}
-                        className={`block rounded-lg px-3 py-2 text-sm font-black focus-visible:outline focus-visible:outline-offset-2 ${selected ? "bg-[#DDF8CB]" : "hover:bg-[#F0EBE1]"}`}>{title}</a>
-                    <ul className="ml-3 mt-1 space-y-0.5 border-l border-black/15 pl-1.5">
-                        {topics.map(topic => <li key={topic.id}>
-                            <a href={`#${topic.id}`} onClick={onNavigate} aria-current={active === topic.id ? "location" : undefined}
-                                className={`block rounded-md px-2 py-1.5 text-sm leading-snug focus-visible:outline focus-visible:outline-offset-2 ${active === topic.id ? "bg-[#F0EBE1] font-bold text-black" : "text-neutral-700 hover:bg-[#F6F2EB] hover:text-black"}`}>{topic.title}</a>
-                        </li>)}
-                    </ul>
-                </li>;
-            })}
-        </ul>
-    </nav>;
-}
-
-function GuideSidebar() {
-    const active = useGuideSection();
-    const mobileMenu = useRef<HTMLDetailsElement>(null);
-    const activeTitle = contents.flatMap(chapter => [chapter, ...chapter.topics]).find(item => item.id === active)?.title;
-
-    return <>
-        <details ref={mobileMenu} className="group sticky top-2 z-30 min-w-0 rounded-xl border-2 border-black bg-[#FFFDF7] shadow-[3px_3px_0_#000] lg:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-black focus-visible:outline focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-                <PanelLeft size={17} aria-hidden="true" />
-                <span>In this guide</span>
-                <span className="ml-auto min-w-0 truncate text-xs font-semibold text-neutral-700">{activeTitle}</span>
-                <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
-            </summary>
-            <div className="max-h-[min(62dvh,28rem)] overflow-y-auto overscroll-contain border-t border-black/15 p-2">
-                <GuideContents active={active} onNavigate={() => { if (mobileMenu.current) mobileMenu.current.open = false; }} />
-            </div>
-        </details>
-        <aside className="hidden lg:block">
-            <div className="sticky top-5 max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-[#FFFDF7] p-3 shadow-[4px_4px_0_#000]">
-                <div className="mb-2 flex items-center gap-2 border-b border-black/15 px-3 pb-3 pt-1 font-black">
-                    <PanelLeft size={17} aria-hidden="true" /> In this guide
+function GuideHeader() {
+    return (
+        <header className="sticky top-0 z-30 border-b-2 border-black bg-[#FAF6EE]/95 backdrop-blur-sm">
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-3">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-2.5 rounded-xl border-2 border-black bg-white px-3 py-1.5 font-black text-black shadow-[2px_2px_0px_#000] transition-all hover:bg-[#DDF8CB]"
+                    >
+                        <OrbixLogo size="sm" />
+                        <span>Orbix</span>
+                    </Link>
+                    <span className="hidden rounded-full border-2 border-black bg-[#FFF0B8] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-black sm:inline-flex">
+                        Platform Guide & Live Showcase
+                    </span>
                 </div>
-                <GuideContents active={active} />
+
+                <div className="flex items-center gap-2.5">
+                    <Link to="/profile/u/Vineet-Chandel" className={`${headerButtonClass} hidden sm:inline-flex`}>
+                        <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Demo Profile</span>
+                    </Link>
+                    <Link to="/docs" className={headerButtonClass}>
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Docs Explorer</span>
+                    </Link>
+                    <Link to="/auth/signup" className={primaryCtaClass}>
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Get Started</span>
+                    </Link>
+                </div>
             </div>
-        </aside>
-    </>;
+        </header>
+    );
 }
 
-function GuideTopicContent({ topic }: { topic: GuideTopic }) {
-    const { id, title, summary, points, steps, links } = topic;
-    return <section id={id} tabIndex={-1} className={`${sectionOffset} min-w-0 space-y-4 border-t border-black/15 py-7 first-of-type:border-t-0`}>
-        <h3 className="text-xl font-black tracking-tight sm:text-2xl">{title}</h3>
-        <p className="max-w-[66ch] leading-relaxed text-neutral-700">{summary}</p>
-        {points && (steps
-            ? <ol className="max-w-[66ch] list-decimal space-y-3 pl-6 text-neutral-700 marker:font-black marker:text-black">
-                {points.map(point => <li key={point.title} className="pl-1 leading-relaxed"><strong className="block text-black">{point.title}</strong>{point.detail}</li>)}
+function GuideHero() {
+    return (
+        <section
+            id="welcome"
+            tabIndex={-1}
+            className="scroll-mt-24 overflow-hidden rounded-[30px] border-2 border-black bg-[#141715] p-6 text-white shadow-[7px_7px_0px_#000] focus:outline-none sm:p-10"
+        >
+            <div
+                aria-hidden="true"
+                className="pointer-events-none relative"
+            />
+            <div className="relative flex flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#B8F291] bg-[#1E2420] px-3.5 py-1 text-xs font-black text-[#B8F291]">
+                        <OrbixLogo size="xs" color="#B8F291" />
+                        <span>About Orbix · Complete Platform Manual</span>
+                    </div>
+                    <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white/90">
+                        4 Account Workspaces · Verified Trust Layer
+                    </span>
+                </div>
+
+                <div className="max-w-3xl space-y-4">
+                    <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl">
+                        Welcome to Orbix
+                    </h1>
+                    <p className="text-base font-medium leading-7 text-neutral-200 sm:text-lg">
+                        Orbix, also known as The Orbix World, unifies verified developer portfolios, flagship engineering projects, 7-dimension résumé intelligence, AISHE college & club event workspaces, educator note stores, and cryptographic certificates in one platform.
+                    </p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-neutral-300 sm:text-base">
+                        <span>Our aim is to make skills, work, and participation verifiable and easy to discover. The official website is</span>
+                        <Link
+                            to="/"
+                            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#B8F291] bg-[#B8F291] px-3 py-0.5 text-xs font-black text-black shadow-[2px_2px_0px_#000] transition-all hover:bg-white"
+                        >
+                            <span>theorbix.world</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    <a href="#choose-account" className={primaryCtaClass}>
+                        <span>Try Account Forms & Flows</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <a href="#platform-topology" className={headerButtonClass}>
+                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Inspect System Topology</span>
+                    </a>
+                    <Link to="/profile/u/Vineet-Chandel" className={headerButtonClass}>
+                        <User className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>View @Vineet-Chandel Demo</span>
+                    </Link>
+                </div>
+
+                {/* Live Telemetry Metrics Grid */}
+                <div className="grid grid-cols-2 gap-3 pt-2 lg:grid-cols-4">
+                    {platformMetrics.map((metric) => (
+                        <div
+                            key={metric.label}
+                            className="rounded-2xl border-2 border-white/20 bg-white/[0.06] p-3.5 backdrop-blur-xs"
+                        >
+                            <p className="text-[11px] font-black uppercase tracking-wider text-[#B8F291]">
+                                {metric.label}
+                            </p>
+                            <p className="mt-1 text-2xl font-black tracking-tight text-white">
+                                {metric.value}
+                            </p>
+                            <p className="mt-1 text-xs font-medium leading-snug text-neutral-300">
+                                {metric.note}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function GuideNav({ active }: { active: string }) {
+    const activeChapter = chapterById.get(active) || "welcome";
+
+    return (
+        <aside className="lg:sticky lg:top-20 lg:self-start">
+            <nav
+                aria-label="Orbix guide contents"
+                style={{ scrollTargetGroup: "auto" } as CSSProperties}
+                className="rounded-[24px] border-2 border-black bg-white p-4 shadow-[5px_5px_0px_#000] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
+            >
+                <div className="mb-3 flex items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
+                    <div className="flex items-center gap-2">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border-2 border-black bg-[#DDF8CB]">
+                            <BookOpen className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+                        </span>
+                        <span className="text-sm font-black tracking-tight text-black">In this guide</span>
+                    </div>
+                    <span className="rounded-full border border-black bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-black text-black">
+                        {navChapters.length} Parts
+                    </span>
+                </div>
+
+                <ul className="space-y-3 text-[13px]">
+                    {navChapters.map((chapter) => {
+                        const chapterActive = activeChapter === chapter.id;
+                        return (
+                            <li key={chapter.id}>
+                                <a
+                                    href={`#${chapter.id}`}
+                                    aria-current={active === chapter.id ? "location" : undefined}
+                                    className={`flex items-center justify-between rounded-xl border px-3 py-2 font-black transition-all ${
+                                        chapterActive
+                                            ? "border-black bg-[#DDF8CB] text-black shadow-[2px_2px_0px_#000]"
+                                            : "border-transparent text-black hover:border-black/20 hover:bg-[#FAF6EE]"
+                                    }`}
+                                >
+                                    <span>{chapter.title}</span>
+                                </a>
+                                <ul className="mt-1.5 space-y-0.5 border-l-2 border-black/15 pl-3 ml-2">
+                                    {chapter.topics.map((topic) => {
+                                        const topicActive = active === topic.id;
+                                        return (
+                                            <li key={topic.id}>
+                                                <a
+                                                    href={`#${topic.id}`}
+                                                    aria-current={topicActive ? "location" : undefined}
+                                                    className={`block rounded-lg px-2.5 py-1.5 text-xs leading-snug transition-colors ${
+                                                        topicActive
+                                                            ? "bg-black font-black text-white"
+                                                            : "font-semibold text-neutral-600 hover:bg-[#FAF6EE] hover:text-black"
+                                                    }`}
+                                                >
+                                                    {topic.title}
+                                                </a>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+        </aside>
+    );
+}
+
+function TopicPoints({ topic }: { topic: GuideTopic }) {
+    if (!topic.points || topic.points.length === 0) return null;
+
+    if (topic.steps) {
+        return (
+            <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+                {topic.points.map((point, index) => (
+                    <li
+                        key={point.title}
+                        className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4 shadow-[3px_3px_0px_#000]"
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl border-2 border-black bg-[#DDF8CB] text-xs font-black text-black">
+                                0{index + 1}
+                            </span>
+                            {point.tag ? (
+                                <span className="rounded-full border border-black bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                                    {point.tag}
+                                </span>
+                            ) : null}
+                        </div>
+                        <p className="mt-3 text-sm font-black text-black">{point.title}</p>
+                        <p className="mt-1 text-xs font-medium leading-6 text-neutral-700 sm:text-sm">
+                            {point.detail}
+                        </p>
+                    </li>
+                ))}
             </ol>
-            : <dl className="max-w-[66ch] space-y-3 border-l-2 border-black/15 pl-4 leading-relaxed text-neutral-700">
-                {points.map(point => <div key={point.title}><dt className="font-bold text-black">{point.title}</dt><dd>{point.detail}</dd></div>)}
-            </dl>)}
-        <OrbixGuideTopicPreview id={id} />
-        {links && <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {links.map(link => <Link key={link.to} to={link.to} className={textLink}>{link.label}</Link>)}
-        </div>}
-    </section>;
+        );
+    }
+
+    return (
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {topic.points.map((point) => (
+                <div
+                    key={point.title}
+                    className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4 shadow-[3px_3px_0px_#000]"
+                >
+                    <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-black text-black">{point.title}</p>
+                        {point.tag ? (
+                            <span className="shrink-0 rounded-full border border-black bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                                {point.tag}
+                            </span>
+                        ) : null}
+                    </div>
+                    <p className="mt-1.5 text-xs font-medium leading-6 text-neutral-700 sm:text-sm">
+                        {point.detail}
+                    </p>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function TopicSection({ topic, account }: { topic: GuideTopic; account?: Exclude<AccountChoiceValue, "partner"> }) {
+    return (
+        <section
+            id={topic.id}
+            tabIndex={-1}
+            className="scroll-mt-24 border-t-2 border-black/10 pt-8 first:border-t-0 first:pt-0 focus:outline-none"
+        >
+            <div className="flex flex-wrap items-center gap-2.5">
+                {topic.badge ? (
+                    <span className="rounded-full border-2 border-black bg-[#FFF0B8] px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                        {topic.badge}
+                    </span>
+                ) : null}
+            </div>
+
+            <h3 className="mt-2.5 text-xl font-black tracking-tight text-black sm:text-2xl">
+                {topic.title}
+            </h3>
+            <p className="mt-2.5 max-w-3xl text-sm font-medium leading-7 text-neutral-700 sm:text-base">
+                {topic.summary}
+            </p>
+
+            {topic.highlights && topic.highlights.length > 0 ? (
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                    {topic.highlights.map((item) => (
+                        <div
+                            key={item.label}
+                            className="rounded-2xl border-2 border-black bg-white p-3.5 shadow-[3px_3px_0px_#000]"
+                        >
+                            <p className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
+                                {item.label}
+                            </p>
+                            <p className="mt-1 text-base font-black text-black">{item.value}</p>
+                            <p className="mt-1 text-xs font-medium leading-relaxed text-neutral-700">
+                                {item.detail}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            ) : null}
+
+            <TopicPoints topic={topic} />
+
+            <OrbixGuideTopicPreview id={topic.id} />
+
+            {account ? <GuideAccountLinks choice={account} /> : null}
+
+            {topic.links && topic.links.length > 0 ? (
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                    {topic.links.map((link) => (
+                        <Link key={link.to} to={link.to} className={headerButtonClass}>
+                            {linkIcons[link.icon]}
+                            <span>{link.label}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                    ))}
+                </div>
+            ) : null}
+        </section>
+    );
+}
+
+function GuideFooter() {
+    return (
+        <footer className="mt-12 rounded-[26px] border-2 border-black bg-white p-5 shadow-[5px_5px_0px_#000] sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-black bg-[#DDF8CB]">
+                        <OrbixLogo size="sm" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-black text-black">The Orbix World · Official Platform Guide</p>
+                        <p className="text-xs font-semibold text-neutral-600">
+                            Need deeper API or methodology references? Open the interactive Docs Explorer.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                    <Link to="/docs" className={primaryCtaClass}>
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Browse Technical Docs</span>
+                    </Link>
+                    <Link to="/privacy" className={headerButtonClass}>
+                        <span>Privacy</span>
+                    </Link>
+                    <Link to="/terms" className={headerButtonClass}>
+                        <span>Terms</span>
+                    </Link>
+                    <a href="#welcome" className={headerButtonClass}>
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Back to the top</span>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    );
 }
 
 export default function OrbixGuidePage() {
-    return <div className="min-h-screen bg-[#FAF6EE] text-neutral-950 selection:bg-black selection:text-[#A2FF86]">
-        <header className="border-b border-black/15 bg-[#FFFDF7]">
-            <nav aria-label="Orbix documentation" className="mx-auto flex max-w-[85rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
-                <Link to="/" className="inline-flex items-center gap-2 text-lg font-black focus-visible:outline focus-visible:outline-offset-4">
-                    <OrbixLogo className="size-8" /> Orbix
-                </Link>
-                <Link to="/docs" className={`text-sm ${textLink}`}><BookOpen size={17} aria-hidden="true" /> Docs Explorer</Link>
-            </nav>
-        </header>
-        <div className="mx-auto flex max-w-[85rem] min-w-0 flex-col gap-5 px-4 pb-16 pt-4 sm:px-8 sm:pt-6 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 lg:pt-8 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-10">
-            <GuideSidebar />
-            <main className="min-w-0 space-y-8 sm:space-y-12">
-                <section id="welcome" tabIndex={-1} className={`${sectionOffset} relative isolate overflow-hidden rounded-2xl border-2 border-black bg-[#20231E] p-5 text-white shadow-[4px_4px_0_#000] sm:rounded-3xl sm:p-9 xl:p-12`}>
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-30 [background-image:radial-gradient(#6D7B63_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(105deg,transparent_15%,black)]" />
-                    <OrbixLogo className="pointer-events-none absolute -bottom-24 -right-20 -z-10 size-64 -rotate-12 text-[#A2FF86]/15 sm:-bottom-28 sm:-right-12 sm:size-96" />
-                    <p className="mb-4 inline-flex items-center gap-2 font-bold text-[#A2FF86]"><Compass size={17} aria-hidden="true" /> About Orbix</p>
-                    <h1 className="max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.055em] min-[375px]:text-5xl sm:text-6xl xl:text-7xl">Welcome to Orbix</h1>
-                    <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-white/90 sm:text-lg">
-                        Orbix, also known as The Orbix World, is a platform where developers can show what they’ve built, campus communities can run events, and creators can share what they teach.
-                    </p>
-                    <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-white/80">
-                        Our aim is to make skills, work, and participation easier to show and verify, and to help people find others to build and learn with. The official website is <Link to="/" className="font-bold text-[#A2FF86] underline underline-offset-4">theorbix.world</Link>.
-                    </p>
-                </section>
+    const active = useGuideSection();
 
-                <section id="choose-account" tabIndex={-1} className={`${sectionOffset} space-y-5`}>
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-black tracking-tight sm:text-4xl">Choose your account</h2>
-                        <p className="max-w-[66ch] leading-relaxed text-neutral-700">Choose Personal for your own profile and learning. Choose Partner to register a Community account for a club or a Creator account for publishing.</p>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        {(["personal", "community", "creator"] as const).map(id => {
-                            const { icon: Icon, color, purpose } = chapterStyles[id];
-                            const chapter = guideChapters.find(item => item.id === id)!;
-                            return <a key={id} href={`#${id}`} className={`group min-w-0 rounded-xl border-2 border-black p-3.5 shadow-[2px_2px_0_#000] hover:shadow-[4px_4px_0_#000] focus-visible:outline focus-visible:outline-offset-4 motion-safe:transition-shadow sm:p-4 ${color}`}>
-                                <div className="mb-2 flex items-center justify-between"><Icon size={22} aria-hidden="true" /><ArrowUpRight size={17} aria-hidden="true" /></div>
-                                <h3 className="font-black leading-tight">{chapter.title}</h3>
-                                <p className="mt-1 text-sm leading-snug text-neutral-800">{purpose}.</p>
-                            </a>;
+    return (
+        <div
+            className="min-h-screen bg-[#FAF6EE] text-black antialiased"
+            style={{
+                backgroundImage: "radial-gradient(#00000018 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+            }}
+        >
+            <GuideHeader />
+
+            <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+                <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
+                    <GuideNav active={active} />
+
+                    <div className="min-w-0 space-y-8">
+                        <GuideHero />
+
+                        {/* System Topology & Architecture Map */}
+                        <section id="platform-topology" tabIndex={-1} className="scroll-mt-24 focus:outline-none">
+                            <GuideEcosystemTopology />
+                        </section>
+
+                        {/* Interactive Account Registration & Login Playground */}
+                        <section
+                            id="choose-account"
+                            tabIndex={-1}
+                            className="scroll-mt-24 rounded-[28px] border-2 border-black bg-white p-5 shadow-[5px_5px_0px_#000] focus:outline-none sm:p-8"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="rounded-full border-2 border-black bg-[#DDF8CB] px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                                    Entry & Identity Selector
+                                </span>
+                                <span className="text-xs font-bold text-neutral-600">
+                                    Interactive Registration & Login Simulator
+                                </span>
+                            </div>
+
+                            <h2 className="mt-3 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                                Choose your account
+                            </h2>
+                            <p className="mt-2 max-w-3xl text-sm font-medium leading-7 text-neutral-700 sm:text-base">
+                                Choose <strong className="font-black text-black">Personal</strong> for your developer profile, coding portals, projects, résumé scoring, and contests. Choose <strong className="font-black text-black">Partner</strong> to inspect Community (Club Portal) or Creator (Educator Studio) registration and login flows.
+                            </p>
+
+                            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                                {accountTrackCards.map((track) => (
+                                    <a
+                                        key={track.href}
+                                        href={track.href}
+                                        className={`group flex flex-col justify-between rounded-2xl border-2 border-black p-4 shadow-[3px_3px_0px_#000] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#000] ${track.bg}`}
+                                    >
+                                        <div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-black bg-white">
+                                                    {track.icon}
+                                                </span>
+                                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border-2 border-black bg-white transition-transform group-hover:translate-x-0.5">
+                                                    <ArrowUpRight className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+                                                </span>
+                                            </div>
+                                            <p className="mt-3 text-[10px] font-black uppercase tracking-wider text-neutral-700">
+                                                {track.badge}
+                                            </p>
+                                            <p className="mt-0.5 text-base font-black text-black">{track.title}</p>
+                                            <p className="mt-1 text-xs font-semibold leading-5 text-neutral-800">
+                                                {track.subtitle}
+                                            </p>
+                                        </div>
+                                    </a>
+                                ))}
+                            </div>
+
+                            <GuideAccountPreview />
+                        </section>
+
+                        {/* Guide Chapters */}
+                        {guideChapters.map((chapter) => {
+                            const theme = CHAPTER_THEMES[chapter.id] ?? CHAPTER_THEMES.personal;
+                            return (
+                                <section
+                                    key={chapter.id}
+                                    id={chapter.id}
+                                    tabIndex={-1}
+                                    className="scroll-mt-24 overflow-hidden rounded-[28px] border-2 border-black bg-white shadow-[6px_6px_0px_#000] focus:outline-none"
+                                >
+                                    <div className={`border-b-2 border-black p-5 sm:p-7 ${theme.tint}`}>
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <span
+                                                className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-black shadow-[2px_2px_0px_#000] ${theme.iconBg}`}
+                                            >
+                                                {theme.icon}
+                                            </span>
+                                            <div>
+                                                <span className="inline-block rounded-full border border-black bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
+                                                    {chapter.badge}
+                                                </span>
+                                                <h2 className="mt-1 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                                                    {chapter.title}
+                                                </h2>
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 max-w-3xl text-sm font-semibold leading-7 text-neutral-800 sm:text-base">
+                                            {chapter.summary}
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-9 p-5 sm:p-8">
+                                        {chapter.topics.map((topic, index) => (
+                                            <TopicSection
+                                                key={topic.id}
+                                                topic={topic}
+                                                account={index === 0 ? accountChoice[chapter.id] : undefined}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+                            );
                         })}
+
+                        <GuideFooter />
                     </div>
-                    <GuideAccountPreview />
-                </section>
-
-                {guideChapters.map(chapter => {
-                    const style = chapterStyles[chapter.id as keyof typeof chapterStyles];
-                    const Icon = style.icon;
-                    return <section key={chapter.id} id={chapter.id} tabIndex={-1} className={`${sectionOffset} min-w-0 overflow-hidden rounded-2xl border-2 border-black bg-[#FFFDF7] shadow-[3px_3px_0_#000] sm:rounded-3xl sm:shadow-[5px_5px_0_#000]`}>
-                        <header className={`space-y-3 border-l-[6px] border-b-2 border-b-black px-4 py-5 sm:px-7 sm:py-7 ${style.color} ${style.accent}`}>
-                            <h2 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-4xl"><Icon className="size-6 shrink-0 sm:size-8" aria-hidden="true" />{chapter.title}</h2>
-                            <p className="max-w-[64ch] leading-relaxed text-neutral-800">{chapter.summary}</p>
-                            {"choice" in style && <GuideAccountLinks choice={style.choice} />}
-                        </header>
-                        <div className="px-4 sm:px-7">
-                            {chapter.topics.map(topic => <GuideTopicContent key={topic.id} topic={topic} />)}
-                        </div>
-                    </section>;
-                })}
-
-                <footer className="flex flex-wrap gap-x-5 gap-y-3 border-t border-black/20 pt-5 text-sm">
-                    <Link to="/docs" className={textLink}>Browse technical documentation</Link>
-                    <Link to="/privacy" className={textLink}>Privacy policy</Link>
-                    <a href="#welcome" className={textLink}>Back to the top</a>
-                </footer>
+                </div>
             </main>
         </div>
-    </div>;
+    );
 }

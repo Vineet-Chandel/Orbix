@@ -48,7 +48,7 @@ test('the featured Orbix guide renders all account paths, fixture components, an
     const docs = await renderPublicPage('/docs', {});
     const guide = await renderPublicPage('/about', {});
     assert.match(docs, /href="\/about"/);
-    for (const entry of ['personal', 'community', 'creator', 'marketplace', 'marketplace-blogs', 'marketplace-roadmaps']) {
+    for (const entry of ['personal', 'personal-platforms', 'personal-resume', 'personal-privacy', 'community', 'creator', 'marketplace', 'marketplace-blogs', 'marketplace-roadmaps', 'trust']) {
         assert.ok(guide.includes(`id="${entry}"`), entry);
     }
     for (const link of guide.matchAll(/href="#([^"]+)"/g)) {
@@ -58,7 +58,7 @@ test('the featured Orbix guide renders all account paths, fixture components, an
         assert.ok(guide.includes(`href="/auth/signup?tab=${tab}"`), tab);
         assert.ok(guide.includes(`href="/auth/signin?tab=${tab}"`), tab);
     }
-    for (const fixture of ['Campus Shuttle Planner', 'Campus Build Day', 'Mira Rao', 'Graph Algorithms Field Notes', 'Data Structures Study Pack']) {
+    for (const fixture of ['Vineet Chandel', 'Hyperion Telemetry Mesh', 'AWS Cloud Immersion Day', 'Mira Rao', 'Graph Algorithms Field Notes', 'Data Structures Study Pack']) {
         assert.ok(guide.includes(fixture), fixture);
     }
     assert.equal((guide.match(/<h1\b/g) || []).length, 1);
