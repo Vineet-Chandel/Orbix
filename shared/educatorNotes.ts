@@ -74,6 +74,8 @@ export interface PublicNoteFolder {
     liked: boolean;
     updatedAt?: string;
     notes: PublicNoteListing[];
+    noteCount?: number;
+    individualTotalPaise?: number;
 }
 
 export interface MarketplaceFolderListing {
@@ -83,6 +85,41 @@ export interface MarketplaceFolderListing {
     creatorName: string;
     pricePaise: number;
     noteCount: number;
+    individualTotalPaise?: number;
+    coverNotes?: NoteCoverMetadata[];
+}
+
+export type CreatorFolderListing = Omit<MarketplaceFolderListing, "pricePaise"> & { pricePaise: number | null };
+
+export interface PublicCreatorCatalogue {
+    folders: CreatorFolderListing[];
+    notes: PublicNoteListing[];
+    ownedNoteIds?: string[];
+    ownedFolderIds?: string[];
+    stats?: {
+        publishedNotes: number;
+        listedFolders: number;
+        totalLikes: number;
+    };
+}
+
+export interface MarketplaceCreatorProfile {
+    publicId: string;
+    creatorName: string;
+    username: string;
+    bio: string;
+    avatarUrl: string | null;
+    platform: string | null;
+    platformVerified: boolean;
+    listedFolderCount: number;
+    bundleFolderCount: number;
+    publishedNoteCount: number;
+    totalLikes: number;
+    subscriberCount: number;
+}
+
+export interface MarketplaceCreatorStorefront extends PublicCreatorCatalogue {
+    creator: MarketplaceCreatorProfile;
 }
 
 export interface PurchasedLibraryNote {
@@ -110,14 +147,48 @@ export interface PurchasedLibraryFolder {
     notes: PurchasedLibraryNote[];
 }
 
-export interface PublicNoteListing {
+export interface NoteCoverMetadata {
     id: string;
     title: string;
     subject: string;
+    previewPageCount: number;
+    revision?: number;
+}
+
+export interface PublicNoteListing extends NoteCoverMetadata {
     course: string;
     creatorName: string;
     pricePaise: number;
-    previewPageCount: number;
+    publishedAt?: string;
+    liked?: boolean | null;
+    format?: NoteFormat | null;
+    folderId?: string;
+    pageCount?: number | null;
+}
+
+export interface MarketplaceNotesPage {
+    notes: PublicNoteListing[];
+    hasMore: boolean;
+    subjects?: string[];
+    courses?: string[];
+}
+
+export interface MarketplaceNoteFilters {
+    q?: string;
+    subject?: string;
+    course?: string;
+    format?: string;
+    sort?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    facets?: boolean;
+}
+
+export function collectionSavings(pricePaise: number | null, individualTotalPaise?: number) {
+    if (pricePaise === null || pricePaise <= 0 || individualTotalPaise === undefined
+        || !Number.isSafeInteger(individualTotalPaise) || individualTotalPaise <= pricePaise) return null;
+    const amount = individualTotalPaise - pricePaise;
+    return { amount, percent: Math.round(amount * 1000 / individualTotalPaise) / 10 };
 }
 
 export interface PublicNote extends PublicNoteListing, NoteDetails {
@@ -129,6 +200,7 @@ export interface PublicNote extends PublicNoteListing, NoteDetails {
     creatorAvatar: string | null;
     creatorSubscriberCount: number | null;
     creatorVerified: boolean;
+    collectionName?: string | null;
     likeCount: number;
     liked: boolean;
 }

@@ -159,6 +159,8 @@ export async function startFolderCheckout(
     folderIdInput: string,
     buyer: string,
     expectedPrice: unknown,
+    expectedNoteIds?: unknown,
+    expectedOwnedNoteCount?: unknown,
 ) {
     const folderId = noteId(folderIdInput);
     await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`folder-checkout:${buyer}:${folderId}`]);
@@ -232,7 +234,8 @@ export async function startFolderCheckout(
                EXISTS (SELECT 1 FROM public.educator_note_approved_sources a WHERE a.note_id = n.id)
                OR EXISTS (SELECT 1 FROM public.educator_note_sources s WHERE s.note_id = n.id)
            )
-         ORDER BY n.first_published_at ASC NULLS LAST, n.id ASC`,
+         ORDER BY n.first_published_at ASC NULLS LAST, n.id ASC
+         FOR SHARE OF n`,
         [folderId],
     );
     const activeNoteIds = noteRows.map((row) => String(row.id));
@@ -240,19 +243,28 @@ export async function startFolderCheckout(
         throw new EducatorError(409, "NOTE_FOLDER_EMPTY", "This folder has no published notes available for purchase yet.");
     }
 
-    const { rows: directOwned } = await client.query(
-        `SELECT note_id
-         FROM public.educator_note_purchases
-         WHERE buyer_id = $1 AND note_id = ANY($2::uuid[])
-           AND captured_at IS NOT NULL AND refunded_at IS NULL`,
+    const { rows: owned } = await client.query(
+        `SELECT note_id FROM public.educator_note_purchases
+         WHERE buyer_id = $1 AND note_id = ANY($2::uuid[]) AND captured_at IS NOT NULL AND refunded_at IS NULL
+         UNION
+         SELECT i.note_id FROM public.educator_note_folder_purchases p
+         JOIN public.educator_note_folder_purchase_items i ON i.folder_purchase_id = p.id
+         WHERE p.buyer_id = $1 AND i.note_id = ANY($2::uuid[]) AND p.captured_at IS NOT NULL AND p.refunded_at IS NULL`,
         [buyer, activeNoteIds],
     );
-    if (directOwned.length >= activeNoteIds.length) {
+    if (owned.length >= activeNoteIds.length) {
         throw new EducatorError(
             409,
             "NOTE_FOLDER_ALL_NOTES_OWNED",
             "You already own every published note in this folder.",
         );
+    }
+    const expected = Array.isArray(expectedNoteIds) && expectedNoteIds.length === activeNoteIds.length
+        ? new Set(expectedNoteIds) : null;
+    if ((expectedNoteIds !== undefined && (!expected || activeNoteIds.some(id => !expected.has(id))))
+        || (expectedOwnedNoteCount !== undefined && expectedOwnedNoteCount !== owned.length)
+        || (owned.length > 0 && expectedOwnedNoteCount === undefined)) {
+        throw new EducatorError(409, "NOTE_FOLDER_CONTENT_CHANGED", "Review the current collection and the notes you already own before checking out.");
     }
 
     const folderName = String(folder.name);

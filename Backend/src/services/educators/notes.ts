@@ -126,7 +126,7 @@ export async function createNote(client: PoolClient, owner: string, id: string, 
     if (usage!.listings >= NOTE_LISTING_LIMIT) {
         throw new EducatorError(409, "NOTE_LIMIT", "Your workspace has reached its 100-listing limit.");
     }
-    const folderId = await ensureNoteFolder(client, owner, details.subject);
+    const { id: folderId } = await ensureNoteFolder(client, owner, details.subject);
     await client.query(`INSERT INTO public.educator_notes (educator_id, id, title, subject, description, sample, price_paise, course, folder_id)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO NOTHING`, [owner, id, ...detailValues(details), folderId]);
     const listing = await findNote(client, owner, id);
@@ -137,7 +137,7 @@ export async function createNote(client: PoolClient, owner: string, id: string, 
 export async function updateNote(client: PoolClient, owner: string, id: string, revision: number, details: NoteDetails) {
     const note = await currentNote(client, owner, id, revision);
     const folderId = noteFolderKey(note.subject) === noteFolderKey(details.subject)
-        ? note.folderId : await ensureNoteFolder(client, owner, details.subject);
+        ? note.folderId : (await ensureNoteFolder(client, owner, details.subject)).id;
     await client.query(`UPDATE public.educator_notes SET title=$3, subject=$4, description=$5, sample=$6, price_paise=$7, course=$8, folder_id=$9,
         revision=revision+1, updated_at=now() WHERE educator_id=$1 AND id=$2`, [owner, id, ...detailValues(details), folderId]);
     return findNote(client, owner, id);

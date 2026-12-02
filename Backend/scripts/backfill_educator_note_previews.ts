@@ -6,6 +6,7 @@ import { NOTE_PREVIEW_MAX_PAGES, type NoteFormat } from "../../shared/educatorNo
 
 const pageCountOnly = process.argv.includes("--page-count-only");
 const refreshExisting = process.argv.includes("--refresh-existing");
+const noteFilter = process.argv.find(arg => arg.startsWith("--note-id="))?.slice("--note-id=".length);
 const needsPreview = pageCountOnly ? "s.page_count IS NULL" : refreshExisting
     ? `(s.preview_page_count IS NULL OR s.preview_page_count < ${NOTE_PREVIEW_MAX_PAGES})`
     : "coalesce(s.preview_page_count, 0) = 0";
@@ -13,13 +14,17 @@ const needsPreview = pageCountOnly ? "s.page_count IS NULL" : refreshExisting
 const eligible = `${pageCountOnly ? "" : "s.format = 'pdf' AND "}${needsPreview}`;
 
 try {
+    if (noteFilter !== undefined && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(noteFilter)) {
+        throw new Error("Pass a valid UUID to --note-id.");
+    }
     let after: string | null = null;
     let updated = 0;
     let failed = 0;
     for (;;) {
         const { rows }: { rows: { id: string }[] } = await pool.query(`SELECT s.note_id AS id
             FROM public.educator_note_sources s WHERE ${eligible}
-            AND ($1::uuid IS NULL OR s.note_id > $1) ORDER BY s.note_id LIMIT 20`, [after]);
+            AND ($1::uuid IS NULL OR s.note_id > $1)
+            AND ($2::uuid IS NULL OR s.note_id = $2) ORDER BY s.note_id LIMIT 20`, [after, noteFilter ?? null]);
         if (!rows.length) break;
         for (const { id } of rows) {
             after = id;

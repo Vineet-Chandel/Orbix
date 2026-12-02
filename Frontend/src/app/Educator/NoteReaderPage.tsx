@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { notePublicPath, noteReaderPath } from "../../../../shared/educatorNotes";
 import { apiFetch, buildApiUrl } from "../../api/apiClient";
+import { OrbixButton } from "../../components/ui/button/OrbixButton";
 import { NoteDocumentViewer } from "./NoteDocumentViewer";
+import { NotesWorkspaceFrame, NotesWorkspaceHeader } from "./NotesWorkspaceFrame";
 
 type DocumentDetails = { title: string; pageCount: number };
 
@@ -21,32 +23,88 @@ function NoteReader({ id }: { id: string }) {
     useEffect(() => {
         const controller = new AbortController();
         void apiFetch<DocumentDetails>(endpoint, { signal: controller.signal })
-            .then(result => { if (!controller.signal.aborted) setDetails(result); })
-            .catch(failure => { if (!controller.signal.aborted) setError(failure); });
+            .then((result) => {
+                if (!controller.signal.aborted) setDetails(result);
+            })
+            .catch((failure) => {
+                if (!controller.signal.aborted) setError(failure);
+            });
         return () => controller.abort();
     }, [endpoint, attempt]);
 
-    return <main className="min-h-dvh bg-[#FAF6EE] p-3 text-neutral-900 dark:bg-neo-darkBg dark:text-white sm:p-6">
-        <div className="mx-auto max-w-5xl space-y-4">
-            <div className="flex flex-wrap items-center gap-4">
-                <Link className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline focus-visible:outline" to={notePublicPath(id)}>
-                    <ArrowLeft size={17} aria-hidden="true" /> Back to note
-                </Link>
-                <Link className="inline-flex min-h-11 items-center gap-2 font-bold text-neutral-700 underline-offset-4 hover:text-black hover:underline focus-visible:outline" to="/my-notes">
-                    My Notes Library
-                </Link>
+    return (
+        <NotesWorkspaceFrame ariaLabel="Orbix Purchased Note Reader">
+            <NotesWorkspaceHeader
+                activeTab="library"
+                viewerMode="personal"
+                backHref={notePublicPath(id)}
+                backLabel="Back to note"
+            />
+            <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link to="/my-notes?tab=my-notes">
+                        <OrbixButton type="button" variant="white" size="sm" icon={BookOpen}>
+                            My Notes Library
+                        </OrbixButton>
+                    </Link>
+                    <Link to={notePublicPath(id)}>
+                        <OrbixButton type="button" variant="white" size="sm" icon={ArrowLeft}>
+                            Listing Details
+                        </OrbixButton>
+                    </Link>
+                </div>
+
+                {details ? (
+                    <div className="space-y-4">
+                        <h2 className="break-words text-xl font-black sm:text-3xl">{details.title}</h2>
+                        <section className="min-w-0 rounded-2xl border-2 border-black bg-white p-2.5 shadow-[3px_3px_0px_#000] dark:border-neo-darkBorder dark:bg-neo-darkCard sm:p-4">
+                            <NoteDocumentViewer
+                                authenticated
+                                pageCount={details.pageCount}
+                                pageUrl={(page) => buildApiUrl(`${endpoint}/${page}`)}
+                            />
+                        </section>
+                    </div>
+                ) : error ? (
+                    <div className="space-y-3 rounded-2xl border-2 border-black bg-white p-6 shadow-[4px_4px_0_#000]" role="status">
+                        <p className="text-sm font-bold text-[#B41439]">
+                            {error.status === 404
+                                ? "This document is unavailable for this account."
+                                : "Couldn’t open the reader."}
+                        </p>
+                        {error.status === 401 || error.status === 403 ? (
+                            <Link
+                                className="inline-block font-bold underline"
+                                to={`/auth/signin?tab=personal&redirect=${encodeURIComponent(noteReaderPath(id))}`}
+                            >
+                                Sign in with a Personal account
+                            </Link>
+                        ) : (
+                            error.status !== 404 && (
+                                <OrbixButton
+                                    type="button"
+                                    variant="white"
+                                    size="sm"
+                                    icon={RefreshCw}
+                                    onClick={() => {
+                                        setError(null);
+                                        setAttempt((value) => value + 1);
+                                    }}
+                                >
+                                    Retry reader
+                                </OrbixButton>
+                            )
+                        )}
+                    </div>
+                ) : (
+                    <div
+                        role="status"
+                        className="h-80 rounded-2xl border-2 border-black bg-white shadow-[4px_4px_0_#000] motion-safe:animate-pulse"
+                    >
+                        <span className="sr-only">Opening reader</span>
+                    </div>
+                )}
             </div>
-            {details ? <>
-                <h1 className="break-words text-xl font-black sm:text-3xl">{details.title}</h1>
-                <section className="min-w-0 rounded-2xl border-2 border-black bg-white p-2.5 shadow-[3px_3px_0px_#000] dark:border-neo-darkBorder dark:bg-neo-darkCard sm:p-4">
-                    <NoteDocumentViewer authenticated pageCount={details.pageCount} pageUrl={page => buildApiUrl(`${endpoint}/${page}`)} />
-                </section>
-            </> : error ? <div className="space-y-2" role="status">
-                <p>{error.status === 404 ? "This document is unavailable for this account." : "Couldn’t open the reader."}</p>
-                {error.status === 401 || error.status === 403
-                    ? <Link className="font-bold underline" to={`/auth/signin?tab=personal&redirect=${encodeURIComponent(noteReaderPath(id))}`}>Sign in with a Personal account</Link>
-                    : error.status !== 404 && <button type="button" className="min-h-11 font-bold underline" onClick={() => { setError(null); setAttempt(value => value + 1); }}>Retry reader</button>}
-            </div> : <div role="status" className="h-80 rounded-2xl border border-black/15 bg-white motion-safe:animate-pulse dark:bg-neo-darkCard"><span className="sr-only">Opening reader</span></div>}
-        </div>
-    </main>;
+        </NotesWorkspaceFrame>
+    );
 }

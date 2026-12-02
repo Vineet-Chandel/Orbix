@@ -1,7 +1,7 @@
 import { archiveChecksum } from "../../services/account/archiveChecksum.js";
 import { educatorDisplayName, educatorUsername } from "../../services/educators/identity.js";
 import { raw, Router } from "express";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import type { PoolClient } from "pg";
 import pg from "pg";
 import bcrypt from "bcrypt";
@@ -36,7 +36,7 @@ import { NOTE_UPLOAD_MAX_BYTES, NOTE_UPLOAD_MAX_PAGES, OTHER_NOTE_SUBJECT } from
 import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, restoreMissingNotePreview, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
 import { noteFormat, noteUploadSizeMessage, scanNoteSource, validateNoteSource } from "../../services/educators/noteUpload.js";
 import { prepareNoteUpload, readNotePageCount, renderNotePreview, renderPurchasedNotePage } from "../../services/educators/notePreview.js";
-import { listMarketplaceNotes, marketplaceNote, notePreviewPage, setNoteLike } from "../../services/educators/noteMarketplace.js";
+import { listMarketplaceCreators, listMarketplaceNotes, marketplaceCreatorStorefront, marketplaceNote, notePreviewPage, publicCreatorCatalogue, setNoteLike } from "../../services/educators/noteMarketplace.js";
 
 import { razorpayConfig } from "../../services/educators/notePaymentProvider.js";
 import { applyNotePaymentWebhook, confirmNotePayment, noteCheckoutStatus, purchasedNoteSource, startNoteCheckout } from "../../services/educators/notePayments.js";
@@ -1518,6 +1518,17 @@ endpoint("get", "/public/:publicId", async (req, res) => {
     res.json(profile);
 });
 
+educatorRouter.get("/public/:publicId/resources", optionalAuthenticate);
+endpoint("get", "/public/:publicId/resources", async (req, res) => {
+    const id = req.params.publicId;
+    if (typeof id !== "string" || !EDUCATOR_PUBLIC_ID.test(id)) {
+        throw new EducatorError(404, "PROFILE_UNAVAILABLE", "This educator profile is unavailable.");
+    }
+    res.setHeader("Cache-Control", "no-store");
+    const viewer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json(await publicCreatorCatalogue(id, viewer));
+});
+
 educatorRouter.post("/public/:publicId/visit", optionalAuthenticate);
 endpoint("post", "/public/:publicId/visit", async (req, res) => {
     const id = req.params.publicId;
@@ -1562,17 +1573,78 @@ function reserveNoteProcessing(res: Response, owner: string) {
     noteUploads.add(owner);
 }
 
-endpoint("get", "/marketplace/notes", async (req, res) => {
-    const page = typeof req.query.page === "string" && /^\d{1,4}$/.test(req.query.page) ? Number(req.query.page) : 1;
-    res.json(await listMarketplaceNotes(Math.min(1000, Math.max(1, page))));
+async function requireMarketplaceViewer(req: Request, res: Response, next: NextFunction) {
+    await new Promise<void>((resolve) => {
+        void optionalAuthenticate(req, res, () => resolve());
+    });
+    const authUser = req.user as { id?: string; accountType?: string; account_type?: string } | undefined;
+    const accountType = authUser?.accountType || authUser?.account_type || "personal";
+    if (authUser?.id && accountType !== "club") {
+        next();
+        return;
+    }
+    try {
+        await educatorId(req);
+        next();
+        return;
+    } catch {
+        // Reject unauthenticated callers and club-only sessions below.
+    }
+    if (authUser?.id && accountType === "club") {
+        res.status(403).json({
+            code: "PERSONAL_ACCOUNT_REQUIRED",
+            message: "Notes Marketplace is available to Personal and Creator accounts.",
+        });
+        return;
+    }
+    res.status(401).json({
+        code: "AUTHENTICATION_REQUIRED",
+        message: "Sign in with a Personal or Creator account to access the Notes Marketplace.",
+    });
+}
+
+educatorRouter.get("/marketplace/creators", requireMarketplaceViewer);
+endpoint("get", "/marketplace/creators", async (_req, res) => {
+    res.json({ creators: await listMarketplaceCreators() });
 });
 
-educatorRouter.get("/marketplace/notes/:id", optionalAuthenticate);
+educatorRouter.get("/marketplace/creators/:publicId", requireMarketplaceViewer);
+endpoint("get", "/marketplace/creators/:publicId", async (req, res) => {
+    const viewer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.json(await marketplaceCreatorStorefront(String(req.params.publicId ?? ""), viewer));
+});
+
+function marketplaceFilters(req: Request) {
+    const param = (key: string, max = 120) => {
+        const value = req.query[key];
+        return typeof value === "string" ? value.trim().replaceAll("\0", "").slice(0, max) : "";
+    };
+    const price = (key: string) => /^\d{1,8}$/.test(param(key)) ? Number(param(key)) : undefined;
+    const minPrice = price("minPrice");
+    const maxPrice = price("maxPrice");
+    return {
+        q: param("q"), subject: param("subject"), course: param("course"), format: param("format", 4),
+        sort: param("sort", 16), facets: param("facets") === "1",
+        ...(minPrice !== undefined && { minPrice }),
+        ...(maxPrice !== undefined && { maxPrice }),
+    };
+}
+
+educatorRouter.get("/marketplace/notes", requireMarketplaceViewer);
+endpoint("get", "/marketplace/notes", async (req, res) => {
+    const page = typeof req.query.page === "string" && /^\d{1,4}$/.test(req.query.page) ? Number(req.query.page) : 1;
+    const viewer = req.user?.accountType === "personal" ? req.user.id : null;
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(await listMarketplaceNotes(Math.min(1000, Math.max(1, page)), marketplaceFilters(req), viewer));
+});
+
+educatorRouter.get("/marketplace/notes/:id", requireMarketplaceViewer);
 endpoint("get", "/marketplace/notes/:id", async (req, res) => {
     const viewer = req.user?.accountType === "personal" ? req.user.id : null;
     res.json(await marketplaceNote(noteId(req.params.id), viewer));
 });
 
+educatorRouter.get("/marketplace/notes/:id/preview/:page", requireMarketplaceViewer);
 endpoint("get", "/marketplace/notes/:id/preview/:page", async (req, res) => {
     const image = await notePreviewPage(noteId(req.params.id), req.params.page);
     res.setHeader("Cache-Control", "private, no-cache");
@@ -1667,8 +1739,9 @@ endpoint("get", "/marketplace/notes/:id/read/:page", async (req, res) => {
     });
 });
 
-endpoint("get", "/marketplace/folders", async (_req, res) => {
-    res.json({ folders: await listMarketplaceFolders() });
+educatorRouter.get("/marketplace/folders", requireMarketplaceViewer);
+endpoint("get", "/marketplace/folders", async (req, res) => {
+    res.json({ folders: await listMarketplaceFolders(marketplaceFilters(req)) });
 });
 
 educatorRouter.get("/marketplace/library", authenticate, requirePersonalAccount);
@@ -1688,17 +1761,18 @@ endpoint("get", "/marketplace/folders/:id/checkout", async (req, res) => {
 educatorRouter.post("/marketplace/folders/:id/checkout", authenticate, requirePersonalAccount);
 endpoint("post", "/marketplace/folders/:id/checkout", async (req, res) => {
     await limit(res, "note-checkout", req.user!.id, 20, 60);
-    const result = await transaction(client => startFolderCheckout(client, noteId(req.params.id), req.user!.id, req.body?.expectedPricePaise));
+    const result = await transaction(client => startFolderCheckout(client, noteId(req.params.id), req.user!.id,
+        req.body?.expectedPricePaise, req.body?.expectedNoteIds, req.body?.expectedOwnedNoteCount));
     res.json(result);
 });
 
 educatorRouter.post("/marketplace/folders/:id/checkout/confirm", authenticate, requirePersonalAccount);
 endpoint("post", "/marketplace/folders/:id/checkout/confirm", async (req, res) => {
     await limit(res, "note-checkout", req.user!.id, 20, 60);
-    res.json(await confirmFolderPayment(req.user!.id, { folderId: req.params.id, ...(req.body ?? {}) }));
+    res.json(await confirmFolderPayment(req.user!.id, { ...(req.body ?? {}), folderId: req.params.id }));
 });
 
-educatorRouter.get("/marketplace/folders/:id", optionalAuthenticate);
+educatorRouter.get("/marketplace/folders/:id", requireMarketplaceViewer);
 endpoint("get", "/marketplace/folders/:id", async (req, res) => {
     const viewer = req.user?.accountType === "personal" ? req.user.id : null;
     res.json(await publicNoteFolder(noteId(req.params.id), viewer));
@@ -1713,6 +1787,7 @@ endpoint("post", "/marketplace/folders/:id/like", async (req, res) => {
     res.json(await transaction(client => setNoteFolderLike(client, noteId(req.params.id), buyer, liked)));
 });
 
+educatorRouter.post("/marketplace/folders/:id/share", requireMarketplaceViewer);
 endpoint("post", "/marketplace/folders/:id/share", async (req, res) => {
     await limit(res, "note-folder-share", req.ip ?? "unknown", 20, 60);
     res.json(await transaction(client => recordNoteFolderShare(client, noteId(req.params.id), noteId(req.body?.requestId))));

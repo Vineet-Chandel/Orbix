@@ -29,8 +29,7 @@ const ClubLanding = lazyWithRetry(() => import("./LandingPages/Main-Landing-Page
 // Code-split other routes & showcases with resilient retry logic
 const EducatorWorkspace = lazyWithRetry(() => import("./app/Educator/EducatorWorkspace"));
 const PublicEducatorPage = lazyWithRetry(() => import("./app/Educator/PublicEducatorPage"));
-const NoteReaderPage = lazyWithRetry(() => import("./app/Educator/NoteReaderPage"));
-const NotesMarketplacePage = lazyWithRetry(() => import("./app/Educator/NotesMarketplacePage"));
+const NotesMarketplaceRoute = lazyWithRetry(() => import("./app/Educator/NotesMarketplaceRoute"));
 const PersonalNotesView = lazyWithRetry(() => import("./app/Educator/PersonalNotesView"));
 const EducatorOverview = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorOverview })));
 const EducatorContent = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContent })));
@@ -212,10 +211,10 @@ const App = () => {
 
                 {/* Auth Pages */}
                 <Route path="/educators/:publicId" element={<PublicEducatorPage />} />
-                <Route path="/notes" element={<NotesMarketplacePage />} />
-                <Route path="/notes/:noteId" element={<NotesMarketplacePage />} />
-                <Route path="/notes/:noteId/read" element={<NoteReaderPage />} />
-                <Route path="/notes/folders/:folderId" element={<NotesMarketplacePage />} />
+                <Route path="/notes" element={<NotesMarketplaceRoute mode="index" />} />
+                <Route path="/notes/:noteId" element={<NotesMarketplaceRoute mode="note" />} />
+                <Route path="/notes/:noteId/read" element={<NotesMarketplaceRoute mode="reader" />} />
+                <Route path="/notes/folders/:folderId" element={<NotesMarketplaceRoute mode="folder" />} />
                 <Route path="/educator" element={<Suspense fallback={<AuthRouteLoader label="Opening your educator workspace…" />}><EducatorWorkspace /></Suspense>}>
                     <Route index element={<EducatorOverview />} />
                     <Route path="/educator/content" element={<EducatorContent />} />

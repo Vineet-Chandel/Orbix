@@ -42,7 +42,7 @@ export function routePolicy(rawPath: string): RoutePolicy {
         return { path, kind: 'private', indexable: false, status: 200 };
     }
     if (path === '/notes' || (path.startsWith('/notes/folders/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/folders/'.length))) || (path.startsWith('/notes/') && EDUCATOR_PUBLIC_ID.test(path.slice('/notes/'.length)))) {
-        return { path, kind: 'utility', indexable: false, status: 200 };
+        return { path, kind: 'private', indexable: false, status: 200 };
     }
     if (path.startsWith('/blogs/')) return { path, kind: 'static', redirect: path.replace('/blogs/', '/blog/'), indexable: false, status: 308 };
     if (path === `${WORKBOOK_BASE}/overview`) return { path, kind: 'static', redirect: WORKBOOK_BASE, indexable: false, status: 308 };

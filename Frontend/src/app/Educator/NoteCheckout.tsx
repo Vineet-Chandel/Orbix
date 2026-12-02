@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../api/apiClient";
 import { notePublicPath, noteReaderPath } from "../../../../shared/educatorNotes";
 import { useToast } from "../../context/ToastContext";
+import { useAppDispatch } from "../../store";
+import { marketplaceQueries } from "./marketplaceQueries";
 import type { BuyerCheckout } from "./NoteBuyerView";
 
 type Proof = {
@@ -53,10 +55,11 @@ function loadGateway() {
     return checkoutScript;
 }
 
-export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
-    id: string; endpoint: string; pricePaise?: number; onPriceChanged: () => void;
+export function useNoteCheckout({ id, endpoint, pricePaise, openPath, returnUrl, purchaseLabel = "Get full access", expectedNoteIds, expectedOwnedNoteCount, onPriceChanged }: {
+    id: string; endpoint: string; pricePaise?: number; openPath?: string; returnUrl?: string; purchaseLabel?: string; expectedNoteIds?: string[]; expectedOwnedNoteCount?: number; onPriceChanged: () => void;
 }): BuyerCheckout {
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const toast = useToast();
     const [status, setStatus] = useState<CheckoutStatus | null>(null);
     const [statusError, setStatusError] = useState(false);
@@ -75,23 +78,23 @@ export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
     }, [checkout, attempt]);
 
     function openReader() {
-        void navigate(noteReaderPath(id));
+        void navigate(openPath ?? noteReaderPath(id));
     }
 
     function signIn() {
-        void navigate(`/auth/signin?tab=personal&redirect=${encodeURIComponent(notePublicPath(id))}`);
+        void navigate(`/auth/signin?tab=personal&redirect=${encodeURIComponent(returnUrl ?? notePublicPath(id))}`);
     }
 
     function showError(error: unknown) {
-        const failure = error as { status?: number; code?: string; message?: string };
+        const failure = error as { status?: number; code?: string };
         if (failure.status === 401) signIn();
-        else if (failure.code === "NOTE_PRICE_CHANGED") {
-            toast.info("The price changed. Review the updated price before continuing.");
+        else if (failure.code === "NOTE_PRICE_CHANGED" || failure.code === "NOTE_FOLDER_CONTENT_CHANGED") {
+            toast.info("The listing changed. Review it before continuing.");
             onPriceChanged();
-        } else {
-            toast.error(failure.status === 403 ? "Switch to a Personal account to purchase notes."
-                : failure.message || "Checkout couldn’t finish. Try again.");
-        }
+        } else if (failure.status === 403) toast.error("Switch to a Personal account to purchase notes.");
+        else if (failure.code === "NOTE_FOLDER_ALL_NOTES_OWNED") toast.info("You already own every published note in this folder.");
+        else if (failure.code === "NOTE_PAYMENT_REFUNDED") toast.info("This purchase was refunded.");
+        else toast.error("Checkout couldn’t finish. Try again.");
     }
 
     function release() {
@@ -100,10 +103,11 @@ export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
     }
 
     function finish() {
+        dispatch(marketplaceQueries.util.invalidateTags(["PurchasedNotes"]));
         setStatus(current => current && { ...current, purchased: true, pending: false });
         setAwaitingVerification(false);
-        toast.success("Payment verified. Your notes are ready.");
-        openReader();
+        toast.success("Payment verified. Your notes are ready in My Notes.");
+        void navigate(openPath ?? noteReaderPath(id));
     }
 
     async function confirm(proof?: Proof) {
@@ -136,9 +140,9 @@ export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
         locked.current = true;
         setBusy("opening");
         try {
-            const expectedPricePaise = status.pendingPricePaise ?? pricePaise;
+            const expectedPricePaise = expectedNoteIds ? pricePaise : status.pendingPricePaise ?? pricePaise;
             const order = await apiFetch<Order>(checkout, { method: "POST", headers: { "X-Orbix-Educator": "1" },
-                body: JSON.stringify({ expectedPricePaise }) });
+                body: JSON.stringify({ expectedPricePaise, expectedNoteIds, expectedOwnedNoteCount }) });
             if (order.purchased) {
                 finish();
                 release();
@@ -174,14 +178,14 @@ export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
     }
 
     const ready = Boolean(status?.enabled && !status.refunded);
-    let label = "Get full access";
+    let label = purchaseLabel;
     let notice: string | undefined;
     if (status?.purchased) label = "Continue reading";
     else if (busy) label = busy === "verifying" ? "Verifying payment…" : "Opening checkout…";
     else if (statusError) notice = "Checkout status could not be checked.";
     else if (!status) label = "Checking access…";
     else if (status.refunded) notice = "This purchase was refunded.";
-    else if (!ready) notice = "Checkout is currently unavailable.";
+    else if (!ready) { label = "Checkout unavailable"; notice = "Checkout is currently unavailable."; }
     else if (awaitingVerification) {
         label = "Check payment";
         notice = "Payment is awaiting verification.";
@@ -194,7 +198,7 @@ export function useNoteCheckout({ id, endpoint, pricePaise, onPriceChanged }: {
     return {
         label, notice, ready, purchased: status?.purchased, busy: Boolean(busy),
         disabled: !status?.purchased && (!ready || pricePaise === undefined),
-        pricePaise: status?.pendingPricePaise ?? pricePaise ?? null,
+        pricePaise: (expectedNoteIds ? pricePaise : status?.pendingPricePaise ?? pricePaise) ?? null,
         onPurchase: () => { void buy(); },
         ...(statusError ? { onRecover: retryStatus } : status?.pending && !awaitingVerification && ready
             ? { onRecover: () => { void confirm(); }, recoverLabel: "Check payment status" } : {}),

@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, createLogger, loadEnv } from 'vite'
 import { siteConfig } from '../shared/seo/site.js'
+import { creatorNotesDemo } from './scripts/dev/creatorNotesDemo.js'
 
 const logger = createLogger()
 const loggerError = logger.error
@@ -21,7 +22,7 @@ export default defineConfig(({ mode }) => {
   define: { __PUBLIC_SITE_CONFIG__: JSON.stringify(site) },
   build: { sourcemap: false },
   customLogger: logger,
-  plugins: [react()],
+  plugins: [react(), creatorNotesDemo()],
   // The landing previews load the club markdown renderer on demand. Prepare
   // these dependencies before the browser opens the first lazy preview.
   optimizeDeps: {

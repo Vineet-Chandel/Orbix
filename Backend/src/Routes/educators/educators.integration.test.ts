@@ -356,6 +356,11 @@ test("educator signup, recovery, session isolation and transactional ownership",
         await api(notes, undefined, undefined, 401);
         await api(notes, { ...listing, pricePaise: 149.5 }, educator, 400);
         const { data: { note: draft } } = await api(notes, listing, educator);
+        const { data: { publicId: catalogCreatorId } } = await api("/visibility", undefined, educator);
+        const creatorResources = `/public/${catalogCreatorId}/resources`;
+        const draftCatalogue = (await api(creatorResources)).data;
+        assert.deepEqual(draftCatalogue.notes, []);
+        assert.deepEqual(draftCatalogue.folders, []);
         assert.equal(draft.status, "unlisted");
         assert.equal(draft.pricePaise, listing.pricePaise);
         assert.equal((await api(notes, listing, educator)).data.note.revision, draft.revision);
@@ -397,9 +402,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.deepEqual((await api(restorePath, {}, educator)).data.note, restored);
         for (let page = 1; page <= 3; page++) {
             assert.equal((await preview(`${restorePath}/${page}`, educator)).status, 200);
-            assert.equal((await preview(`${market}/${id}/preview/${page}`)).status, 404);
+            assert.equal((await preview(`${market}/${id}/preview/${page}`, educator)).status, 404);
         }
-        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, educator, 404);
         assert.equal((await upload(educator, draft.revision, 409)).code, "NOTE_CHANGED");
         const statusPath = `${notes}/${id}/status`;
         const review = (revision: number, cookie = educator, expected = 200) =>
@@ -425,7 +430,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const { data: { note: approved } } = await api(`${notes}/${id}`, undefined, educator);
         assert.equal(approved.status, "unlisted");
         assert.equal(approved.verified, true);
-        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, educator, 404);
         await api(statusPath, { action: "publish", rights: true, revision: requested.revision }, educator, 409);
         await api(statusPath, { action: "publish", revision: approved.revision }, educator, 400);
         const { note: reuploaded } = await upload(educator, approved.revision, 200);
@@ -442,7 +447,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(published.status, "published");
         assert.ok(published.firstPublishedAt);
         assert.equal(published.publishedAt, published.firstPublishedAt);
-        const { data: buyer } = await api(`${market}/${id}`);
+        await api(`${market}/${id}`, undefined, undefined, 401);
+        await api(market, undefined, undefined, 401);
+        const { data: buyer } = await api(`${market}/${id}`, undefined, educator);
         assert.equal(buyer.course, "B.Tech");
         assert.equal(buyer.previewPageCount, 3);
         assert.equal(buyer.pageCount, 6);
@@ -451,24 +458,34 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(buyer.liked, false);
         assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorAvatar", "creatorName", "creatorPublicId", "creatorSubscriberCount", "creatorVerified", "description", "format", "id", "likeCount", "liked",
             "pageCount", "previewPageCount", "pricePaise", "revision", "sample", "subject", "title", "updatedAt"]);
-        assert.ok((await api(market)).data.notes.some((item: { id: string }) => item.id === id));
+        assert.ok((await api(market, undefined, educator)).data.notes.some((item: { id: string }) => item.id === id));
+        const creatorCatalogue = (await api(creatorResources)).data;
+        assert.deepEqual(creatorCatalogue.notes.map((note: { id: string; format: string }) => [note.id, note.format]), [[id, "pdf"]]);
+        assert.deepEqual(creatorCatalogue.folders.map((folder: { id: string; noteCount: number; pricePaise: number | null }) =>
+            [folder.id, folder.noteCount, folder.pricePaise]), [[published.folderId, 1, null]]);
         await api(`${market}/${id}/like`, { liked: true }, educator, 401);
         const buyerId = randomUUID();
-        await pool.query("INSERT INTO public.users (id, email, username) VALUES ($1, $2, $3)",
-            [buyerId, `notes-buyer-${runId}@example.org`, `buyer${runId}`]);
-        t.after(async () => { await pool.query("DELETE FROM public.users WHERE id = $1", [buyerId]); });
+        const clubUserId = randomUUID();
+        await pool.query("INSERT INTO public.users (id, email, username, account_type) VALUES ($1, $2, $3, 'personal'), ($4, $5, $6, 'club')",
+            [buyerId, `notes-buyer-${runId}@example.org`, `buyer${runId}`, clubUserId, `notes-club-${runId}@example.org`, `club${runId}`]);
+        t.after(async () => { await pool.query("DELETE FROM public.users WHERE id IN ($1, $2)", [buyerId, clubUserId]); });
         const buyerCookie = `token=${jwt.sign({ sub: buyerId, accountType: "personal" }, process.env.JWT_SECRET!,
             { issuer: "orbix", audience: "orbix-users" })}`;
+        const clubCookie = `token=${jwt.sign({ sub: clubUserId, accountType: "club" }, process.env.JWT_SECRET!,
+            { issuer: "orbix", audience: "orbix-users" })}`;
+        await api(market, undefined, clubCookie, 403);
+        await api(`${market}/${id}`, undefined, clubCookie, 403);
         for (const liked of [true, true, false]) {
             const { data } = await api(`${market}/${id}/like`, { liked }, buyerCookie);
             assert.deepEqual(data, { liked, likeCount: Number(liked) });
             assert.equal((await api(`${market}/${id}`, undefined, buyerCookie)).data.liked, liked);
         }
-        const publicPage = await preview(`${market}/${id}/preview/3`);
+        assert.equal((await preview(`${market}/${id}/preview/3`)).status, 401);
+        const publicPage = await preview(`${market}/${id}/preview/3`, buyerCookie);
         assert.equal(publicPage.headers.get("Content-Type"), "image/jpeg");
         assert.equal(publicPage.headers.get("Cache-Control"), "private, no-cache");
         assert.deepEqual(Buffer.from(await publicPage.arrayBuffer()).subarray(0, 3), Buffer.from("ffd8ff", "hex"));
-        assert.equal((await preview(`${market}/${id}/preview/4`)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/4`, buyerCookie)).status, 404);
         assert.equal((await preview(`${notes}/${id}/preview/4`, educator)).status, 404);
         const razorpayKey = "rzp_test_orbix";
         const razorpaySecret = "integration-checkout-only";
@@ -532,6 +549,11 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } }, "incorrect")).status, 400);
         assert.equal((await sendWebhook("payment.captured", { payment: { entity: payment() } })).status, 200);
         assert.deepEqual((await api(`${checkout}/confirm`, { proof }, buyerCookie)).data, { purchased: true });
+        const { folders: buyerFolders } = (await api("/marketplace/library", undefined, buyerCookie)).data;
+        assert.equal(buyerFolders.length, 1);
+        assert.equal(buyerFolders[0].folderId, published.folderId);
+        assert.equal(buyerFolders[0].purchasedAsFolder, false);
+        assert.deepEqual(buyerFolders[0].notes.map((note: { id: string }) => note.id), [id]);
         assert.deepEqual((await api(reader, undefined, buyerCookie)).data, { title: listing.title, pageCount: 6 });
         const ownedPage = await preview(readerPage, buyerCookie);
         assert.equal(ownedPage.status, 200);
@@ -547,9 +569,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const settings = `${notes}/folders/${folderId}`;
         const folderSettings = { action: "save", name: "Networking notes", description: "TCP resources", listed: true };
         await api(settings, folderSettings, second, 404);
-        assert.equal((await api(publicFolder)).data.notes[0].id, id);
+        await api(publicFolder, undefined, undefined, 401);
+        assert.equal((await api(publicFolder, undefined, buyerCookie)).data.notes[0].id, id);
         await api(settings, folderSettings, educator);
-        assert.equal((await api(publicFolder)).data.name, folderSettings.name);
+        assert.equal((await api(publicFolder, undefined, buyerCookie)).data.name, folderSettings.name);
         await api(settings, { ...folderSettings, name: "Others" }, educator, 409);
         await api(`${publicFolder}/like`, { liked: true }, undefined, 401);
         for (const liked of [true, true, false]) {
@@ -557,15 +580,15 @@ test("educator signup, recovery, session isolation and transactional ownership",
         }
         const requestId = randomUUID();
         for (let replay = 0; replay < 2; replay++) {
-            assert.deepEqual((await api(`${publicFolder}/share`, { requestId })).data, { shareCount: 1 });
+            assert.deepEqual((await api(`${publicFolder}/share`, { requestId }, buyerCookie)).data, { shareCount: 1 });
         }
         await api(settings, { ...folderSettings, listed: false }, educator);
-        await api(publicFolder, undefined, undefined, 404);
-        await api(`${market}/${id}`, undefined, undefined, 404);
-        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        await api(publicFolder, undefined, buyerCookie, 404);
+        await api(`${market}/${id}`, undefined, buyerCookie, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`, buyerCookie)).status, 404);
         assert.equal((await preview(readerPage, buyerCookie)).status, 200);
         await api(settings, folderSettings, educator);
-        assert.equal((await api(publicFolder)).data.notes[0].id, id);
+        assert.equal((await api(publicFolder, undefined, buyerCookie)).data.notes[0].id, id);
 
         const originalPath = `${notes}/${id}/source`;
         assert.equal((await preview(originalPath)).status, 401);
@@ -582,7 +605,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(replaced.firstPublishedAt, published.firstPublishedAt);
         assert.deepEqual((await api(reader, undefined, buyerCookie)).data, { title: listing.title, pageCount: 6 });
         assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
-        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, buyerCookie, 404);
         await assert.rejects(pool.query("UPDATE public.educator_notes SET status = 'published' WHERE id = $1", [id]), { code: "23514" });
         const { data: { note: replacementRequest } } = await review(replaced.revision);
         assert.equal((await approve(requested.revision)).rowCount, 0);
@@ -604,7 +627,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.ok(rejected.verificationRejectedAt);
         assert.equal(rejected.revision, latestRequest.revision + 1);
         await api(statusPath, { action: "publish", rights: true, revision: rejected.revision }, educator, 409);
-        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, buyerCookie, 404);
         const { data: { note: retriedRequest } } = await review(rejected.revision);
         assert.equal(retriedRequest.verificationRejectedAt, null);
         assert.ok(retriedRequest.verificationRequestedAt);
@@ -638,13 +661,13 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await approve(finalRequest.revision)).rowCount, 1);
         const { data: { note: finalApproval } } = await api(`${notes}/${id}`, undefined, educator);
         const { data: { note: liveNote } } = await api(statusPath, { action: "publish", rights: true, revision: finalApproval.revision }, educator);
-        await api(`${market}/${id}`, undefined, undefined);
+        await api(`${market}/${id}`, undefined, buyerCookie);
         assert.equal((await api(statusPath, { action: "discard", revision: liveNote.revision, currentPassword: passwords.password }, educator)).data.note, null);
         assert.deepEqual((await api(notes, undefined, educator)).data.notes, []);
         await api(`${notes}/${id}`, undefined, educator, 404);
-        await api(`${market}/${id}`, undefined, undefined, 404);
+        await api(`${market}/${id}`, undefined, buyerCookie, 404);
         assert.equal((await preview(`${notes}/${id}/source`, educator)).status, 404);
-        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`, buyerCookie)).status, 404);
         assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
 
         await api(settings, { action: "delete", currentPassword: "wrong" }, educator, 403);
@@ -652,7 +675,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const deleted = (await api(settings, { action: "delete", currentPassword: passwords.password }, educator)).data;
         assert.deepEqual(deleted.notes, []);
         assert.ok(!deleted.folders.some((folder: { id: string }) => folder.id === folderId));
-        await api(publicFolder, undefined, undefined, 404);
+        await api(publicFolder, undefined, buyerCookie, 404);
         await api(`${notes}/${id}`, undefined, educator, 404);
         assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 7);
 
@@ -661,7 +684,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const bundleFolderId = bundleFolderRes.data.folder.id;
         assert.equal(bundleFolderRes.data.folder.listed, false);
         assert.equal(bundleFolderRes.data.folder.status, "unlisted");
-        await api(`/marketplace/folders/${bundleFolderId}`, undefined, undefined, 404);
+        await api(`/marketplace/folders/${bundleFolderId}`, undefined, buyerCookie, 404);
         await api(`${notes}/folders/${bundleFolderId}/status`, { action: "submit", revision: bundleFolderRes.data.folder.revision }, educator, 409);
 
         const bundledNoteId = randomUUID();
@@ -685,13 +708,39 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const repricedFolder = await api(`${notes}/folders/${bundleFolderId}/details`, { revision: folderPublished.data.folder.revision, pricePaise: 34900 }, educator);
         assert.equal(repricedFolder.data.folder.verified, true);
         assert.equal(repricedFolder.data.folder.status, "published");
-        const marketFolderList = (await api("/marketplace/folders")).data.folders;
+        const marketFolderList = (await api("/marketplace/folders", undefined, buyerCookie)).data.folders;
         assert.ok(marketFolderList.some((item: { id: string; pricePaise: number }) => item.id === bundleFolderId && item.pricePaise === 34900));
+        const marketSearch = (await api(`${market}?q=Dijkstra&subject=Algorithms%20Bundle&format=pdf&facets=1`, undefined, buyerCookie)).data;
+        assert.deepEqual(marketSearch.notes.map((item: { id: string }) => item.id), [bundledNoteId]);
+        assert.ok(marketSearch.subjects.includes("Algorithms Bundle"));
+        const collectionSearch = (await api("/marketplace/folders?q=Dijkstra&course=CS", undefined, buyerCookie)).data.folders;
+        const matchingBundle = collectionSearch.find((item: { id: string }) => item.id === bundleFolderId);
+        assert.equal(matchingBundle?.individualTotalPaise, 9900);
+        assert.deepEqual(matchingBundle?.coverNotes.map((item: { id: string }) => item.id), [bundledNoteId]);
+
+        await api("/marketplace/creators", undefined, undefined, 401);
+        const creatorList = (await api("/marketplace/creators", undefined, buyerCookie)).data.creators;
+        const listedCreator = creatorList.find((item: { publicId: string }) => item.publicId === catalogCreatorId);
+        assert.ok(listedCreator);
+        assert.ok(listedCreator.listedFolderCount >= 2);
+        assert.ok(listedCreator.bundleFolderCount >= 1);
+        assert.ok(listedCreator.publishedNoteCount >= 2);
+        const creatorStorefront = (await api(`/marketplace/creators/${catalogCreatorId}`, undefined, buyerCookie)).data;
+        assert.equal(creatorStorefront.creator.publicId, catalogCreatorId);
+        assert.ok(creatorStorefront.folders.some((item: { id: string }) => item.id === bundleFolderId));
+        assert.ok(creatorStorefront.notes.some((item: { id: string }) => item.id === bundledNoteId));
+        assert.ok((await api("/marketplace/creators", undefined, educator)).data.creators.some((item: { publicId: string }) => item.publicId === catalogCreatorId));
 
         const buyerLibraryBeforeBundle = (await api("/marketplace/library", undefined, buyerCookie)).data.folders;
         assert.ok(buyerLibraryBeforeBundle.some((item: { folderId: string; notes: Array<{ id: string }> }) => item.folderId === folderId && item.notes.some(n => n.id === id)));
 
-        const folderCheckoutOrder = await api(`/marketplace/folders/${bundleFolderId}/checkout`, { expectedPricePaise: 34900 }, buyerCookie);
+        const staleBundleOrder = await api(`/marketplace/folders/${bundleFolderId}/checkout`, {
+            expectedPricePaise: 34900, expectedNoteIds: [], expectedOwnedNoteCount: 0,
+        }, buyerCookie, 409);
+        assert.equal(staleBundleOrder.data.code, "NOTE_FOLDER_CONTENT_CHANGED");
+        const folderCheckoutOrder = await api(`/marketplace/folders/${bundleFolderId}/checkout`, {
+            expectedPricePaise: 34900, expectedNoteIds: [bundledNoteId], expectedOwnedNoteCount: 0,
+        }, buyerCookie);
         assert.equal(folderCheckoutOrder.data.amount, 34900);
         const folderPaymentId = `pay_${randomUUID().replace(/-/g, "").slice(0, 14)}`;
         await pool.query("UPDATE public.educator_note_folder_purchases SET razorpay_payment_id = $2, captured_at = now() WHERE razorpay_order_id = $1", [folderCheckoutOrder.data.orderId, folderPaymentId]);
@@ -702,8 +751,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.ok(purchasedFolderEntry?.notes.some((n: { id: string }) => n.id === bundledNoteId));
 
         await api(`${notes}/folders/${bundleFolderId}`, { action: "delete", currentPassword: passwords.password }, educator);
-        await api(`/marketplace/folders/${bundleFolderId}`, undefined, undefined, 404);
-        await api(`${market}/${bundledNoteId}`, undefined, undefined, 404);
+        await api(`/marketplace/folders/${bundleFolderId}`, undefined, buyerCookie, 404);
+        await api(`${market}/${bundledNoteId}`, undefined, buyerCookie, 404);
         assert.equal((await api(`${market}/${bundledNoteId}/read`, undefined, buyerCookie)).data.title, "Graph Shortest Paths");
         const libraryAfterDelete = (await api("/marketplace/library", undefined, buyerCookie)).data.folders;
         assert.equal(libraryAfterDelete.find((item: { folderId: string }) => item.folderId === bundleFolderId)?.stillListed, false);
@@ -844,6 +893,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const { data: privateDraft } = await api("/visibility", { ...profileFields, visible: false }, educator);
     assert.equal(privateDraft.platformId, initial.platform.id);
     await api(`/public/${privateDraft.publicId}`, undefined, undefined, 404);
+    await api(`/public/${privateDraft.publicId}/resources`, undefined, undefined, 404);
     await api("/visibility", { ...profileFields, visible: true, platformId: (await api("/status", undefined, second)).data.platform.id }, educator, 409);
     const { data: publication } = await api("/visibility", { ...profileFields, visible: true }, educator);
     assert.equal(publication.publicId, privateDraft.publicId);

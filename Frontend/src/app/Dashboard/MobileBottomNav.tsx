@@ -220,6 +220,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             location.pathname.startsWith("/leaderboard") ||
             location.pathname.startsWith("/projects") ||
             location.pathname.startsWith("/my-notes") ||
+            location.pathname === "/notes" ||
+            location.pathname.startsWith("/notes/") ||
             location.pathname.startsWith("/resume") ||
             activeTab === "explore" ||
             activeTab === "trends" ||

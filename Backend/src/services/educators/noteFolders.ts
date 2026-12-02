@@ -7,6 +7,8 @@ import {
     noteFolderKey,
     type EducatorNoteFolder,
     type MarketplaceFolderListing,
+    type MarketplaceNoteFilters,
+    type NoteFormat,
     type PublicNoteFolder,
     type PublicNoteListing,
 } from "../../../../shared/educatorNotes.js";
@@ -514,7 +516,10 @@ export async function changeNoteFolder(
     return readFolderDetails(educatorId, folderId, client);
 }
 
-export async function listMarketplaceFolders(): Promise<MarketplaceFolderListing[]> {
+export async function listMarketplaceFolders(filters: MarketplaceNoteFilters = {}): Promise<MarketplaceFolderListing[]> {
+    const terms = (filters.q ?? "").toLowerCase().split(/\s+/u).filter(Boolean).slice(0, 10);
+    const priceOrder = filters.sort === "price-asc" ? "f.price_paise ASC,"
+        : filters.sort === "price-desc" ? "f.price_paise DESC," : "";
     const { rows } = await query(
         `SELECT f.id,
                 f.folder_key AS key,
@@ -522,9 +527,7 @@ export async function listMarketplaceFolders(): Promise<MarketplaceFolderListing
                 f.description,
                 ${educatorDisplayName} AS "creatorName",
                 f.price_paise AS "pricePaise",
-                (SELECT count(*)::int
-                 FROM public.educator_notes n
-                 WHERE n.folder_id = f.id AND n.deleted_at IS NULL AND n.status = 'published' AND n.verified IS TRUE) AS "noteCount",
+                products."noteCount", products."individualTotalPaise", products."coverNotes",
                 (SELECT count(*)::int FROM public.educator_note_folder_likes l WHERE l.folder_id = f.id) AS "likeCount",
                 (SELECT count(*)::int FROM public.educator_note_folder_shares s WHERE s.folder_id = f.id) AS "shareCount",
                 f.updated_at AS "updatedAt"
@@ -533,20 +536,41 @@ export async function listMarketplaceFolders(): Promise<MarketplaceFolderListing
          JOIN public.educator_accounts e ON e.id = f.educator_id
          LEFT JOIN public.educator_platform_accounts a ON a.id = e.primary_platform_id AND a.educator_id = e.id AND a.platform <> 'x'
          LEFT JOIN public.verified_educator_platforms v ON v.platform_account_id = a.id
+         CROSS JOIN LATERAL (
+             SELECT count(*)::int AS "noteCount", sum(products."pricePaise")::int AS "individualTotalPaise",
+                    jsonb_agg(to_jsonb(products) - 'rank' - 'pricePaise' - 'matches' ORDER BY rank)
+                        FILTER (WHERE rank <= 3) AS "coverNotes",
+                    bool_or(products.matches) AS matches
+             FROM (
+                 SELECT n.id, n.title, n.subject, n.revision, n.price_paise AS "pricePaise",
+                        least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount",
+                        row_number() OVER (ORDER BY n.first_published_at DESC NULLS LAST, n.id DESC) AS rank,
+                        (($3::text = '' OR n.subject = $3)
+                            AND ($4::text = '' OR n.course = $4)
+                            AND ($5::text = '' OR s.format = $5)
+                            AND NOT EXISTS (
+                                SELECT 1 FROM unnest($2::text[]) AS search(term)
+                                WHERE strpos(lower(concat_ws(' ', f.name, f.description, n.title, n.subject, n.course,
+                                    n.description, ${educatorDisplayName}, e.username)), search.term) = 0
+                            )) AS matches
+                 FROM public.educator_notes n
+                 JOIN public.educator_note_sources s ON s.note_id = n.id
+                 WHERE n.folder_id = f.id AND n.deleted_at IS NULL AND n.status = 'published' AND n.verified IS TRUE
+             ) products
+         ) products
          WHERE ${PUBLIC_EDUCATOR_ELIGIBILITY}
            AND f.deleted_at IS NULL
            AND f.is_listed IS TRUE
            AND f.status = 'published'
            AND f.verified IS TRUE
            AND f.price_paise IS NOT NULL
-           AND EXISTS (
-               SELECT 1
-               FROM public.educator_notes n
-               WHERE n.folder_id = f.id AND n.deleted_at IS NULL AND n.status = 'published' AND n.verified IS TRUE
-           )
-         ORDER BY f.first_published_at DESC NULLS LAST, f.updated_at DESC, f.id DESC
+           AND products.matches
+           AND ($6::integer IS NULL OR f.price_paise >= $6)
+           AND ($7::integer IS NULL OR f.price_paise <= $7)
+         ORDER BY ${priceOrder} f.first_published_at DESC NULLS LAST, f.updated_at DESC, f.id DESC
          LIMIT $1`,
-        [NOTE_LISTING_LIMIT],
+        [NOTE_LISTING_LIMIT, terms, filters.subject ?? "", filters.course ?? "", filters.format ?? "",
+            filters.minPrice ?? null, filters.maxPrice ?? null],
     );
     return rows.map((row) => ({
         id: String(row.id),
@@ -556,6 +580,8 @@ export async function listMarketplaceFolders(): Promise<MarketplaceFolderListing
         creatorName: String(row.creatorName ?? ""),
         pricePaise: Number(row.pricePaise),
         noteCount: Number(row.noteCount ?? 0),
+        individualTotalPaise: Number(row.individualTotalPaise),
+        coverNotes: row.coverNotes ?? [],
         likeCount: Number(row.likeCount ?? 0),
         shareCount: Number(row.shareCount ?? 0),
         updatedAt: iso(row.updatedAt) ?? new Date().toISOString(),
@@ -580,7 +606,10 @@ export async function publicNoteFolder(folderId: string, viewer: string | null):
                 (SELECT count(*)::int FROM public.educator_note_folder_shares s WHERE s.folder_id = f.id) AS "shareCount",
                 ${viewer
                     ? `EXISTS (SELECT 1 FROM public.educator_note_folder_likes l WHERE l.folder_id = f.id AND l.user_id = $2)`
-                    : "false"} AS liked
+                    : "false"} AS liked,
+                ${viewer
+                    ? `EXISTS (SELECT 1 FROM public.educator_note_folder_purchases fp WHERE fp.folder_id = f.id AND fp.buyer_id = $2 AND fp.captured_at IS NOT NULL AND fp.refunded_at IS NULL)`
+                    : "false"} AS purchased
          FROM public.educator_note_folders f
          JOIN public.educator_public_profiles p ON p.educator_id = f.educator_id
          JOIN public.educator_accounts e ON e.id = f.educator_id
@@ -599,9 +628,15 @@ export async function publicNoteFolder(folderId: string, viewer: string | null):
                 n.title,
                 n.subject,
                 n.course,
+                n.revision,
+                count(*) OVER ()::int AS "noteCount",
+                sum(n.price_paise) OVER ()::int AS "individualTotalPaise",
                 n.price_paise AS "pricePaise",
                 least(coalesce(s.preview_page_count, 0), ${NOTE_PREVIEW_MAX_PAGES}) AS "previewPageCount",
-                ${educatorDisplayName} AS "creatorName"
+                ${educatorDisplayName} AS "creatorName",
+                n.folder_id AS "folderId",
+                s.format,
+                s.page_count AS "pageCount"
          FROM public.educator_notes n
          JOIN public.educator_note_sources s ON s.note_id = n.id
          JOIN public.educator_accounts e ON e.id = n.educator_id
@@ -619,11 +654,15 @@ export async function publicNoteFolder(folderId: string, viewer: string | null):
     const notes: PublicNoteListing[] = noteRows.map((row) => ({
         id: String(row.id),
         title: String(row.title),
+        revision: Number(row.revision),
         subject: String(row.subject),
         course: String(row.course ?? ""),
         creatorName: String(row.creatorName ?? ""),
         pricePaise: Number(row.pricePaise),
         previewPageCount: Number(row.previewPageCount ?? 0),
+        format: row.format as NoteFormat,
+        folderId: String(row.folderId),
+        pageCount: row.pageCount == null ? null : Number(row.pageCount),
     }));
 
     let ownedNoteIds: string[] = [];
@@ -660,10 +699,13 @@ export async function publicNoteFolder(folderId: string, viewer: string | null):
         creatorVerified: Boolean(folder.creatorVerified),
         pricePaise,
         bundleAvailable,
+        purchased: Boolean(folder.purchased),
         ownedNoteIds,
         likeCount: Number(folder.likeCount ?? 0),
         liked: Boolean(folder.liked),
         shareCount: Number(folder.shareCount ?? 0),
+        noteCount: Number(noteRows[0]?.noteCount ?? 0),
+        individualTotalPaise: Number(noteRows[0]?.individualTotalPaise ?? 0),
         notes,
     };
 }

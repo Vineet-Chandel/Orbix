@@ -48,7 +48,13 @@ export function NoteDocumentViewer({ pageCount, pageUrl, sample = false, authent
             const task = (async () => {
                 let objectUrl: string | undefined;
                 try {
-                    const response = await fetch(url, { signal: controller.signal, credentials: "include", cache: retry ? "reload" : "default" });
+                    const { "Content-Type": _contentType, ...authHeaders } = getAuthHeaders();
+                    const response = await fetch(url, {
+                        signal: controller.signal,
+                        credentials: "include",
+                        headers: authHeaders,
+                        cache: retry ? "reload" : "default",
+                    });
                     if (!response.ok || !response.headers.get("Content-Type")?.startsWith("image/")) throw new Error("Preview unavailable");
                     objectUrl = URL.createObjectURL(await response.blob());
                     const image = new Image();

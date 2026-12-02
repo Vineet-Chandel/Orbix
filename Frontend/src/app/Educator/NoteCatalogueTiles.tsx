@@ -58,10 +58,12 @@ export function FolderArt({ name, open, headerOnly }: { name: string; open?: boo
 
 export function DocumentArt({ format, subject }: { format: NoteFormat | null; subject: string }) {
     const color = folderColor(subject);
-    return <span className={artworkPanelClass} style={{ backgroundColor: color.bg }}>
-        <DocumentIllustration color={color.fill} />
+    return <>
+        <span className={artworkPanelClass} style={{ backgroundColor: color.bg }}>
+            <DocumentIllustration color={color.fill} />
+        </span>
         {format && <span
-            className={`absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-b-lg border-2 border-black px-2 py-[3px] text-[11px] font-black leading-none ${format === "pdf" ? "bg-rose-100 text-rose-900" : "bg-blue-100 text-blue-900"}`}>
+            className={`absolute -top-0.5 right-4 inline-flex items-center gap-1.5 rounded-b-lg border-2 border-black px-2 py-[3px] text-[11px] font-black leading-none sm:right-[18px] ${format === "pdf" ? "bg-rose-100 text-rose-900" : "bg-blue-100 text-blue-900"}`}>
             <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" aria-hidden="true">
                 {format === "pdf"
                     ? <path d="M3 12.5c-1.7.1.6-2.7 5.2-3.8 3.1-.8 5.8-.3 5.2.9-.5 1.1-3.4-.2-5-2.4C6.7 5 6.2 2.4 7.4 2.5c1.2.2.9 3.6-.8 6.5-1.3 2.3-2.7 3.5-3.6 3.5Z"
@@ -71,7 +73,7 @@ export function DocumentArt({ format, subject }: { format: NoteFormat | null; su
             </svg>
             {format.toUpperCase()}
         </span>}
-    </span>;
+    </>;
 }
 
 type TileAction = { to: string; onAction?: never } | { to?: never; onAction: () => void };
@@ -102,7 +104,7 @@ export function CatalogueTile({
     const arrow = <ArrowRight size={16} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />;
 
     return <article className={`${tileClass} group relative h-full min-w-0 rounded-2xl border-2 border-black bg-white p-2 shadow-[3px_3px_0px_#000] sm:p-2.5`}>
-        <div className="relative">
+        <div className={kind === "folder" ? "relative" : undefined}>
             {art}
             {badge && <span className="pointer-events-none absolute left-2 top-2 z-10">{badge}</span>}
             {artworkAction && <div className="absolute right-2 top-2 z-10">{artworkAction}</div>}

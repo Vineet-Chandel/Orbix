@@ -14,10 +14,13 @@ import { FolderEditorFields } from "./FolderEditorFields";
 import { PricingBreakdownCard } from "./PricingBreakdownCard";
 import { notePricingBreakdown } from "./noteCatalogueHelpers";
 import PersonalNotesView from "./PersonalNotesView";
+import { CreatorStorefrontBanner, MarketplaceCreatorCards, MarketplaceFilterToolbar } from "./MarketplaceCreatorsSection";
+import { NotesWorkspaceHeader } from "./NotesWorkspaceFrame";
+import { getWorkspaceTab } from "../Dashboard/workspaceTabs";
 import { NoteBuyerView } from "./NoteBuyerView";
 import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
 import { buildNoteFolders, moveFolderKey, noteCheckoutStatusLabel } from "./noteCatalogue";
-import { defaultNoteCatalogue } from "../../../../shared/educatorNotes";
+import { collectionSavings, defaultNoteCatalogue } from "../../../../shared/educatorNotes";
 import type { EducatorNote } from "../../../../shared/educatorNotes";
 import { PublicEducatorIdentity, PublicEducatorTags } from "./PublicEducatorIdentity";
 import { EducatorDirectory } from "../Explore/EducatorDirectory";
@@ -328,14 +331,15 @@ test("educator profile editor links to the public profile without exposing priva
     assert.match(editor, /href="\/educators\/draft-id"/);
 
     const publicPage = renderToStaticMarkup(<MemoryRouter><PublicEducatorIdentity profile={{
-        publicId: draft.publicId, bio: draft.bio, category: account.category, creatorName: account.creatorName, platform: null,
+        publicId: draft.publicId, bio: draft.bio, category: account.category, creatorName: account.creatorName, username: "digitallab", platform: null,
         bannerUrl: "/educators/public/draft-id/banner/banner-id",
-    }} /></MemoryRouter>);
+    }} subscription={<button type="button">Subscribe</button>} /></MemoryRouter>);
     assert.match(publicPage, /<h1[^>]*>Digital Lab<\/h1>/);
     assert.match(publicPage, /<strong[^>]*>web development<\/strong>/);
     assert.match(publicPage, /src="\/api\/educators\/public\/draft-id\/banner\/banner-id"/);
     assert.doesNotMatch(publicPage, /unsafe\(\)|\/visibility\/banner\//);
-    assert.match(publicPage, /Share profile/);
+    assert.match(publicPage, /<article[\s\S]*@digitallab[\s\S]*justify-self-end[^>]*><button[^>]*>Subscribe<\/button>[\s\S]*<\/article>/);
+    assert.doesNotMatch(publicPage, /Share profile|Copy link/);
     assert.doesNotMatch(publicPage, /ada@example|Ada Teacher|Connected platforms|Find me online/);
     const withPlatform = renderToStaticMarkup(<MemoryRouter><PublicEducatorIdentity profile={{
         publicId: draft.publicId, bio: "", category: account.category, creatorName: account.creatorName, platform: null,
@@ -343,6 +347,50 @@ test("educator profile editor links to the public profile without exposing priva
     }} /></MemoryRouter>);
     assert.match(withPlatform, /Find me online[\s\S]*YouTube[\s\S]*Primary[\s\S]*Open link/);
     assert.doesNotMatch(withPlatform, /Edit platform|Refresh YouTube platform/);
+});
+
+test("collection savings use exact paise and only advertise a lower collection price", () => {
+    assert.deepEqual(collectionSavings(12900, 15800), { amount: 2900, percent: 18.4 });
+    assert.equal(collectionSavings(12900, 7900), null);
+    assert.equal(collectionSavings(12900, 12900), null);
+    assert.equal(collectionSavings(null, 15800), null);
+    assert.equal(collectionSavings(12900), null);
+});
+
+test("creator storefront merchandises published notes and collections and links to entitlements", () => {
+    const html = renderToStaticMarkup(<MemoryRouter><PublicEducatorIdentity
+        profile={{ publicId: "creator", creatorName: "Digital Lab", bio: "Study guides for university exams.", platform: null }}
+        catalogue={{ status: "ready", data: {
+            folders: [
+                { id: "subject-folder", name: "Algorithms", description: "", creatorName: "Digital Lab", noteCount: 1, pricePaise: null },
+                { id: "bundle-folder", name: "Networks", description: "", creatorName: "Digital Lab", noteCount: 2, pricePaise: 24900 },
+            ],
+            notes: [{ id: "pdf-note", title: "Sorting and searching", subject: "Algorithms", course: "B.Tech",
+                creatorName: "Digital Lab", format: "pdf", pricePaise: 9900, previewPageCount: 3 }],
+            ownedFolderIds: ["bundle-folder"],
+            ownedNoteIds: ["pdf-note"],
+            stats: { publishedNotes: 3, listedFolders: 2, totalLikes: 14 },
+        } }} /></MemoryRouter>);
+    assert.match(html, /href="#study-resources"[^>]*>Browse resources/);
+    assert.match(html, /3 published notes · 2 subject folders/);
+    assert.match(html, /All \(3\)[\s\S]*Collections \(2\)[\s\S]*Notes \(1\)/);
+    assert.match(html, /href="\/notes\/folders\/subject-folder"/);
+    assert.match(html, /aria-label="Open owned collection: Networks"/);
+    assert.match(html, /href="\/notes\/pdf-note\/read"[\s\S]*Continue reading/);
+    assert.doesNotMatch(html, /Lifetime|permanent access|Learner saves/);
+    assert.ok(html.indexOf("Study resources") < html.indexOf("About the creator"));
+
+    const unownedHtml = renderToStaticMarkup(<MemoryRouter><PublicEducatorIdentity
+        profile={{ publicId: "creator", creatorName: "Digital Lab", bio: "Study guides for university exams.", platform: null }}
+        catalogue={{ status: "ready", data: {
+            folders: [
+                { id: "bundle-folder", name: "Networks", description: "", creatorName: "Digital Lab", noteCount: 2, pricePaise: 24900 },
+            ],
+            notes: [{ id: "pdf-note", title: "Sorting and searching", subject: "Algorithms", course: "B.Tech",
+                creatorName: "Digital Lab", format: "docx", pricePaise: 9900, previewPageCount: 3 }],
+        } }} /></MemoryRouter>);
+    assert.match(unownedHtml, /href="\/notes\/folders\/bundle-folder"[\s\S]*₹249/);
+    assert.match(unownedHtml, /href="\/notes\/pdf-note"[\s\S]*₹99[\s\S]*DOCX · 3-page preview/);
 });
 
 test("profile banner uploads use multipart and profile-only edits use JSON", async t => {
@@ -481,7 +529,7 @@ test("buyer view has one checkout action and reserves the sample status row", ()
     assert.match(html, /<h1[^>]*>Operating Systems<\/h1>/);
     assert.match(html, /Process scheduling and memory management/);
     assert.match(html, /₹149\.50/);
-    assert.match(html, /aria-label="Remove from saved notes"/);
+    assert.match(html, /aria-label="Unlike note"/);
     assert.match(html, /Read more/);
     assert.match(html, /Purchase &amp; access details/);
     assert.match(html, /data-preview-status="" class="[^"]*h-8[^"]*"[^>]*>.*Page 1 of 3/);
@@ -576,15 +624,116 @@ test("folder fields use the shared editor steps and buyer preview", () => {
     assert.doesNotMatch(preview, /Document sample|Create unlisted folder/);
 });
 
-test("PersonalNotesView links Marketplace and Creator Portal for buying and selling", () => {
-    const html = renderToStaticMarkup(
-        <MemoryRouter>
+test("PersonalNotesView renders Marketplace first inside workspace frame with top toggle to My Notes", () => {
+    const defaultHtml = renderToStaticMarkup(
+        <Provider store={store}><MemoryRouter initialEntries={["/my-notes"]}>
             <PersonalNotesView />
+        </MemoryRouter></Provider>,
+    );
+    assert.match(defaultHtml, /bg-\[#FAF6EE\]/);
+    assert.match(defaultHtml, /aria-label="Notes workspace view"[^>]+role="tablist"/);
+    assert.match(defaultHtml, /role="tab" aria-selected="true"[^>]*>[\s\S]*Explore/);
+    assert.match(defaultHtml, /role="tab" aria-selected="false"[^>]*>[\s\S]*My Notes/);
+    assert.match(defaultHtml, /Loading notes marketplace/);
+    assert.match(defaultHtml, /Find your next study companion/);
+    assert.doesNotMatch(defaultHtml, /Sell Your Notes/);
+    assert.doesNotMatch(defaultHtml, /rounded-3xl bg-white border-\[3px\]/);
+
+    const libraryTabHtml = renderToStaticMarkup(
+        <Provider store={store}><MemoryRouter initialEntries={["/my-notes?tab=my-notes"]}>
+            <PersonalNotesView />
+        </MemoryRouter></Provider>,
+    );
+    assert.match(libraryTabHtml, /role="tab" aria-selected="false"[^>]*>[\s\S]*Explore/);
+    assert.match(libraryTabHtml, /role="tab" aria-selected="true"[^>]*>[\s\S]*My Notes/);
+    assert.match(libraryTabHtml, /Loading your notes library/);
+
+    const folderRedirectHtml = renderToStaticMarkup(
+        <Provider store={store}><MemoryRouter initialEntries={["/my-notes?folder=folder-xyz"]}>
+            <PersonalNotesView />
+        </MemoryRouter></Provider>,
+    );
+    assert.match(folderRedirectHtml, /role="tab" aria-selected="true"[^>]*>[\s\S]*My Notes/);
+
+    const creatorModeHtml = renderToStaticMarkup(
+        <MemoryRouter initialEntries={["/notes"]}>
+            <NotesWorkspaceHeader activeTab="marketplace" viewerMode="creator" />
         </MemoryRouter>,
     );
-    assert.match(html, /My Notes/);
-    assert.match(html, /href="\/notes"/);
-    assert.match(html, /Browse &amp; Buy Notes/);
-    assert.match(html, /href="\/educator\/content\/notes"/);
-    assert.match(html, /Sell Your Notes/);
+    assert.match(creatorModeHtml, /Signed in as Creator/);
+    assert.match(creatorModeHtml, /Back to Creator Notes/);
+    assert.match(creatorModeHtml, /href="\/educator\/content\/notes"/);
+
+    assert.equal(getWorkspaceTab("/my-notes"), "my-notes");
+    assert.equal(getWorkspaceTab("/notes"), "my-notes");
+    assert.equal(getWorkspaceTab("/notes/folders/123"), "my-notes");
+    assert.equal(getWorkspaceTab("/notes/123/read"), "my-notes");
+
+    const creatorQueryHtml = renderToStaticMarkup(
+        <Provider store={store}><MemoryRouter initialEntries={["/my-notes?creator=48e8022e-8b6a-4bde-bb93-89edc229f9c4"]}>
+            <PersonalNotesView />
+        </MemoryRouter></Provider>,
+    );
+    assert.match(creatorQueryHtml, />Marketplace<\/a>/);
+    assert.match(creatorQueryHtml, /Loading creator notes and folders/);
+
+    const sampleCreator = {
+        publicId: "48e8022e-8b6a-4bde-bb93-89edc229f9c4",
+        creatorName: "Creator X",
+        username: "creator_x",
+        bio: "Algorithms and distributed systems notes.",
+        avatarUrl: null,
+        platform: "youtube",
+        platformVerified: true,
+        listedFolderCount: 10,
+        bundleFolderCount: 6,
+        publishedNoteCount: 21,
+        totalLikes: 36,
+        subscriberCount: 42,
+    };
+    const creatorCardsHtml = renderToStaticMarkup(
+        <MemoryRouter>
+            <MarketplaceCreatorCards
+                creators={[sampleCreator]}
+                creatorHref={(publicId) => `/my-notes?creator=${encodeURIComponent(publicId)}`}
+            />
+        </MemoryRouter>,
+    );
+    assert.match(creatorCardsHtml, /Creator X/);
+    assert.match(creatorCardsHtml, /YouTube ownership verified/);
+    assert.match(creatorCardsHtml, /21 notes/);
+    assert.match(creatorCardsHtml, /6 collections/);
+    assert.match(creatorCardsHtml, /href="\/my-notes\?creator=48e8022e-8b6a-4bde-bb93-89edc229f9c4"/);
+
+    const bannerHtml = renderToStaticMarkup(
+        <MemoryRouter>
+            <CreatorStorefrontBanner creator={sampleCreator} />
+        </MemoryRouter>,
+    );
+    assert.match(bannerHtml, /Creator X/);
+    assert.match(bannerHtml, /10 Subject Folders/);
+    assert.match(bannerHtml, /21 Published Notes/);
+    assert.match(bannerHtml, /42 Subscribers/);
+    assert.match(bannerHtml, /href="\/educators\/48e8022e-8b6a-4bde-bb93-89edc229f9c4"/);
+
+    const filterHtml = renderToStaticMarkup(
+        <MarketplaceFilterToolbar
+            queryText=""
+            onQueryChange={() => {}}
+            searchAriaLabel="Search Notes Marketplace"
+            searchPlaceholder="Search..."
+            groupAriaLabel="Filter marketplace"
+            activeFilter="all"
+            onFilterChange={() => {}}
+            options={[
+                { value: "all", label: "All (27)" },
+                { value: "folders", label: "Folder Bundles (6)" },
+                { value: "notes", label: "Individual Notes (21)" },
+            ]}
+        />,
+    );
+    assert.match(filterHtml, /aria-haspopup="listbox"/);
+    assert.match(filterHtml, /aria-label="Filter marketplace"/);
+    assert.match(filterHtml, /All \(27\)/);
+    assert.doesNotMatch(filterHtml, /Refresh/);
 });

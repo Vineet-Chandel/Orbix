@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { PoolClient } from "pg";
 import { changeNoteFolderStatus, createNoteFolder, deleteNoteFolder, updateNoteFolderDetails } from "./noteFolders.js";
+import { createNote, updateNote } from "./notes.js";
 
 test("folder creation validates price bounds, rejects duplicates, and preserves verification on price edits", async () => {
     const folderId = randomUUID();
@@ -257,4 +258,92 @@ test("folder status workflow requires verified notes on submit, rights + publish
     assert.equal(unlisted.folder?.status, "unlisted");
     assert.equal(unlisted.folder?.listed, false);
     assert.equal(cascadedNoteUnlist, true);
+});
+
+test("createNote and updateNote bind the string folder UUID from ensureNoteFolder", async () => {
+    const educatorId = randomUUID();
+    const noteId = randomUUID();
+    const physicsFolderId = randomUUID();
+    const chemistryFolderId = randomUUID();
+    const boundFolderIds: unknown[] = [];
+    let currentListing: Record<string, unknown> | null = null;
+
+    const client = {
+        async query(sql: string, params?: unknown[]) {
+            if (sql.includes("count(*)::int AS listings")) {
+                return { rows: [{ listings: 0 }] };
+            }
+            if (sql.includes("FROM public.educator_note_folders") && sql.includes("folder_key = $2")) {
+                const key = String(params?.[1]);
+                return {
+                    rows: [{
+                        id: key === "chemistry" ? chemistryFolderId : physicsFolderId,
+                        key,
+                        name: key === "chemistry" ? "Chemistry" : "Physics",
+                    }],
+                };
+            }
+            if (sql.includes("INSERT INTO public.educator_notes")) {
+                boundFolderIds.push(params?.[8]);
+                currentListing = {
+                    id: noteId,
+                    folderId: params?.[8],
+                    title: params?.[2],
+                    subject: params?.[3],
+                    description: params?.[4],
+                    sample: params?.[5],
+                    pricePaise: params?.[6],
+                    course: params?.[7],
+                    revision: 1,
+                    status: "draft",
+                    verified: false,
+                    verificationRequestedAt: null,
+                    verificationRejectedAt: null,
+                    format: null,
+                    fileSize: null,
+                    pageCount: null,
+                    firstPublishedAt: null,
+                    publishedAt: null,
+                    updatedAt: "2026-01-01T00:00:00.000Z",
+                    previewPageCount: 0,
+                };
+                return { rows: [] };
+            }
+            if (sql.includes("UPDATE public.educator_notes")) {
+                boundFolderIds.push(params?.[8]);
+                currentListing = {
+                    ...currentListing!,
+                    folderId: params?.[8],
+                    subject: params?.[3],
+                    revision: 2,
+                };
+                return { rows: [] };
+            }
+            if (sql.includes("FROM public.educator_notes n")) {
+                return { rows: currentListing ? [{ ...currentListing }] : [] };
+            }
+            return { rows: [] };
+        },
+    } as unknown as PoolClient;
+
+    const created = await createNote(client, educatorId, noteId, {
+        title: "Quantum Mechanics",
+        subject: "Physics",
+        course: "B.Sc",
+        description: "Wave functions and operators.",
+        sample: "Schrodinger equation derivation notes.",
+        pricePaise: 9900,
+    });
+    assert.equal(created.folderId, physicsFolderId);
+
+    const updated = await updateNote(client, educatorId, noteId, 1, {
+        title: "Quantum Mechanics",
+        subject: "Chemistry",
+        course: "B.Sc",
+        description: "Wave functions and operators.",
+        sample: "Schrodinger equation derivation notes.",
+        pricePaise: 9900,
+    });
+    assert.equal(updated?.folderId, chemistryFolderId);
+    assert.deepEqual(boundFolderIds, [physicsFolderId, chemistryFolderId]);
 });

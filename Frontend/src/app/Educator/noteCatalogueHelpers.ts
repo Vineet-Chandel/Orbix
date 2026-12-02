@@ -38,3 +38,9 @@ export function folderColor(name: string) {
     }
     return folderPalette[hash % folderPalette.length] ?? folderPalette[0];
 }
+
+export const marketplaceGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3 min-[420px]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] sm:gap-5 lg:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]";
+export const collectionGrid = "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3";
+export const marketplacePrice = (price: number) => formatNoteRupees(price).replace(/\.00$/, "");
+export const marketplaceSectionTitle = "text-xl font-black leading-tight tracking-tight sm:text-2xl";
+export const marketplaceFocus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-800 dark:focus-visible:outline-white";
