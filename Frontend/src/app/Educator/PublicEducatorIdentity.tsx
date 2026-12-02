@@ -169,7 +169,7 @@ export function PublicEducatorIdentity({ profile, subscription, catalogue, onRet
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h3 id="creator-folders" className="text-base font-black sm:text-lg">Collections</h3>
                         </div>
-                        <MarketplaceFolderCards folders={resources.folders} notes={resources.notes} allowPreview={false} ownedIds={new Set(resources.ownedFolderIds)} showCreator={false} />
+                        <MarketplaceFolderCards folders={resources.folders} ownedIds={new Set(resources.ownedFolderIds)} showCreator={false} />
                     </section>}
                     {resources && hasNotes && (activeFilter === "all" || activeFilter === "notes") && <section aria-labelledby="creator-notes" className="space-y-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">

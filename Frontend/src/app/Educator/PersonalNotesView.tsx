@@ -8,7 +8,7 @@ import { OrbixButton } from "../../components/ui/button/OrbixButton";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { CreatorMarketplaceStorefront } from "./NotesMarketplacePage";
 import { MarketplaceCatalogueContent } from "./MarketplaceDiscovery";
-import { CollectionCover, MarketplaceEmpty, MarketplaceNoteCards, MarketplaceProductCard } from "./MarketplaceProducts";
+import { CollectionCardArt, MarketplaceEmpty, MarketplaceNoteCards, MarketplaceProductCard } from "./MarketplaceProducts";
 import { collectionGrid, marketplaceFocus, marketplaceSectionTitle } from "./noteCatalogueHelpers";
 import {
     NotesWorkspaceFrame,
@@ -162,10 +162,10 @@ function LibraryCatalogue({ folders, activeFolder, ownedIds, query, onSearch }: 
         {collections.length > 0 && <section className="space-y-4">
             <h2 className={marketplaceSectionTitle}>My collections</h2>
             <div className={collectionGrid}>
-                {collections.map(folder => <MarketplaceProductCard key={folder.folderId}
+                {collections.map(folder => <MarketplaceProductCard key={folder.folderId} kind="collection"
                     title={folder.name} description={`${folder.notes.length} ${folder.notes.length === 1 ? "note" : "notes"} · ${folder.creatorName}`}
                     action="Open collection" to={`/my-notes?tab=my-notes&folder=${encodeURIComponent(folder.folderId)}`}
-                    visual={<CollectionCover name={folder.name} notes={folder.notes.map(note => ({ ...note, previewPageCount: 0 }))} allowPreview={false} />} />)}
+                    visual={<CollectionCardArt name={folder.name} />} />)}
             </div>
         </section>}
         {notes.length > 0 && <section className="space-y-4">

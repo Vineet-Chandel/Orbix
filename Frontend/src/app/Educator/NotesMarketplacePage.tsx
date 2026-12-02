@@ -20,7 +20,7 @@ import { useAppSelector } from "../../store";
 import { useMarketplaceLikeMutation } from "./marketplaceQueries";
 import { MarketplacePurchaseAction, NoteBuyerView } from "./NoteBuyerView";
 import { MarketplaceCatalogueContent } from "./MarketplaceDiscovery";
-import { CollectionCover, IncludedNotes, MarketplaceEmpty, MarketplaceFolderCards, MarketplaceNoteCards } from "./MarketplaceProducts";
+import { CollectionDetailCover, IncludedNotes, MarketplaceEmpty, MarketplaceFolderCards, MarketplaceNoteCards } from "./MarketplaceProducts";
 import { marketplaceFocus, marketplacePrice } from "./noteCatalogueHelpers";
 import { useProductNavigationState } from "./marketplaceNavigation";
 import {
@@ -285,7 +285,7 @@ function PublicFolderPage({ id, personal }: { id: string; personal: boolean }) {
 
     return <article className="space-y-7 rounded-2xl border border-black/10 bg-white p-3 dark:border-white/15 dark:bg-neo-darkCard sm:space-y-9 sm:p-7 xl:p-9">
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
-            <div className="order-2 lg:order-1"><CollectionCover name={folder.name} notes={folder.notes} detail /></div>
+            <div className="order-2 lg:order-1"><CollectionDetailCover name={folder.name} notes={folder.notes} /></div>
             <header className="order-1 min-w-0 space-y-3 lg:order-2">
                 <p className="flex items-center gap-2 text-sm font-semibold text-neutral-600 dark:text-neutral-300"><Layers size={16} aria-hidden="true" /> Study collection</p>
                 <h1 className="break-words text-2xl font-black leading-[1.1] tracking-tight sm:text-4xl">{folder.name}</h1>
@@ -467,7 +467,6 @@ export function CreatorMarketplaceStorefront({
                     </div>
                     <MarketplaceFolderCards
                         folders={filteredFolders}
-                        notes={storefront.notes}
                         ownedIds={mergedOwnedFolderIds}
                         showCreator={false}
                     />

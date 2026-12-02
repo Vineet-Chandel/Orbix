@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/educatorNotes";
 import { buildApiUrl } from "../../api/apiClient";
 import { useToast } from "../../context/ToastContext";
+import { FolderArt } from "./NoteCatalogueTiles";
 import { useMarketplaceLikeMutation } from "./marketplaceQueries";
 import { collectionGrid, folderColor, marketplaceFocus, marketplaceGrid, marketplacePrice } from "./noteCatalogueHelpers";
 import { useProductNavigationState } from "./marketplaceNavigation";
@@ -45,21 +46,25 @@ export function NoteCover({ note, allowPreview = true, className = "", compact =
     </div>;
 }
 
-export function CollectionCover({ name, notes, allowPreview, detail = false }: {
-    name: string; notes?: readonly NoteCoverMetadata[]; allowPreview?: boolean; detail?: boolean;
+export function CollectionCardArt({ name }: { name: string }) {
+    return <FolderArt name={name} className="block h-36 w-full overflow-hidden rounded-2xl pt-1 sm:h-44 [&>svg]:max-w-48 sm:[&>svg]:max-w-56" />;
+}
+
+export function CollectionDetailCover({ name, notes }: {
+    name: string; notes: readonly NoteCoverMetadata[];
 }) {
     const palette = folderColor(name);
-    const covers = notes?.slice(0, 3) ?? [];
+    const covers = notes.slice(0, 3);
     const front = covers[0] ?? { title: name, subject: "Study collection" };
     const back = covers.slice(1).length ? covers.slice(1) : [{ title: name, subject: "Study collection" }];
-    return <div aria-label={`Covers for ${name}`} className={`relative isolate grid place-items-center overflow-hidden rounded-2xl ${detail ? "min-h-56 sm:min-h-80 lg:min-h-[26rem]" : "h-36 sm:h-44"}`}
+    return <div aria-label={`Covers for ${name}`} className="relative isolate grid min-h-56 place-items-center overflow-hidden rounded-2xl sm:min-h-80 lg:min-h-[26rem]"
         style={{ backgroundColor: palette.bg }}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-45 [background-image:radial-gradient(#696453_0.65px,transparent_0.65px)] [background-size:12px_12px] [mask-image:linear-gradient(125deg,black,transparent_65%)]" />
-        {back.map((entry, index) => <NoteCover key={index} note={entry} allowPreview={allowPreview} stacked
+        {back.map((entry, index) => <NoteCover key={index} note={entry} stacked
             className={`aspect-[3/4] h-[74%] rounded-[4px] ring-1 ring-black/15 shadow-[2px_3px_0_#0002] [container-type:inline-size] motion-safe:transition-transform motion-safe:duration-200 ${index === 0
                 ? "-translate-x-[30%] -rotate-[11deg] motion-safe:group-hover:-translate-x-[36%]"
                 : "translate-x-[4%] -rotate-2"}`} />)}
-        <NoteCover note={front} allowPreview={allowPreview} stacked
+        <NoteCover note={front} stacked
             className="aspect-[3/4] h-[77%] translate-x-[27%] rotate-[9deg] rounded-[4px] ring-1 ring-black/20 shadow-[2px_3px_0_#0002] [container-type:inline-size] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-[34%]" />
     </div>;
 }
@@ -69,6 +74,7 @@ type ProductCardProps = {
     title: string;
     description: string;
     visual: ReactNode;
+    kind?: "note" | "collection";
     price?: number | null;
     comparison?: string;
     action: string;
@@ -76,11 +82,11 @@ type ProductCardProps = {
     reaction?: ReactNode;
 };
 
-export function MarketplaceProductCard({ to, title, description, visual, price, comparison, action, metadata, reaction }: ProductCardProps) {
+export function MarketplaceProductCard({ to, title, description, visual, kind = "note", price, comparison, action, metadata, reaction }: ProductCardProps) {
     const state = useProductNavigationState();
     const reduced = useReducedMotion();
     return <motion.article whileHover={reduced ? undefined : { y: -3 }} transition={{ duration: 0.16 }}
-        className="group relative flex min-w-0 flex-col rounded-2xl border border-black/10 bg-white p-1.5 text-neutral-950 motion-safe:transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-black/30 dark:border-white/15 dark:bg-neo-darkCard dark:text-white sm:p-2.5">
+        className={`group relative flex min-w-0 flex-col rounded-2xl border border-black/10 bg-white p-1.5 text-neutral-950 motion-safe:transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-black/30 dark:border-white/15 dark:bg-neo-darkCard dark:text-white sm:p-2.5${kind === "collection" ? " note-folder-tile" : ""}`}>
         <Link to={to} state={state} aria-label={`${action}: ${title}`}
             className="flex min-w-0 flex-1 flex-col rounded-xl focus-visible:outline-none">
             {visual}
@@ -134,8 +140,8 @@ export function MarketplaceNoteCards({ notes, ownedIds, showCreator, viewer, all
     </div>;
 }
 
-export function MarketplaceFolderCards({ folders, ownedIds, notes, showCreator = true, allowPreview = true, shelf = false }: {
-    folders: CreatorFolderListing[]; ownedIds?: Set<string>; notes?: PublicNoteListing[]; showCreator?: boolean; allowPreview?: boolean; shelf?: boolean;
+export function MarketplaceFolderCards({ folders, ownedIds, showCreator = true, shelf = false }: {
+    folders: CreatorFolderListing[]; ownedIds?: Set<string>; showCreator?: boolean; shelf?: boolean;
 }) {
     const scroller = useRef<HTMLDivElement>(null);
     const reduced = useReducedMotion();
@@ -153,11 +159,11 @@ export function MarketplaceFolderCards({ folders, ownedIds, notes, showCreator =
             {folders.map(folder => {
                 const owned = Boolean(ownedIds?.has(folder.id));
                 const savings = owned ? null : collectionSavings(folder.pricePaise, folder.individualTotalPaise);
-                return <MarketplaceProductCard key={folder.id} title={folder.name} to={noteFolderPublicPath(folder.id)}
+                return <MarketplaceProductCard key={folder.id} kind="collection" title={folder.name} to={noteFolderPublicPath(folder.id)}
                     description={[`${folder.noteCount} ${folder.noteCount === 1 ? "note" : "notes"}`, showCreator && folder.creatorName].filter(Boolean).join(" · ")}
                     price={owned ? null : folder.pricePaise} action={owned ? "Open owned collection" : folder.pricePaise == null ? "Browse notes" : "Explore collection"}
                     comparison={savings ? `Save ${marketplacePrice(savings.amount)} vs. buying separately` : undefined}
-                    visual={<CollectionCover name={folder.name} notes={folder.coverNotes ?? notes?.filter(note => note.folderId === folder.id).slice(0, 3)} allowPreview={allowPreview} />} />;
+                    visual={<CollectionCardArt name={folder.name} />} />;
             })}
         </div>
         {scrollable && <div className="flex justify-end gap-2 pt-1 sm:hidden">

@@ -48,9 +48,11 @@ function DocumentIllustration({ color }: { color: string }) {
     </svg>;
 }
 
-export function FolderArt({ name, open, headerOnly }: { name: string; open?: boolean; headerOnly?: boolean }) {
+export function FolderArt({ name, open, headerOnly, className }: {
+    name: string; open?: boolean; headerOnly?: boolean; className?: string;
+}) {
     const color = folderColor(name);
-    return <span className={headerOnly ? "block h-14 w-20 shrink-0 rounded-xl p-1" : artworkPanelClass}
+    return <span className={className ?? (headerOnly ? "block h-14 w-20 shrink-0 rounded-xl p-1" : artworkPanelClass)}
         style={{ backgroundColor: color.bg }}>
         <FolderIllustration color={color.fill} open={open ?? false} />
     </span>;

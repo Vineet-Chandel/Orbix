@@ -389,7 +389,7 @@ test("creator storefront merchandises published notes and collections and links 
             notes: [{ id: "pdf-note", title: "Sorting and searching", subject: "Algorithms", course: "B.Tech",
                 creatorName: "Digital Lab", format: "docx", pricePaise: 9900, previewPageCount: 3 }],
         } }} /></MemoryRouter>);
-    assert.match(unownedHtml, /href="\/notes\/folders\/bundle-folder"[\s\S]*₹249/);
+    assert.match(unownedHtml, /<article[^>]*note-folder-tile[^>]*>[^]*?href="\/notes\/folders\/bundle-folder"[^]*?note-folder-sheet[^]*?₹249/);
     assert.match(unownedHtml, /href="\/notes\/pdf-note"[\s\S]*₹99[\s\S]*DOCX · 3-page preview/);
 });
 
