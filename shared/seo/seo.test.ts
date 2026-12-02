@@ -7,6 +7,7 @@ import { routePolicy, INDEXABLE_PAGES } from './routes.js';
 import { APP_ROUTE_PATTERNS } from './appRoutes.js';
 import { metadataFor, headHtml } from './metadata.js';
 import { robotsTxt, sitemapXml } from './crawling.js';
+import { ORBIX_BRAND } from './brand.js';
 const site = siteConfig({ SITE_URL: 'https://theorbix.world', SEO_INDEXING_ENABLED: 'true', NODE_ENV: 'production' });
 test('origin is explicit, HTTPS and disabled in preview/missing/invalid configurations', () => {
     assert.equal(site.origin, 'https://theorbix.world'); assert.equal(site.indexable, true);
@@ -28,6 +29,20 @@ test('every indexable registry entry has unique meaningful metadata and valid JS
         for (const schema of meta.schema) { const value = JSON.parse(safeJson(schema)); assert.equal(value['@context'], 'https://schema.org'); assert.ok(value['@graph'].length >= 4); }
         assert.equal((headHtml(meta).match(/rel="canonical"/g) || []).length, 1);
     }
+});
+test('homepage identifies one Orbix website and organization for the requested brand spellings', () => {
+    const configured = siteConfig({ SITE_URL: site.origin!, NODE_ENV: 'production', SEO_INDEXING_ENABLED: 'true', SEO_OFFICIAL_PROFILES: 'https://example.com/official-orbix, https://example.com/official-orbix, https://example.com, http://example.com/insecure, /personal' });
+    const meta = metadataFor('/', configured);
+    const graph = meta.schema[0]!['@graph'] as Array<Record<string, unknown>>;
+    const website = graph.find(node => node['@type'] === 'WebSite');
+    const organization = graph.find(node => node['@type'] === 'Organization');
+    assert.equal(website?.name, 'Orbix');
+    assert.equal(website?.url, 'https://theorbix.world/');
+    assert.deepEqual(website?.alternateName, ORBIX_BRAND.alternateNames);
+    assert.deepEqual(organization?.alternateName, website?.alternateName);
+    assert.deepEqual(organization?.sameAs, ['https://example.com/official-orbix']);
+    assert.equal(meta.canonical, website?.url);
+    assert.match(headHtml(meta), /property="og:site_name" content="Orbix"/);
 });
 test('auth, dashboard, personal, certificate and unknown routes never enter static sitemaps', () => {
     const xml = sitemapXml(INDEXABLE_PAGES, site);
@@ -57,6 +72,10 @@ test('robots includes canonical sitemap, leaves assets crawlable and blocks APIs
     const robots = robotsTxt(site);
     assert.ok(robots.includes(`Sitemap: ${site.origin}/sitemap.xml`)); assert.ok(robots.includes('Disallow: /api/'));
     assert.ok(!robots.includes('Disallow: /assets/')); assert.equal(robotsTxt({ origin: null,indexable:false }), 'User-agent: *\nDisallow: /\n');
+    for (const agent of ['OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot']) {
+        assert.ok(robots.includes(`User-agent: ${agent}\nAllow: /\nDisallow: /api/\nDisallow: /assets-private/\n`));
+    }
+    assert.match(robots, /User-agent: GPTBot\nDisallow: \/\n/);
 });
 test('sitemaps use real valid past timestamps only and never invent lastmod', () => {
     const xml = sitemapXml([{ path:'/docs', updatedAt:'invalid' },{ path:'/about',updatedAt:'2100-01-01' },{ path:'/clubs/test',updatedAt:'2026-01-01' }],site);

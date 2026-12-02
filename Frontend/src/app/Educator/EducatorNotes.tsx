@@ -18,13 +18,12 @@ import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView } from "./NoteBuyerView";
 import { NoteDeleteDialog } from "./NoteDeleteDialog";
 import { FolderEditorFields, type FolderOperation } from "./FolderEditorFields";
-import { CatalogueEditorSteps, catalogueEditorInput as inputClass } from "./CatalogueEditorSteps";
+import { CatalogueEditorSteps, catalogueEditorInput as inputClass, notePublishingSteps as editorSteps } from "./CatalogueEditorSteps";
 import { NoteCreationDialog } from "./NoteCreationDialog";
 import type { FolderChange } from "./NoteFolderSettings";
 import { buildNoteFolders, noteCheckoutStatusLabel, notePrice, noteStatusLabels } from "./noteCatalogue";
 
 const notesPath = "/workspace/notes";
-const editorSteps = ["Details", "Upload", "Verification", "Publish"] as const;
 const platformCommissionPercent = 5;
 const estimatedProcessingFeeBasisPoints = 236; // 2% gateway fee plus 18% GST on the fee.
 type EditorStep = typeof editorSteps[number];

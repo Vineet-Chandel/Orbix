@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { metadataFor, headHtml } from '../../../shared/seo/metadata';
 import { routePolicy } from '../../../shared/seo/routes';
-import { initialSeoData, publicSite, loadPublicData, discardOtherBootstrap } from './client';
+import { initialSeoData, initialSeoStatus, publicSite, loadPublicData, discardOtherBootstrap } from './client';
 export function RouteSeo() {
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
@@ -12,7 +12,7 @@ export function RouteSeo() {
         const policy = routePolicy(pathname);
         discardOtherBootstrap(pathname);
         if (policy.redirect) { navigate(policy.redirect, { replace: true }); return () => controller.abort(); }
-        const update = (data = initialSeoData(pathname), status = policy.status) => {
+        const update = (data = initialSeoData(pathname), status = initialSeoStatus(pathname) ?? policy.status) => {
             const meta = metadataFor(pathname, publicSite, data, status);
             document.head.querySelectorAll('[data-orbix-seo]').forEach(node => node.remove());
             const template = document.createElement('template'); template.innerHTML = headHtml(meta);

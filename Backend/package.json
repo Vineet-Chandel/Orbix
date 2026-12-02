@@ -25,7 +25,9 @@
     "test:privacy": "node --import tsx --test src/middlewares/responsePrivacy.middleware.test.ts src/config/serverSecrets.test.ts src/middlewares/publicPrivacyGuards.test.ts src/services/email/verificationDelivery.test.ts src/redis/cache/cache-auth.test.ts",
     "serve:web": "node --import tsx src/seo/server.ts",
     "test:seo": "node --import tsx --test ../shared/seo/seo.test.ts src/seo/*.test.ts",
-    "audit:seo": "node --import tsx scripts/seo-route-report.ts"
+    "audit:seo": "node --import tsx scripts/seo-route-report.ts",
+    "check:search": "node scripts/check-search.mjs",
+    "submit:indexnow": "node --import tsx scripts/submit-indexnow.ts"
   },
   "keywords": [],
   "author": "",

@@ -17,7 +17,7 @@ logger.error = (msg, options) => {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['SITE_', 'SEO_']);
-  const site = siteConfig({ ...env, SITE_URL: process.env.SITE_URL || env.SITE_URL, SEO_INDEXING_ENABLED: process.env.SEO_INDEXING_ENABLED || env.SEO_INDEXING_ENABLED, NODE_ENV: mode });
+  const site = siteConfig({ ...env, SITE_URL: process.env.SITE_URL || env.SITE_URL, SEO_INDEXING_ENABLED: process.env.SEO_INDEXING_ENABLED || env.SEO_INDEXING_ENABLED, SEO_OFFICIAL_PROFILES: process.env.SEO_OFFICIAL_PROFILES ?? env.SEO_OFFICIAL_PROFILES, NODE_ENV: mode });
   return {
   define: { __PUBLIC_SITE_CONFIG__: JSON.stringify(site) },
   build: { sourcemap: false },

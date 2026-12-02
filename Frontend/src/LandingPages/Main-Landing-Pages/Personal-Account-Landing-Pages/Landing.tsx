@@ -2,6 +2,7 @@ import NavBar from '../../NavBar/Landing';
 import Hero from '../Hero/Landing';
 import { lazyWithRetry } from '../../../utils/lazyWithRetry';
 import { DeferredSection as ShowcaseSection } from '../DeferredSection';
+import { OrbixOverview } from '../../../seo/PublicAnswers';
 
 const Card = lazyWithRetry(() => import('./Card').then(m => ({ default: m.Card })));
 const Platform = lazyWithRetry(() => import('./Platform').then(m => ({ default: m.Platform })));
@@ -52,6 +53,8 @@ export default function MainLanding() {
           <Clubs />
         </section>
       </ShowcaseSection>
+
+      <OrbixOverview />
 
       {/* Flagship Footer with CTA Banner and Full Width Desk Image */}
       <ShowcaseSection height={340}>

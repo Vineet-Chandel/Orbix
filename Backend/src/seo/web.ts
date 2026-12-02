@@ -7,13 +7,14 @@ import path from 'node:path';
 import { siteConfig, escapeHtml, safeJson } from '../../../shared/seo/site.js';
 import { routePolicy, INDEXABLE_PAGES } from '../../../shared/seo/routes.js';
 import { metadataFor, headHtml, type PageData } from '../../../shared/seo/metadata.js';
-import { robotsTxt, sitemapXml, sitemapIndex, SITEMAP_PAGE_SIZE } from '../../../shared/seo/crawling.js';
+import { robotsTxt, sitemapXml, sitemapIndex, SITEMAP_PAGE_SIZE, DYNAMIC_SITEMAPS, type DynamicSitemap } from '../../../shared/seo/crawling.js';
 import { createPublicRepository, type PublicRepository } from './publicRepository.js';
 export interface WebOptions { env?: NodeJS.ProcessEnv; repository?: Omit<PublicRepository, 'isUnlistedClub'> & Partial<Pick<PublicRepository, 'isUnlistedClub'>>; template?: string; render?: (url: string, data: PageData) => string | Promise<string>; dist?: string }
 const gzipAsync = promisify(gzip);
 export function createSeoWeb(options: WebOptions = {}) {
     const env = options.env || process.env;
     const site = siteConfig(env);
+    const indexNowKey = env.INDEXNOW_KEY;
     const siteForHost = (host: string | undefined) => ({
         ...site,
         indexable: site.indexable && host?.toLowerCase() === new URL(site.origin!).host,
@@ -27,14 +28,21 @@ export function createSeoWeb(options: WebOptions = {}) {
     router.use((_req,res,next) => { res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Referrer-Policy','strict-origin-when-cross-origin'); next(); });
     const staticBodies = new Map<string, string>();
     const noindex: RequestHandler = (_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Cache-Control', 'private, no-store'); next(); };
+    if (indexNowKey && /^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)) {
+        router.get(`/${indexNowKey}.txt`, (req, res, next) => {
+            if (!siteForHost(req.get('host')).indexable) { next(); return; }
+            res.type('text/plain').setHeader('X-Robots-Tag', 'noindex');
+            res.send(indexNowKey);
+        });
+    }
     router.get('/robots.txt', (req, res) => { res.type('text/plain').setHeader('Cache-Control', 'public, max-age=300'); res.send(robotsTxt(siteForHost(req.get('host')))); });
     router.get('/sitemap.xml', async (req, res) => {
         const requestSite = siteForHost(req.get('host'));
         res.type('application/xml').setHeader('Cache-Control', 'no-store');
         try {
-            const counts = requestSite.indexable ? await repository.counts() : { clubs: 0, events: 0 };
+            const counts = requestSite.indexable ? await repository.counts() : { clubs: 0, events: 0, educators: 0 };
             const paths = ['/sitemaps/static.xml'];
-            for (const kind of ['clubs','events'] as const) for (let page = 1; page <= Math.ceil(counts[kind] / SITEMAP_PAGE_SIZE); page++) paths.push(`/sitemaps/${kind}-${page}.xml`);
+            for (const kind of DYNAMIC_SITEMAPS) for (let page = 1; page <= Math.ceil(counts[kind] / SITEMAP_PAGE_SIZE); page++) paths.push(`/sitemaps/${kind}-${page}.xml`);
             res.send(sitemapIndex(paths, requestSite));
         } catch { res.status(503).setHeader('Retry-After', '60'); res.send(sitemapIndex([], requestSite)); }
     });
@@ -43,10 +51,10 @@ export function createSeoWeb(options: WebOptions = {}) {
         res.type('application/xml').setHeader('Cache-Control', 'no-store');
         try {
             if (req.params.file === 'static.xml') { res.send(sitemapXml(INDEXABLE_PAGES, requestSite)); return; }
-            const match = String(req.params.file).match(/^(clubs|events)-([1-9]\d{0,5})\.xml$/);
+            const match = String(req.params.file).match(/^(clubs|events|educators)-([1-9]\d{0,5})\.xml$/);
             if (!match) { res.status(404).send(sitemapXml([], requestSite)); return; }
             if (!requestSite.indexable) { res.send(sitemapXml([], requestSite)); return; }
-            const items = await repository.sitemap(match[1] as 'clubs' | 'events', Number(match[2]));
+            const items = await repository.sitemap(match[1] as DynamicSitemap, Number(match[2]));
             res.status(items.length ? 200 : 404).send(sitemapXml(items, requestSite));
         } catch { res.status(503).setHeader('Retry-After', '60'); res.send(sitemapXml([], requestSite)); }
     });
@@ -112,14 +120,14 @@ export function createSeoWeb(options: WebOptions = {}) {
                 const isStatic = policy.kind === 'static';
                 body = isStatic ? staticBodies.get(policy.path) || '' : '';
                 if (!body) {
-                    body = await renderer!(req.originalUrl, data);
+                    body = await renderer!(isStatic ? policy.path : req.originalUrl, data);
                     if (isStatic) { if (staticBodies.size >= 64) staticBodies.delete(staticBodies.keys().next().value!); staticBodies.set(policy.path, body); }
                 }
             } else if (status >= 400) {
                 body = `<main><h1>${status === 503 ? 'Temporarily unavailable' : 'Page not found'}</h1><p>${status === 503 ? 'Please try again later.' : 'This page is unavailable.'}</p><a href="/">Orbix home</a></main>`;
             }
             const clean = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '').replace(/<(meta|link)\b[^>]*data-orbix-seo[^>]*>/gi, '');
-            let html = clean.replace('</head>', () => `${headHtml(meta)}\n</head>`).replace('<div id="root"></div>', () => `<div id="root">${body}</div><script type="application/json" id="orbix-public-data">${safeJson({ path: policy.path, data })}</script>`);
+            let html = clean.replace('</head>', () => `${headHtml(meta)}\n</head>`).replace('<div id="root"></div>', () => `<div id="root">${body}</div><script type="application/json" id="orbix-public-data">${safeJson({ path: policy.path, data, status })}</script><script type="application/json" id="orbix-site-config">${safeJson(requestSite)}</script>`);
             if (body) html = html.replace(/<div id="orbix-preloader-root"[\s\S]*?<div id="root">/, '<div id="root">').replace('<script src="/orbix-intro.js"></script>', '');
             res.status(status).type('html');
             res.vary('Accept-Encoding');

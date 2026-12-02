@@ -24,6 +24,7 @@ import ClubPage from '../app/Club/PublicClubProfilePage';
 import AboutPage from './PublicAnswers';
 import PublicEventPage from './PublicEventPage';
 import EventsIndex from './EventsIndex';
+import { LeaderboardPage } from '../app/Leaderboard/LeaderboardPage';
 import { PublicEducatorIdentity } from '../app/Educator/PublicEducatorIdentity';
 
 /** Anonymous request-local state only. Never hydrate HTML with a logged-in user's Redux state. */
@@ -40,6 +41,7 @@ export function renderPublicPage(path: string, data: PageData = {}): Promise<str
         {data.entity?.educator && <Route path="/educators/:publicId" element={<PublicEducatorIdentity profile={data.entity.educator} />} />}
         <Route path="/clubs/:slug" element={<ClubPage initialClubData={data.entity?.club} />} />
         <Route path="/events" element={<EventsIndex initialData={data} />} /><Route path="/events/:eventId" element={<PublicEventPage initialData={data} />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
     </Routes></StaticRouter></ToastProvider></Provider>;
     return new Promise((resolve,reject) => {
         const output = new PassThrough();

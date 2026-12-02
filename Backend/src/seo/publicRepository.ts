@@ -1,10 +1,12 @@
-import { findPublicEducator } from "../services/educators/publicProfiles.js";
+import { findPublicEducator, PUBLIC_EDUCATOR_ELIGIBILITY } from "../services/educators/publicProfiles.js";
 import { educatorPageData } from "../../../shared/seo/metadata.js";
 import { plainText, safeImage } from '../../../shared/seo/site.js';
-import { SITEMAP_PAGE_SIZE, type SitemapItem } from '../../../shared/seo/crawling.js';
+import { SITEMAP_PAGE_SIZE, type DynamicSitemap, type SitemapItem } from '../../../shared/seo/crawling.js';
+import { educatorPublicPath } from '../../../shared/educatorWorkspace.js';
 import type { PageData, PublicEntity } from '../../../shared/seo/metadata.js';
 export const PUBLIC_CLUB_SQL = "vc.is_active IS TRUE AND vc.visibility = 'public' AND vc.publication_status = 'published' AND vc.profile_visibility = 'public'";
 export const PUBLIC_EVENT_SQL = `${PUBLIC_CLUB_SQL} AND e.status = 'published' AND e.scope = 'PAN_INDIA' AND e.eligibility = 'open_to_all'`;
+const PUBLIC_EDUCATOR_PROFILES_SQL = `FROM public.educator_public_profiles p JOIN public.educator_accounts e ON e.id = p.educator_id WHERE ${PUBLIC_EDUCATOR_ELIGIBILITY}`;
 export type Query = (sql: string, values?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
 const liveQuery: Query = async (sql, values) => (await import('../database/client.js')).query(sql, values);
 const validDate = (value: unknown): string | undefined => { const date = new Date(String(value || '')); return Number.isFinite(date.getTime()) ? date.toISOString() : undefined; };
@@ -53,13 +55,19 @@ export function createPublicRepository(query: Query = liveQuery, origin: string 
                   AND (LOWER(vc.slug) = LOWER($1) OR LOWER(u.username) = LOWER($1)) LIMIT 1`, [path.slice(7)]);
             return result.rows.length > 0;
         },
-        async counts(): Promise<{ clubs: number; events: number }> {
+        async counts(): Promise<Record<DynamicSitemap, number>> {
             const result = await query(`SELECT (SELECT COUNT(*) FROM verified_clubs vc WHERE ${PUBLIC_CLUB_SQL}) AS clubs,
-                (SELECT COUNT(*) FROM club_events e JOIN verified_clubs vc ON vc.id = e.club_id WHERE ${PUBLIC_EVENT_SQL}) AS events`);
-            return { clubs: Number(result.rows[0]?.clubs || 0), events: Number(result.rows[0]?.events || 0) };
+                (SELECT COUNT(*) FROM club_events e JOIN verified_clubs vc ON vc.id = e.club_id WHERE ${PUBLIC_EVENT_SQL}) AS events,
+                (SELECT COUNT(*) ${PUBLIC_EDUCATOR_PROFILES_SQL}) AS educators`);
+            return { clubs: Number(result.rows[0]?.clubs || 0), events: Number(result.rows[0]?.events || 0), educators: Number(result.rows[0]?.educators || 0) };
         },
-        async sitemap(kind: 'clubs' | 'events', page: number): Promise<SitemapItem[]> {
-            const result = kind === 'clubs' ? await query(`SELECT COALESCE(u.username, vc.slug) AS slug, vc.updated_at FROM verified_clubs vc LEFT JOIN users u ON u.id = vc.auth_user_id WHERE ${PUBLIC_CLUB_SQL} ORDER BY vc.id LIMIT $1 OFFSET $2`, [SITEMAP_PAGE_SIZE, (page - 1) * SITEMAP_PAGE_SIZE]) : await query(`SELECT e.id, e.updated_at FROM club_events e JOIN verified_clubs vc ON vc.id = e.club_id WHERE ${PUBLIC_EVENT_SQL} ORDER BY e.id LIMIT $1 OFFSET $2`, [SITEMAP_PAGE_SIZE, (page - 1) * SITEMAP_PAGE_SIZE]);
+        async sitemap(kind: DynamicSitemap, page: number): Promise<SitemapItem[]> {
+            const pagination = [SITEMAP_PAGE_SIZE, (page - 1) * SITEMAP_PAGE_SIZE];
+            if (kind === 'educators') {
+                const { rows } = await query(`SELECT p.public_id ${PUBLIC_EDUCATOR_PROFILES_SQL} ORDER BY p.public_id LIMIT $1 OFFSET $2`, pagination);
+                return rows.map(row => ({ path: educatorPublicPath(String(row.public_id)) }));
+            }
+            const result = kind === 'clubs' ? await query(`SELECT COALESCE(u.username, vc.slug) AS slug, vc.updated_at FROM verified_clubs vc LEFT JOIN users u ON u.id = vc.auth_user_id WHERE ${PUBLIC_CLUB_SQL} ORDER BY vc.id LIMIT $1 OFFSET $2`, pagination) : await query(`SELECT e.id, e.updated_at FROM club_events e JOIN verified_clubs vc ON vc.id = e.club_id WHERE ${PUBLIC_EVENT_SQL} ORDER BY e.id LIMIT $1 OFFSET $2`, pagination);
             return result.rows.map(row => ({ path: kind === 'clubs' ? `/clubs/${encodeURIComponent(String(row.slug))}` : `/events/${row.id}`, updatedAt: validDate(row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at) }));
         },
     };

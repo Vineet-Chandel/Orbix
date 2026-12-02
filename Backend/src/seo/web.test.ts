@@ -6,16 +6,17 @@ import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
 import { createSeoWeb } from './web.js';
 import { createPublicRepository, PUBLIC_CLUB_SQL, PUBLIC_EVENT_SQL, type Query } from './publicRepository.js';
+import { PUBLIC_EDUCATOR_ELIGIBILITY } from '../services/educators/publicProfiles.js';
 const env = { SITE_URL:'https://theorbix.world',SEO_INDEXING_ENABLED:'true',NODE_ENV:'production' };
 const template = '<!doctype html><html lang="en"><head><title data-orbix-seo>Orbix</title><meta data-orbix-seo name="robots" content="noindex,nofollow"></head><body><div id="root"></div></body></html>';
 function repository() {
-    return { page: async () => null, counts: async () => ({ clubs:1,events:0 }), sitemap: async () => [{path:'/clubs/public',updatedAt:'2026-01-01'}] };
+    return { page: async () => null, counts: async () => ({ clubs:1,events:0,educators:0 }), sitemap: async () => [{path:'/clubs/public',updatedAt:'2026-01-01'}] };
 }
-async function request(url: string, options: Parameters<typeof createSeoWeb>[0] = {}, headers: Record<string,string> = {}, existingApp?: express.Express) {
+async function request(url: string, options: Parameters<typeof createSeoWeb>[0] = {}, headers: Record<string,string> = {}, existingApp?: express.Express, method = 'GET') {
     const app = existingApp || express(); if (!existingApp) app.use(createSeoWeb({ env, template, repository:repository(), render: () => '<main><h1>Public content</h1></main>', ...options }));
     return new Promise<{ status: number; headers: ReturnType<ServerResponse['getHeaders']>; body: string; bytes: Buffer }>((resolve,reject) => {
         const socket = new Socket();
-        const req = new IncomingMessage(socket); req.method='GET';req.url=url;req.headers={host:'theorbix.world',accept:'text/html',...headers};
+        const req = new IncomingMessage(socket); req.method=method;req.url=url;req.headers={host:'theorbix.world',accept:'text/html',...headers};
         const res = new ServerResponse(req);
         res.end = ((chunk?: unknown) => {
             const body = chunk == null ? '' : String(chunk);
@@ -59,6 +60,35 @@ test('preview robots and sitemaps stay closed',async()=>{
     const robots=await request('/robots.txt',{env:{...env,SEO_INDEXING_ENABLED:'false'}});assert.ok(robots.body.includes('Disallow: /'));
     const sitemap=await request('/sitemap.xml',{env:{...env,SEO_INDEXING_ENABLED:'false'}});assert.ok(!sitemap.body.includes('<sitemap>'));
 });
+test('educator sitemap uses the same public visibility filter as educator profiles', async () => {
+    const id = '16bd34e7-df84-4c27-aad2-abcdef012345';
+    const query: Query = async sql => {
+        assert.ok(sql.includes(PUBLIC_EDUCATOR_ELIGIBILITY));
+        return sql.includes('COUNT(*)') ? { rows: [{ educators: 1 }] } : { rows: [{ public_id: id }] };
+    };
+    const options = { repository: createPublicRepository(query, env.SITE_URL) };
+    assert.match((await request('/sitemap.xml', options)).body, /\/sitemaps\/educators-1\.xml/);
+    assert.ok((await request('/sitemaps/educators-1.xml', options)).body.includes(`<loc>${env.SITE_URL}/educators/${id}</loc>`));
+});
+test('IndexNow serves the configured proof only on the indexable host', async () => {
+    const key = 'orbix-test-key123';
+    const options = { env: { ...env, INDEXNOW_KEY: key } };
+    const proof = await request(`/${key}.txt`, options);
+    assert.equal(proof.status, 200);
+    assert.equal(proof.body, key);
+    assert.match(String(proof.headers['content-type']), /^text\/plain/);
+    assert.equal((await request(`/${key}.txt`, options, { host: 'preview.example.com' })).status, 404);
+    assert.equal((await request(`/${key}.txt`, { env: { ...options.env, SEO_INDEXING_ENABLED: 'false' } })).status, 404);
+});
+test('SSR passes the host-scoped configuration and document status through to JavaScript', async () => {
+    for (const [host, indexable] of [['theorbix.world', true], ['preview.example.com', false]] as const) {
+        const result = await request('/docs', {}, { host });
+        const config = JSON.parse(result.body.match(/id="orbix-site-config">([^<]+)/)![1]!);
+        assert.equal(config.indexable, indexable);
+        const payload = JSON.parse(result.body.match(/id="orbix-public-data">([^<]+)/)![1]!);
+        assert.equal(payload.status, 200);
+    }
+});
 test('only live public database projections enter SEO data; no contact/auth fields selected',async()=>{
     const seen: string[]=[];
     const query:Query=async(sql)=>{seen.push(sql);return {rows:[]};};
@@ -78,8 +108,10 @@ test('large public HTML is compressed without changing the document or caching p
 
 
 test('static anonymous React bodies are reused without caching dynamic metadata',async()=>{
-    let renders=0;const app=express();app.use(createSeoWeb({env,template,repository:repository(),render:()=>{renders++;return '<main><h1>Documentation</h1></main>';}}));
-    await request('/docs',{}, {}, app);await request('/docs',{}, {}, app);assert.equal(renders,1);
+    const renderedPaths: string[] = [];
+    const app=express();app.use(createSeoWeb({env,template,repository:repository(),render:(path)=>{renderedPaths.push(path);return '<main><h1>Documentation</h1></main>';}}));
+    await request('/docs?utm_source=search',{}, {}, app);await request('/docs',{}, {}, app);
+    assert.deepEqual(renderedPaths, ['/docs']);
 });
 
 test('withdrawing a public club takes effect on the next request rather than serving cached HTML',async()=>{
@@ -136,26 +168,20 @@ test('unlisted club links remain usable without including their details or metad
 test('static favicon and manifest assets return HTTP 200 with correct media types', async () => {
     const app = express();
     app.use(createSeoWeb({ env, template, repository: repository(), render: () => '<main><h1>Public</h1></main>' }));
-    const server = app.listen(0);
-    try {
-        const port = (server.address() as { port: number }).port;
-        const checkAsset = async (path: string, mimeRegex: RegExp) => {
-            const res = await fetch(`http://127.0.0.1:${port}${path}`, { headers: { host: 'theorbix.world' } });
-            assert.equal(res.status, 200, `Expected 200 for ${path}`);
-            assert.match(res.headers.get('content-type') || '', mimeRegex, `Expected ${mimeRegex} for ${path}`);
-            assert.match(res.headers.get('cache-control') || '', /public|max-age/i, `Expected cache-control for ${path}`);
-            await res.arrayBuffer(); // Drain response
-        };
-        await checkAsset('/favicon.ico', /image\/(vnd\.microsoft\.icon|x-icon)/);
-        await checkAsset('/favicon-48.png', /^image\/png/);
-        await checkAsset('/favicon-96.png', /^image\/png/);
-        await checkAsset('/apple-touch-icon.png', /^image\/png/);
-        await checkAsset('/icon-192.png', /^image\/png/);
-        await checkAsset('/icon-512.png', /^image\/png/);
-        await checkAsset('/favicon.svg', /^image\/svg\+xml/);
-        await checkAsset('/site.webmanifest', /application\/(manifest\+json|json)/);
-        await checkAsset('/robots.txt', /^text\/plain/);
-    } finally {
-        await new Promise((resolve) => server.close(resolve));
-    }
+    const checkAsset = async (path: string, mimeRegex: RegExp) => {
+        const res = await request(path, {}, {}, app, 'HEAD');
+        assert.equal(res.status, 200, `Expected 200 for ${path}`);
+        assert.match(String(res.headers['content-type']), mimeRegex, `Expected ${mimeRegex} for ${path}`);
+        assert.match(String(res.headers['cache-control']), /public|max-age/i, `Expected cache-control for ${path}`);
+        assert.ok(Number(res.headers['content-length']) > 0, `Expected an asset at ${path}`);
+    };
+    await checkAsset('/favicon.ico', /image\/(vnd\.microsoft\.icon|x-icon)/);
+    await checkAsset('/favicon-48.png', /^image\/png/);
+    await checkAsset('/favicon-96.png', /^image\/png/);
+    await checkAsset('/apple-touch-icon.png', /^image\/png/);
+    await checkAsset('/icon-192.png', /^image\/png/);
+    await checkAsset('/icon-512.png', /^image\/png/);
+    await checkAsset('/favicon.svg', /^image\/svg\+xml/);
+    await checkAsset('/site.webmanifest', /application\/(manifest\+json|json)/);
+    await checkAsset('/robots.txt', /^text\/plain/);
 });

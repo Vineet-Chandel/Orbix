@@ -15,7 +15,7 @@ import { EventActionRow } from "../../components/events/EventActionRow";
 
 export interface ClubEventCardProps {
     event: ClubEvent;
-    onSelect: (eventId: string, slug?: string) => void;
+    onSelect?: (eventId: string, slug?: string) => void;
     actionLabel?: string;
     footerSubtitle?: string;
 }
@@ -30,8 +30,8 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
 
     return (
         <div
-            onClick={() => onSelect(ev.id, ev.slug)}
-            className="relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-white border-4 border-black shadow-[4px_4px_0px_#000] hover:shadow-[7px_7px_0px_#000] hover:-translate-y-1 hover:-translate-x-1 transition-all cursor-pointer flex flex-col justify-between group"
+            onClick={onSelect ? () => onSelect(ev.id, ev.slug) : undefined}
+            className={`relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-white border-4 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between group ${onSelect ? "hover:shadow-[7px_7px_0px_#000] hover:-translate-y-1 hover:-translate-x-1 transition-all cursor-pointer" : ""}`}
         >
             {/* Scope Architectural SVG Backdrop (India Map for Pan-India, Architectural Pillars for Campus) */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
@@ -68,7 +68,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                                 Syncing...
                             </span>
                         )}
-                        <div className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-white/95 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center backdrop-blur-sm">
+                        {onSelect && <div className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-white/95 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center backdrop-blur-sm">
                             <EventActionRow
                                 eventId={ev.id}
                                 eventTitle={ev.title}
@@ -76,7 +76,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                                 initialShareCount={(ev as any).sharesCount}
                                 size="sm"
                             />
-                        </div>
+                        </div>}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
@@ -205,7 +205,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                 </div>
 
                 {/* Clean Action Footer: clicking navigates to dedicated event console or public event detail */}
-                <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between gap-2">
+                {onSelect && <div className="mt-5 pt-3.5 border-t-2 border-black/10 flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-neutral-500 group-hover:text-black transition-colors">
                         {footerSubtitle}
                     </span>
@@ -214,7 +214,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                         <span>{actionLabel}</span>
                         <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                     </span>
-                </div>
+                </div>}
             </div>
         </div>
     );

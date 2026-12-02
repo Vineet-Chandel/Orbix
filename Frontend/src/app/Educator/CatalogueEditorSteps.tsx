@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 
 export const catalogueEditorInput = "mt-1.5 block w-full rounded-lg border border-neutral-400 bg-white px-3 py-2.5 text-sm font-normal focus:border-black focus:outline focus:outline-1";
+export const notePublishingSteps = ["Details", "Upload", "Verification", "Publish"] as const;
 
 export function CatalogueEditorSteps<Step extends string>({ steps, step, busy, canOpen, completed, onStep }: {
     steps: readonly Step[];

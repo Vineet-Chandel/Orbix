@@ -1,4 +1,4 @@
-export interface SiteConfig { origin: string | null; indexable: boolean }
+export interface SiteConfig { origin: string | null; indexable: boolean; officialProfiles?: string[] }
 export function siteConfig(env: Record<string, string | undefined>): SiteConfig {
     let origin: string | null = null;
     try {
@@ -6,7 +6,13 @@ export function siteConfig(env: Record<string, string | undefined>): SiteConfig 
         const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(url.hostname);
         if (url.protocol === 'https:' && !local && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash) origin = url.origin;
     } catch { /* Missing/invalid domain must never produce localhost metadata. */ }
-    return { origin, indexable: !!origin && env.SEO_INDEXING_ENABLED === 'true' && env.NODE_ENV === 'production' };
+    const officialProfiles = [...new Set((env.SEO_OFFICIAL_PROFILES || '').split(',').flatMap(value => {
+        const href = safeImage(value.trim(), origin);
+        if (!href) return [];
+        const url = new URL(href);
+        return url.origin !== origin && url.pathname !== '/' && /^https:\/\//i.test(value.trim()) ? [href] : [];
+    }))];
+    return { origin, indexable: !!origin && env.SEO_INDEXING_ENABLED === 'true' && env.NODE_ENV === 'production', officialProfiles };
 }
 export function canonicalUrl(origin: string | null, path: string): string | null {
     if (!origin || !path.startsWith('/') || path.startsWith('//')) return null;
