@@ -363,6 +363,12 @@ oauthRouter.post(["/oauth/session", "/session/sync"], async (req: Request, res: 
 
         const user = outcome.user;
         const sessionId = outcome.sessionId;
+        if (!sessionId) {
+            return res.status(401).json({
+                success: false,
+                message: "Valid active session is required.",
+            });
+        }
         const JWT_SECRET = process.env.JWT_SECRET;
         if (!JWT_SECRET) {
             console.error({ event: "oauth_session_unavailable", reason: "missing_session_configuration" });

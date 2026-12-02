@@ -3,6 +3,7 @@ import "../config/loadEnv.js";
 import pg from "pg";
 import { performance } from "node:perf_hooks";
 import { recordDatabaseQuery } from "../middlewares/apiPerformance.middleware.js";
+import { recordDbQueryTimingSample } from "../services/adminAnalytics/telemetryCollector.js";
 import { logServiceEvent } from "../utils/serviceLog.js";
 
 const { Pool } = pg;
@@ -1689,6 +1690,10 @@ export const query = async (
                 throw error;
             }
         }
-    } finally { recordDatabaseQuery(performance.now() - started); }
+    } finally {
+        const elapsedMs = performance.now() - started;
+        recordDatabaseQuery(elapsedMs);
+        recordDbQueryTimingSample(elapsedMs);
+    }
 };
 

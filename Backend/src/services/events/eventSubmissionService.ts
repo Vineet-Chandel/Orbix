@@ -29,18 +29,23 @@ export interface StageSubmissionInput {
 
 export class EventSubmissionService {
     /**
-     * Get dynamic submission form configuration for a specific stage
+     * Get dynamic submission form configuration for a specific stage (scoped by eventId when provided)
      */
-    static async getStageForm(stageId: string): Promise<any | null> {
-        const res = await query(
-            `SELECT * FROM club_event_stage_forms WHERE stage_id = $1 LIMIT 1;`,
-            [stageId]
-        );
+    static async getStageForm(stageId: string, eventId?: string): Promise<any | null> {
+        const res = eventId
+            ? await query(
+                `SELECT * FROM club_event_stage_forms WHERE stage_id = $1 AND event_id = $2 LIMIT 1;`,
+                [stageId, eventId]
+            )
+            : await query(
+                `SELECT * FROM club_event_stage_forms WHERE stage_id = $1 LIMIT 1;`,
+                [stageId]
+            );
         return res.rows[0] || null;
     }
 
     /**
-     * Create or update dynamic submission form for a stage
+     * Create or update dynamic submission form for a stage belonging to the specified event
      */
     static async saveStageForm(
         stageId: string,
@@ -54,6 +59,22 @@ export class EventSubmissionService {
             maxFiles?: number;
         }
     ): Promise<any> {
+        const stageCheck = await query(
+            `SELECT id FROM club_event_stages WHERE id = $1 AND event_id = $2 LIMIT 1;`,
+            [stageId, eventId]
+        );
+        if (!stageCheck.rows[0]) {
+            const err: any = new Error("Stage not found for this event.");
+            err.statusCode = 404;
+            throw err;
+        }
+
+        if (!formData || typeof formData.title !== "string" || !formData.title.trim()) {
+            const err: any = new Error("Form title is required.");
+            err.statusCode = 400;
+            throw err;
+        }
+
         const res = await query(
             `INSERT INTO club_event_stage_forms (
                 stage_id, event_id, title, description, fields, allowed_file_types, max_file_size_bytes, max_files
@@ -382,9 +403,53 @@ export class EventSubmissionService {
     }
 
     /**
-     * Organizer: Get all submissions for a stage
+     * Organizer: Get submissions for a stage with role-based sensitive field projection.
+     * Leadership roles (owner/admin/team_lead) receive contact PII, answers, and assets;
+     * restricted organizer roles receive non-sensitive deliverable summaries only.
      */
-    static async getStageSubmissions(stageId: string, eventId: string): Promise<any[]> {
+    static async getStageSubmissions(
+        stageId: string,
+        eventId: string,
+        options: { includeSensitive?: boolean } = {}
+    ): Promise<any[]> {
+        const includeSensitive = options.includeSensitive === true;
+
+        if (!includeSensitive) {
+            const restrictedRes = await query(
+                `SELECT
+                    sub.id,
+                    sub.stage_id,
+                    sub.event_id,
+                    sub.registration_id,
+                    sub.team_id,
+                    sub.user_id,
+                    sub.title,
+                    sub.description,
+                    sub.github_url,
+                    sub.live_url,
+                    sub.video_url,
+                    sub.status,
+                    sub.version,
+                    sub.receipt_code,
+                    sub.submitted_at,
+                    sub.updated_at,
+                    r.applicant_name,
+                    r.institution_name,
+                    t.name AS team_name,
+                    u.username,
+                    (SELECT count(*) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id AND ev.stage_id = sub.stage_id)::int AS evaluation_count,
+                    (SELECT avg(ev.total_score) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id AND ev.stage_id = sub.stage_id)::numeric(5,2) AS average_score
+                 FROM club_event_stage_submissions sub
+                 JOIN club_event_registrations r ON r.id = sub.registration_id AND r.event_id = sub.event_id
+                 JOIN users u ON u.id = sub.user_id
+                 LEFT JOIN club_event_teams t ON t.id = sub.team_id
+                 WHERE sub.stage_id = $1 AND sub.event_id = $2
+                 ORDER BY sub.submitted_at DESC;`,
+                [stageId, eventId]
+            );
+            return restrictedRes.rows;
+        }
+
         const res = await query(
             `SELECT 
                 sub.*,
@@ -394,8 +459,8 @@ export class EventSubmissionService {
                 r.institution_name,
                 t.name AS team_name,
                 u.username,
-                (SELECT count(*) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id)::int AS evaluation_count,
-                (SELECT avg(ev.total_score) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id)::numeric(5,2) AS average_score,
+                (SELECT count(*) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id AND ev.stage_id = sub.stage_id)::int AS evaluation_count,
+                (SELECT avg(ev.total_score) FROM club_event_evaluations ev WHERE ev.submission_id = sub.id AND ev.stage_id = sub.stage_id)::numeric(5,2) AS average_score,
                 json_agg(
                     json_build_object(
                         'id', a.id,
@@ -408,7 +473,7 @@ export class EventSubmissionService {
                     )
                 ) FILTER (WHERE a.id IS NOT NULL) AS assets
              FROM club_event_stage_submissions sub
-             JOIN club_event_registrations r ON r.id = sub.registration_id
+             JOIN club_event_registrations r ON r.id = sub.registration_id AND r.event_id = sub.event_id
              JOIN users u ON u.id = sub.user_id
              LEFT JOIN club_event_teams t ON t.id = sub.team_id
              LEFT JOIN club_event_submission_assets a ON a.submission_id = sub.id

@@ -121,5 +121,14 @@ export const APP_ROUTE_PATTERNS = [
   "/workspace",
   "/workspace/:clubId",
   "/workspace/:clubId/:section",
+  "/admin/signin",
+  "/admin/onboarding/change-password",
+  "/admin/onboarding/setup-mfa",
+  "/admin/verify",
+  "/admin",
+  "/admin/dashboard",
+  "/admin/live-activity",
+  "/admin/analytics",
+  "/admin/analytics/:section",
   "*"
 ] as const;

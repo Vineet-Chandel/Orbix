@@ -7,6 +7,7 @@ import { applyFolderPaymentWebhookEvent, buyerOwnsNoteViaFolder } from "./noteFo
 import { marketplaceNote } from "./noteMarketplace.js";
 import { razorpayConfig, razorpayOrderId, razorpayPaymentId, razorpayRequest, requireRazorpay, validRazorpaySignature } from "./notePaymentProvider.js";
 import type { RazorpayPayment } from "./notePaymentProvider.js";
+import { recordAnalyticsEvent } from "../adminAnalytics/analyticsEventService.js";
 
 type Purchase = {
     razorpay_order_id: string;
@@ -47,6 +48,16 @@ async function recordCaptured(payment: RazorpayPayment, orderId: string, pricePa
         captured_at=coalesce(captured_at, now()) WHERE razorpay_order_id=$1 AND price_paise=$3
         AND refunded_at IS NULL AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
     [orderId, payment.id, pricePaise]);
+    if (result.rowCount) {
+        void recordAnalyticsEvent({
+            eventName: "payment.razorpay.captured",
+            subtitle: `Note order · ₹${(pricePaise / 100).toFixed(0)}`,
+            actorType: "system",
+            entityType: "note_order",
+            entityRef: orderId.slice(-8),
+            metadata: { itemType: "note", pricePaise, currency: "INR" },
+        });
+    }
     return Boolean(result.rowCount);
 }
 
@@ -147,6 +158,15 @@ export async function applyNotePaymentWebhook(raw: unknown, signature: unknown) 
                 captured_at=coalesce(captured_at, now()), refunded_at=coalesce(refunded_at, now())
                 WHERE razorpay_order_id=$1 AND price_paise=$3 AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
             [payment.order_id, paymentId, payment.amount]);
+            void recordAnalyticsEvent({
+                eventName: "payment.razorpay.refunded",
+                subtitle: `Refund processed · ₹${(Number(payment.amount) / 100).toFixed(0)}`,
+                severity: "warning",
+                actorType: "system",
+                entityType: "order",
+                entityRef: String(payment.order_id).slice(-8),
+                metadata: { itemType: "note_or_folder", pricePaise: Number(payment.amount), currency: "INR" },
+            });
             await applyFolderPaymentWebhookEvent("refund.processed", payment.order_id, paymentId, Number(payment.amount));
         }
     }

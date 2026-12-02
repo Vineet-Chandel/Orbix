@@ -3,6 +3,57 @@
  * Dedicated service for managing and recovering permanently failed emails (DLQ).
  */
 import { query } from "../../database/client.js";
+import { maskEmailForAdmin } from "./emailDeliveryService.js";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface EmailDeadLetterAdminView {
+    id: string;
+    originalJobId: string | null;
+    campaignId: string | null;
+    eventId: string | null;
+    userId: string | null;
+    recipientMasked: string | null;
+    emailType: string;
+    failureStage: string;
+    failureCategory: string;
+    errorCode: string | null;
+    totalAttempts: number;
+    firstAttemptAt: string | null;
+    lastAttemptAt: string | null;
+    failedAt: string;
+    recoveredAt: string | null;
+    recoveredBy: string | null;
+    discarded: boolean;
+    discardedAt: string | null;
+    discardedReason: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+const ADMIN_DLQ_SELECT_COLUMNS = `
+    id,
+    original_job_id,
+    campaign_id,
+    event_id,
+    user_id,
+    recipient_email,
+    email_type,
+    failure_stage,
+    failure_category,
+    error_code,
+    total_attempts,
+    first_attempt_at,
+    last_attempt_at,
+    failed_at,
+    recovered_at,
+    recovered_by,
+    discarded,
+    discarded_at,
+    discarded_reason,
+    created_at,
+    updated_at
+`;
 
 export interface InsertDeadLetterParams {
     originalJobId?: string | null | undefined;
@@ -157,8 +208,15 @@ export class EmailDeadLetterService {
      * with reset attempt budget and marking the DLQ record recovered.
      */
     static async retryDeadLetter(deadLetterId: string, adminUserId?: string): Promise<{ success: boolean; message: string }> {
+        if (!UUID_REGEX.test(deadLetterId)) {
+            return { success: false, message: "Invalid dead letter ID." };
+        }
+
         const dlqRes = await query(
-            `SELECT * FROM public.email_dead_letters WHERE id = $1::uuid LIMIT 1;`,
+            `SELECT id, original_job_id, recovered_at, discarded
+             FROM public.email_dead_letters
+             WHERE id = $1::uuid
+             LIMIT 1;`,
             [deadLetterId]
         );
 
@@ -166,17 +224,17 @@ export class EmailDeadLetterService {
             return { success: false, message: "Dead letter entry not found." };
         }
 
-        const dlq = this.mapRowToDeadLetter(dlqRes.rows[0]);
+        const row = dlqRes.rows[0];
 
-        if (dlq.recoveredAt) {
+        if (row.recovered_at) {
             return { success: false, message: "This email has already been recovered and re-queued." };
         }
 
-        if (dlq.discarded) {
+        if (row.discarded) {
             return { success: false, message: "This email was marked as permanently discarded." };
         }
 
-        if (dlq.originalJobId) {
+        if (row.original_job_id) {
             // Re-arm the original job in email_delivery_jobs
             await query(
                 `UPDATE public.email_delivery_jobs
@@ -189,7 +247,7 @@ export class EmailDeadLetterService {
                      locked_at = NULL,
                      updated_at = now()
                  WHERE id = $1::uuid;`,
-                [dlq.originalJobId, adminUserId || null]
+                [row.original_job_id, adminUserId || null]
             );
         }
 
@@ -210,6 +268,10 @@ export class EmailDeadLetterService {
      * Marks a dead letter as permanently discarded.
      */
     static async discardDeadLetter(deadLetterId: string, reason: string, adminUserId?: string): Promise<{ success: boolean; message: string }> {
+        if (!UUID_REGEX.test(deadLetterId)) {
+            return { success: false, message: "Invalid dead letter ID." };
+        }
+
         const res = await query(
             `UPDATE public.email_dead_letters
              SET discarded = true,
@@ -230,7 +292,7 @@ export class EmailDeadLetterService {
     }
 
     /**
-     * Lists dead letter records with optional filters.
+     * Lists allowlisted dead letter records with optional filters (excludes PII/payload/provider internals).
      */
     static async listDeadLetters(options?: {
         failureCategory?: string | undefined;
@@ -239,7 +301,7 @@ export class EmailDeadLetterService {
         discarded?: boolean | undefined;
         page?: number | undefined;
         limit?: number | undefined;
-    }): Promise<{ items: EmailDeadLetter[]; total: number; page: number; totalPages: number }> {
+    }): Promise<{ items: EmailDeadLetterAdminView[]; total: number; page: number; totalPages: number }> {
         const page = Math.max(1, options?.page || 1);
         const limit = Math.min(100, Math.max(1, options?.limit || 20));
         const offset = (page - 1) * limit;
@@ -279,7 +341,8 @@ export class EmailDeadLetterService {
         params.push(limit);
         params.push(offset);
         const rowsRes = await query(
-            `SELECT * FROM public.email_dead_letters
+            `SELECT ${ADMIN_DLQ_SELECT_COLUMNS}
+             FROM public.email_dead_letters
              ${whereSql}
              ORDER BY failed_at DESC
              LIMIT $${paramIdx++} OFFSET $${paramIdx++};`,
@@ -287,7 +350,7 @@ export class EmailDeadLetterService {
         );
 
         return {
-            items: rowsRes.rows.map((r: any) => this.mapRowToDeadLetter(r)),
+            items: rowsRes.rows.map((r: any) => this.mapRowToAdminDeadLetter(r)),
             total,
             page,
             totalPages: Math.ceil(total / limit),
@@ -295,16 +358,18 @@ export class EmailDeadLetterService {
     }
 
     /**
-     * Fetches dead letter by ID (validates UUID format safely).
+     * Fetches allowlisted dead letter summary by ID (validates UUID format safely).
      */
-    static async getDeadLetterById(id: string): Promise<EmailDeadLetter | null> {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
-        if (!isUuid) return null;
+    static async getDeadLetterById(id: string): Promise<EmailDeadLetterAdminView | null> {
+        if (!UUID_REGEX.test(id)) return null;
         const res = await query(
-            `SELECT * FROM public.email_dead_letters WHERE id = $1::uuid LIMIT 1;`,
+            `SELECT ${ADMIN_DLQ_SELECT_COLUMNS}
+             FROM public.email_dead_letters
+             WHERE id = $1::uuid
+             LIMIT 1;`,
             [id]
         );
-        return res.rows[0] ? this.mapRowToDeadLetter(res.rows[0]) : null;
+        return res.rows[0] ? this.mapRowToAdminDeadLetter(res.rows[0]) : null;
     }
 
     /**
@@ -316,6 +381,32 @@ export class EmailDeadLetterService {
             [key]
         );
         return res.rows[0] ? this.mapRowToDeadLetter(res.rows[0]) : null;
+    }
+
+    private static mapRowToAdminDeadLetter(r: any): EmailDeadLetterAdminView {
+        return {
+            id: r.id,
+            originalJobId: r.original_job_id,
+            campaignId: r.campaign_id,
+            eventId: r.event_id,
+            userId: r.user_id,
+            recipientMasked: maskEmailForAdmin(r.recipient_email),
+            emailType: r.email_type,
+            failureStage: r.failure_stage,
+            failureCategory: r.failure_category,
+            errorCode: r.error_code,
+            totalAttempts: r.total_attempts,
+            firstAttemptAt: r.first_attempt_at,
+            lastAttemptAt: r.last_attempt_at,
+            failedAt: r.failed_at,
+            recoveredAt: r.recovered_at,
+            recoveredBy: r.recovered_by,
+            discarded: Boolean(r.discarded),
+            discardedAt: r.discarded_at,
+            discardedReason: r.discarded_reason,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+        };
     }
 
     private static mapRowToDeadLetter(r: any): EmailDeadLetter {

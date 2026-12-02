@@ -153,6 +153,7 @@ manageAccountsRouter.post("/email/change/verify-new", authenticate, async (req: 
             otp,
             ipAddress: ip,
             userAgent,
+            sessionId: (req as any).sessionId,
         });
 
         // Set refreshed cookies
@@ -409,6 +410,7 @@ manageAccountsRouter.post("/username/change/confirm", authenticate, async (req: 
             currentPassword,
             ipAddress: ip,
             userAgent,
+            sessionId: (req as any).sessionId,
         });
 
         // Set refreshed cookies

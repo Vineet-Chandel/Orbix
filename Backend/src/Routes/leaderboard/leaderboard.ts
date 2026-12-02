@@ -14,6 +14,7 @@ import {
 import cacheLeaderboard, { leaderboardDemoEnabled, type InvalidateCacheResult } from "../../redis/cache/cache-leaderboard.js";
 import { requireGovernanceAdmin } from "../../middlewares/staff.middleware.js";
 import { getVerifiedLinksCondition } from "../../services/verification/schemaCompatibility.js";
+import { recordAnalyticsEvent } from "../../services/adminAnalytics/analyticsEventService.js";
 
 const leaderboardRouter = express.Router();
 
@@ -503,6 +504,17 @@ export async function syncLeaderboardForUser(
     }
 
     const row = upsertRes.rows[0];
+    void recordAnalyticsEvent({
+        eventName: "orbix_score.recalculated",
+        subtitle: `@${u.username} · ${score} pts (${scoreResult.version})`,
+        actorType: "personal",
+        actorRef: `usr:${String(userId).slice(0, 8)}`,
+        metadata: {
+            scoreVersion: scoreResult.version,
+            newScore: score,
+            rankChanged: Boolean(row?.global_rank),
+        },
+    });
     return {
         rank: row.global_rank || 1,
         userId: row.user_id,

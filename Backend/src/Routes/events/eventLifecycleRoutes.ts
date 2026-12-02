@@ -1,11 +1,17 @@
 import { Router, type Request, type Response } from "express";
 import { authenticate, optionalAuthenticate, requireClubAccount } from "../../middlewares/auth.middleware.js";
+import {
+    requireEventOrganizerPermission,
+    requireEventOrganizerOrAssignedJudge,
+} from "../../middlewares/eventLifecycleAuth.middleware.js";
 import { query } from "../../database/client.js";
 import { EventStageService } from "../../services/events/eventStageService.js";
 import { EventSubmissionService } from "../../services/events/eventSubmissionService.js";
 import { EventEvaluationService } from "../../services/events/eventEvaluationService.js";
 
 export const eventLifecycleRouter = Router();
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ============================================================================
 // 1. ORGANIZER STAGE & TIMELINE MANAGEMENT ROUTES
@@ -19,6 +25,7 @@ eventLifecycleRouter.get(
     "/club/events/:eventId/stages",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("read"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -26,7 +33,7 @@ eventLifecycleRouter.get(
             res.json({ success: true, stages });
         } catch (err: any) {
             console.error("GET /club/events/:eventId/stages error:", err);
-            res.status(500).json({ success: false, message: err.message || "Failed to fetch event stages" });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message || "Failed to fetch event stages" });
         }
     }
 );
@@ -39,10 +46,11 @@ eventLifecycleRouter.post(
     "/club/events/:eventId/stages/batch",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
-            const clubId = String((req as any).club?.id);
+            const clubId = String((req as any).clubEvent.clubId);
             const { stages } = req.body;
 
             if (!Array.isArray(stages)) {
@@ -53,7 +61,7 @@ eventLifecycleRouter.post(
             res.json({ success: true, stages: created });
         } catch (err: any) {
             console.error("POST /club/events/:eventId/stages/batch error:", err);
-            res.status(500).json({ success: false, message: err.message || "Failed to create stages" });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message || "Failed to create stages" });
         }
     }
 );
@@ -66,6 +74,7 @@ eventLifecycleRouter.patch(
     "/club/events/:eventId/stages/:stageId",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -75,7 +84,7 @@ eventLifecycleRouter.patch(
             res.json({ success: true, stage });
         } catch (err: any) {
             console.error("PATCH /club/events/:eventId/stages/:stageId error:", err);
-            res.status(500).json({ success: false, message: err.message || "Failed to update stage" });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message || "Failed to update stage" });
         }
     }
 );
@@ -88,6 +97,7 @@ eventLifecycleRouter.delete(
     "/club/events/:eventId/stages/:stageId",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -97,7 +107,7 @@ eventLifecycleRouter.delete(
             res.json({ success: true, message: "Stage deleted successfully" });
         } catch (err: any) {
             console.error("DELETE /club/events/:eventId/stages/:stageId error:", err);
-            res.status(400).json({ success: false, message: err.message || "Failed to delete stage" });
+            res.status(err.statusCode || 400).json({ success: false, message: err.message || "Failed to delete stage" });
         }
     }
 );
@@ -110,15 +120,28 @@ eventLifecycleRouter.post(
     "/club/events/:eventId/stages/reorder",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
             const { stageOrders } = req.body;
+            if (
+                !Array.isArray(stageOrders) ||
+                stageOrders.some(
+                    (item: any) =>
+                        !item ||
+                        typeof item.id !== "string" ||
+                        !UUID_REGEX.test(item.id) ||
+                        !Number.isInteger(Number(item.stageOrder))
+                )
+            ) {
+                return res.status(400).json({ success: false, message: "Valid stageOrders array is required." });
+            }
             await EventStageService.reorderStages(eventId, stageOrders);
             res.json({ success: true, message: "Stages reordered successfully" });
         } catch (err: any) {
             console.error("POST /club/events/:eventId/stages/reorder error:", err);
-            res.status(500).json({ success: false, message: err.message || "Failed to reorder stages" });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message || "Failed to reorder stages" });
         }
     }
 );
@@ -131,6 +154,7 @@ eventLifecycleRouter.post(
     "/club/events/:eventId/stages/:stageId/override",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -145,7 +169,7 @@ eventLifecycleRouter.post(
             res.json({ success: true, stage });
         } catch (err: any) {
             console.error("POST /club/events/:eventId/stages/:stageId/override error:", err);
-            res.status(400).json({ success: false, message: err.message || "Failed to execute stage override" });
+            res.status(err.statusCode || 400).json({ success: false, message: err.message || "Failed to execute stage override" });
         }
     }
 );
@@ -162,14 +186,16 @@ eventLifecycleRouter.get(
     "/club/events/:eventId/stages/:stageId/form",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("read"),
     async (req: Request, res: Response) => {
         try {
+            const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
-            const form = await EventSubmissionService.getStageForm(stageId);
+            const form = await EventSubmissionService.getStageForm(stageId, eventId);
             res.json({ success: true, form });
         } catch (err: any) {
             console.error("GET stage form error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -182,6 +208,7 @@ eventLifecycleRouter.put(
     "/club/events/:eventId/stages/:stageId/form",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -190,28 +217,32 @@ eventLifecycleRouter.put(
             res.json({ success: true, form });
         } catch (err: any) {
             console.error("PUT stage form error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
 
 /**
  * GET /api/club/events/:eventId/stages/:stageId/submissions
- * Get all participant submissions for a stage
+ * Get participant submissions for a stage (sensitive contact/answers/assets projected by organizer capability)
  */
 eventLifecycleRouter.get(
     "/club/events/:eventId/stages/:stageId/submissions",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("read"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
-            const submissions = await EventSubmissionService.getStageSubmissions(stageId, eventId);
+            const includeSensitive = Boolean((req as any).organizerCapability?.canViewSensitive);
+            const submissions = await EventSubmissionService.getStageSubmissions(stageId, eventId, {
+                includeSensitive,
+            });
             res.json({ success: true, submissions });
         } catch (err: any) {
             console.error("GET stage submissions error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -222,19 +253,21 @@ eventLifecycleRouter.get(
 
 /**
  * GET /api/club/events/:eventId/stages/:stageId/criteria
- * Get rubric criteria
+ * Get rubric criteria (scoped to owning event organizers or assigned stage judges)
  */
 eventLifecycleRouter.get(
     "/club/events/:eventId/stages/:stageId/criteria",
     authenticate,
+    requireEventOrganizerOrAssignedJudge,
     async (req: Request, res: Response) => {
         try {
+            const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
-            const criteria = await EventEvaluationService.getJudgingCriteria(stageId);
+            const criteria = await EventEvaluationService.getJudgingCriteria(stageId, eventId);
             res.json({ success: true, criteria });
         } catch (err: any) {
             console.error("GET judging criteria error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -247,6 +280,7 @@ eventLifecycleRouter.put(
     "/club/events/:eventId/stages/:stageId/criteria",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -256,27 +290,32 @@ eventLifecycleRouter.put(
             res.json({ success: true, criteria: saved });
         } catch (err: any) {
             console.error("PUT judging criteria error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
 
 /**
  * GET /api/club/events/:eventId/stages/:stageId/judges
- * Get assigned judges
+ * Get assigned judges (contact fields projected by organizer capability)
  */
 eventLifecycleRouter.get(
     "/club/events/:eventId/stages/:stageId/judges",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("read"),
     async (req: Request, res: Response) => {
         try {
+            const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
-            const judges = await EventEvaluationService.getAssignedJudges(stageId);
+            const includeContact = Boolean((req as any).organizerCapability?.canViewSensitive);
+            const judges = await EventEvaluationService.getAssignedJudges(stageId, eventId, {
+                includeContact,
+            });
             res.json({ success: true, judges });
         } catch (err: any) {
             console.error("GET judges error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -289,6 +328,7 @@ eventLifecycleRouter.post(
     "/club/events/:eventId/stages/:stageId/judges",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
@@ -298,7 +338,7 @@ eventLifecycleRouter.post(
             res.json({ success: true, judges: assigned });
         } catch (err: any) {
             console.error("POST judges error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -311,40 +351,50 @@ eventLifecycleRouter.post(
     "/club/events/:eventId/stages/:stageId/shortlist",
     authenticate,
     requireClubAccount,
+    requireEventOrganizerPermission("manage"),
     async (req: Request, res: Response) => {
         try {
             const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
             const { toStageId, advancements } = req.body;
+            if (typeof toStageId !== "string" || !UUID_REGEX.test(toStageId.trim())) {
+                return res.status(400).json({ success: false, message: "Valid toStageId UUID is required." });
+            }
             const results = await EventEvaluationService.shortlistAndAdvance(
                 eventId,
                 stageId,
-                String(toStageId),
+                toStageId.trim(),
                 advancements || []
             );
             res.json({ success: true, advancements: results });
         } catch (err: any) {
             console.error("POST shortlist error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
 
 /**
  * GET /api/club/events/:eventId/stages/:stageId/advancements
- * Get shortlisted candidates for a stage
+ * Get shortlisted candidates for a stage (sensitive contact & notes projected by organizer capability)
  */
 eventLifecycleRouter.get(
     "/club/events/:eventId/stages/:stageId/advancements",
     authenticate,
+    requireClubAccount,
+    requireEventOrganizerPermission("read"),
     async (req: Request, res: Response) => {
         try {
+            const eventId = String(req.params.eventId);
             const stageId = String(req.params.stageId);
-            const advancements = await EventEvaluationService.getStageAdvancements(stageId);
+            const includeSensitive = Boolean((req as any).organizerCapability?.canViewSensitive);
+            const advancements = await EventEvaluationService.getStageAdvancements(stageId, eventId, {
+                includeSensitive,
+            });
             res.json({ success: true, advancements });
         } catch (err: any) {
             console.error("GET advancements error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({ success: false, message: err.message });
         }
     }
 );
@@ -494,10 +544,20 @@ eventLifecycleRouter.post(
     authenticate,
     async (req: Request, res: Response) => {
         try {
-            const stageId = String(req.params.stageId);
-            const submissionId = String(req.params.submissionId);
-            const judgeId = String((req as any).user?.id);
-            const { scores, feedback, privateNotes } = req.body;
+            const stageId = String(req.params.stageId || "").trim();
+            const submissionId = String(req.params.submissionId || "").trim();
+            const judgeId = String((req as any).user?.id || "").trim();
+            if (!UUID_REGEX.test(stageId) || !UUID_REGEX.test(submissionId)) {
+                return res.status(400).json({ success: false, message: "Invalid stage or submission ID." });
+            }
+            if (!judgeId) {
+                return res.status(401).json({ success: false, message: "Authentication required." });
+            }
+
+            const { scores, feedback, privateNotes } = req.body || {};
+            if (scores !== undefined && (!scores || typeof scores !== "object" || Array.isArray(scores))) {
+                return res.status(400).json({ success: false, message: "scores must be a plain object." });
+            }
 
             const evaluation = await EventEvaluationService.submitEvaluation(
                 submissionId,
@@ -511,7 +571,11 @@ eventLifecycleRouter.post(
             res.json({ success: true, evaluation });
         } catch (err: any) {
             console.error("POST evaluate error:", err);
-            res.status(500).json({ success: false, message: err.message });
+            res.status(err.statusCode || 500).json({
+                success: false,
+                ...(err.code ? { code: err.code } : {}),
+                message: err.message || "Failed to submit evaluation.",
+            });
         }
     }
 );

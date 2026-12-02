@@ -65,6 +65,57 @@ export interface EmailDeliveryJob {
     updatedAt: string;
 }
 
+export interface EmailDeliveryJobAdminView {
+    id: string;
+    campaignId: string | null;
+    eventId: string | null;
+    userId: string | null;
+    recipientMasked: string | null;
+    emailType: string;
+    priority: EmailJobPriority;
+    status: EmailJobStatus;
+    attempts: number;
+    maxAttempts: number;
+    nextAttemptAt: string;
+    lastAttemptAt: string | null;
+    sentAt: string | null;
+    failedAt: string | null;
+    errorCategory: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export function maskEmailForAdmin(email: unknown): string | null {
+    if (typeof email !== "string") return null;
+    const trimmed = email.trim().toLowerCase();
+    const atIdx = trimmed.indexOf("@");
+    if (atIdx <= 0 || atIdx === trimmed.length - 1) return null;
+    const local = trimmed.slice(0, atIdx);
+    const domain = trimmed.slice(atIdx + 1);
+    const visible = local.slice(0, Math.min(2, local.length));
+    return `${visible}***@${domain}`;
+}
+
+const ADMIN_JOB_SELECT_COLUMNS = `
+    id,
+    campaign_id,
+    event_id,
+    user_id,
+    recipient_email,
+    email_type,
+    priority,
+    status,
+    attempts,
+    max_attempts,
+    next_attempt_at,
+    last_attempt_at,
+    sent_at,
+    failed_at,
+    error_category,
+    created_at,
+    updated_at
+`;
+
 export class EmailDeliveryService {
     /**
      * Creates a new delivery job in PostgreSQL.
@@ -459,6 +510,107 @@ export class EmailDeliveryService {
             total,
             page,
             totalPages: Math.ceil(total / limit),
+        };
+    }
+
+    /**
+     * Fetches an allowlisted admin-safe job summary by ID (excludes body/payload/provider internals).
+     */
+    static async getAdminJobById(jobId: string): Promise<EmailDeliveryJobAdminView | null> {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(jobId);
+        if (!isUuid) return null;
+        const res = await query(
+            `SELECT ${ADMIN_JOB_SELECT_COLUMNS}
+             FROM public.email_delivery_jobs
+             WHERE id = $1::uuid
+             LIMIT 1;`,
+            [jobId]
+        );
+        return res.rows[0] ? this.mapRowToAdminJob(res.rows[0]) : null;
+    }
+
+    /**
+     * Lists allowlisted admin-safe job summaries with optional filtering.
+     */
+    static async listAdminJobs(options?: {
+        status?: EmailJobStatus | undefined;
+        emailType?: string | undefined;
+        campaignId?: string | undefined;
+        recipient?: string | undefined;
+        page?: number | undefined;
+        limit?: number | undefined;
+    }): Promise<{ jobs: EmailDeliveryJobAdminView[]; total: number; page: number; totalPages: number }> {
+        const page = Math.max(1, options?.page || 1);
+        const limit = Math.min(100, Math.max(1, options?.limit || 20));
+        const offset = (page - 1) * limit;
+
+        const whereClauses: string[] = [];
+        const params: any[] = [];
+        let paramIdx = 1;
+
+        if (options?.status) {
+            whereClauses.push(`status = $${paramIdx++}`);
+            params.push(options.status);
+        }
+        if (options?.emailType) {
+            whereClauses.push(`email_type = $${paramIdx++}`);
+            params.push(options.emailType);
+        }
+        if (options?.campaignId) {
+            whereClauses.push(`campaign_id = $${paramIdx++}::uuid`);
+            params.push(options.campaignId);
+        }
+        if (options?.recipient) {
+            whereClauses.push(`recipient_email ILIKE $${paramIdx++}`);
+            params.push(`%${options.recipient.trim()}%`);
+        }
+
+        const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
+
+        const countRes = await query(
+            `SELECT COUNT(*)::int AS total FROM public.email_delivery_jobs ${whereSql};`,
+            params
+        );
+        const total = countRes.rows[0]?.total || 0;
+
+        params.push(limit);
+        params.push(offset);
+        const rowsRes = await query(
+            `SELECT ${ADMIN_JOB_SELECT_COLUMNS}
+             FROM public.email_delivery_jobs
+             ${whereSql}
+             ORDER BY created_at DESC
+             LIMIT $${paramIdx++} OFFSET $${paramIdx++};`,
+            params
+        );
+
+        return {
+            jobs: rowsRes.rows.map((r: any) => this.mapRowToAdminJob(r)),
+            total,
+            page,
+            totalPages: Math.ceil(total / limit),
+        };
+    }
+
+    private static mapRowToAdminJob(r: any): EmailDeliveryJobAdminView {
+        return {
+            id: r.id,
+            campaignId: r.campaign_id,
+            eventId: r.event_id,
+            userId: r.user_id,
+            recipientMasked: maskEmailForAdmin(r.recipient_email),
+            emailType: r.email_type,
+            priority: r.priority,
+            status: r.status,
+            attempts: r.attempts,
+            maxAttempts: r.max_attempts,
+            nextAttemptAt: r.next_attempt_at,
+            lastAttemptAt: r.last_attempt_at,
+            sentAt: r.sent_at,
+            failedAt: r.failed_at,
+            errorCategory: r.error_category,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
         };
     }
 

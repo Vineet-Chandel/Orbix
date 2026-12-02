@@ -595,6 +595,84 @@ export async function isSessionRevoked(sessionId: string): Promise<boolean> {
     return false;
 }
 
+export type SessionOwnerValidationResult =
+    | { valid: true; sessionId: string; userId: string }
+    | {
+          valid: false;
+          reason:
+              | "missing_session"
+              | "missing_user"
+              | "revoked"
+              | "not_found"
+              | "owner_mismatch"
+              | "expired";
+      };
+
+/**
+ * 7b. STRICT ACTIVE SESSION + OWNER BINDING CHECK (Called during token refresh)
+ * Verifies Redis revocation markers and authoritative PostgreSQL session ownership,
+ * status, and expiration before issuing fresh credentials.
+ */
+export async function verifyActiveSessionOwner(
+    sessionId: string,
+    expectedUserId: string
+): Promise<SessionOwnerValidationResult> {
+    const normalizedSessionId = typeof sessionId === "string" ? sessionId.trim() : "";
+    if (!normalizedSessionId || normalizedSessionId.length > 128) {
+        return { valid: false, reason: "missing_session" };
+    }
+
+    const normalizedUserId = typeof expectedUserId === "string" ? expectedUserId.trim() : "";
+    if (!normalizedUserId) {
+        return { valid: false, reason: "missing_user" };
+    }
+
+    try {
+        if (redis && redis.status === "ready") {
+            const revokedFlag = await withCacheBudget(() =>
+                redis.get(`session:revoked:${normalizedSessionId}`)
+            );
+            if (revokedFlag) {
+                return { valid: false, reason: "revoked" };
+            }
+        }
+    } catch {
+        // Fallback directly to authoritative PostgreSQL record
+    }
+
+    const check = await query(
+        `SELECT user_id, status, expires_at, revoked_at
+         FROM user_sessions
+         WHERE session_id = $1
+         LIMIT 1;`,
+        [normalizedSessionId]
+    );
+
+    const row = check.rows[0];
+    if (!row) {
+        return { valid: false, reason: "not_found" };
+    }
+
+    if (String(row.user_id || "").toLowerCase() !== normalizedUserId.toLowerCase()) {
+        return { valid: false, reason: "owner_mismatch" };
+    }
+
+    if (row.status !== "active" || row.revoked_at != null) {
+        return { valid: false, reason: "revoked" };
+    }
+
+    const expiresAtMs = row.expires_at ? new Date(row.expires_at).getTime() : NaN;
+    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+        return { valid: false, reason: "expired" };
+    }
+
+    return {
+        valid: true,
+        sessionId: normalizedSessionId,
+        userId: String(row.user_id),
+    };
+}
+
 /**
  * 8. THROTTLED TOUCH OF SESSION LAST ACTIVE (Once per 5 mins per session)
  */

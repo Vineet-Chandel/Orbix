@@ -23,6 +23,11 @@ const PRIVATE_TITLES: Record<string,string> = {
     '/club/dashboard':'Club Dashboard', '/club/status':'Club Verification Status', '/club/settings':'Club Settings',
     '/club/profile':'Edit Club Profile', '/staff/club-reviews':'Club Review Workspace',
     '/verify':'Certificate Verification', '/leaderboard':'Developer Leaderboard', '/pricing':'Plans', '/customers':'Customer Stories',
+    '/admin':'Administration Console', '/admin/dashboard':'Platform Overview · Administration Console',
+    '/admin/live-activity':'Live Activity · Administration Console', '/admin/analytics':'Analytics · Administration Console',
+    '/admin/analytics/:section':'Domain Analytics · Administration Console',
+    '/admin/signin':'Administrator Sign In', '/admin/verify':'Administrator MFA Verification',
+    '/admin/onboarding/change-password':'Administrator Password Rotation', '/admin/onboarding/setup-mfa':'Administrator MFA Setup',
 };
 export function metadataFor(path: string, site: SiteConfig, data?: PageData, status = 200): SeoMetadata {
     const policy = routePolicy(path);

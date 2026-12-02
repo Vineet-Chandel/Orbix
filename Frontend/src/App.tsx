@@ -72,6 +72,23 @@ const PublicEventRegistrationPage = lazyWithRetry(() => import("./app/Events/Pub
 const PublicCertificateVerifyPage = lazyWithRetry(() => import("./app/Certificates/PublicCertificateVerifyPage"));
 const JoinClubPage = lazyWithRetry(() => import("./app/Club/JoinClubPage"));
 
+// Isolated Phase 1 Administration Console (independent of Personal, Club & Creator auth)
+import {
+  AdminRootLayout,
+  AdminGuestOnlyGuard,
+  AdminOnboardingGuard,
+  AdminProtectedRouteGuard,
+} from "./admin/AdminRouteGuards";
+import { AdminConsoleLoader } from "./admin/AdminConsoleShell";
+import { AdminWorkspaceLayout } from "./admin/AdminWorkspaceLayout";
+const AdminSigninPage = lazyWithRetry(() => import("./admin/AdminSigninPage"));
+const AdminChangePasswordPage = lazyWithRetry(() => import("./admin/AdminChangePasswordPage"));
+const AdminSetupMfaPage = lazyWithRetry(() => import("./admin/AdminSetupMfaPage"));
+const AdminVerifyMfaPage = lazyWithRetry(() => import("./admin/AdminVerifyMfaPage"));
+const AdminDashboardPage = lazyWithRetry(() => import("./admin/AdminDashboardPage"));
+const AdminLiveActivityPage = lazyWithRetry(() => import("./admin/AdminLiveActivityPage"));
+const AdminAnalyticsPage = lazyWithRetry(() => import("./admin/AdminAnalyticsPage"));
+
 const LegacyProfileRedirect = () => {
   const { username } = useParams<{ username: string }>();
   if (!username || username === "setup") {
@@ -113,8 +130,11 @@ function LegacyAuthRedirect({ recovery = false }: { recovery?: boolean }) {
 const App = () => {
   const dispatch = useAppDispatch();
 
-  // Fetch /profile/me on app load/refresh to sync Redux with active session
+  // Fetch /profile/me on app load/refresh to sync Redux with active session (never run on isolated /admin portal)
   useEffect(() => {
+    if (typeof window !== "undefined" && (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"))) {
+      return;
+    }
     try {
       if (localStorage.getItem("orbix_signed_out")) return;
     } catch { /* Verify the session normally when storage is unavailable. */ }
@@ -124,6 +144,9 @@ const App = () => {
     }
 
     const handleOnline = () => {
+      if (typeof window !== "undefined" && (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"))) {
+        return;
+      }
       try {
         if (!localStorage.getItem("orbix_signed_out") && localStorage.getItem("orbix_token")) {
           dispatch(fetchUserProfile({ force: true }));
@@ -304,6 +327,32 @@ const App = () => {
                     <Route path="/workspace/:clubId/:section" element={<Dashboard />} />
                   </Route>
                 </Route>
+
+                {/* Isolated Phase 1 Administration Console Routes */}
+                <Route element={<Suspense fallback={<AdminConsoleLoader />}><AdminRootLayout /></Suspense>}>
+                  <Route element={<AdminGuestOnlyGuard />}>
+                    <Route path="/admin/signin" element={<AdminSigninPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["change_initial_password"]} />}>
+                    <Route path="/admin/onboarding/change-password" element={<AdminChangePasswordPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["mfa_setup_required", "acknowledge_recovery_codes"]} />}>
+                    <Route path="/admin/onboarding/setup-mfa" element={<AdminSetupMfaPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["mfa_verify_required"]} />}>
+                    <Route path="/admin/verify" element={<AdminVerifyMfaPage />} />
+                  </Route>
+                  <Route element={<AdminProtectedRouteGuard />}>
+                    <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                    <Route element={<AdminWorkspaceLayout />}>
+                      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                      <Route path="/admin/live-activity" element={<AdminLiveActivityPage />} />
+                      <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+                      <Route path="/admin/analytics/:section" element={<AdminAnalyticsPage />} />
+                    </Route>
+                  </Route>
+                </Route>
+
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

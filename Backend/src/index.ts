@@ -37,6 +37,18 @@ import { clubCredibilityRouter } from './Routes/club/clubCredibilityRoutes.js';
 import projectRouter from './Routes/projects/projectRoutes.js';
 import { workspaceRouter } from './Routes/workspace/workspaceRoutes.js';
 import { emailMonitoringRouter } from './Routes/admin/emailMonitoringRoutes.js';
+import { adminAuthRouter } from './Routes/admin/adminAuthRoutes.js';
+import {
+    adminAnalyticsRouter,
+    adminDashboardRouter,
+    adminLiveRouter,
+} from './Routes/admin/adminPhase2Routes.js';
+import { publicTelemetryRouter } from './Routes/telemetry/publicTelemetryRoutes.js';
+import { apiTelemetryObserver } from './middlewares/apiTelemetryObserver.js';
+import { requireAdminAuthentication } from './middlewares/adminAuth.middleware.js';
+import { validateAdminProductionConfig } from './services/adminAuth/adminConfig.js';
+import { startAdminSessionCleanupWorker, stopAdminSessionCleanupWorker } from './services/adminAuth/adminSessionCleanupWorker.js';
+import { startAdminAnalyticsWorker, stopAdminAnalyticsWorker } from './services/adminAnalytics/rollupWorker.js';
 import { activeDbConfig, testDatabaseConnection, pool } from './database/client.js';
 import { runMigrations } from './database/run_migration.js';
 import { sanitizeDatabaseError } from './database/config.js';
@@ -73,6 +85,7 @@ app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {
 // ============================================================================
 const apiRouter = express.Router();
 apiRouter.use(apiPerformance);
+apiRouter.use(apiTelemetryObserver);
 apiRouter.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
 
 // System Health & Root Status Endpoints
@@ -147,11 +160,25 @@ apiRouter.use('/account/sessions', sessionRouter);
 apiRouter.use('/account', sessionRouter);
 apiRouter.use('/account', manageAccountsRouter);
 
-// Support & Help Desk
+// Support, Public Telemetry & Help Desk
 apiRouter.use('/help', helpRouter);
+apiRouter.use('/telemetry', publicTelemetryRouter);
+
+// Isolated Phase 1 Administrator Authentication & Session Console
+apiRouter.use('/admin/auth', adminAuthRouter);
+
+// Isolated Phase 2 Executive Dashboard, Live Activity & Analytics Console
+apiRouter.use('/admin/dashboard', adminDashboardRouter);
+apiRouter.use('/admin/live', adminLiveRouter);
+apiRouter.use('/admin/analytics', adminAnalyticsRouter);
 
 // Fault-Tolerant Email Subsystem Admin & DLQ Monitoring
 apiRouter.use('/admin/email', emailMonitoringRouter);
+
+// Deny-by-default boundary for any undeclared /api/admin/* endpoints
+apiRouter.use('/admin', requireAdminAuthentication(), (_req: Request, res: Response) => {
+    res.status(404).json({ success: false, message: "Administrative endpoint not found." });
+});
 
 // Platform, About & Editorial Blogs
 apiRouter.use('/platform', platformRouter);
@@ -213,6 +240,9 @@ const startServer = async () => {
     printStartupBanner();
     logServiceEvent("server.starting", { environment: activeDbConfig.environment, pid: process.pid });
     try {
+        if (process.env.NODE_ENV === "production") {
+            validateAdminProductionConfig();
+        }
         await testDatabaseConnection({ connectionOnly: true });
         if (process.env.DB_MIGRATE_ON_STARTUP !== "false") {
             const result = await runMigrations({ startup: true, target: activeDbConfig.environment, poolOverride: pool });
@@ -239,6 +269,8 @@ const startServer = async () => {
         });
 
         // Start background workers after database is responsive
+        startAdminSessionCleanupWorker();
+        startAdminAnalyticsWorker();
         try {
             startAccountPurgeWorker();
         } catch (workerErr) {
@@ -265,6 +297,8 @@ const startServer = async () => {
 const gracefulShutdown = async (signal: string) => {
     logServiceEvent("server.stopping", { signal });
     try {
+        await stopAdminSessionCleanupWorker();
+        await stopAdminAnalyticsWorker();
         stopEmailOutboxDispatcher();
         stopAnnouncementWorker();
         stopAccountPurgeWorker();

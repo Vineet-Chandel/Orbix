@@ -111,7 +111,16 @@ export function createSeoWeb(options: WebOptions = {}) {
         const meta = metadataFor(policy.path, sessionDocument ? { ...requestSite, indexable:false } : requestSite, data, status);
         res.setHeader('X-Robots-Tag', meta.robots);
         // Dynamic publication withdrawal takes effect on the next request; no personalized/shared HTML caching.
-        res.setHeader('Cache-Control', 'private, no-store');
+        if (policy.path === '/admin' || policy.path.startsWith('/admin/')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('X-Frame-Options', 'DENY');
+            res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'");
+            res.setHeader('Referrer-Policy', 'no-referrer');
+            res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        } else {
+            res.setHeader('Cache-Control', 'private, no-store');
+        }
         try {
             template ||= await readFile(path.join(dist, 'index.html'), 'utf8');
             let body = '';

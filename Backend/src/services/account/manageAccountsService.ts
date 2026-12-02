@@ -734,8 +734,9 @@ export class ManageAccountsService {
         otp: string;
         ipAddress?: string;
         userAgent?: string;
+        sessionId?: string;
     }) {
-        const { userId, operationId, otp, ipAddress = "unknown", userAgent = "unknown" } = params;
+        const { userId, operationId, otp, ipAddress = "unknown", userAgent = "unknown", sessionId } = params;
 
         if (!otp || typeof otp !== "string" || !/^\d{6}$/.test(otp.trim())) {
             const err: any = new Error("Please enter a valid 6-digit numeric verification code.");
@@ -979,12 +980,13 @@ export class ManageAccountsService {
                 accountType: identity.accountType,
             });
 
-            // 7. Issue Fresh Access & Refresh Tokens preserving accountType
+            // 7. Issue Fresh Access & Refresh Tokens preserving accountType and active session ID
             const token = jwt.sign(
                 {
                     sub: userId,
                     gmail: persistedAuthEmail,
                     username: updatedUser?.username,
+                    ...(sessionId ? { sid: sessionId } : {}),
                     accountType: identity.accountType,
                 },
                 JWT_SECRET,
@@ -1000,6 +1002,7 @@ export class ManageAccountsService {
                     sub: userId,
                     gmail: persistedAuthEmail,
                     username: updatedUser?.username,
+                    ...(sessionId ? { sid: sessionId } : {}),
                     accountType: identity.accountType,
                     type: "refresh",
                 },
@@ -1429,8 +1432,9 @@ export class ManageAccountsService {
         currentPassword?: string;
         ipAddress?: string;
         userAgent?: string;
+        sessionId?: string;
     }) {
-        const { userId, newUsername, operationId, otp, currentPassword, ipAddress = "unknown", userAgent = "unknown" } = params;
+        const { userId, newUsername, operationId, otp, currentPassword, ipAddress = "unknown", userAgent = "unknown", sessionId } = params;
 
         const normalizedUsername = (newUsername || "").trim().toLowerCase();
 
@@ -1626,12 +1630,13 @@ export class ManageAccountsService {
                 accountType: user.accountType,
             });
 
-            // 5. Issue updated tokens preserving accountType
+            // 5. Issue updated tokens preserving accountType and active session ID
             const token = jwt.sign(
                 {
                     sub: userId,
                     gmail: user.authEmail,
                     username: normalizedUsername,
+                    ...(sessionId ? { sid: sessionId } : {}),
                     accountType: user.accountType,
                 },
                 JWT_SECRET,
@@ -1647,6 +1652,7 @@ export class ManageAccountsService {
                     sub: userId,
                     gmail: user.authEmail,
                     username: normalizedUsername,
+                    ...(sessionId ? { sid: sessionId } : {}),
                     accountType: user.accountType,
                     type: "refresh",
                 },

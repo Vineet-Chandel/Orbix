@@ -16,11 +16,13 @@ import { EmailVerificationService } from '../../services/email/emailVerification
 import { OnboardingEmailService } from '../../services/email/onboardingEmailService.js';
 import { TwoFactorAuthService } from '../../services/auth/twoFactorAuthService.js';
 import { enrichUserWithClubData } from '../../services/club/clubEnrichmentService.js';
+import { recordAnalyticsEvent } from '../../services/adminAnalytics/analyticsEventService.js';
 import {
     createSession,
     revokeSession,
-    isSessionRevoked,
+    verifyActiveSessionOwner,
     throttleTouchSession,
+    recordSecurityEvent,
 } from '../../services/session/sessionService.js';
 import { time } from 'node:console';
 const authRouter = express.Router();
@@ -415,6 +417,13 @@ authRouter.post('/signup', async (req: Request, res: Response) => {
         });
 
         // 4. Return Success
+        void recordAnalyticsEvent({
+            eventName: "auth.user.signup",
+            subtitle: `Personal · @${validatedData.username}`,
+            actorType: "personal",
+            actorRef: `usr:${String(userId).slice(0, 8)}`,
+            metadata: { accountType: "personal", authProvider: "local" },
+        });
         return res.status(201).json({
             success: true,
             message: 'Account registered and email verified successfully!',
@@ -672,6 +681,12 @@ authRouter.post('/signin', async (req: Request, res: Response) => {
         if (!user || !user.password_hash) {
             await bcrypt.compare("dummy", "$2b$10$XN4E5x6gT3x7l3eUaR9UOuQYx8wO1bU1Jv3bT6D2p7t3Z6U1q9F4W");
             await failsOccursSignin({ email: validatedData.gmail, ip: req.ip || "unknown" });
+            void recordAnalyticsEvent({
+                eventName: "auth.user.signin_failed",
+                subtitle: `${effectiveAccountType} · account_not_found`,
+                actorType: effectiveAccountType === "club" ? "club" : "personal",
+                metadata: { accountType: effectiveAccountType, reason: "invalid_credentials", loginMethod: "password" },
+            });
             return res.status(401).json({
                 success: false,
                 message: "Invalid Credentials"
@@ -683,6 +698,13 @@ authRouter.post('/signin', async (req: Request, res: Response) => {
 
         if (!isPasswordValid) {
             await failsOccursSignin({ email: validatedData.gmail, ip: req.ip || "unknown" });
+            void recordAnalyticsEvent({
+                eventName: "auth.user.signin_failed",
+                subtitle: `${effectiveAccountType} · password_mismatch`,
+                actorType: effectiveAccountType === "club" ? "club" : "personal",
+                actorRef: `usr:${String(user.id).slice(0, 8)}`,
+                metadata: { accountType: effectiveAccountType, reason: "invalid_password", loginMethod: "password" },
+            });
             return res.status(401).json({
                 success: false,
                 message: "Invalid Credentials"
@@ -819,6 +841,18 @@ authRouter.post('/signin', async (req: Request, res: Response) => {
             termsAccepted: user.termsAccepted,
             accountType: effectiveAccountType,
         });
+        void recordAnalyticsEvent({
+            eventName: "auth.user.signin",
+            subtitle: `${effectiveAccountType} · @${user.username}`,
+            actorType: effectiveAccountType === "club" ? "club" : "personal",
+            actorRef: `usr:${String(user.id).slice(0, 8)}`,
+            metadata: {
+                accountType: effectiveAccountType,
+                loginMethod: "password",
+                isNewDevice: sessionResult?.isNewDevice ?? false,
+                riskLevel: sessionResult?.session?.riskLevel ?? "low",
+            },
+        });
         return res.status(200).json({
             success: true,
             message: "Login successfully",
@@ -843,66 +877,144 @@ authRouter.post('/signin', async (req: Request, res: Response) => {
     }
 });
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const clearAuthCookies = (res: Response) => {
+    res.clearCookie("token", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
+    res.clearCookie("refreshToken", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
+};
+
+function normalizeNonEmptyTokenString(raw: unknown): { ok: true; value: string } | { ok: false } {
+    if (typeof raw !== "string") {
+        return { ok: false };
+    }
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed === "null" || trimmed === "undefined") {
+        return { ok: false };
+    }
+    return { ok: true, value: trimmed };
+}
+
+function extractRefreshTokenCandidate(req: Request): { token?: string; malformed: boolean } {
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, "refreshToken") && req.body.refreshToken !== undefined) {
+        const parsed = normalizeNonEmptyTokenString(req.body.refreshToken);
+        return parsed.ok ? { token: parsed.value, malformed: false } : { malformed: true };
+    }
+
+    if (req.cookies && Object.prototype.hasOwnProperty.call(req.cookies, "refreshToken") && req.cookies.refreshToken !== undefined) {
+        const parsed = normalizeNonEmptyTokenString(req.cookies.refreshToken);
+        return parsed.ok ? { token: parsed.value, malformed: false } : { malformed: true };
+    }
+
+    const authHeader = req.headers?.authorization;
+    if (typeof authHeader === "string" && /^Bearer\s+/i.test(authHeader)) {
+        const rawBearer = authHeader.replace(/^Bearer\s+/i, "");
+        const parsed = normalizeNonEmptyTokenString(rawBearer);
+        return parsed.ok ? { token: parsed.value, malformed: false } : { malformed: true };
+    }
+
+    return { malformed: false };
+}
+
+function verifyRefreshTokenProof(tokenCandidate: string): {
+    ok: true;
+    sub: string;
+    sid: string;
+    accountType: "personal" | "club";
+} | { ok: false; reason: string; userId?: string; sessionId?: string } {
+    let decoded: jwt.JwtPayload;
+    try {
+        const verified = jwt.verify(tokenCandidate, JWT_SECRET as string, {
+            issuer: "orbix",
+            audience: "orbix-users",
+            algorithms: ["HS256"],
+        });
+        if (!verified || typeof verified !== "object" || Array.isArray(verified)) {
+            return { ok: false, reason: "invalid_payload_type" };
+        }
+        decoded = verified as jwt.JwtPayload;
+    } catch (verifyErr: any) {
+        return { ok: false, reason: verifyErr?.name || "jwt_verify_failed" };
+    }
+
+    const sub = typeof decoded.sub === "string" ? decoded.sub.trim() : "";
+    const rawSid = typeof decoded.sid === "string"
+        ? decoded.sid.trim()
+        : (typeof (decoded as any).sessionId === "string" ? (decoded as any).sessionId.trim() : "");
+
+    if (decoded.type !== "refresh") {
+        return { ok: false, reason: "invalid_token_type", ...(sub ? { userId: sub } : {}), ...(rawSid ? { sessionId: rawSid } : {}) };
+    }
+    if (typeof decoded.exp !== "number") {
+        return { ok: false, reason: "missing_expiration", ...(sub ? { userId: sub } : {}), ...(rawSid ? { sessionId: rawSid } : {}) };
+    }
+    if (!UUID_REGEX.test(sub)) {
+        return { ok: false, reason: "invalid_subject", ...(rawSid ? { sessionId: rawSid } : {}) };
+    }
+    if (!rawSid || rawSid.length > 128) {
+        return { ok: false, reason: "missing_session_id", userId: sub };
+    }
+    if (decoded.accountType !== "personal" && decoded.accountType !== "club") {
+        return { ok: false, reason: "invalid_account_type", userId: sub, sessionId: rawSid };
+    }
+
+    return {
+        ok: true,
+        sub,
+        sid: rawSid,
+        accountType: decoded.accountType,
+    };
+}
+
 /**
  * Token Refresh Endpoint:
- * Handles refreshing expired or active access tokens using the refresh token or current token.
+ * Handles refreshing expired or active access tokens strictly using a verified refresh token
+ * bound to an active database session owned by the verified account.
  * Supports POST /refresh, POST /refresh-token, and GET /refresh.
  */
-const handleTokenRefresh = async (req: Request, res: Response) => {
+export const handleTokenRefresh = async (req: Request, res: Response) => {
     try {
-        const tokenCandidate =
-            req.cookies?.refreshToken ||
-            req.cookies?.token ||
-            req.body?.refreshToken ||
-            req.body?.token ||
-            (req.headers.authorization?.startsWith("Bearer ")
-                ? req.headers.authorization.slice(7)
-                : undefined);
+        const { token: tokenCandidate, malformed } = extractRefreshTokenCandidate(req);
 
-        if (!tokenCandidate || typeof tokenCandidate !== "string") {
+        if (malformed) {
+            console.warn({
+                event: "auth_refresh_rejected",
+                reason: "malformed_refresh_token",
+                method: req.method,
+                path: req.originalUrl || req.path,
+            });
+            clearAuthCookies(res);
+            return res.status(401).json({
+                success: false,
+                message: "Session expired or invalid. Please sign in again."
+            });
+        }
+
+        if (!tokenCandidate) {
             return res.status(401).json({
                 success: false,
                 message: "No authentication token provided. Please sign in."
             });
         }
 
-        let decoded: any = null;
-        try {
-            decoded = jwt.verify(tokenCandidate, JWT_SECRET, {
-                issuer: "orbix",
-                audience: "orbix-users"
+        const proof = verifyRefreshTokenProof(tokenCandidate);
+        if (!proof.ok) {
+            console.warn({
+                event: "auth_refresh_rejected",
+                reason: proof.reason,
+                method: req.method,
+                path: req.originalUrl || req.path,
+                ...(proof.userId ? { userId: proof.userId } : {}),
+                ...(proof.sessionId ? { sessionId: proof.sessionId } : {}),
             });
-        } catch (verifyErr: any) {
-            // If token expired, attempt to safely decode to refresh session if valid payload
-            try {
-                decoded = jwt.decode(tokenCandidate) as any;
-                if (!decoded || !decoded.gmail) {
-                    throw new Error("Invalid token payload");
-                }
-            } catch {
-                // Completely invalid token: clear cookies
-                res.clearCookie("token", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-                res.clearCookie("refreshToken", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-                return res.status(401).json({
-                    success: false,
-                    message: "Session expired or invalid. Please sign in again."
-                });
-            }
-        }
-
-        const userGmail = decoded?.gmail;
-        if (!userGmail) {
+            clearAuthCookies(res);
             return res.status(401).json({
                 success: false,
-                message: "Invalid session token."
+                message: "Session expired or invalid. Please sign in again."
             });
         }
 
-        const decodedSub = typeof decoded?.sub === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded.sub)
-            ? decoded.sub
-            : null;
-
-        // Fetch full authoritative user profile from database (prefer immutable UUID over mutable email/username)
+        // Fetch full authoritative user profile strictly by verified immutable UUID subject
         const Result = await query(
             `SELECT
                 id,
@@ -911,7 +1023,6 @@ const handleTokenRefresh = async (req: Request, res: Response) => {
                 lastname AS "lastName",
                 email AS gmail,
                 username,
-                password AS password_hash,
                 termsaccepted AS "termsAccepted",
                 account_type AS "accountType",
                 headline,
@@ -939,40 +1050,30 @@ const handleTokenRefresh = async (req: Request, res: Response) => {
                 two_factor_enabled_at AS "twoFactorEnabledAt",
                 created_at AS "createdAt"
             FROM users
-            WHERE ${decodedSub ? "id = $1::uuid" : "(LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1))"}
+            WHERE id = $1::uuid
             LIMIT 1;`,
-            [decodedSub || userGmail]
+            [proof.sub]
         );
         const user = Result.rows[0];
 
         if (!user) {
-            res.clearCookie("token", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-            res.clearCookie("refreshToken", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
+            clearAuthCookies(res);
             return res.status(401).json({
                 success: false,
                 message: "User account not found. Please sign in again."
             });
         }
 
-        const existingSessionId = decoded?.sid || decoded?.sessionId;
-        if (existingSessionId) {
-            const isRevoked = await isSessionRevoked(existingSessionId);
-            if (isRevoked) {
-                res.clearCookie("token", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-                res.clearCookie("refreshToken", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-                return res.status(401).json({
-                    success: false,
-                    message: "Session has been terminated or expired. Please sign in again.",
-                });
-            }
-            // Touch existing session's last_active_at (throttled to once per 5 minutes)
-            throttleTouchSession(existingSessionId);
-        }
-
         const dbAccountType = user.accountType === "club" ? "club" : "personal";
-        if (decoded?.accountType && decoded.accountType !== dbAccountType) {
-            res.clearCookie("token", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
-            res.clearCookie("refreshToken", { path: "/", httpOnly: true, sameSite: "lax", secure: isProduction });
+        if (proof.accountType !== dbAccountType) {
+            console.warn({
+                event: "auth_refresh_account_type_mismatch",
+                userId: user.id,
+                sessionId: proof.sid,
+                tokenAccountType: proof.accountType,
+                dbAccountType,
+            });
+            clearAuthCookies(res);
             return res.status(403).json({
                 success: false,
                 code: "ACCOUNT_TYPE_MISMATCH",
@@ -980,7 +1081,49 @@ const handleTokenRefresh = async (req: Request, res: Response) => {
             });
         }
 
+        // Mandatory active session and session-owner binding verification
+        const sessionValidation = await verifyActiveSessionOwner(proof.sid, user.id);
+        if (!sessionValidation.valid) {
+            console.warn({
+                event: "auth_refresh_session_rejected",
+                reason: sessionValidation.reason,
+                userId: user.id,
+                sessionId: proof.sid,
+            });
+            if (sessionValidation.reason === "owner_mismatch") {
+                void recordAnalyticsEvent({
+                    eventName: "security.refresh_mismatch",
+                    subtitle: `Refresh session mismatch blocked`,
+                    severity: "error",
+                    actorType: dbAccountType === "club" ? "club" : "personal",
+                    actorRef: `usr:${String(user.id).slice(0, 8)}`,
+                    metadata: { reason: sessionValidation.reason, accountType: dbAccountType },
+                });
+                void recordSecurityEvent({
+                    userId: user.id,
+                    sessionId: proof.sid,
+                    eventType: "suspicious_refresh_session_mismatch",
+                    title: "Suspicious Token Refresh Blocked",
+                    description: "A token refresh attempt failed active session ownership verification and was rejected.",
+                    severity: "high",
+                    metadata: {
+                        reason: sessionValidation.reason,
+                        sessionId: proof.sid,
+                    },
+                });
+            }
+            clearAuthCookies(res);
+            return res.status(401).json({
+                success: false,
+                message: "Session has been terminated or expired. Please sign in again.",
+            });
+        }
+
+        // Touch existing active session's last_active_at (throttled to once per 5 minutes)
+        throttleTouchSession(proof.sid);
+
         const refreshedAccountType = dbAccountType;
+        const existingSessionId = proof.sid;
 
         // Generate fresh Access Token (8 hours) and fresh Refresh Token (7 days) retaining existing session ID
         const newAccessToken = jwt.sign(
@@ -1027,7 +1170,7 @@ const handleTokenRefresh = async (req: Request, res: Response) => {
             maxAge: REFRESH_TOKEN_EXPIRY_MS
         });
 
-        const { password_hash, ...safeUser }: any = user;
+        const { password_hash: _passwordHash, ...safeUser }: any = user;
         safeUser.accountType = refreshedAccountType;
         safeUser.links = parseLinks(safeUser.links, safeUser);
         safeUser.skills = Array.isArray(safeUser.skills) ? safeUser.skills : [];
@@ -1064,7 +1207,7 @@ const handleTokenRefresh = async (req: Request, res: Response) => {
             safeUser.application = null;
         }
 
-        await userDetailsCache({ ...user, id: user.id, accountType: refreshedAccountType });
+        await userDetailsCache({ ...safeUser, id: user.id, accountType: refreshedAccountType });
 
         return res.status(200).json({
             success: true,
@@ -1087,33 +1230,53 @@ authRouter.post('/refresh', handleTokenRefresh);
 authRouter.post('/refresh-token', handleTokenRefresh);
 authRouter.get('/refresh', handleTokenRefresh);
 
-const handleSignout = async (req: Request, res: Response) => {
+export const handleSignout = async (req: Request, res: Response) => {
     try {
-        let gmail = req.body?.gmail;
+        let gmail: string | null = null;
         let sessionId: string | null = null;
         let userId: string | null = null;
 
-        // Extract session ID and user from cookie/JWT
-        const rawToken = req.cookies?.token || req.cookies?.refreshToken || req.headers.authorization?.replace(/^Bearer /i, "");
-        if (rawToken && typeof rawToken === "string") {
+        // Extract session ID and user only from cryptographically verified tokens (allowing expired sessions to sign out)
+        const bearerToken = typeof req.headers?.authorization === "string" && /^Bearer\s+/i.test(req.headers.authorization)
+            ? req.headers.authorization.replace(/^Bearer\s+/i, "").trim()
+            : undefined;
+        const candidateTokens = [req.cookies?.token, req.cookies?.refreshToken, bearerToken]
+            .filter((t): t is string => typeof t === "string" && t.trim().length > 0);
+
+        for (const rawToken of candidateTokens) {
             try {
-                const decoded = jwt.decode(rawToken) as any;
-                if (decoded?.gmail && !gmail) {
+                const decoded = jwt.verify(rawToken.trim(), JWT_SECRET as string, {
+                    issuer: "orbix",
+                    audience: "orbix-users",
+                    algorithms: ["HS256"],
+                    ignoreExpiration: true,
+                }) as any;
+                if (decoded?.gmail && typeof decoded.gmail === "string") {
                     gmail = decoded.gmail;
                 }
-                if (decoded?.sub) {
+                if (decoded?.sub && typeof decoded.sub === "string") {
                     userId = decoded.sub;
                 }
-                if (decoded?.sid) {
+                if (decoded?.sid && typeof decoded.sid === "string") {
                     sessionId = decoded.sid;
                 }
+                if (userId || sessionId || gmail) {
+                    break;
+                }
             } catch {
-                // ignore
+                // Ignore unverified token candidates; try next candidate or still clear caller cookies
             }
         }
 
         // Revoke persistent session in database and Redis
         if (userId && sessionId) {
+            void recordAnalyticsEvent({
+                eventName: "auth.user.signout",
+                subtitle: "Explicit session signout",
+                actorType: "personal",
+                actorRef: `usr:${String(userId).slice(0, 8)}`,
+                metadata: { accountType: "user" },
+            });
             revokeSession(userId, sessionId, "user_logout").catch((err) => {
                 console.warn("[Signout] Session revocation non-blocking warning:", err?.message);
             });

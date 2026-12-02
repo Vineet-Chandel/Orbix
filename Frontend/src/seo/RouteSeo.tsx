@@ -3,10 +3,12 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { metadataFor, headHtml } from '../../../shared/seo/metadata';
 import { routePolicy } from '../../../shared/seo/routes';
+import { initPublicWebVitalsObserver, recordPublicRouteTelemetry } from '../telemetry/publicRumClient';
 import { initialSeoData, initialSeoStatus, publicSite, loadPublicData, discardOtherBootstrap } from './client';
 export function RouteSeo() {
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
+    useEffect(() => initPublicWebVitalsObserver(), []);
     useEffect(() => {
         const controller = new AbortController();
         const policy = routePolicy(pathname);
@@ -19,6 +21,7 @@ export function RouteSeo() {
             document.head.append(template.content);
         };
         update();
+        recordPublicRouteTelemetry(pathname, search);
         const page = Number(new URLSearchParams(search).get('page')) || 1;
         if (hasPublicPageData(initialSeoData(pathname),pathname,page)) return () => controller.abort();
         if (['club', 'event', 'events', 'clubs', 'educator'].includes(policy.kind)) {
