@@ -11,11 +11,13 @@ import {
     validateAdminProductionConfig,
 } from "./adminConfig.js";
 import {
+    buildTotpEnrollmentDisplayFromEncrypted,
     decryptMfaSecret,
     encryptMfaSecret,
     generateRecoveryCodeBatch,
     generateTotpEnrollmentData,
     normalizeRecoveryCode,
+    resolveAdminMfaIconUrl,
     verifyRecoveryCodeHash,
     verifyTotpCode,
 } from "./adminMfaService.js";
@@ -149,6 +151,35 @@ test("TOTP secret encryption uses AES-256-GCM AAD binding, supports key rotation
 
     const enrolled = await generateTotpEnrollmentData(adminId, "admin@orbix.world", envV1);
     assert.match(enrolled.encryptedSecret, /^v1:/);
+    assert.match(enrolled.otpauthUri, /\bissuer=Orbix%20Admin\b/);
+    assert.match(enrolled.otpauthUri, /&image=https%3A%2F%2Ftheorbix\.world%2Ficon-192\.png$/);
+
+    const parsedUri = OTPAuth.URI.parse(enrolled.otpauthUri);
+    assert.equal(parsedUri.issuer, "Orbix Admin");
+    assert.equal(parsedUri.secret.base32, enrolled.manualEntryKey);
+
+    const rehydratedDisplay = await buildTotpEnrollmentDisplayFromEncrypted(
+        adminId,
+        enrolled.encryptedSecret,
+        1,
+        "admin@orbix.world",
+        envV1,
+    );
+    assert.equal(rehydratedDisplay.otpauthUri, enrolled.otpauthUri);
+
+    assert.equal(resolveAdminMfaIconUrl({}), "https://theorbix.world/icon-192.png");
+    assert.equal(
+        resolveAdminMfaIconUrl({ SITE_URL: "https://orbix.world" }),
+        "https://orbix.world/icon-192.png",
+    );
+    assert.equal(
+        resolveAdminMfaIconUrl({ ADMIN_MFA_ICON_URL: "https://cdn.orbix.world/logo.png" }),
+        "https://cdn.orbix.world/logo.png",
+    );
+    assert.equal(
+        resolveAdminMfaIconUrl({ ADMIN_MFA_ICON_URL: "http://localhost:5173/icon-192.png" }),
+        "https://theorbix.world/icon-192.png",
+    );
 
     // AAD binding rejects cross-account ciphertext transplantation
     assert.throws(() => decryptMfaSecret(enrolled.encryptedSecret, otherAdminId, 1, envV1));

@@ -8,6 +8,7 @@ const TOTP_ISSUER = "Orbix Admin";
 const TOTP_DIGITS = 6;
 const TOTP_PERIOD_SECONDS = 30;
 const TOTP_VALIDATION_WINDOW = 1; // Narrow +/- 30s tolerance max
+const DEFAULT_TOTP_ICON_URL = "https://theorbix.world/icon-192.png";
 const RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0/O, 1/I/L for unambiguous offline backup
 const RECOVERY_CODE_COUNT = 10;
 const RECOVERY_ARGON2_OPTIONS = Object.freeze({
@@ -17,6 +18,79 @@ const RECOVERY_ARGON2_OPTIONS = Object.freeze({
     parallelism: 1,
     hashLength: 32,
 });
+
+function isPublicHttpsUrl(raw: string | undefined): URL | null {
+    if (!raw || !raw.trim()) return null;
+    try {
+        const parsed = new URL(raw.trim());
+        const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(parsed.hostname);
+        if (parsed.protocol !== "https:" || isLocal || parsed.username || parsed.password) {
+            return null;
+        }
+        return parsed;
+    } catch {
+        return null;
+    }
+}
+
+export function resolveAdminMfaIconUrl(env: NodeJS.ProcessEnv = process.env): string {
+    const explicit = isPublicHttpsUrl(env.ADMIN_MFA_ICON_URL);
+    if (explicit) return explicit.href;
+
+    const site = isPublicHttpsUrl(env.SITE_URL);
+    if (site) return new URL("/icon-192.png", site.origin).href;
+
+    return DEFAULT_TOTP_ICON_URL;
+}
+
+function buildTotpOtpAuthUri(
+    accountLabel: string,
+    secret: OTPAuth.Secret,
+    env: NodeJS.ProcessEnv = process.env,
+): string {
+    const totp = new OTPAuth.TOTP({
+        issuer: TOTP_ISSUER,
+        label: accountLabel,
+        algorithm: "SHA1",
+        digits: TOTP_DIGITS,
+        period: TOTP_PERIOD_SECONDS,
+        secret,
+    });
+    const iconUrl = resolveAdminMfaIconUrl(env);
+    // Append directly so RFC 3986 %20 encoding on issuer/label is preserved (URLSearchParams turns %20 into '+').
+    return `${totp.toString()}&image=${encodeURIComponent(iconUrl)}`;
+}
+
+async function buildTotpDisplayPayload(
+    accountLabel: string,
+    secret: OTPAuth.Secret,
+    env: NodeJS.ProcessEnv = process.env,
+): Promise<{
+    otpauthUri: string;
+    manualEntryKey: string;
+    qrCodeDataUrl: string;
+    issuer: string;
+    accountLabel: string;
+}> {
+    const otpauthUri = buildTotpOtpAuthUri(accountLabel, secret, env);
+    const qrCodeDataUrl = await QRCode.toDataURL(otpauthUri, {
+        errorCorrectionLevel: "M",
+        margin: 2,
+        width: 220,
+        color: {
+            dark: "#09090B",
+            light: "#FFFFFF",
+        },
+    });
+
+    return {
+        otpauthUri,
+        manualEntryKey: secret.base32,
+        qrCodeDataUrl,
+        issuer: TOTP_ISSUER,
+        accountLabel,
+    };
+}
 
 function buildMfaAad(adminId: string, keyVersion: number): Buffer {
     return Buffer.from(`orbix-admin-mfa:v${keyVersion}:${adminId}`, "utf8");
@@ -96,35 +170,13 @@ export async function generateTotpEnrollmentData(
     accountLabel: string;
 }> {
     const secret = new OTPAuth.Secret({ size: 20 }); // 160-bit CSPRNG secret
-    const totp = new OTPAuth.TOTP({
-        issuer: TOTP_ISSUER,
-        label: accountLabel,
-        algorithm: "SHA1",
-        digits: TOTP_DIGITS,
-        period: TOTP_PERIOD_SECONDS,
-        secret,
-    });
-
-    const otpauthUri = totp.toString();
     const encrypted = encryptMfaSecret(secret.base32, adminId, env);
-    const qrCodeDataUrl = await QRCode.toDataURL(otpauthUri, {
-        errorCorrectionLevel: "M",
-        margin: 2,
-        width: 220,
-        color: {
-            dark: "#09090B",
-            light: "#FFFFFF",
-        },
-    });
+    const display = await buildTotpDisplayPayload(accountLabel, secret, env);
 
     return {
         encryptedSecret: encrypted.encryptedSecret,
         keyVersion: encrypted.keyVersion,
-        otpauthUri,
-        manualEntryKey: secret.base32,
-        qrCodeDataUrl,
-        issuer: TOTP_ISSUER,
-        accountLabel,
+        ...display,
     };
 }
 
@@ -142,30 +194,7 @@ export function buildTotpEnrollmentDisplayFromEncrypted(
     accountLabel: string;
 }> {
     const { secret } = decryptMfaSecret(encryptedSecret, adminId, keyVersion, env);
-    const totp = new OTPAuth.TOTP({
-        issuer: TOTP_ISSUER,
-        label: accountLabel,
-        algorithm: "SHA1",
-        digits: TOTP_DIGITS,
-        period: TOTP_PERIOD_SECONDS,
-        secret: OTPAuth.Secret.fromBase32(secret),
-    });
-    const otpauthUri = totp.toString();
-    return QRCode.toDataURL(otpauthUri, {
-        errorCorrectionLevel: "M",
-        margin: 2,
-        width: 220,
-        color: {
-            dark: "#09090B",
-            light: "#FFFFFF",
-        },
-    }).then((qrCodeDataUrl) => ({
-        otpauthUri,
-        manualEntryKey: secret,
-        qrCodeDataUrl,
-        issuer: TOTP_ISSUER,
-        accountLabel,
-    }));
+    return buildTotpDisplayPayload(accountLabel, OTPAuth.Secret.fromBase32(secret), env);
 }
 
 export function verifyTotpCode(
