@@ -18,10 +18,10 @@ import { NotesCatalogue } from "./NotesCatalogue";
 import { NoteBuyerView } from "./NoteBuyerView";
 import { NoteDeleteDialog } from "./NoteDeleteDialog";
 import { FolderEditorFields, type FolderOperation } from "./FolderEditorFields";
-import { CatalogueEditorSteps, catalogueEditorInput as inputClass, notePublishingSteps as editorSteps } from "./CatalogueEditorSteps";
+import { CatalogueEditorSteps, catalogueEditorInput as inputClass } from "./CatalogueEditorSteps";
 import { NoteCreationDialog } from "./NoteCreationDialog";
 import type { FolderChange } from "./NoteFolderSettings";
-import { buildNoteFolders, noteCheckoutStatusLabel, notePrice, noteStatusLabels } from "./noteCatalogue";
+import { buildNoteFolders, noteCheckoutStatusLabel, notePrice, notePublishingSteps as editorSteps, noteStatusLabels } from "./noteCatalogue";
 
 const notesPath = "/workspace/notes";
 const platformCommissionPercent = 5;

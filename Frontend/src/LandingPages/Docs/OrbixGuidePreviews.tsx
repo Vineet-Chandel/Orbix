@@ -5,7 +5,8 @@ import { ProjectCard } from "../../components/projects/ProjectCard";
 import type { ClubEvent } from "../../store/clubEventsSlice";
 import type { ProjectItem } from "../../types/project";
 import { ClubEventCard } from "../../app/Club/ClubEventCard";
-import { CatalogueEditorSteps, notePublishingSteps } from "../../app/Educator/CatalogueEditorSteps";
+import { CatalogueEditorSteps } from "../../app/Educator/CatalogueEditorSteps";
+import { notePublishingSteps } from "../../app/Educator/noteCatalogue";
 import { CollectionCardArt, MarketplaceProductCard, NoteCover } from "../../app/Educator/MarketplaceProducts";
 import { EducatorProfileCard } from "../../app/Educator/PublicEducatorIdentity";
 import { AccountChoice } from "../Auth-Pages/AccountChoice";
@@ -107,7 +108,7 @@ export function OrbixGuideTopicPreview({ id }: { id: string }) {
         case "community-events":
             return <Example title="An event in the Club Portal"><ClubEventCard event={event} /></Example>;
         case "creator-workspace":
-            return <Example title="A public Creator profile"><EducatorProfileCard profile={creator} preview stats={{ publishedNotes: 6, listedFolders: 2 }} /></Example>;
+            return <Example title="A public Creator profile"><EducatorProfileCard profile={creator} preview stats={{ publishedNotes: 6, listedFolders: 2, totalLikes: 0 }} /></Example>;
         case "creator-publishing":
             return <PublishingPreview />;
         case "marketplace-notes":

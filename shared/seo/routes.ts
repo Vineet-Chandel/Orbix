@@ -20,14 +20,14 @@ export const STATIC_PAGES: PageDefinition[] = [
     { path: '/docs', title: 'Developer & Club Documentation | Orbix', description: 'Read Orbix documentation for coding-platform connections, score calculations, profile privacy, college verification and club workflows.', kind: 'collection' },
     { path: '/privacy', title: 'Privacy Policy | Orbix', description: 'Read how Orbix describes account data collection, public profile visibility and privacy controls.' },
     { path: '/terms', title: 'Terms & Conditions | Orbix', description: 'Read the terms and conditions for using Orbix developer profiles, campus clubs and event features.' },
-    { path: '/about', title: 'What Is Orbix? | About The Orbix World', description: 'Learn how Orbix developer profiles, coding leaderboards, campus events and educator notes work, and where to find the official Orbix website.' },
+    { path: '/about', title: 'About Orbix & Account Guide | The Orbix World', description: 'Get started with Orbix Personal, Community and Creator accounts. Learn how verification, developer profiles, campus events and the Orbix Marketplace work.' },
 ];
 export const DOC_PAGES: PageDefinition[] = ALL_DOC_FILES.map(doc => ({ path: `/docs/${doc.slug}`, title: `${doc.title} | Orbix Docs`, description: doc.summary, kind: 'doc', image: doc.image }));
 export const ARTICLE_PAGES: PageDefinition[] = WORKBOOK_SECTIONS.flatMap(section => section.items).filter(item => item.status === 'ready').map(item => ({ path: item.id === 'overview' ? WORKBOOK_BASE : `${WORKBOOK_BASE}/${item.id}`, title: `${item.title} | AWS Cloud Launchpad · Orbix`, description: item.description, kind: 'article' }));
 export const INDEXABLE_PAGES = [...STATIC_PAGES, ...DOC_PAGES, ...ARTICLE_PAGES];
 export const ROUTE_ALIASES: Record<string, string> = {
     ...{"/privacy-policy": "/privacy", "/terms-and-conditions": "/terms", "/terms-of-service": "/terms", "/demo": "/profile/u/Vineet-Chandel", "/demo/profile": "/profile/u/Vineet-Chandel", "/demo-profile": "/profile/u/Vineet-Chandel", "/demo/club": "/clubs/aws-swg-psit", "/demo-club": "/clubs/aws-swg-psit", "/auth/forgot-password": "/auth/signin?view=forgot-password", "/forgot-password": "/auth/signin?view=forgot-password", "/login": "/auth/signin", "/clubs/status": "/club/status", "/club": "/club/dashboard", "/club/trends": "/club/analytics", "/club/credibility": "/club/dashboard", "/club/manage-profile": "/club/profile", "/club/campus-clubs": "/club/clubs", "/club/other-clubs": "/club/clubs", "/wallet": "/activity?tab=certificates", "/certificates": "/activity?tab=certificates"},
-    '/orbit': '/platforms', '/event-calendar': '/events-showcase', '/blog': '/blogs',
+    '/orbit': '/platforms', '/event-calendar': '/events-showcase', '/blog': '/blogs', '/docs/about-orbix': '/about',
     ...Object.fromEntries(Object.entries(DOC_ALIASES).filter(([alias, slug]) => alias !== slug).map(([alias, slug]) => [`/docs/${alias}`, `/docs/${slug}`])),
 };
 const PRIVATE_PREFIXES = ['/auth', '/educator', '/club', '/staff', '/dashboard', '/settings', '/workspace', '/notifications', '/inbox', '/activity', '/applications', '/profile', '/u', '/resume', '/projects', '/my-notes', '/reports', '/trends', '/explore', '/college-clubs', '/campus-clubs', '/college-events', '/club-announcements', '/wallet', '/certificates'];

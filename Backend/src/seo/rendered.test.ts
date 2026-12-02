@@ -40,8 +40,30 @@ test('brand answers and product links render on the homepage and About page befo
         assert.ok(home.includes(`href="${path}"`), path);
     }
     assert.match(about, /The official website is/);
-    assert.match(about, /How do Orbix leaderboards work\?/);
+    assert.match(about, /Welcome to Orbix/);
+    assert.match(about, /Leaderboards and contest calendar/);
     assert.ok(about.includes('href="/notes"'));
+});
+test('the featured Orbix guide renders all account paths, fixture components, and valid section links', async () => {
+    const docs = await renderPublicPage('/docs', {});
+    const guide = await renderPublicPage('/about', {});
+    assert.match(docs, /href="\/about"/);
+    for (const entry of ['personal', 'community', 'creator', 'marketplace', 'marketplace-blogs', 'marketplace-roadmaps']) {
+        assert.ok(guide.includes(`id="${entry}"`), entry);
+    }
+    for (const link of guide.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(guide.includes(`id="${link[1]}"`), link[1]);
+    }
+    for (const tab of ['personal', 'club', 'educator']) {
+        assert.ok(guide.includes(`href="/auth/signup?tab=${tab}"`), tab);
+        assert.ok(guide.includes(`href="/auth/signin?tab=${tab}"`), tab);
+    }
+    for (const fixture of ['Campus Shuttle Planner', 'Campus Build Day', 'Mira Rao', 'Graph Algorithms Field Notes', 'Data Structures Study Pack']) {
+        assert.ok(guide.includes(fixture), fixture);
+    }
+    assert.equal((guide.match(/<h1\b/g) || []).length, 1);
+    assert.equal((guide.match(/Coming soon\./g) || []).length, 2);
+    assert.equal(routePolicy('/docs/about-orbix').redirect, '/about');
 });
 test('the built document supports anonymous SSR then intentional CSR takeover',async()=>{
     const template=await readFile(new URL('../../../Frontend/dist/index.html',import.meta.url),'utf8');

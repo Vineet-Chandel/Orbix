@@ -21,7 +21,7 @@ export const guideChapters: readonly GuideChapter[] = [
         topics: [
             {
                 id: 'personal-onboarding', title: 'Create and set up your account',
-                summary: 'Choose Personal on the sign-up screen. Use email registration or one of the social sign-in options offered there.',
+                summary: 'Choose Personal on the sign-up screen. You can register by email or use a social sign-in option offered there. When you return, sign in with your Personal username or email and password, or the social account you used.',
                 steps: true,
                 points: [
                     { title: 'Verify your email', detail: 'For email registration, enter your account details and confirm the code sent to your inbox.' },
@@ -37,7 +37,7 @@ export const guideChapters: readonly GuideChapter[] = [
                     { title: 'Projects and résumé', detail: 'Showcase projects with descriptions, technologies, and repository or demo links. Use the résumé workspace to build and review your résumé.' },
                     { title: 'Profile and account controls', detail: 'Manage connected accounts, profile visibility, account verification, security and account data from Settings.' },
                 ],
-                links: [{ to: '/platforms', label: 'Supported platforms' }, { to: '/card', label: 'Developer cards' }, { to: '/docs/profile-architecture', label: 'Profile visibility guide' }],
+                links: [{ to: '/platforms', label: 'Supported platforms' }, { to: '/card', label: 'Developer cards' }, { to: '/docs/public-vs-private-profile', label: 'Profile visibility guide' }],
             },
             {
                 id: 'personal-rankings', title: 'Leaderboards and contest calendar',
@@ -62,7 +62,7 @@ export const guideChapters: readonly GuideChapter[] = [
         topics: [
             {
                 id: 'community-onboarding', title: 'Apply and get verified',
-                summary: 'Choose Partner → Community when registering. Your representative applies on behalf of the club and can sign in before approval to see its status.',
+                summary: 'Choose Partner → Community when registering. Your representative applies on behalf of the club. Use the club username or registered email and the club password to sign in, including while the application is under review.',
                 steps: true,
                 points: [
                     { title: 'Enter club and representative details', detail: 'Provide your institution, the club’s information, and details for the person authorized to represent it.' },
@@ -99,7 +99,7 @@ export const guideChapters: readonly GuideChapter[] = [
         topics: [
             {
                 id: 'creator-onboarding', title: 'Verify your email and primary platform',
-                summary: 'Choose Partner → Creator. You’ll need access to your email and one supported platform you manage.',
+                summary: 'Choose Partner → Creator. You’ll need access to your email and one supported platform you manage. To return to the Creator workspace, sign in with your Creator username or email and password. Enter the email code if prompted.',
                 steps: true,
                 points: [
                     { title: 'Create your Creator identity', detail: 'Enter your name, email, Creator username and password. Confirm the six-digit code sent to your email.' },

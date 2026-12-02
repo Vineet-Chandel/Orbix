@@ -21,7 +21,7 @@ import DocsViewerPage from '../LandingPages/Docs/DocsViewerPage';
 import PrivacyPage from '../LandingPages/Legal/PrivacyPolicyPage';
 import TermsPage from '../LandingPages/Legal/TermsConditionsPage';
 import ClubPage from '../app/Club/PublicClubProfilePage';
-import AboutPage from './PublicAnswers';
+import OrbixGuidePage from '../LandingPages/Docs/OrbixGuidePage';
 import PublicEventPage from './PublicEventPage';
 import EventsIndex from './EventsIndex';
 import { LeaderboardPage } from '../app/Leaderboard/LeaderboardPage';
@@ -37,7 +37,7 @@ export function renderPublicPage(path: string, data: PageData = {}): Promise<str
         <Route path="/platforms" element={<StandaloneShowcase path="/platforms"><Platform /></StandaloneShowcase>} /><Route path="/events-showcase" element={<StandaloneShowcase path="/events-showcase"><Events /></StandaloneShowcase>} />
         <Route path="/blogs" element={<BlogCollectionPage />} /><Route path="/blog/:hoster/:blogName" element={<BlogLanding />} /><Route path="/blog/:hoster/:blogName/:pageId" element={<BlogLanding />} />
         <Route path="/docs" element={<DocsHubPage />} /><Route path="/docs/:slug" element={<DocsViewerPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} /><Route path="/terms" element={<TermsPage />} /><Route path="/about" element={<AboutPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} /><Route path="/terms" element={<TermsPage />} /><Route path="/about" element={<OrbixGuidePage />} />
         {data.entity?.educator && <Route path="/educators/:publicId" element={<PublicEducatorIdentity profile={data.entity.educator} />} />}
         <Route path="/clubs/:slug" element={<ClubPage initialClubData={data.entity?.club} />} />
         <Route path="/events" element={<EventsIndex initialData={data} />} /><Route path="/events/:eventId" element={<PublicEventPage initialData={data} />} />

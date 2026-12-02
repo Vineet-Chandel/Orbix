@@ -57,7 +57,7 @@ const ProfilesOnboardingPage = lazyWithRetry(() => import("./LandingPages/Auth-P
 const LeaderboardPage = lazyWithRetry(() => import("./app/Leaderboard/LeaderboardPage"));
 const EventsIndex = lazyWithRetry(() => import("./seo/EventsIndex"));
 const PublicEventPage = lazyWithRetry(() => import("./seo/PublicEventPage"));
-const AboutPage = lazyWithRetry(() => import("./seo/PublicAnswers"));
+const OrbixGuidePage = lazyWithRetry(() => import("./LandingPages/Docs/OrbixGuidePage"));
 const Card = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Card").then(m => ({ default: m.Card })));
 const Platform = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Platform").then(m => ({ default: m.Platform })));
 const Events = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Events").then(m => ({ default: m.Events })));
@@ -173,7 +173,7 @@ const App = () => {
                 <Route path="/demo-club" element={<Navigate to="/clubs/aws-swg-psit" replace />} />
                 <Route path="/events" element={<EventsIndex />} />
                 <Route path="/events/:eventId" element={<PublicEventPage />} />
-                <Route path="/about" element={<AboutPage />} />
+                <Route path="/about" element={<OrbixGuidePage />} />
                 <Route path="/events/:eventId/register" element={<PublicEventRegistrationPage />} />
                 <Route path="/card" element={<StandaloneShowcase path="/card"><Card /></StandaloneShowcase>} />
                 <Route path="/platforms" element={<StandaloneShowcase path="/platforms"><Platform /></StandaloneShowcase>} />

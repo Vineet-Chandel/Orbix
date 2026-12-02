@@ -73,7 +73,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                                 eventId={ev.id}
                                 eventTitle={ev.title}
                                 initialLikeCount={ev.likesCount}
-                                initialShareCount={(ev as any).sharesCount}
+                                initialShareCount={ev.sharesCount}
                                 size="sm"
                             />
                         </div>}
