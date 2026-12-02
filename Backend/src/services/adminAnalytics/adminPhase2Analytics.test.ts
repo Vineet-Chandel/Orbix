@@ -339,7 +339,8 @@ test("Cohort maturity censors future weeks cleanly and authenticated CSV export 
             assert.equal(validExport.status, 200);
             assert.match(validExport.headers.get("content-type") || "", /text\/csv/);
             const csvBody = await validExport.text();
-            assert.match(csvBody, /^Section,Type,Key\/Label/);
+            assert.match(csvBody, /^Type,Section,Identifier,Label,Value,FormattedValue,PreviousPeriod,DeltaPercent,Status/);
+            assert.match(csvBody, /KPI,overview,total_accounts/);
             assert.equal(recordedAuditEvents.includes("admin.analytics.exported"), true);
         } finally {
             await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
