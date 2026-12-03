@@ -13,12 +13,14 @@ ORBIX_ENV="production"
 TARGET_SHA=""
 ROLLBACK_REASON="manual-rollback"
 ALREADY_LOCKED=false
+RESTORE_CURRENT=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --env)            ORBIX_ENV="${2:?}"; shift 2 ;;
     --to-sha)         TARGET_SHA="${2:?}"; shift 2 ;;
     --reason)         ROLLBACK_REASON="${2:?}"; shift 2 ;;
+    --restore-current)    RESTORE_CURRENT=true; shift 1 ;;
     --already-locked) ALREADY_LOCKED=true; shift 1 ;;
     *) echo "ERROR: Unknown argument: $1" >&2; exit 1 ;;
   esac
@@ -35,7 +37,7 @@ fi
 
 if [ "$ALREADY_LOCKED" = false ]; then
   mkdir -p /var/lock
-  exec 9>"/var/lock/orbix-deploy-${ORBIX_ENV}.lock"
+  exec 9>/var/lock/orbix-deploy.lock
   if ! flock -n 9; then
     echo "ERROR: Deployment lock currently held." >&2
     exit 1
@@ -53,11 +55,13 @@ HISTORY_LOG="/var/log/orbix/release-history.log"
 TARGET_MANIFEST="$(mktemp)"
 trap 'rm -f "$TARGET_MANIFEST"' EXIT
 
-if [ -n "$TARGET_SHA" ]; then
-  LINE="$(grep "env=${ORBIX_ENV} | sha=${TARGET_SHA} " "$HISTORY_LOG" | tail -n 1 || true)"
-  if [ -z "$LINE" ] && [ -f "$HISTORY_LOG" ]; then
-    LINE="$(grep "sha=${TARGET_SHA} " "$HISTORY_LOG" | tail -n 1 || true)"
-  fi
+source "${SCRIPT_DIR}/release-refs.sh"
+if [ "$RESTORE_CURRENT" = true ]; then
+  [ -z "$TARGET_SHA" ] || { echo 'ERROR: Cannot combine --restore-current and --to-sha.' >&2; exit 1; }
+  cp -f "$CURRENT_MANIFEST" "$TARGET_MANIFEST"
+elif [ -n "$TARGET_SHA" ]; then
+  [[ "$TARGET_SHA" =~ ^[0-9a-f]{12,40}$ ]] || { echo "ERROR: Invalid rollback SHA." >&2; exit 1; }
+  LINE="$(grep -F " | env=${ORBIX_ENV} | sha=${TARGET_SHA} | " "$HISTORY_LOG" 2>/dev/null | tail -n 1 || true)"
   if [ -z "$LINE" ] || [ ! -f "$CURRENT_MANIFEST" ]; then
     echo "ERROR: Target SHA '${TARGET_SHA}' not found in ${HISTORY_LOG}." >&2
     exit 1
@@ -65,6 +69,7 @@ if [ -n "$TARGET_SHA" ]; then
   cp -f "$CURRENT_MANIFEST" "$TARGET_MANIFEST"
   B_REF="$(echo "$LINE" | sed -n 's/.*backend=\([^ |]*\).*/\1/p')"
   W_REF="$(echo "$LINE" | sed -n 's/.*web=\([^ |]*\).*/\1/p')"
+  orbix_validate_release_refs "$ORBIX_ENV" "$TARGET_SHA" "$B_REF" "$W_REF"
   sed -i \
     -e "s|^RELEASE_SHA=.*|RELEASE_SHA=${TARGET_SHA}|" \
     -e "s|^BACKEND_IMAGE_REF=.*|BACKEND_IMAGE_REF=${B_REF}|" \
@@ -82,12 +87,19 @@ ROLLBACK_SHA="$(awk -F= '$1=="RELEASE_SHA"{print $2; exit}' "$TARGET_MANIFEST")"
 B_REF="$(awk -F= '$1=="BACKEND_IMAGE_REF"{print $2; exit}' "$TARGET_MANIFEST")"
 W_REF="$(awk -F= '$1=="WEB_IMAGE_REF"{print $2; exit}' "$TARGET_MANIFEST")"
 
+MANIFEST_ENV="$(awk -F= '$1=="RELEASE_ENV"{print $2; exit}' "$TARGET_MANIFEST")"
+if [ "$MANIFEST_ENV" != "$ORBIX_ENV" ]; then
+  echo "ERROR: Rollback manifest is missing a matching RELEASE_ENV." >&2
+  exit 1
+fi
+orbix_validate_release_refs "$ORBIX_ENV" "$ROLLBACK_SHA" "$B_REF" "$W_REF"
+
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Rolling back ${ORBIX_ENV} to sha=${ROLLBACK_SHA} (backend=${B_REF}, web=${W_REF})..."
 
 "${SCRIPT_DIR}/ghcr-login.sh" "$ENV_FILE" || true
 
 COMPOSE_CMD=(
-  docker compose
+  env -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
   -f "$COMPOSE_FILE"
   --env-file "$ENV_FILE"
   --env-file "$TARGET_MANIFEST"
@@ -97,13 +109,14 @@ COMPOSE_CMD=(
 "${COMPOSE_CMD[@]}" pull backend web
 "${COMPOSE_CMD[@]}" up -d --remove-orphans backend web
 
-"${SCRIPT_DIR}/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90 --allow-clamav-warming
+"${SCRIPT_DIR}/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90
 
-if [ -f "$CURRENT_MANIFEST" ]; then
-  cp -f "$CURRENT_MANIFEST" "$PREVIOUS_MANIFEST"
+if [ "$RESTORE_CURRENT" = false ]; then
+  if [ -f "$CURRENT_MANIFEST" ]; then
+    cp -f "$CURRENT_MANIFEST" "$PREVIOUS_MANIFEST"
+  fi
+  install -m 0600 "$TARGET_MANIFEST" "$CURRENT_MANIFEST"
 fi
-cp -f "$TARGET_MANIFEST" "$CURRENT_MANIFEST"
-chmod 0600 "$CURRENT_MANIFEST"
 
 printf '%s | rollback | env=%s | sha=%s | backend=%s | web=%s | reason=%s\n' \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$ORBIX_ENV" "$ROLLBACK_SHA" "$B_REF" "$W_REF" "$ROLLBACK_REASON" \

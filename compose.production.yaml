@@ -97,6 +97,8 @@ services:
     image: clamav/clamav:1.4.7-debian13-slim
     container_name: orbix-prod-clamav
     restart: unless-stopped
+    environment:
+      CLAMD_STARTUP_TIMEOUT: "600"
     volumes:
       - orbix_clamav_signatures:/var/lib/clamav
       - ./infrastructure/clamav/clamd.conf:/etc/clamav/clamd.conf:ro
@@ -111,21 +113,23 @@ services:
       - SETGID
       - DAC_OVERRIDE
     healthcheck:
-      test: ["CMD", "clamdscan", "--ping=1"]
+      test: ["CMD", "clamdscan", "--infected", "--stream", "/etc/clamav/clamd.conf"]
       interval: 20s
-      timeout: 5s
-      retries: 20
-      start_period: 300s
+      timeout: 15s
+      retries: 5
+      start_period: 600s
+    memswap_limit: 4G
     deploy:
       resources:
         limits:
-          memory: 1664M
+          memory: 3G
           cpus: "1.0"
         reservations:
-          memory: 900M
+          memory: 1536M
     logging: *default-logging
     networks:
       - orbix-internal
+      - orbix-scanner-egress
 
   migrate:
     image: ${GHCR_REGISTRY:-ghcr.io}/${GHCR_OWNER:-vineet-chandel}/${GHCR_BACKEND_IMAGE:-orbix-backend}:${BACKEND_IMAGE_REF:?BACKEND_IMAGE_REF required}
@@ -177,7 +181,7 @@ services:
       redis-durable:
         condition: service_healthy
       clamav:
-        condition: service_started
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -210,8 +214,6 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:4173:4173"
-    env_file:
-      - ${ORBIX_PROD_ENV_FILE:-/etc/orbix/production.env}
     environment:
       NODE_ENV: production
       TARGET_ENV: production
@@ -219,6 +221,16 @@ services:
       WEB_HOST: "0.0.0.0"
       WEB_PORT: "4173"
       DB_POOL_MAX: "4"
+      SITE_URL: ${SITE_URL:-https://theorbix.world}
+      SEO_OFFICIAL_PROFILES: ${SEO_OFFICIAL_PROFILES:-}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      METRICS_BEARER_TOKEN: ${WEB_METRICS_BEARER_TOKEN:-${METRICS_BEARER_TOKEN:?METRICS_BEARER_TOKEN must be set}}
+      DB_CONNECTION_TIMEOUT_MS: ${DB_CONNECTION_TIMEOUT_MS:-30000}
+      DB_IDLE_TIMEOUT_MS: ${DB_IDLE_TIMEOUT_MS:-30000}
+      SEO_INDEXING_ENABLED: ${SEO_INDEXING_ENABLED:-false}
+      SEO_ENFORCE_CANONICAL_HOST: ${SEO_ENFORCE_CANONICAL_HOST:-false}
+      DATABASE_URL: ${WEB_DATABASE_URL:-${SUPABASE_DB_URL:-${DATABASE_URL:-}}}
+      EXPECTED_PRODUCTION_DB_IDENTITY: ${EXPECTED_PRODUCTION_DB_IDENTITY:-${PRODUCTION_DB_IDENTITY:-${EXPECTED_DATABASE_HOST:-}}}
       NODE_OPTIONS: "--max-old-space-size=256"
     security_opt:
       - no-new-privileges:true
@@ -251,7 +263,8 @@ services:
     profiles: ["monitoring"]
     restart: unless-stopped
     env_file:
-      - ${ORBIX_MONITORING_ENV_FILE:-/etc/orbix/monitoring.env}
+      - path: ${ORBIX_MONITORING_ENV_FILE:-/etc/orbix/monitoring.env}
+        required: false
     command:
       - run
       - --storage.path=/var/lib/alloy/data
@@ -303,3 +316,5 @@ networks:
   orbix-internal:
     driver: bridge
     internal: true
+  orbix-scanner-egress:
+    driver: bridge

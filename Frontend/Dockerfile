@@ -39,6 +39,7 @@ ENV SITE_URL=${SITE_URL} \
 
 COPY shared ./shared
 COPY Frontend ./Frontend
+RUN bash Frontend/scripts/validate-release-config.sh
 RUN npm run build --prefix Frontend
 
 FROM node:${NODE_VERSION}-bookworm-slim AS frontend-prod-deps

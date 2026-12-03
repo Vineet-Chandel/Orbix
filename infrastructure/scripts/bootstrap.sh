@@ -132,32 +132,58 @@ EOF
   echo "Configured restricted deploy key for user 'orbix-deploy'."
 fi
 
-cat > /etc/ssh/sshd_config.d/99-orbix-deploy.conf <<'EOF'
+SSH_DROPIN=/etc/ssh/sshd_config.d/99-orbix-deploy.conf
+BOOTSTRAP_TMP="$(mktemp -d)"
+trap 'rm -rf "$BOOTSTRAP_TMP"' EXIT
+if [ -e "$SSH_DROPIN" ]; then
+  cp -p "$SSH_DROPIN" "$BOOTSTRAP_TMP/ssh-previous"
+fi
+cat > "$BOOTSTRAP_TMP/ssh-candidate" <<'EOF'
 Match User orbix-deploy
+    AuthenticationMethods publickey
     PubkeyAuthentication yes
     PasswordAuthentication no
     KbdInteractiveAuthentication no
     PermitTTY no
-    AllowTcpForwarding no
-    AllowAgentForwarding no
-    X11Forwarding no
+    DisableForwarding yes
     PermitTunnel no
-    PermitUserEnvironment no
+    PermitUserRC no
+    ForceCommand /usr/local/bin/orbix-ssh-dispatch
+Match all
 EOF
-sshd -t
-systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
 
-# Narrow sudoers: orbix-deploy can ONLY invoke the four signed root deployment scripts (never arbitrary bash or reading /etc/orbix!)
-cat > /etc/sudoers.d/orbix-deploy <<'EOF'
-Defaults:orbix-deploy !requiretty
-orbix-deploy ALL=(root) NOPASSWD: /usr/bin/install -d -m 0755 /opt/orbix/runtime
+# sudo-rs accepts explicit command rules and NOPASSWD; no requiretty override is needed.
+cat > "$BOOTSTRAP_TMP/sudoers-candidate" <<'EOF'
 orbix-deploy ALL=(root) NOPASSWD: /opt/orbix/runtime/infrastructure/scripts/deploy.sh *
 orbix-deploy ALL=(root) NOPASSWD: /opt/orbix/runtime/infrastructure/scripts/rollback.sh *
 orbix-deploy ALL=(root) NOPASSWD: /opt/orbix/runtime/infrastructure/scripts/healthcheck.sh *
 orbix-deploy ALL=(root) NOPASSWD: /opt/orbix/runtime/infrastructure/scripts/status.sh *
 EOF
-chmod 0440 /etc/sudoers.d/orbix-deploy
-visudo -cf /etc/sudoers.d/orbix-deploy >/dev/null
+chmod 0440 "$BOOTSTRAP_TMP/sudoers-candidate"
+visudo -c -f "$BOOTSTRAP_TMP/sudoers-candidate" >/dev/null
+
+restore_ssh_dropin() {
+  if [ -e "$BOOTSTRAP_TMP/ssh-previous" ]; then
+    install -m 0644 "$BOOTSTRAP_TMP/ssh-previous" "$SSH_DROPIN"
+  else
+    rm -f "$SSH_DROPIN"
+  fi
+}
+install -m 0644 -o root -g root "$BOOTSTRAP_TMP/ssh-candidate" "$SSH_DROPIN"
+if ! sshd -t ||
+   ! sshd -T -C user=orbix-deploy,host=localhost,addr=127.0.0.1 | grep -Fx 'forcecommand /usr/local/bin/orbix-ssh-dispatch' >/dev/null; then
+  restore_ssh_dropin
+  echo "ERROR: Candidate SSH policy is invalid or not active; restored previous drop-in." >&2
+  exit 1
+fi
+if ! systemctl reload ssh.service && ! systemctl reload sshd.service; then
+  restore_ssh_dropin
+  echo "ERROR: Could not reload OpenSSH; restored previous drop-in." >&2
+  exit 1
+fi
+
+install -m 0440 -o root -g root "$BOOTSTRAP_TMP/sudoers-candidate" /etc/sudoers.d/orbix-deploy
+visudo -c >/dev/null
 
 # 6. UFW firewall hygiene (preserve any existing SSH allow rule so operator session is never cut off)
 ufw default deny incoming

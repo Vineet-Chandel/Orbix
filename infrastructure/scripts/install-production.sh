@@ -9,8 +9,8 @@
 # Usage:
 #   sudo /opt/orbix/runtime/infrastructure/scripts/install-production.sh \
 #     --release-sha <short-sha> \
-#     --backend-ref sha-<short>@sha256:<digest> \
-#     --web-ref sha-<short>@sha256:<digest> \
+#     --backend-ref production-sha-<short>@sha256:<digest> \
+#     --web-ref production-sha-<short>@sha256:<digest> \
 #     [--issue-cert --certbot-email ops@theorbix.world] \
 #     [--skip-migrate]
 
@@ -44,6 +44,8 @@ done
 : "${RELEASE_SHA:?--release-sha is required}"
 : "${BACKEND_REF:?--backend-ref is required}"
 : "${WEB_REF:?--web-ref is required}"
+source "${SCRIPT_DIR}/release-refs.sh"
+orbix_validate_release_refs production "$RELEASE_SHA" "$BACKEND_REF" "$WEB_REF"
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "ERROR: install-production.sh must run as root." >&2
@@ -72,6 +74,7 @@ ACTIVE_RELEASE_ENV="/opt/orbix/releases/production-active.env"
 umask 077
 cat > "$ACTIVE_RELEASE_ENV" <<EOF
 RELEASE_SHA=${RELEASE_SHA}
+RELEASE_ENV=production
 GHCR_REGISTRY=ghcr.io
 GHCR_OWNER=${GHCR_OWNER}
 GHCR_BACKEND_IMAGE=orbix-backend
@@ -84,7 +87,7 @@ ORBIX_TEXTFILE_DIR=/var/lib/orbix/monitoring/textfile
 EOF
 
 COMPOSE_CMD=(
-  docker compose
+  env -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
   -f "${RUNTIME_DIR}/compose.production.yaml"
   --env-file "$ENV_FILE"
   --env-file "$ACTIVE_RELEASE_ENV"
@@ -93,13 +96,8 @@ COMPOSE_CMD=(
 "${COMPOSE_CMD[@]}" config -q
 "${COMPOSE_CMD[@]}" pull backend web redis-cache redis-durable clamav
 
-echo "=== Step 3/6: Seeding ClamAV signatures (if empty), starting Redis & ClamAV + DB migration ==="
-if ! docker run --rm --entrypoint sh -v orbix-production_orbix_clamav_signatures:/var/lib/clamav clamav/clamav:1.4.7-debian13-slim -c 'test -s /var/lib/clamav/main.cvd'; then
-  echo "Downloading initial ClamAV malware signature database into persistent volume..."
-  docker run --rm -v orbix-production_orbix_clamav_signatures:/var/lib/clamav clamav/clamav:1.4.7-debian13-slim freshclam || \
-    echo "WARN: Initial freshclam download failed; retry before enabling educator uploads."
-fi
-"${COMPOSE_CMD[@]}" up -d redis-cache redis-durable clamav
+echo "=== Step 3/6: Starting Redis and waiting for signature-backed ClamAV readiness ==="
+"${COMPOSE_CMD[@]}" up -d --wait --wait-timeout 660 redis-cache redis-durable clamav
 
 if [ "$SKIP_MIGRATE" = false ]; then
   "${COMPOSE_CMD[@]}" --profile migrate run --rm migrate
@@ -159,11 +157,10 @@ if [ -s "$MON_ENV_FILE" ] && grep -q '^GRAFANA_CLOUD_API_TOKEN=.' "$MON_ENV_FILE
 fi
 
 echo "=== Step 6/6: Recording release state & verifying end-to-end health ==="
-cp -f "$ACTIVE_RELEASE_ENV" /opt/orbix/releases/production-current.env
-printf '%s | install | sha=%s | backend=%s | web=%s\n' \
+"${SCRIPT_DIR}/healthcheck.sh" --env production --wait-seconds 90
+install -m 0600 "$ACTIVE_RELEASE_ENV" /opt/orbix/releases/production-current.env
+printf '%s | install | env=production | sha=%s | backend=%s | web=%s\n' \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$RELEASE_SHA" "$BACKEND_REF" "$WEB_REF" \
   >> /var/log/orbix/release-history.log
-
-"${SCRIPT_DIR}/healthcheck.sh" --env production --wait-seconds 90 --allow-clamav-warming
 
 echo "=== Production Installation Complete ==="

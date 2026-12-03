@@ -62,8 +62,8 @@ done
 # 4. ClamAV daemon probe
 CLAM_STATE="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "${PREFIX}-clamav" 2>/dev/null || echo "missing")"
 if [ "$CLAM_STATE" = "healthy" ]; then
-  docker exec "${PREFIX}-clamav" clamdscan --ping=1 >/dev/null
-  echo "  [OK] ${PREFIX}-clamav -> clamd alive"
+  docker exec "${PREFIX}-clamav" clamdscan --infected --stream /etc/clamav/clamd.conf >/dev/null
+  echo "  [OK] ${PREFIX}-clamav -> signature-backed scan passed"
 elif [ "$ALLOW_CLAMAV_WARMING" = true ] && [ "$CLAM_STATE" = "starting" ]; then
   echo "  [WARN] ${PREFIX}-clamav warming signatures (status=starting); document uploads remain fail-closed until ready."
 else

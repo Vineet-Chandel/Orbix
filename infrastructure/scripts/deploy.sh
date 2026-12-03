@@ -6,7 +6,7 @@
 # BEFORE reloading, runs healthcheck.sh, and auto-rolls back app containers on failure.
 #
 # Usage:
-#   sudo ./deploy.sh --env production --release-sha <sha> --backend-ref sha-<short>@sha256:<digest> --web-ref sha-<short>@sha256:<digest> [--runtime-bundle /path/bundle.tgz] [--skip-migrate]
+#   sudo ./deploy.sh --env production --release-sha <sha> --backend-ref production-sha-<short>@sha256:<digest> --web-ref production-sha-<short>@sha256:<digest> [--runtime-bundle /path/bundle.tgz] [--skip-migrate]
 
 set -euo pipefail
 set +x
@@ -51,6 +51,19 @@ fi
 : "${RELEASE_SHA:?--release-sha is required}"
 : "${BACKEND_REF:?--backend-ref is required}"
 : "${WEB_REF:?--web-ref is required}"
+source "${SCRIPT_DIR}/release-refs.sh"
+orbix_validate_release_refs "$ORBIX_ENV" "$RELEASE_SHA" "$BACKEND_REF" "$WEB_REF"
+[[ "$GHCR_OWNER" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "ERROR: Invalid GHCR owner." >&2; exit 1; }
+
+# Both target workflows share the host runtime bundle and Nginx paths.
+if [ "$BUNDLE_APPLIED" = false ]; then
+  mkdir -p /var/lock
+  exec 9>/var/lock/orbix-deploy.lock
+  if ! flock -n 9; then
+    echo "ERROR: Another Orbix deployment or rollback is currently active." >&2
+    exit 1
+  fi
+fi
 
 # 0. Apply incoming versioned runtime bundle BEFORE running deploy logic,
 # using --unlink-first + exec so updated deploy/healthcheck/Nginx files take effect cleanly.
@@ -83,13 +96,6 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 echo "======================================================================"
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Starting Orbix ${ORBIX_ENV} deploy sha=${RELEASE_SHA}"
-
-# 1. Exclusive deployment lock prevents overlapping CI/manual runs
-exec 9>"/var/lock/orbix-deploy-${ORBIX_ENV}.lock"
-if ! flock -n 9; then
-  echo "ERROR: Another Orbix ${ORBIX_ENV} deployment is currently active." >&2
-  exit 1
-fi
 
 # 2. Validate /etc/orbix secrets file & fail-closed staging/production boundaries (never echo values)
 ENV_FILE="/etc/orbix/${ORBIX_ENV}.env"
@@ -178,6 +184,7 @@ HISTORY_LOG="/var/log/orbix/release-history.log"
 umask 077
 cat > "$CANDIDATE_MANIFEST" <<EOF
 RELEASE_SHA=${RELEASE_SHA}
+RELEASE_ENV=${ORBIX_ENV}
 GHCR_REGISTRY=ghcr.io
 GHCR_OWNER=${GHCR_OWNER}
 GHCR_BACKEND_IMAGE=orbix-backend
@@ -191,7 +198,7 @@ ORBIX_TEXTFILE_DIR=/var/lib/orbix/monitoring/textfile
 EOF
 
 COMPOSE_CMD=(
-  docker compose
+  env -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
   -f "$COMPOSE_FILE"
   --env-file "$ENV_FILE"
   --env-file "$CANDIDATE_MANIFEST"
@@ -202,13 +209,8 @@ COMPOSE_CMD=(
 "${RUNTIME_DIR}/infrastructure/scripts/ghcr-login.sh" "$ENV_FILE"
 "${COMPOSE_CMD[@]}" pull backend web
 
-# Snapshot previous release pointer BEFORE applying changes
-if [ -f "$CURRENT_MANIFEST" ]; then
-  cp -f "$CURRENT_MANIFEST" "$PREVIOUS_MANIFEST"
-fi
-
-# 5. Ensure stateful foundations are running
-"${COMPOSE_CMD[@]}" up -d redis-cache redis-durable clamav
+# 5. Fail before migration or app replacement if Redis or signature-backed scanning is not ready.
+"${COMPOSE_CMD[@]}" up -d --wait --wait-timeout 660 redis-cache redis-durable clamav
 
 # 6. Run controlled DB migration BEFORE replacing backend/web
 if [ "$SKIP_MIGRATE" = false ]; then
@@ -264,15 +266,18 @@ fi
 systemctl reload nginx
 
 # 9. Post-deploy health & security verification with automatic app rollback on failure
-if ! "${RUNTIME_DIR}/infrastructure/scripts/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90 --allow-clamav-warming; then
+if ! "${RUNTIME_DIR}/infrastructure/scripts/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90; then
   echo "ERROR: Health verification failed for ${RELEASE_SHA}. Triggering automatic app container rollback..." >&2
-  if [ -f "$PREVIOUS_MANIFEST" ]; then
-    "${RUNTIME_DIR}/infrastructure/scripts/rollback.sh" --env "$ORBIX_ENV" --already-locked --reason "auto-rollback-after-${RELEASE_SHA}" || true
+  if [ -f "$CURRENT_MANIFEST" ]; then
+    "${RUNTIME_DIR}/infrastructure/scripts/rollback.sh" --env "$ORBIX_ENV" --restore-current --already-locked --reason "auto-rollback-after-${RELEASE_SHA}" || true
   fi
   exit 1
 fi
 
 # 10. Finalize release records & optional Grafana deployment marker
+if [ -f "$CURRENT_MANIFEST" ]; then
+  cp -f "$CURRENT_MANIFEST" "$PREVIOUS_MANIFEST"
+fi
 mv -f "$CANDIDATE_MANIFEST" "$CURRENT_MANIFEST"
 printf '%s | deploy | env=%s | sha=%s | backend=%s | web=%s | reason=%s\n' \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$ORBIX_ENV" "$RELEASE_SHA" "$BACKEND_REF" "$WEB_REF" "$DEPLOY_REASON" \

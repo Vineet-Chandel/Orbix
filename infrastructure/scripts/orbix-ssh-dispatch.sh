@@ -33,13 +33,13 @@ case "$ACTION" in
       echo "ERROR: Invalid environment argument." >&2
       exit 1
     fi
-    if ! echo "$SHA_ARG" | grep -qE '^[A-Za-z0-9._-]{7,64}$'; then
-      echo "ERROR: Invalid release SHA format." >&2
+    if [ "${#PARTS[@]}" -gt 6 ]; then
+      echo "ERROR: Too many deployment arguments." >&2
       exit 1
     fi
-    REF_RE='^[A-Za-z0-9._-]+(@sha256:[a-f0-9]{64})?$'
-    if ! echo "$BACKEND_ARG" | grep -qE "$REF_RE" || ! echo "$WEB_ARG" | grep -qE "$REF_RE"; then
-      echo "ERROR: Invalid immutable image reference format." >&2
+    REF_RE="^${ENV_ARG}-sha-[0-9a-f]{12,40}@sha256:[0-9a-f]{64}$"
+    if [[ ! "$SHA_ARG" =~ ^[0-9a-f]{12,40}$ || ! "$BACKEND_ARG" =~ $REF_RE || ! "$WEB_ARG" =~ $REF_RE ]]; then
+      echo "ERROR: Invalid SHA or environment-scoped immutable image reference." >&2
       exit 1
     fi
     EXTRA_FLAG=""
@@ -55,7 +55,7 @@ case "$ACTION" in
     # Receive compressed runtime ops tarball cleanly from stdin and unpack via restricted staging folder
     STAGE_TGZ="$(mktemp /var/lib/orbix/incoming/bundle.XXXXXX.tgz)"
     trap 'rm -f "$STAGE_TGZ"' EXIT
-    cat > "$STAGE_TGZ"
+    head -c 5242881 > "$STAGE_TGZ"
     if [ ! -s "$STAGE_TGZ" ]; then
       echo "ERROR: Empty deployment runtime bundle on stdin." >&2
       exit 1
@@ -67,7 +67,7 @@ case "$ACTION" in
       exit 1
     fi
 
-    sudo /opt/orbix/runtime/infrastructure/scripts/deploy.sh \
+    sudo -n /opt/orbix/runtime/infrastructure/scripts/deploy.sh \
       --env "$ENV_ARG" \
       --release-sha "$SHA_ARG" \
       --backend-ref "$BACKEND_ARG" \
@@ -87,13 +87,13 @@ case "$ACTION" in
     fi
     SAFE_REASON="$(echo "$REASON_ARG" | tr -cd '[:alnum:]._:-')"
     if [ -n "$SHA_ARG" ] && [ "$SHA_ARG" != "latest-previous" ]; then
-      if ! echo "$SHA_ARG" | grep -qE '^[a-fA-F0-9]{7,40}$'; then
+      if ! echo "$SHA_ARG" | grep -qE '^[a-f0-9]{12,40}$'; then
         echo "ERROR: Invalid rollback SHA format." >&2
         exit 1
       fi
-      sudo /opt/orbix/runtime/infrastructure/scripts/rollback.sh --env "$ENV_ARG" --to-sha "$SHA_ARG" --reason "${SAFE_REASON:-ssh-rollback}"
+      sudo -n /opt/orbix/runtime/infrastructure/scripts/rollback.sh --env "$ENV_ARG" --to-sha "$SHA_ARG" --reason "${SAFE_REASON:-ssh-rollback}"
     else
-      sudo /opt/orbix/runtime/infrastructure/scripts/rollback.sh --env "$ENV_ARG" --reason "${SAFE_REASON:-ssh-rollback}"
+      sudo -n /opt/orbix/runtime/infrastructure/scripts/rollback.sh --env "$ENV_ARG" --reason "${SAFE_REASON:-ssh-rollback}"
     fi
     ;;
 
@@ -103,7 +103,7 @@ case "$ACTION" in
       echo "ERROR: Invalid environment." >&2
       exit 1
     fi
-    sudo /opt/orbix/runtime/infrastructure/scripts/healthcheck.sh --env "$ENV_ARG" --allow-clamav-warming
+    sudo -n /opt/orbix/runtime/infrastructure/scripts/healthcheck.sh --env "$ENV_ARG"
     ;;
 
   status)
@@ -112,7 +112,7 @@ case "$ACTION" in
       echo "ERROR: Invalid environment." >&2
       exit 1
     fi
-    sudo /opt/orbix/runtime/infrastructure/scripts/status.sh "$ENV_ARG"
+    sudo -n /opt/orbix/runtime/infrastructure/scripts/status.sh "$ENV_ARG"
     ;;
 
   *)

@@ -42,31 +42,13 @@ jobs:
             bash -n "$f"
           done
 
-      - name: Validate Docker Compose schemas (production, staging, development, external scanner)
+      - name: Validate release inputs, environment boundaries and Compose schemas
+        run: bash infrastructure/tests/test-release-config.sh
+
+      - name: Check release Dockerfiles
         run: |
-          set -euo pipefail
-          TMP_ENV="$(mktemp)"
-          cat > "$TMP_ENV" <<'EOF'
-          NODE_ENV=production
-          TARGET_ENV=production
-          APP_ENV=production
-          EOF
-          export GHCR_REGISTRY="ghcr.io"
-          export GHCR_OWNER="vineet-chandel"
-          export BACKEND_IMAGE_REF="sha-ci00000"
-          export WEB_IMAGE_REF="sha-ci00000"
-          export REDIS_CACHE_PASSWORD="ci-dummy-cache-password"
-          export REDIS_DURABLE_PASSWORD="ci-dummy-durable-password"
-          export ORBIX_PROD_ENV_FILE="$TMP_ENV"
-          export ORBIX_STAGING_ENV_FILE="$TMP_ENV"
-          export ORBIX_MONITORING_ENV_FILE="$TMP_ENV"
-          export EXTERNAL_CLAMD_HOST="10.0.1.50"
-          docker compose -f compose.yaml config -q
-          docker compose -f compose.production.yaml config -q
-          docker compose -f compose.staging.yaml config -q
-          docker compose -f compose.development.yaml config -q
-          docker compose -f compose.production.yaml -f compose.scanner-external.yaml config -q
-          rm -f "$TMP_ENV"
+          docker buildx build --check -f Backend/Dockerfile .
+          docker buildx build --check -f Frontend/Dockerfile .
 
       - name: Validate Host Ubuntu Nginx configuration syntax (bootstrap, staging & live TLS vhosts)
         run: |

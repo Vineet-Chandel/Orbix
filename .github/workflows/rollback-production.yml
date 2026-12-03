@@ -31,13 +31,15 @@ jobs:
     environment: production
     steps:
       - name: Validate trusted branch and confirmation token
+        env:
+          CONFIRM_ROLLBACK: ${{ inputs.confirm_rollback }}
         run: |
           set -euo pipefail
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
             echo "ERROR: Rollback workflow must be triggered from 'main'." >&2
             exit 1
           fi
-          if [ "${{ inputs.confirm_rollback }}" != "ROLLBACK-PRODUCTION" ]; then
+          if [ "$CONFIRM_ROLLBACK" != "ROLLBACK-PRODUCTION" ]; then
             echo "ERROR: Expected confirm_rollback=ROLLBACK-PRODUCTION." >&2
             exit 1
           fi
@@ -64,7 +66,7 @@ jobs:
           set -euo pipefail
           set +x
           SAFE_SHA="${TARGET_SHA:-latest-previous}"
-          if [ "$SAFE_SHA" != "latest-previous" ] && ! echo "$SAFE_SHA" | grep -qE '^[a-fA-F0-9]{7,40}$'; then
+          if [ "$SAFE_SHA" != "latest-previous" ] && ! echo "$SAFE_SHA" | grep -qE '^[a-f0-9]{12,40}$'; then
             echo "ERROR: Invalid target_sha format." >&2
             exit 1
           fi

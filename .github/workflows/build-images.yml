@@ -6,6 +6,9 @@ on:
       target_env:
         required: true
         type: string
+      checkout_ref:
+        required: false
+        type: string
       force_rebuild_all:
         required: false
         type: boolean
@@ -44,6 +47,9 @@ jobs:
   build-and-push:
     name: Build linux/amd64 Images -> Trivy Scan -> GHCR Publish
     runs-on: ubuntu-24.04
+    environment: ${{ inputs.target_env }}
+    env:
+      TARGET_ENV: ${{ inputs.target_env }}
     outputs:
       release_sha: ${{ steps.meta.outputs.release_sha }}
       short_sha: ${{ steps.meta.outputs.short_sha }}
@@ -54,35 +60,61 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Compute immutable release metadata & lowercase GHCR owner
         id: meta
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
+          case "$TARGET_ENV" in production|staging) ;; *) echo "Invalid target environment" >&2; exit 1 ;; esac
           SHORT_SHA="$(git rev-parse --short=12 HEAD)"
           PREV_SHORT="$(git rev-parse --short=12 HEAD~1 2>/dev/null || true)"
-          OWNER_LOWER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
-          echo "release_sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          OWNER_LOWER="$(echo "$REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TARGET_ENV}-sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           echo "prev_short=${PREV_SHORT}" >> "$GITHUB_OUTPUT"
           echo "ghcr_owner=${OWNER_LOWER}" >> "$GITHUB_OUTPUT"
           echo "build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
+      - name: Validate public frontend configuration before any build or reuse
+        id: web-config
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+          SITE_URL: ${{ inputs.target_env == 'production' && 'https://theorbix.world' || 'https://staging.theorbix.world' }}
+          SEO_INDEXING_ENABLED: ${{ inputs.target_env == 'production' && 'true' || 'false' }}
+        run: |
+          bash Frontend/scripts/validate-release-config.sh
+          fingerprint="$(printf '%s\0' "$VITE_API_BASE_URL" "$VITE_FIREBASE_API_KEY" "$VITE_FIREBASE_AUTH_DOMAIN" "$VITE_FIREBASE_PROJECT_ID" "$VITE_FIREBASE_STORAGE_BUCKET" "$VITE_FIREBASE_MESSAGING_SENDER_ID" "$VITE_FIREBASE_APP_ID" "$VITE_FIREBASE_MEASUREMENT_ID" "$SITE_URL" "$SEO_INDEXING_ENABLED" | sha256sum | cut -d' ' -f1)"
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
       - name: Detect modified components (Backend vs Web)
         id: changes
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          if [ "${{ inputs.force_rebuild_all }}" = "true" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ steps.meta.outputs.prev_short }}" ]; then
+          if [ "${{ inputs.force_rebuild_all }}" = "true" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git rev-parse --verify HEAD~1 >/dev/null 2>&1 || [ "$PUSH_BEFORE" != "$(git rev-parse HEAD~1)" ]; then
             echo "build_backend=true" >> "$GITHUB_OUTPUT"
             echo "build_web=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only HEAD~1 HEAD || true)"
-          if echo "$CHANGED" | grep -qE '^(Backend/|shared/|package.*\.json|\.dockerignore)'; then
+          CHANGED="$(git diff --name-only HEAD~1 HEAD)"
+          if echo "$CHANGED" | grep -qE '^(\.github/workflows/|Backend/|shared/|package.*\.json|\.dockerignore)'; then
             echo "build_backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "build_backend=false" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$CHANGED" | grep -qE '^(Frontend/|Backend/src/seo/|Backend/src/services/observability/|shared/|\.dockerignore)'; then
+          if echo "$CHANGED" | grep -qE '^(\.github/workflows/|Frontend/|Backend/|shared/|\.dockerignore)'; then
             echo "build_web=true" >> "$GITHUB_OUTPUT"
           else
             echo "build_web=false" >> "$GITHUB_OUTPUT"
@@ -105,17 +137,22 @@ jobs:
           EXISTING_B=""
           EXISTING_W=""
           if [ "$BUILD_B" = "false" ] && [ -n "$PREV" ]; then
-            DIG_B="$(docker buildx imagetools inspect "ghcr.io/${OWNER}/orbix-backend:sha-${PREV}" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
-            if [ -n "$DIG_B" ]; then
-              EXISTING_B="sha-${PREV}@${DIG_B}"
+            DIG_B="$(docker buildx imagetools inspect "ghcr.io/${OWNER}/orbix-backend:${TARGET_ENV}-sha-${PREV}" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+            if [[ "$DIG_B" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+              EXISTING_B="${TARGET_ENV}-sha-${PREV}@${DIG_B}"
             else
               BUILD_B="true"
             fi
           fi
           if [ "$BUILD_W" = "false" ] && [ -n "$PREV" ]; then
-            DIG_W="$(docker buildx imagetools inspect "ghcr.io/${OWNER}/orbix-web:sha-${PREV}" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
-            if [ -n "$DIG_W" ]; then
-              EXISTING_W="sha-${PREV}@${DIG_W}"
+            DIG_W="$(docker buildx imagetools inspect "ghcr.io/${OWNER}/orbix-web:${TARGET_ENV}-sha-${PREV}" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+            FINGERPRINT=""
+            if [[ "$DIG_W" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+              FINGERPRINT="$(docker buildx imagetools inspect "ghcr.io/${OWNER}/orbix-web@${DIG_W}" --format '{{json .Image}}' 2>/dev/null |
+                jq -r '.config.Labels["org.orbix.web-config-sha256"] // empty' || true)"
+            fi
+            if [ "$FINGERPRINT" = "${{ steps.web-config.outputs.fingerprint }}" ]; then
+              EXISTING_W="${TARGET_ENV}-sha-${PREV}@${DIG_W}"
             else
               BUILD_W="true"
             fi
@@ -139,19 +176,19 @@ jobs:
           push: false
           load: true
           provenance: false
-          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:${{ steps.meta.outputs.tag }}
           build-args: |
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
             VCS_REF=${{ steps.meta.outputs.release_sha }}
-            VERSION=${{ inputs.target_env }}-sha-${{ steps.meta.outputs.short_sha }}
-          cache-from: type=gha,scope=orbix-backend
-          cache-to: type=gha,scope=orbix-backend,mode=max
+            VERSION=${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=${{ inputs.target_env }}-orbix-backend
+          cache-to: type=gha,scope=${{ inputs.target_env }}-orbix-backend,mode=max
 
       - name: Trivy vulnerability scan BEFORE publication (orbix-backend)
         if: steps.reuse-check.outputs.need_backend == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}
+          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:${{ steps.meta.outputs.tag }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
@@ -162,10 +199,11 @@ jobs:
         id: push-backend
         if: steps.reuse-check.outputs.need_backend == 'true'
         run: |
-          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}"
-          docker push "$IMAGE"
-          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" | awk -F@ '{print $2}')"
-          if [ -z "$DIGEST" ]; then
+          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:${{ steps.meta.outputs.tag }}"
+          PUSH_RESULT="$(docker push "$IMAGE")"
+          printf '%s\n' "$PUSH_RESULT"
+          DIGEST="$(printf '%s\n' "$PUSH_RESULT" | awk '/digest: sha256:/ {for (i=1; i<NF; i++) if ($i=="digest:") print $(i+1)}')"
+          if [[ ! "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
             echo "ERROR: Failed to capture immutable digest for ${IMAGE}." >&2
             exit 1
           fi
@@ -182,29 +220,30 @@ jobs:
           push: false
           load: true
           provenance: false
-          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:${{ steps.meta.outputs.tag }}
           build-args: |
             BUILD_DATE=${{ steps.meta.outputs.build_date }}
             VCS_REF=${{ steps.meta.outputs.release_sha }}
-            VERSION=${{ inputs.target_env }}-sha-${{ steps.meta.outputs.short_sha }}
-            VITE_API_BASE_URL=/api
-            VITE_FIREBASE_API_KEY=AIzaSyCLVk3VpMeFmqnaGKHXuGaGjltWN2wPyx0
-            VITE_FIREBASE_AUTH_DOMAIN=vineet-dcc1e.firebaseapp.com
-            VITE_FIREBASE_PROJECT_ID=vineet-dcc1e
-            VITE_FIREBASE_STORAGE_BUCKET=vineet-dcc1e.firebasestorage.app
-            VITE_FIREBASE_MESSAGING_SENDER_ID=110468704676
-            VITE_FIREBASE_APP_ID=1:110468704676:web:6a370fe2c2471ab3553931
-            VITE_FIREBASE_MEASUREMENT_ID=G-6505RWVVZN
+            VERSION=${{ steps.meta.outputs.tag }}
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
+            VITE_FIREBASE_API_KEY=${{ vars.VITE_FIREBASE_API_KEY }}
+            VITE_FIREBASE_AUTH_DOMAIN=${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+            VITE_FIREBASE_PROJECT_ID=${{ vars.VITE_FIREBASE_PROJECT_ID }}
+            VITE_FIREBASE_STORAGE_BUCKET=${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+            VITE_FIREBASE_MESSAGING_SENDER_ID=${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+            VITE_FIREBASE_APP_ID=${{ vars.VITE_FIREBASE_APP_ID }}
+            VITE_FIREBASE_MEASUREMENT_ID=${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
             SITE_URL=${{ inputs.target_env == 'production' && 'https://theorbix.world' || 'https://staging.theorbix.world' }}
             SEO_INDEXING_ENABLED=${{ inputs.target_env == 'production' && 'true' || 'false' }}
-          cache-from: type=gha,scope=orbix-web
-          cache-to: type=gha,scope=orbix-web,mode=max
+          labels: org.orbix.web-config-sha256=${{ steps.web-config.outputs.fingerprint }}
+          cache-from: type=gha,scope=${{ inputs.target_env }}-orbix-web
+          cache-to: type=gha,scope=${{ inputs.target_env }}-orbix-web,mode=max
 
       - name: Trivy vulnerability scan BEFORE publication (orbix-web)
         if: steps.reuse-check.outputs.need_web == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}
+          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:${{ steps.meta.outputs.tag }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
@@ -215,10 +254,11 @@ jobs:
         id: push-web
         if: steps.reuse-check.outputs.need_web == 'true'
         run: |
-          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}"
-          docker push "$IMAGE"
-          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" | awk -F@ '{print $2}')"
-          if [ -z "$DIGEST" ]; then
+          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:${{ steps.meta.outputs.tag }}"
+          PUSH_RESULT="$(docker push "$IMAGE")"
+          printf '%s\n' "$PUSH_RESULT"
+          DIGEST="$(printf '%s\n' "$PUSH_RESULT" | awk '/digest: sha256:/ {for (i=1; i<NF; i++) if ($i=="digest:") print $(i+1)}')"
+          if [[ ! "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
             echo "ERROR: Failed to capture immutable digest for ${IMAGE}." >&2
             exit 1
           fi
@@ -228,12 +268,12 @@ jobs:
         id: resolve-refs
         run: |
           if [ "${{ steps.reuse-check.outputs.need_backend }}" = "true" ]; then
-            BACKEND_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.push-backend.outputs.digest }}"
+            BACKEND_REF="${{ steps.meta.outputs.tag }}@${{ steps.push-backend.outputs.digest }}"
           else
             BACKEND_REF="${{ steps.reuse-check.outputs.existing_backend_ref }}"
           fi
           if [ "${{ steps.reuse-check.outputs.need_web }}" = "true" ]; then
-            WEB_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.push-web.outputs.digest }}"
+            WEB_REF="${{ steps.meta.outputs.tag }}@${{ steps.push-web.outputs.digest }}"
           else
             WEB_REF="${{ steps.reuse-check.outputs.existing_web_ref }}"
           fi
