@@ -4785,7 +4785,7 @@ Organizer Request: ${userPrompt}`;
                     COUNT(CASE WHEN r.status = 'attended' THEN 1 END)::int AS "attendedCount",
                     COALESCE(v.version_number, 1) AS "publishedVersion"
              FROM club_events e
-             LEFT JOIN club_event_registrations r ON r.event_id = e.id AND r.status NOT IN ('cancelled', 'rejected')
+             LEFT JOIN club_event_registrations r ON r.event_id = e.id AND r.status NOT IN ('cancelled', 'rejected', 'blocked')
              LEFT JOIN club_event_forms f ON f.event_id = e.id
              LEFT JOIN club_event_form_versions v ON v.id = f.published_version_id
              WHERE e.club_id = $1

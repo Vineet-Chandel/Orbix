@@ -5,6 +5,7 @@ import { WorkspaceService } from "./workspaceService.js";
 import { workspaceEventBus } from "./workspaceChannelService.js";
 import { WorkspaceNotificationService } from "./workspaceNotificationService.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
+import { canCreateWorkspaceTasks } from "./workspacePermissionUtils.js";
 import type {
     WorkspaceTask,
     WorkspaceTaskStatus,
@@ -200,12 +201,7 @@ export class WorkspaceTaskService {
         const context = await this.getAuthorizedContext(workspaceId, actorUserId);
 
         // Permission check
-        const canCreate =
-            context.isOwner ||
-            context.isAdmin ||
-            context.isWorkspaceManager ||
-            context.permissions.includes("tasks:create") ||
-            (data.departmentId && context.leadDepartmentIds.includes(data.departmentId));
+        const canCreate = canCreateWorkspaceTasks(context, data.departmentId);
 
         if (!canCreate) {
             throw new Error("Unauthorized: You lack permission to create tasks in this workspace.");

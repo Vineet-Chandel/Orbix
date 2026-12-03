@@ -6,6 +6,10 @@ import { WorkspaceService } from "./workspaceService.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
 import { workspaceEventBus } from "./workspaceChannelService.js";
 import { ClubTeamService } from "../club/clubTeamService.js";
+import {
+    canManageWorkspaceInvitations,
+    canManageWorkspaceMembers,
+} from "./workspacePermissionUtils.js";
 import type {
     WorkspaceMember,
     WorkspaceInvitation,
@@ -169,17 +173,7 @@ export class WorkspaceMemberService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceMember> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx) {
-            throw new Error("Unauthorized to assign member roles.");
-        }
-
-        const rawMgrPerms = ctx.workspace.managerPermissions || {};
-        const mgrPerms: Record<string, any> = Array.isArray(rawMgrPerms)
-            ? rawMgrPerms.reduce((acc, p) => ({ ...acc, [p]: true }), {} as Record<string, boolean>)
-            : (rawMgrPerms as Record<string, any>);
-        const isAuthorizedManager = ctx.isWorkspaceManager && !!mgrPerms.can_manage_members;
-
-        if (!ctx.isClubAccount && !ctx.isAdmin && !ctx.permissions.includes("members:assign_role") && !isAuthorizedManager && !ctx.isOwner) {
+        if (!ctx || !canManageWorkspaceMembers(ctx)) {
             throw new Error("Unauthorized to assign member roles.");
         }
 
@@ -327,16 +321,7 @@ export class WorkspaceMemberService {
         }
 
         // Permission check
-        const isMgr = actorCtx.isWorkspaceManager;
-        const mgrPerms = (actorCtx.workspace.managerPermissions || {}) as Record<string, any>;
-        const canRemove =
-            actorIsClubAccount ||
-            actorCtx.isOwner ||
-            actorCtx.isAdmin ||
-            (isMgr && !!mgrPerms.can_manage_members) ||
-            actorCtx.permissions.includes("members:remove");
-
-        if (!canRemove) {
+        if (!canManageWorkspaceMembers(actorCtx)) {
             throw new Error("Forbidden: You do not possess permission to remove workspace members.");
         }
 
@@ -424,21 +409,7 @@ export class WorkspaceMemberService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<{ invitation: WorkspaceInvitation; rawToken: string }> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        const rawMgrPerms = ctx?.workspace.managerPermissions || {};
-        const mgrPerms: Record<string, any> = Array.isArray(rawMgrPerms)
-            ? rawMgrPerms.reduce((acc, p) => ({ ...acc, [p]: true }), {} as Record<string, boolean>)
-            : (rawMgrPerms as Record<string, any>);
-        const isAuthorizedManager = Boolean(
-            ctx?.isWorkspaceManager && (mgrPerms.can_invite_members || mgrPerms.can_manage_members)
-        );
-        if (
-            !ctx ||
-            (!ctx.isClubAccount &&
-                !ctx.isOwner &&
-                !ctx.isAdmin &&
-                !ctx.permissions.includes("members:invite") &&
-                !isAuthorizedManager)
-        ) {
+        if (!ctx || !canManageWorkspaceInvitations(ctx)) {
             throw new Error("Unauthorized to invite members into this workspace.");
         }
 
@@ -557,7 +528,7 @@ export class WorkspaceMemberService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<boolean> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.permissions.includes("members:remove"))) {
+        if (!ctx || (!canManageWorkspaceInvitations(ctx) && !canManageWorkspaceMembers(ctx))) {
             throw new Error("Unauthorized to revoke invitations.");
         }
 

@@ -1420,7 +1420,11 @@ export class WorkspaceRepository {
     static async listInvitations(workspaceId: string, status?: string): Promise<WorkspaceInvitation[]> {
         let where = `WHERE wi.workspace_id = $1`;
         const params: any[] = [workspaceId];
-        if (status) {
+        if (status === "pending") {
+            where += ` AND wi.status = 'pending' AND wi.expires_at >= NOW()`;
+        } else if (status === "expired") {
+            where += ` AND (wi.status = 'expired' OR (wi.status = 'pending' AND wi.expires_at < NOW()))`;
+        } else if (status) {
             where += ` AND wi.status = $2`;
             params.push(status);
         }

@@ -13,6 +13,10 @@ import { WorkspaceDashboardController } from "../../controllers/workspace/worksp
 import { WorkspaceRecognitionController } from "../../controllers/workspace/workspaceRecognitionController.js";
 import { WorkspaceTemplateService } from "../../services/workspace/workspaceTemplateService.js";
 import { WorkspaceCapabilityService } from "../../services/workspace/workspaceCapabilityService.js";
+import {
+    canManageWorkspaceInvitations,
+    normalizeManagerPermissions,
+} from "../../services/workspace/workspacePermissionUtils.js";
 import { WorkspaceRepository } from "../../repositories/workspaceRepository.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
 import { ClubTeamService } from "../../services/club/clubTeamService.js";
@@ -379,11 +383,12 @@ workspaceRouter.get("/settings", authenticate, async (req: Request, res: Respons
         const ctx = await WorkspaceService.resolveContext(workspace.id, authUser.id);
         if (!ctx) return res.status(403).json({ success: false, message: "Workspace access denied." });
 
+        const mgrPerms = normalizeManagerPermissions(workspace.managerPermissions);
         const canManage =
             ctx.isOwner ||
             ctx.isAdmin ||
             ctx.permissions.includes("workspace:manage_settings") ||
-            (ctx.isWorkspaceManager && !!(workspace.managerPermissions as any)?.can_manage_settings);
+            (ctx.isWorkspaceManager && !!mgrPerms.can_manage_settings);
 
         return res.json({
             success: true,
@@ -425,11 +430,12 @@ workspaceRouter.patch("/settings", authenticate, async (req: Request, res: Respo
         const ctx = await WorkspaceService.resolveContext(workspace.id, authUser.id);
         if (!ctx) return res.status(403).json({ success: false, message: "Workspace access denied." });
 
+        const mgrPerms = normalizeManagerPermissions(workspace.managerPermissions);
         const canManage =
             ctx.isOwner ||
             ctx.isAdmin ||
             ctx.permissions.includes("workspace:manage_settings") ||
-            (ctx.isWorkspaceManager && !!(workspace.managerPermissions as any)?.can_manage_settings);
+            (ctx.isWorkspaceManager && !!mgrPerms.can_manage_settings);
 
         if (!canManage) {
             return res.status(403).json({ success: false, message: "Unauthorized to modify workspace settings." });
@@ -1142,49 +1148,6 @@ workspaceRouter.delete("/members/:targetUserId", authenticate, async (req: Reque
     }
 });
 
-/**
- * PATCH /api/club/workspace/members/:targetUserId/custom-permissions
- * Updates granular grant/revocation overrides for a member
- */
-workspaceRouter.patch("/members/:targetUserId/custom-permissions", authenticate, async (req: Request, res: Response) => {
-    try {
-        const clubId = await resolveClubId(req, res);
-        if (!clubId) return;
-
-        const authUser = (req as any).user;
-        const targetUserId = req.params.targetUserId;
-        if (typeof targetUserId !== "string") {
-            return res.status(400).json({ success: false, message: "A member ID is required." });
-        }
-        const customPermissions = req.body.customPermissions;
-
-        if (!customPermissions || typeof customPermissions !== "object") {
-            return res.status(400).json({ success: false, message: "Valid customPermissions object is required." });
-        }
-
-        const workspace = await WorkspaceRepository.findByClubId(clubId);
-        if (!workspace) return res.status(404).json({ success: false, message: "Workspace not found." });
-
-        const auditCtx = getAuditContext(req);
-        const updated = await WorkspaceMemberService.updateMemberCustomPermissions(
-            workspace.id,
-            targetUserId,
-            authUser.id,
-            customPermissions,
-            auditCtx
-        );
-
-        return res.json({
-            success: true,
-            member: updated,
-            message: "Member custom permissions updated successfully.",
-        });
-    } catch (err: any) {
-        console.error("PATCH /api/club/workspace/members/:targetUserId/custom-permissions error:", err);
-        return res.status(400).json({ success: false, message: err.message || "Failed to update custom permissions." });
-    }
-});
-
 // =========================================================================
 // 6. CRYPTOGRAPHIC INVITATIONS
 // =========================================================================
@@ -1237,6 +1200,12 @@ workspaceRouter.get("/invitations", authenticate, async (req: Request, res: Resp
 
         const workspace = await WorkspaceRepository.findByClubId(clubId);
         if (!workspace) return res.status(404).json({ success: false, message: "Workspace not found." });
+
+        const authUser = (req as any).user;
+        const ctx = await WorkspaceService.resolveContext(workspace.id, authUser.id);
+        if (!ctx || !canManageWorkspaceInvitations(ctx)) {
+            return res.status(403).json({ success: false, message: "Unauthorized to view workspace invitations." });
+        }
 
         const status = (req.query.status as string) || undefined;
         const invitations = await WorkspaceRepository.listInvitations(workspace.id, status);

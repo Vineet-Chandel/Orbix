@@ -81,8 +81,10 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
     isClubContext = false,
 }) => {
     const toast = useToast();
+    const requestSeqRef = React.useRef(0);
     const [tasks, setTasks] = useState<WorkspaceTask[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban");
     const [activePreset, setActivePreset] = useState<TaskViewPreset>("all");
 
@@ -111,8 +113,10 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
     const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
     const loadTasks = useCallback(async () => {
+        const reqSeq = ++requestSeqRef.current;
         try {
             setLoading(true);
+            setError(null);
 
             // Compute effective query filters based on activePreset
             let deptId = selectedDepartment !== "all" ? selectedDepartment : undefined;
@@ -154,6 +158,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                 sortDir,
                 limit: 200,
             });
+            if (reqSeq !== requestSeqRef.current) return;
 
             if (res.success) {
                 let loaded = res.tasks || [];
@@ -167,10 +172,15 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                 setTasks(loaded);
             }
         } catch (err: any) {
+            if (reqSeq !== requestSeqRef.current) return;
+            const msg = err?.message || "Failed to load workspace tasks.";
             console.error("Failed to load tasks:", err);
-            toast.error("Failed to load workspace tasks.");
+            setError(msg);
+            toast.error(msg);
         } finally {
-            setLoading(false);
+            if (reqSeq === requestSeqRef.current) {
+                setLoading(false);
+            }
         }
     }, [
         clubId,
@@ -584,6 +594,26 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                             />
                         </div>
                     )}
+
+                    {(search.trim() ||
+                        selectedDepartment !== "all" ||
+                        selectedPriority !== "all" ||
+                        selectedAssignee !== "all" ||
+                        includeArchived) && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSearch("");
+                                setSelectedDepartment("all");
+                                setSelectedPriority("all");
+                                setSelectedAssignee("all");
+                                setIncludeArchived(false);
+                            }}
+                            className="px-2.5 py-1.5 bg-white hover:bg-neutral-100 border-2 border-black rounded-lg text-[11px] font-black transition"
+                        >
+                            Clear
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -592,6 +622,18 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                 <div className="flex-1 flex flex-col items-center justify-center text-neutral-500 gap-3 py-16">
                     <OrbixLoader size="md" />
                     <span className="text-sm font-bold">Loading tasks...</span>
+                </div>
+            ) : error && tasks.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-8 gap-3">
+                    <AlertCircle className="w-8 h-8 text-rose-600" />
+                    <h3 className="text-base font-black text-black">Unable to load tasks</h3>
+                    <p className="text-xs font-semibold text-neutral-600">{error}</p>
+                    <button
+                        onClick={() => loadTasks()}
+                        className="px-4 py-2 text-xs font-black bg-[#FFE566] border-2 border-black rounded-xl shadow-neo-xs"
+                    >
+                        Retry
+                    </button>
                 </div>
             ) : viewMode === "kanban" ? (
                 /* KANBAN BOARD VIEW */

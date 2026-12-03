@@ -19,12 +19,14 @@ import type {
     WorkspaceRole,
     WorkspaceDepartment,
     TeamWorkspace,
+    MemberCapabilityResolution,
 } from "../../../../types/workspace";
 import { ChangeRoleModal } from "./ChangeRoleModal";
 import { InviteMemberModal } from "./InviteMemberModal";
 import { MemberRecognitionProfileModal } from "../Recognition/MemberRecognitionProfileModal";
 import { EnlargeableAvatar } from "../../../../components/media/EnlargeableAvatar";
 import { NeoSelect } from "../../../../components/NeoSelect";
+import { normalizeManagerPermissions } from "../utils/workspaceHelpers";
 
 interface MemberDirectoryViewProps {
     workspace: TeamWorkspace;
@@ -34,6 +36,7 @@ interface MemberDirectoryViewProps {
     currentMember: WorkspaceMember | null;
     clubId: string;
     isClubContext?: boolean;
+    capabilities?: MemberCapabilityResolution | null;
     onRefresh: () => void;
     onToggleSuspension: (member: WorkspaceMember) => void;
     onNavigateToRoles?: () => void;
@@ -47,6 +50,7 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
     currentMember,
     clubId,
     isClubContext = false,
+    capabilities,
     onRefresh,
     onToggleSuspension,
     onNavigateToRoles,
@@ -65,29 +69,40 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
     const [recognitionUserId, setRecognitionUserId] = useState<string | null>(null);
 
     // Permission checks
-    const actorIsClub = Boolean(isClubContext);
+    const actorIsClub = Boolean(isClubContext || capabilities?.isClubAccount);
     const actorRank = currentMember?.role?.rank ?? 0;
-    const isOwner = actorIsClub || currentMember?.role?.slug === "owner" || actorRank === 1000;
-    const isManager = !actorIsClub && currentMember?.userId === workspace.managerUserId;
+    const isOwner = actorIsClub || currentMember?.role?.slug === "owner" || actorRank === 1000 || Boolean(capabilities?.isOwner);
+    const isManager = !actorIsClub && (currentMember?.userId === workspace.managerUserId || Boolean(capabilities?.isWorkspaceManager));
     const canSeePrivate = actorIsClub || isOwner || isManager || actorRank >= 800;
-    const mgrPerms = Array.isArray(workspace.managerPermissions)
-        ? workspace.managerPermissions.reduce((acc: any, p: string) => ({ ...acc, [p]: true }), {})
-        : ((workspace.managerPermissions as Record<string, any>) || {});
-    const canInvite =
-        actorIsClub ||
-        isOwner ||
-        actorRank >= 800 ||
-        (isManager && !!mgrPerms.can_invite_members);
-    const canManageRoles =
-        actorIsClub ||
-        isOwner ||
-        actorRank >= 800 ||
-        (isManager && !!mgrPerms.can_manage_members);
-    const canSuspend =
-        actorIsClub ||
-        isOwner ||
-        actorRank >= 800 ||
-        (isManager && !!mgrPerms.can_manage_members);
+    const mgrPerms = normalizeManagerPermissions(workspace.managerPermissions);
+    const canInvite = Boolean(
+        capabilities
+            ? capabilities.capabilities.members.invite
+            : actorIsClub ||
+              isOwner ||
+              actorRank >= 800 ||
+              (isManager && (mgrPerms.can_invite_members || mgrPerms.can_manage_members))
+    );
+    const canManageRoles = Boolean(
+        capabilities
+            ? capabilities.capabilities.members.assignRole || capabilities.capabilities.members.manage
+            : actorIsClub ||
+              isOwner ||
+              actorRank >= 800 ||
+              (isManager && mgrPerms.can_manage_members)
+    );
+    const canSuspend = Boolean(
+        capabilities
+            ? capabilities.capabilities.members.manage
+            : actorIsClub ||
+              isOwner ||
+              actorRank >= 800 ||
+              (isManager && mgrPerms.can_manage_members)
+    );
+    const canRemoveMembers = canSuspend;
+    const hasActiveFilters = Boolean(
+        searchQuery.trim() || statusFilter !== "all" || roleFilter !== "all" || departmentFilter !== "all"
+    );
 
     const visibleMembers = members.filter((m) => m.user?.accountType !== "club");
 
@@ -130,12 +145,18 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
             {/* Header with Title and Invite CTA */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h3 className="text-xl font-black text-black flex items-center gap-2">
-                        <Users className="w-5 h-5 text-black" />
-                        Workspace Member Roster
-                    </h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg font-black text-black flex items-center gap-2">
+                            <Users className="w-5 h-5 text-black" />
+                            Member Roster
+                        </h3>
+                        <span className="px-2 py-0.5 text-[10px] font-black bg-[#FAF6EE] border border-black rounded-md">
+                            {filteredMembers.length}
+                            {hasActiveFilters ? ` / ${visibleMembers.length}` : ""}
+                        </span>
+                    </div>
                     <p className="text-xs text-neutral-600 font-medium mt-0.5">
-                        Manage active roles, department associations, and membership access across the chapter.
+                        Manage workspace roles, department assignments, and member access.
                     </p>
                 </div>
 
@@ -223,6 +244,21 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
                             ]}
                         />
                     </div>
+
+                    {hasActiveFilters && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSearchQuery("");
+                                setStatusFilter("all");
+                                setRoleFilter("all");
+                                setDepartmentFilter("all");
+                            }}
+                            className="px-2.5 py-1.5 text-[11px] font-black bg-white hover:bg-neutral-100 border-2 border-black rounded-lg transition"
+                        >
+                            Clear
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -402,7 +438,7 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
                                                 </button>
                                             )}
 
-                                            {canModifyThisMember && (actorIsClub || isOwner || isManager || actorRank >= 800) && (
+                                            {canModifyThisMember && canRemoveMembers && (
                                                 <button
                                                     onClick={() => setMemberToRemove(m)}
                                                     className="p-1 text-red-600 hover:text-red-800 border border-transparent hover:border-black rounded transition"
@@ -419,7 +455,7 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
 
                         {filteredMembers.length === 0 && (
                             <tr>
-                                <td colSpan={canManageRoles || canSuspend ? 6 : 5} className="p-8 text-center text-neutral-500 font-bold">
+                                <td colSpan={6} className="p-8 text-center text-neutral-500 font-bold">
                                     No members match the selected filters or search query.
                                 </td>
                             </tr>

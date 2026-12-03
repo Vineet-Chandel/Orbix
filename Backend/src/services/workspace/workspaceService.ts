@@ -4,6 +4,7 @@ import { pool, query } from "../../database/client.js";
 import { WorkspaceRepository } from "../../repositories/workspaceRepository.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
 import { workspaceEventBus } from "./workspaceChannelService.js";
+import { canManageWorkspaceMembers } from "./workspacePermissionUtils.js";
 import type {
     TeamWorkspace,
     WorkspaceMember,
@@ -423,7 +424,7 @@ export class WorkspaceService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceMember> {
         const actorCtx = await this.resolveContext(workspaceId, actorUserId);
-        if (!actorCtx) {
+        if (!actorCtx || !canManageWorkspaceMembers(actorCtx)) {
             throw new Error("Unauthorized to manage workspace members.");
         }
 

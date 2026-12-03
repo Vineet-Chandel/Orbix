@@ -285,20 +285,15 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
     return (
         <div className="space-y-6">
             {/* Top Header Card */}
-            <div className="bg-[#FAF6EE] border-4 border-black rounded-2xl p-5 sm:p-6 shadow-neo flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 bg-[#FFE566] border-2 border-black rounded-2xl flex items-center justify-center shadow-neo-sm">
-                        <Shield className="w-6 h-6 text-black" />
+            <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl p-5 shadow-neo-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#FFE566] border-2 border-black rounded-xl flex items-center justify-center shadow-neo-xs">
+                        <Shield className="w-5 h-5 text-black" />
                     </div>
                     <div>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-xl font-black text-black">Roles, Permissions & Delegation</h1>
-                            <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-[#A6FF70] border border-black rounded-lg">
-                                Phase 07 Ready
-                            </span>
-                        </div>
-                        <p className="text-xs font-bold text-neutral-600 mt-0.5">
-                            Hierarchical role administration with integrated real-time capability simulator.
+                        <h1 className="text-lg font-black text-black">Roles & Permissions</h1>
+                        <p className="text-xs font-medium text-neutral-600">
+                            Manage workspace hierarchy, custom roles, and inspect capability permissions.
                         </p>
                     </div>
                 </div>

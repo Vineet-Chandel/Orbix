@@ -155,7 +155,7 @@ export const DepartmentOverviewView: React.FC<DepartmentOverviewViewProps> = ({
                         Start structuring your club with our 5 recommended department templates (Technical, Design,
                         Communications, Operations, Media) or build custom sub-teams from scratch.
                     </p>
-                    {isAdmin && (
+                    {canCreateDepartment && (
                         <div className="flex items-center justify-center gap-3 mt-5">
                             <button
                                 onClick={handleSeedDefaults}

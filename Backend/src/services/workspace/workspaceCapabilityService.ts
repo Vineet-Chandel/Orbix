@@ -2,6 +2,12 @@
 import { WorkspaceService } from "./workspaceService.js";
 import { WorkspaceRepository } from "../../repositories/workspaceRepository.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
+import {
+    normalizeManagerPermissions,
+    canManageWorkspaceInvitations,
+    canManageWorkspaceMembers,
+    canCreateWorkspaceTasks,
+} from "./workspacePermissionUtils.js";
 import type {
     WorkspaceContext,
     MemberCapabilityResolution,
@@ -79,10 +85,7 @@ export class WorkspaceCapabilityService {
         const hasPerm = (perm: string) => hasWildcard || effectivePermissions.includes(perm);
 
         // Check workspace manager delegated permissions
-        const rawMgrPerms = ctx.workspace.managerPermissions || {};
-        const mgrPerms: Record<string, any> = Array.isArray(rawMgrPerms)
-            ? rawMgrPerms.reduce((acc, p) => ({ ...acc, [p]: true }), {} as Record<string, boolean>)
-            : (rawMgrPerms as Record<string, any>);
+        const mgrPerms = normalizeManagerPermissions(ctx.workspace.managerPermissions);
         const isMgr = ctx.isWorkspaceManager;
 
         // 4. Compute Capabilities per Module
@@ -111,18 +114,9 @@ export class WorkspaceCapabilityService {
 
         const manageableDeptIds = canManageAllDepts ? ["*"] : leadDepartmentIds;
 
-        const canInviteMembers =
-            hasWildcard ||
-            ctx.isAdmin ||
-            hasPerm("members:invite") ||
-            (isMgr && !!mgrPerms.can_manage_members);
+        const canInviteMembers = canManageWorkspaceInvitations(ctx);
 
-        const canManageMembers =
-            hasWildcard ||
-            ctx.isAdmin ||
-            hasPerm("members:remove") ||
-            hasPerm("members:assign_role") ||
-            (isMgr && !!mgrPerms.can_manage_members);
+        const canManageMembers = canManageWorkspaceMembers(ctx);
 
         const canAssignRole =
             hasWildcard ||
@@ -158,10 +152,7 @@ export class WorkspaceCapabilityService {
             isMgr ||
             hasPerm("tasks:edit_all");
 
-        const canCreateTasks =
-            hasWildcard ||
-            hasPerm("tasks:create") ||
-            leadDepartmentIds.length > 0;
+        const canCreateTasks = canCreateWorkspaceTasks(ctx);
 
         const canAssignTasks =
             hasWildcard ||

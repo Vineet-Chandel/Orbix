@@ -58,6 +58,11 @@ import { RolesPermissionsView } from "./Roles/RolesPermissionsView";
 import { WorkspaceSettingsView } from "./Settings/WorkspaceSettingsView";
 import { ResourceLibraryView } from "./Files/ResourceLibraryView";
 import { RecognitionOverviewView } from "./Recognition/RecognitionOverviewView";
+import {
+    resolveActorFlags,
+    resolveAccessibleTaskSection,
+    isWorkspaceSectionAllowed,
+} from "./utils/workspaceHelpers";
 
 interface WorkspaceShellProps {
     club: {
@@ -176,18 +181,25 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
     // Workspace Manager Modal
     const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
 
+    const loadSeqRef = useRef(0);
+    const activeClubIdRef = useRef(club.id);
+    useEffect(() => {
+        activeClubIdRef.current = club.id;
+    }, [club.id]);
+
     // Load Categories & Channels
     const loadCategories = useCallback(async () => {
+        const targetClubId = club.id;
         try {
             const [catRes, unreadRes] = await Promise.all([
-                workspaceApi.getCategories(club.id),
-                workspaceApi.getUnreadCounts(club.id),
+                workspaceApi.getCategories(targetClubId),
+                workspaceApi.getUnreadCounts(targetClubId),
             ]);
+            if (activeClubIdRef.current !== targetClubId) return;
             if (catRes.success && catRes.categories) {
                 setCategories(catRes.categories);
                 setActiveChannel((prev) => {
                     if (prev) {
-                        // Keep current if still exists
                         const allChans = catRes.categories.flatMap((c) => c.channels || []);
                         const found = allChans.find((c) => c.id === prev.id);
                         return found || allChans[0] || null;
@@ -206,11 +218,24 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
     // Load Workspace Data
     const loadWorkspace = useCallback(async (isRefresh = false) => {
+        const reqSeq = ++loadSeqRef.current;
+        const targetClubId = club.id;
         try {
-            if (isRefresh) setRefreshing(true);
-            else setLoading(true);
+            if (isRefresh) {
+                setRefreshing(true);
+            } else {
+                setLoading(true);
+                setWorkspace(null);
+                setMembers([]);
+                setDepartments([]);
+                setCategories([]);
+                setActiveChannel(null);
+                setActiveThread(null);
+            }
 
-            const res = await workspaceApi.getWorkspace(club.id);
+            const res = await workspaceApi.getWorkspace(targetClubId);
+            if (reqSeq !== loadSeqRef.current || activeClubIdRef.current !== targetClubId) return;
+
             if (res.success) {
                 setWorkspace(res.workspace);
                 setCurrentMember(res.currentMember);
@@ -218,31 +243,38 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     setCapabilities(res.capabilities);
                 }
                 setRoles(res.roles || []);
-
-                // Release shell loading immediately so sidebar and active view are interactive
                 setLoading(false);
 
-                // Load members, departments, and channels asynchronously in background
-                Promise.allSettled([
-                    workspaceApi.getMembers({ clubId: club.id }).then((memRes) => {
-                        if (memRes.success) setMembers(memRes.members || []);
-                    }),
-                    workspaceApi.getDepartments(club.id, true).then((deptRes) => {
-                        if (deptRes.success) setDepartments(deptRes.departments || []);
-                    }),
+                // Load members, departments, and channels in background with stale-request guard
+                const settled = await Promise.allSettled([
+                    workspaceApi.getMembers({ clubId: targetClubId }),
+                    workspaceApi.getDepartments(targetClubId, true),
                     loadCategories(),
                 ]);
+                if (reqSeq !== loadSeqRef.current || activeClubIdRef.current !== targetClubId) return;
+
+                const memOutcome = settled[0];
+                if (memOutcome.status === "fulfilled" && memOutcome.value.success) {
+                    setMembers(memOutcome.value.members || []);
+                }
+                const deptOutcome = settled[1];
+                if (deptOutcome.status === "fulfilled" && deptOutcome.value.success) {
+                    setDepartments(deptOutcome.value.departments || []);
+                }
 
                 if (res.isNew) {
                     toastRef.current.success("Team Workspace successfully provisioned for your chapter!");
                 }
             }
         } catch (err: any) {
+            if (reqSeq !== loadSeqRef.current || activeClubIdRef.current !== targetClubId) return;
             console.error("Workspace load error:", err);
             toastRef.current.error(err.message || "Failed to load Team Workspace.");
         } finally {
-            setLoading(false);
-            setRefreshing(false);
+            if (reqSeq === loadSeqRef.current && activeClubIdRef.current === targetClubId) {
+                setLoading(false);
+                setRefreshing(false);
+            }
         }
     }, [club.id, loadCategories]);
 
@@ -306,16 +338,25 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     } else if (data.event?.startsWith("channel:") || data.event?.startsWith("category:")) {
                         loadCategories();
                     } else if (data.event?.startsWith("member:") || data.event === "role:updated" || data.event === "roles:reordered") {
-                        // Refresh member roster and capabilities asynchronously
+                        // Refresh member roster, workspace metadata, roles, and capabilities
                         workspaceApi.getMembers({ clubId: club.id }).then((m) => {
-                            if (m.success && m.members) setMembers(m.members);
+                            if (activeClubIdRef.current === club.id && m.success && m.members) {
+                                setMembers(m.members);
+                            }
                         });
                         workspaceApi.getWorkspace(club.id).then((w) => {
-                            if (w.success && w.capabilities) setCapabilities(w.capabilities);
+                            if (activeClubIdRef.current === club.id && w.success) {
+                                setWorkspace(w.workspace);
+                                setCurrentMember(w.currentMember);
+                                setRoles(w.roles || []);
+                                if (w.capabilities) setCapabilities(w.capabilities);
+                            }
                         });
                     } else if (data.event?.startsWith("department:")) {
                         workspaceApi.getDepartments(club.id, true).then((d) => {
-                            if (d.success && d.departments) setDepartments(d.departments);
+                            if (activeClubIdRef.current === club.id && d.success && d.departments) {
+                                setDepartments(d.departments);
+                            }
                         });
                     }
                 } catch (e) {
@@ -352,9 +393,15 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
     // Phase 08: Search Result Navigation Handler
     const handleSelectSearchResult = (item: WorkspaceSearchResultItem) => {
         switch (item.type) {
-            case "task":
-                setActiveSection("all-tasks");
+            case "task": {
+                const targetTaskTab = resolveAccessibleTaskSection({
+                    isClubContext: Boolean(isClubContext || capabilities?.isClubAccount),
+                    capabilities,
+                    isAdmin: Boolean(capabilities?.isAdmin || isClubContext),
+                });
+                if (targetTaskTab) setActiveSection(targetTaskTab);
                 break;
+            }
             case "channel": {
                 const foundChan = categories.flatMap((c) => c.channels || []).find((c) => c.id === item.id);
                 if (foundChan) {
@@ -380,6 +427,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             case "file":
                 if (item.destinationUrl) {
                     window.open(item.destinationUrl, "_blank");
+                } else {
+                    setActiveSection("resources");
                 }
                 break;
         }
@@ -438,47 +487,42 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         );
     }
 
-    const effectiveIsClubContext = Boolean(isClubContext || capabilities?.isClubAccount);
+    const actorFlags = resolveActorFlags({
+        workspace,
+        currentMember,
+        capabilities,
+        isClubContext: Boolean(isClubContext),
+    });
+    const {
+        effectiveIsClubContext,
+        isOwner,
+        isAdmin,
+        isWorkspaceManager,
+        canManageChannels,
+        canCreateTasks,
+        canViewRolesTab,
+    } = actorFlags;
+
     const visibleMembers = members.filter((m) => m.user?.accountType !== "club");
-    const isOwner = Boolean(
-        effectiveIsClubContext ||
-        currentMember?.role?.slug === "owner" ||
-        currentMember?.role?.rank === 1000 ||
-        capabilities?.isOwner
-    );
-    const isAdmin = Boolean(
-        effectiveIsClubContext ||
-        isOwner ||
-        (currentMember?.role?.rank || 0) >= 800 ||
-        capabilities?.isAdmin
-    );
-    const isWorkspaceManager = Boolean(
-        !effectiveIsClubContext && (
-            (workspace.managerUserId && workspace.managerUserId === currentMember?.userId) ||
-            capabilities?.isWorkspaceManager
-        )
-    );
-    const canManageChannels = Boolean(
-        isAdmin ||
-        (isWorkspaceManager && Boolean((workspace.managerPermissions as any)?.can_manage_channels)) ||
-        capabilities?.capabilities.channels.manage
-    );
+    const activeDepartmentCount = departments.filter((d) => d.status !== "archived").length;
+
     const navItems: WorkspaceSectionNavItem[] = [
         { id: "announcements", label: "Announcements", icon: <Megaphone className="w-3.5 h-3.5" /> },
         {
             id: "overview",
-            label: "Workspace Overview",
+            label: "Overview",
             icon: <Activity className="w-3.5 h-3.5" />,
         },
         {
             id: "departments",
             label: "Departments",
-            count: departments.length,
+            count: activeDepartmentCount,
             icon: <FolderKanban className="w-3.5 h-3.5" />,
+            groupDividerBefore: true,
         },
         {
             id: "roster",
-            label: "Member Roster",
+            label: "Roster",
             count: visibleMembers.length,
             icon: <Users className="w-3.5 h-3.5" />,
         },
@@ -493,8 +537,9 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             : []),
         {
             id: "channels",
-            label: "Channels & Chat",
+            label: "Channels",
             icon: <Hash className="w-3.5 h-3.5" />,
+            groupDividerBefore: true,
         },
         ...((capabilities ? capabilities.navigation.canViewAllTasks : true)
             ? [
@@ -518,7 +563,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             ? [
                   {
                       id: "resources",
-                      label: "Files & Resources",
+                      label: "Files",
                       icon: <FolderArchive className="w-3.5 h-3.5" />,
                   },
               ]
@@ -527,17 +572,18 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             id: "recognition",
             label: "Recognition",
             icon: <Sparkles className="w-3.5 h-3.5" />,
+            groupDividerBefore: true,
         },
         {
             id: "history",
-            label: "Workspace History",
+            label: "History",
             icon: <History className="w-3.5 h-3.5" />,
         },
-        ...((capabilities ? (capabilities.navigation.canViewRoles || capabilities.capabilities.roles.view) : true)
+        ...(canViewRolesTab
             ? [
                   {
                       id: "roles",
-                      label: "Roles & Permissions",
+                      label: "Roles",
                       icon: <ShieldAlert className="w-3.5 h-3.5" />,
                   },
               ]
@@ -573,10 +619,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         </button>
                     )}
                     {clubSelector}
-                    {!isClubContext && currentMember && (
+                    {!effectiveIsClubContext && currentMember && (
                         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-black rounded-xl text-xs font-bold shadow-neo-xs">
                             <Shield className="w-3.5 h-3.5 text-blue-600" />
-                            <span>Your Role: {currentMember?.roleTitle || "Member"}</span>
+                            <span>{currentMember?.roleTitle || "Member"}</span>
                         </div>
                     )}
                 </div>
@@ -636,7 +682,11 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             />
 
             {/* Section Access Authorization Enforcement */}
-            {capabilities && (!capabilities.navigation.allowedTabs.includes(activeSection) || (effectiveIsClubContext && activeSection === "my-tasks")) ? (
+            {!isWorkspaceSectionAllowed({
+                section: activeSection,
+                capabilities,
+                isClubContext: effectiveIsClubContext,
+            }) ? (
                 <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl p-8 text-center shadow-neo max-w-lg mx-auto my-8 animate-in fade-in duration-150">
                     <div className="w-14 h-14 bg-rose-100 border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-neo-xs">
                         <ShieldAlert className="w-7 h-7 text-rose-600" />
@@ -700,9 +750,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     currentMember={currentMember}
                     clubId={club.id}
                     isClubContext={effectiveIsClubContext}
+                    capabilities={capabilities}
                     onRefresh={() => loadWorkspace(true)}
                     onToggleSuspension={(m) => setSuspendingMember(m)}
-                    onNavigateToRoles={() => setActiveSection("roles")}
+                    onNavigateToRoles={canViewRolesTab ? () => setActiveSection("roles") : undefined}
                 />
             )}
 
@@ -710,10 +761,12 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             {activeSection === "invitations" && (
                 <InvitationsOverviewView
                     clubId={club.id}
+                    workspace={workspace}
                     roles={roles}
                     departments={departments}
                     members={visibleMembers}
                     currentMember={currentMember}
+                    capabilities={capabilities}
                     isClubContext={effectiveIsClubContext}
                     onRefreshMembers={() => loadWorkspace(true)}
                 />
@@ -777,7 +830,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                             clubId={club.id}
                             clubName={club.name}
                             clubLogoUrl={club.logo_url}
-                            isClubContext={isClubContext}
+                            isClubContext={effectiveIsClubContext}
                             currentMember={currentMember}
                             canManageChannels={canManageChannels}
                             members={members}
@@ -814,7 +867,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                             channelId={activeChannel.id}
                             clubId={club.id}
                             clubName={club.name}
-                            isClubContext={isClubContext}
+                            isClubContext={effectiveIsClubContext}
                             currentMember={currentMember}
                             canManageThreads={canManageChannels}
                             onClose={() => setActiveThread(null)}
@@ -833,7 +886,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                         members={visibleMembers}
                         roles={roles}
                         currentMember={currentMember}
-                        canCreateTasks={canManageChannels || isOwner || Boolean(currentMember?.role?.permissions.includes("tasks:create"))}
+                        canCreateTasks={canCreateTasks}
                         canViewAllTasks={capabilities ? capabilities.navigation.canViewAllTasks : true}
                         isClubContext={effectiveIsClubContext}
                     />
@@ -910,7 +963,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     currentMember={currentMember}
                     capabilities={capabilities}
                     isAdmin={isAdmin}
-                    isClubContext={isClubContext}
+                    isClubContext={effectiveIsClubContext}
                     onRefresh={() => loadWorkspace(true)}
                 />
             )}
@@ -1040,7 +1093,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
                         <div className="flex items-center justify-end gap-2.5 mt-6 pt-4 border-t-2 border-black">
                             <button
-                                onClick={() => setSuspendingMember(null)}
+                                onClick={() => {
+                                    setSuspendingMember(null);
+                                    setSuspendReason("");
+                                }}
                                 disabled={isSubmittingSuspension}
                                 className="px-4 py-2 text-xs font-black bg-neutral-100 hover:bg-neutral-200 border-2 border-black rounded-lg"
                             >

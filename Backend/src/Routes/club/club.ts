@@ -34,6 +34,7 @@ import clubTeamRouter from "./clubTeamRoutes.js";
 import clubProfileRouter from "./clubProfileRoutes.js";
 import clubSettingsRouter from "./clubSettingsRoutes.js";
 import clubCertificateRouter from "./clubCertificateRoutes.js";
+import clubAnalyticsRouter from "./clubAnalyticsRoutes.js";
 import { ClubProfileService } from "../../services/club/clubProfileService.js";
 import { notifyClubAndCollegeUsers, notifyEventCancelledToAllApplicants } from "../../services/club/clubEventNotificationService.js";
 import { ClubEventFormService } from "../../services/club/clubEventFormService.js";
@@ -61,6 +62,9 @@ clubRouter.use("/settings", clubSettingsRouter);
 
 // Mount dedicated Certificate Studio router (/api/club/certificates)
 clubRouter.use("/certificates", clubCertificateRouter);
+
+// Mount dedicated Club & Event Analytics router (/api/club/analytics)
+clubRouter.use("/analytics", clubAnalyticsRouter);
 
 // GET /api/club/college-clubs - direct route for campus clubs listing
 clubRouter.get("/college-clubs", authenticate, async (req: Request, res: Response) => {

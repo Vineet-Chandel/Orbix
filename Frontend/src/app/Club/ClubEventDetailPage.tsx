@@ -30,6 +30,7 @@ import {
     Globe2,
     Layers,
     Users,
+    TrendingUp,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../store";
 import {
@@ -59,6 +60,7 @@ import { IssuanceConsoleView } from "./CertificateStudio/IssuanceConsoleView";
 import { OrbixLoader } from "../../components/ui/loader";
 import { NeoSelect } from "../../components/NeoSelect";
 import { ClubEventStagesConsole } from "./Stages/ClubEventStagesConsole";
+import { IndividualEventAnalyticsView } from "./EventTracking/IndividualEventAnalyticsView";
 import {
     useApplicationsFilterSort,
     ApplicationsRosterTable,
@@ -1095,6 +1097,19 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
 
                     <button
                         type="button"
+                        onClick={() => handleTabChange("analytics")}
+                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black border-2 border-black transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+                            activeTab === "analytics"
+                                ? "bg-[#a2ff86] text-black shadow-[3px_3px_0px_#000]"
+                                : "bg-white hover:bg-neutral-100 text-neutral-800 shadow-[1.5px_1.5px_0px_#000]"
+                        }`}
+                    >
+                        <TrendingUp className="w-4 h-4 stroke-[2.5]" />
+                        <span>Event Analytics</span>
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={() => handleTabChange("pass")}
                         className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black border-2 border-black transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
                             activeTab === "pass"
@@ -1376,8 +1391,13 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                 )}
 
                 {/* TAB 2: ANALYTICS & ATTENDANCE */}
-                {activeTab === "analytics" && (
+                {activeTab === "analytics" && event && (
                     <div className="space-y-6">
+                        <IndividualEventAnalyticsView
+                            eventId={event.id}
+                            clubId={clubInfo?.id || clubState.club?.id}
+                            embeddedInEventDetail={true}
+                        />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Department Breakdown */}
                             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">

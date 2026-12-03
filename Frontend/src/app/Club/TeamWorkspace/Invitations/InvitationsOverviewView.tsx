@@ -17,26 +17,34 @@ import type {
     WorkspaceRole,
     WorkspaceDepartment,
     WorkspaceMember,
+    TeamWorkspace,
+    MemberCapabilityResolution,
 } from "../../../../types/workspace";
 import { InviteMemberModal } from "../Members/InviteMemberModal";
 import { ConfirmationModal } from "../../../../components/ConfirmationModal";
+import { OrbixLoader } from "../../../../components/ui/loader";
+import { normalizeManagerPermissions } from "../utils/workspaceHelpers";
 
 interface InvitationsOverviewViewProps {
     clubId: string;
+    workspace?: TeamWorkspace | null;
     roles: WorkspaceRole[];
     departments: WorkspaceDepartment[];
     members?: WorkspaceMember[];
     currentMember: WorkspaceMember | null;
+    capabilities?: MemberCapabilityResolution | null;
     isClubContext?: boolean;
     onRefreshMembers?: () => void;
 }
 
 export const InvitationsOverviewView: React.FC<InvitationsOverviewViewProps> = ({
     clubId,
+    workspace,
     roles,
     departments,
     members,
     currentMember,
+    capabilities,
     isClubContext = false,
     onRefreshMembers,
 }) => {
@@ -45,27 +53,37 @@ export const InvitationsOverviewView: React.FC<InvitationsOverviewViewProps> = (
     useEffect(() => {
         toastRef.current = toast;
     }, [toast]);
+    const requestSeqRef = useRef(0);
     const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
     const [revokingId, setRevokingId] = useState<string | null>(null);
     const [invitationToRevoke, setInvitationToRevoke] = useState<string | null>(null);
 
     const loadInvitations = useCallback(async () => {
+        const reqSeq = ++requestSeqRef.current;
         try {
             setLoading(true);
+            setError(null);
             const res = await workspaceApi.getInvitations(
                 statusFilter === "all" ? undefined : statusFilter,
                 clubId
             );
+            if (reqSeq !== requestSeqRef.current) return;
             if (res.success) {
                 setInvitations(res.invitations || []);
             }
         } catch (err: any) {
-            toastRef.current.error(err.message || "Failed to load invitations");
+            if (reqSeq !== requestSeqRef.current) return;
+            const msg = err.message || "Failed to load invitations";
+            setError(msg);
+            toastRef.current.error(msg);
         } finally {
-            setLoading(false);
+            if (reqSeq === requestSeqRef.current) {
+                setLoading(false);
+            }
         }
     }, [clubId, statusFilter]);
 
@@ -98,20 +116,26 @@ export const InvitationsOverviewView: React.FC<InvitationsOverviewViewProps> = (
     };
 
     const actorRank = currentMember?.role?.rank ?? 0;
-    const isOwner = Boolean(isClubContext) || currentMember?.role?.slug === "owner" || actorRank === 1000;
-    const canInvite = isOwner || actorRank >= 800;
+    const isOwner = Boolean(isClubContext || capabilities?.isClubAccount || capabilities?.isOwner || currentMember?.role?.slug === "owner" || actorRank === 1000);
+    const mgrPerms = normalizeManagerPermissions(workspace?.managerPermissions);
+    const isManager = Boolean(!isClubContext && workspace && (workspace.managerUserId === currentMember?.userId || capabilities?.isWorkspaceManager));
+    const canInvite = Boolean(
+        capabilities
+            ? capabilities.capabilities.members.invite
+            : isOwner || actorRank >= 800 || (isManager && (mgrPerms.can_invite_members || mgrPerms.can_manage_members))
+    );
 
     return (
         <div className="bg-white border-2 border-black rounded-xl p-6 shadow-neo space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h3 className="text-xl font-black text-black flex items-center gap-2">
+                    <h3 className="text-lg font-black text-black flex items-center gap-2">
                         <Mail className="w-5 h-5 text-black" />
-                        Cryptographic Join Invitations
+                        Workspace Invitations
                     </h3>
                     <p className="text-xs text-neutral-600 font-medium mt-0.5">
-                        Manage time-limited (7-day), single-use cryptographic invitation tokens for chapter onboarding.
+                        Single-use onboarding invitation links (valid for 7 days).
                     </p>
                 </div>
 
@@ -269,7 +293,32 @@ export const InvitationsOverviewView: React.FC<InvitationsOverviewViewProps> = (
                             );
                         })}
 
-                        {invitations.length === 0 && !loading && (
+                        {loading && (
+                            <tr>
+                                <td colSpan={canInvite ? 7 : 6} className="p-8 text-center">
+                                    <div className="flex flex-col items-center justify-center gap-2 text-neutral-500">
+                                        <OrbixLoader size="sm" />
+                                        <span className="text-xs font-bold">Loading invitations...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
+
+                        {!loading && error && invitations.length === 0 && (
+                            <tr>
+                                <td colSpan={canInvite ? 7 : 6} className="p-8 text-center space-y-2">
+                                    <p className="text-xs font-bold text-rose-600">{error}</p>
+                                    <button
+                                        onClick={loadInvitations}
+                                        className="px-3 py-1 text-xs font-black bg-[#FFE566] border-2 border-black rounded-lg"
+                                    >
+                                        Retry
+                                    </button>
+                                </td>
+                            </tr>
+                        )}
+
+                        {!loading && !error && invitations.length === 0 && (
                             <tr>
                                 <td colSpan={canInvite ? 7 : 6} className="p-8 text-center text-neutral-500 font-bold">
                                     No invitations found for the selected status.
