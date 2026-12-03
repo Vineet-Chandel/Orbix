@@ -12,7 +12,7 @@ import type {
     StructuredResumeFacts,
     ExtractedFact,
     GeminiAnalysisReport
-} from "../../../Backend/src/services/resume/resumeTypes";
+} from "../../../shared/resumeTypes.js";
 
 export type {
     ComprehensiveIntelligenceReport,
