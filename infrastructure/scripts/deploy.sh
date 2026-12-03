@@ -107,7 +107,6 @@ get_val() {
 }
 
 REQUIRED_KEYS=(
-  DATABASE_URL
   JWT_SECRET
   COOKIE_SECRET
   CSRF_SECRET
@@ -120,6 +119,11 @@ REQUIRED_KEYS=(
   SITE_URL
   METRICS_BEARER_TOKEN
 )
+if [ "$ORBIX_ENV" = "staging" ]; then
+  REQUIRED_KEYS+=(STAGING_DATABASE_URL EXPECTED_STAGING_DB_IDENTITY)
+else
+  REQUIRED_KEYS+=(DATABASE_URL)
+fi
 for KEY in "${REQUIRED_KEYS[@]}"; do
   if [ -z "$(get_val "$KEY")" ]; then
     echo "ERROR: Required configuration key '${KEY}' missing or empty in ${ENV_FILE}." >&2
@@ -127,14 +131,15 @@ for KEY in "${REQUIRED_KEYS[@]}"; do
   fi
 done
 
-DB_URL="$(get_val DATABASE_URL)"
+DB_URL="$(get_val "$([ "$ORBIX_ENV" = "staging" ] && echo "STAGING_DATABASE_URL" || echo "DATABASE_URL")")"
+STAGING_ID="$(get_val EXPECTED_STAGING_DB_IDENTITY)"
 ADMIN_ORIGIN="$(get_val ADMIN_ALLOWED_ORIGIN)"
 FRONTEND_URL_VAL="$(get_val FRONTEND_URL)"
 RAZORPAY_KEY="$(get_val RAZORPAY_KEY_ID)"
 
 if [ "$ORBIX_ENV" = "staging" ]; then
-  if echo "$DB_URL" | grep -q 'bhixamqnpcbstfwvmmog'; then
-    echo "FATAL: Staging DATABASE_URL references production Supabase project! Aborting." >&2
+  if echo "${DB_URL}${STAGING_ID}" | grep -q 'bhixamqnpcbstfwvmmog'; then
+    echo "FATAL: Staging database config references production Supabase project! Aborting." >&2
     exit 1
   fi
   if echo "$RAZORPAY_KEY" | grep -q '^rzp_live_'; then
