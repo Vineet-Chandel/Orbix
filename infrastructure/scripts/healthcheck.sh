@@ -72,7 +72,7 @@ else
 fi
 
 # 5. Loopback checks for Backend API (:3000) and Web SSR (:4173)
-curl -fsS http://127.0.0.1:3000/health | jq -e '.status == "ok"' >/dev/null
+curl -fsS http://127.0.0.1:3000/health | jq -e '.status == "healthy" or .status == "ok"' >/dev/null
 echo "  [OK] 127.0.0.1:3000/health -> 200 OK"
 
 curl -fsS http://127.0.0.1:4173/healthz >/dev/null
