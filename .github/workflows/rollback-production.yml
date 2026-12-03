@@ -43,7 +43,7 @@ jobs:
           fi
 
       - name: Connect Tailscale mesh VPN (when configured)
-        if: vars.PROD_SSH_DEPLOY_ENABLED == 'true' && secrets.TAILSCALE_OAUTH_CLIENT_ID != ''
+        if: vars.PROD_SSH_DEPLOY_ENABLED == 'true' && vars.USE_TAILSCALE_SSH == 'true'
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
