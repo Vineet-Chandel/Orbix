@@ -188,6 +188,13 @@ jobs:
             VCS_REF=${{ steps.meta.outputs.release_sha }}
             VERSION=${{ inputs.target_env }}-sha-${{ steps.meta.outputs.short_sha }}
             VITE_API_BASE_URL=/api
+            VITE_FIREBASE_API_KEY=AIzaSyCLVk3VpMeFmqnaGKHXuGaGjltWN2wPyx0
+            VITE_FIREBASE_AUTH_DOMAIN=vineet-dcc1e.firebaseapp.com
+            VITE_FIREBASE_PROJECT_ID=vineet-dcc1e
+            VITE_FIREBASE_STORAGE_BUCKET=vineet-dcc1e.firebasestorage.app
+            VITE_FIREBASE_MESSAGING_SENDER_ID=110468704676
+            VITE_FIREBASE_APP_ID=1:110468704676:web:6a370fe2c2471ab3553931
+            VITE_FIREBASE_MEASUREMENT_ID=G-6505RWVVZN
             SITE_URL=${{ inputs.target_env == 'production' && 'https://theorbix.world' || 'https://staging.theorbix.world' }}
             SEO_INDEXING_ENABLED=${{ inputs.target_env == 'production' && 'true' || 'false' }}
           cache-from: type=gha,scope=orbix-web
