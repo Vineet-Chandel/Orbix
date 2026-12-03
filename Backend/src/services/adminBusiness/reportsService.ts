@@ -181,7 +181,7 @@ export async function getReportsOverview(window: AnalyticsQueryWindow, db: PoolC
             LIMIT 8
         `),
         db.query(`
-            SELECT COALESCE(a.display_name, a.username) AS admin_name,
+            SELECT COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username) AS admin_name,
                    COALESCE(SUM(art.download_count), 0)::int AS downloads,
                    COUNT(DISTINCT rr.id)::int AS requested
             FROM orbix_reports.report_requests rr

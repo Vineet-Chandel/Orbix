@@ -183,7 +183,7 @@ export async function getSupportOverview(window: AnalyticsQueryWindow, db: PoolC
             GROUP BY 1, 2
         `, [window.fromIso, window.toIso, window.timezone]),
         db.query(`
-            SELECT COALESCE(a.display_name, a.username, 'Unassigned') AS admin_name,
+            SELECT COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username, 'Unassigned') AS admin_name,
                    COUNT(*) FILTER (WHERE t.status NOT IN ('resolved', 'closed'))::int AS active_cnt,
                    COUNT(*) FILTER (WHERE t.status IN ('resolved', 'closed'))::int AS resolved_cnt
             FROM public.help_tickets t
@@ -727,7 +727,7 @@ export async function listSupportTickets(
                 COALESCE(t.source_account_type, 'personal') AS source_account_type,
                 t.source_account_id, t.contact_email, t.username,
                 t.assigned_admin_id,
-                COALESCE(a.display_name, a.username) AS assigned_admin_name,
+                COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username) AS assigned_admin_name,
                 t.first_response_due_at, t.resolution_due_at, t.first_human_response_at,
                 t.reopen_count, t.related_entity_type, t.related_entity_id, t.incident_id,
                 t.csat_score, t.version, t.is_demo, t.created_at, t.updated_at,
@@ -755,7 +755,7 @@ export async function listSupportTickets(
              FROM public.help_tickets`,
             [filters.adminId ?? null],
         ),
-        db.query(`SELECT id, username, display_name FROM orbix_admin.admin_accounts WHERE is_active = true ORDER BY username ASC`),
+        db.query(`SELECT id, username, NULLIF(trim(concat_ws(' ', first_name, last_name)), '') AS display_name FROM orbix_admin.admin_accounts WHERE is_active = true ORDER BY username ASC`),
     ]);
 
     return {
@@ -797,7 +797,7 @@ export async function listSupportTickets(
 export async function getSupportTicketDetail(rawTicketId: string, db: PoolClient) {
     const ticketId = assertUuid(rawTicketId, "ticketId");
     const ticketRes = await db.query(
-        `SELECT t.*, COALESCE(a.display_name, a.username) AS assigned_admin_name,
+        `SELECT t.*, COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username) AS assigned_admin_name,
                 inc.incident_ref, inc.title AS incident_title, inc.status AS incident_status, inc.affected_service
          FROM public.help_tickets t
          LEFT JOIN orbix_admin.admin_accounts a ON a.id = t.assigned_admin_id
@@ -820,7 +820,7 @@ export async function getSupportTicketDetail(rawTicketId: string, db: PoolClient
             [ticketId],
         ),
         db.query(
-            `SELECT n.id, n.admin_id, COALESCE(a.display_name, a.username) AS admin_name, n.note, n.created_at
+            `SELECT n.id, n.admin_id, COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username) AS admin_name, n.note, n.created_at
              FROM orbix_support.ticket_internal_notes n
              JOIN orbix_admin.admin_accounts a ON a.id = n.admin_id
              WHERE n.ticket_id = $1
@@ -830,7 +830,7 @@ export async function getSupportTicketDetail(rawTicketId: string, db: PoolClient
         db.query(
             `SELECT tr.id, tr.actor_type, tr.actor_id, tr.from_status, tr.to_status, tr.from_priority, tr.to_priority,
                     tr.assigned_admin_id, tr.reason, tr.created_at,
-                    COALESCE(a.display_name, a.username) AS admin_name
+                    COALESCE(NULLIF(trim(concat_ws(' ', a.first_name, a.last_name)), ''), a.username) AS admin_name
              FROM orbix_support.ticket_transitions tr
              LEFT JOIN orbix_admin.admin_accounts a ON a.id = tr.actor_id
              WHERE tr.ticket_id = $1
