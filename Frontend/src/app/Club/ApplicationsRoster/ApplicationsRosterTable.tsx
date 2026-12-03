@@ -1,3 +1,4 @@
+import { NeoCheckbox } from "../../../components/NeoCheckbox";
 import React, { useState, useMemo } from "react";
 import {
     ArrowUpDown,
@@ -401,11 +402,10 @@ export const ApplicationsRosterTable: React.FC<ApplicationsRosterTableProps> = (
                     className="flex items-center justify-center py-1"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <input
-                        type="checkbox"
+                    <NeoCheckbox
+                        size="sm"
                         checked={isSelected}
                         onChange={() => handleToggleSelectRow(app.id)}
-                        className="w-4 h-4 rounded border-2 border-black accent-black cursor-pointer shadow-[1px_1px_0px_#000]"
                         aria-label={`Select ${app.applicantName}`}
                     />
                 </div>
@@ -1119,14 +1119,11 @@ export const ApplicationsRosterTable: React.FC<ApplicationsRosterTableProps> = (
                                             className="py-3 px-2 bg-[#FAF6EE] select-none text-center w-[48px] min-w-[48px]"
                                         >
                                             <div className="flex items-center justify-center">
-                                                <input
-                                                    type="checkbox"
+                                                <NeoCheckbox
+                                                    size="sm"
                                                     checked={isAllSelected}
-                                                    ref={(el) => {
-                                                        if (el) el.indeterminate = isSomeSelected;
-                                                    }}
+                                                    indeterminate={isSomeSelected}
                                                     onChange={handleToggleSelectAll}
-                                                    className="w-4 h-4 rounded border-2 border-black accent-black cursor-pointer shadow-[1px_1px_0px_#000]"
                                                     title={isAllSelected ? "Deselect all" : "Select all"}
                                                     aria-label="Select all applicants"
                                                 />

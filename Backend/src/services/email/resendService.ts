@@ -1,7 +1,18 @@
+import { readFileSync } from "node:fs";
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 
+
+// The stored HTML retains the CID so the email worker can restore the attachment on retries.
+export const ORBIX_HOSTED_EMAIL_LOGO = "https://theorbix.world/orbix-email-logo.png";
+const verificationLogoId = "orbix-verification-logo";
+const verificationLogoSource = `cid:${verificationLogoId}`;
+const verificationLogo = {
+  filename: "orbix-logo.png",
+  contentType: "image/png",
+  content: readFileSync(new URL("./orbix-email-logo.png", import.meta.url)),
+};
 
 export const DEFAULT_SYSTEM_FROM = process.env.RESEND_FROM_EMAIL || "team@vineetchandel.in";
 export const DEFAULT_FOUNDER_FROM = process.env.FOUNDER_FROM_EMAIL || "Vineet <vineet@vineetchandel.in>";
@@ -172,6 +183,9 @@ async function sendViaSmtp(
       subject,
       html,
       text,
+      ...(html.includes(`src="${verificationLogoSource}"`) ? {
+        attachments: [{ ...verificationLogo, cid: verificationLogoId }],
+      } : {}),
     });
 
     console.log(`[SMTP Transporter] Email dispatched successfully to ${to} (MessageId: ${info.messageId})`);
@@ -296,6 +310,13 @@ export async function executeDirectProviderDispatch(
           subject,
           html,
           text,
+          ...(html.includes(`src="${verificationLogoSource}"`) ? {
+            attachments: [{
+              ...verificationLogo,
+              content: verificationLogo.content.toString("base64"),
+              contentId: verificationLogoId,
+            }],
+          } : {}),
         });
 
         if (error) {
@@ -507,9 +528,11 @@ export async function dispatchEmail(
 /**
  * Generates the clean Neo-Brutalist HTML template matching the Orbix design system.
  */
-function generateVerificationEmailHtml(options: { name: string; otp: string; email: string }): string {
+export function generateVerificationEmailHtml(options: { name: string; otp: string; email: string; hostedLogo?: boolean }): string {
   const { name, otp, email } = options;
   const recipientName = name && name.trim() ? name.trim() : "Developer";
+
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -535,11 +558,8 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align: middle; padding-right: 9px; line-height: 0; font-size: 0;">
-                          <img src="https://res.cloudinary.com/bh1mhiwb/image/upload/c_fit,h_120,w_120/v1793205819/orbix/brand/orbix_logo_green.png" 
-                               alt="Orbix Logo" 
-                               width="24" 
-                               height="24" 
-                               style="display: block; width: 24px; height: 24px; border: 0; outline: none; text-decoration: none;" />
+                          <img src="${options.hostedLogo ? ORBIX_HOSTED_EMAIL_LOGO : verificationLogoSource}" alt="Orbix logo" width="24" height="24"
+                               style="display: block; width: 24px; height: 24px; padding: 3px; background-color: #a2ff86; border-radius: 5px;" />
                         </td>
                         <td style="vertical-align: middle;">
                           <span style="font-size: 18px; font-weight: 900; letter-spacing: 1.5px; color: #a2ff86; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
@@ -567,11 +587,7 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom: 20px;">
                 <tr>
                   <td align="center" style="width: 50px; height: 50px; background-color: #FFE566; border: 2px solid #000000; border-radius: 12px; box-shadow: 3px 3px 0px #000000; text-align: center; vertical-align: middle; padding: 0;">
-                    <img src="https://res.cloudinary.com/bh1mhiwb/image/upload/c_fit,h_120,w_120/v1793205819/orbix/brand/orbix_mail_badge.png" 
-                         alt="Email" 
-                         width="28" 
-                         height="28" 
-                         style="display: block; width: 28px; height: 28px; margin: 0 auto; border: 0; outline: none; text-decoration: none;" />
+                    <span aria-hidden="true" style="font-size: 26px; line-height: 1; color: #000000;">&#9993;</span>
                   </td>
                 </tr>
               </table>
@@ -580,7 +596,7 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
                 Confirm Your Email Address
               </h1>
               <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #444444; font-weight: 500;">
-                Hello <strong style="color: #000000;">${recipientName}</strong>, use the single-use 6-digit verification code below to verify <strong style="color: #000000;">${email}</strong> for your Orbix account.
+                Hello <strong style="color: #000000;">${escape(recipientName)}</strong>, use the single-use 6-digit verification code below to verify <strong style="color: #000000;">${escape(email)}</strong> for your Orbix account.
               </p>
 
               <!-- Neo-Brutalist Code Box with Lucide Key & Clock SVGs -->
@@ -607,7 +623,7 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
                       ${otp}
                     </div>
 
-                    <!-- Expiration Info with Lucide Clock SVG -->
+                    <!-- Expiration Info -->
                     <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 10px auto 0 auto;">
                       <tr>
                         <td style="vertical-align: middle; padding-right: 5px;">
@@ -617,7 +633,7 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
                           </svg>
                         </td>
                         <td style="vertical-align: middle; font-size: 11px; font-weight: 700; color: #555555;">
-                          Expires in 10 minutes • Valid for one attempt
+                          Expires in 10 minutes • Single use
                         </td>
                       </tr>
                     </table>
@@ -627,18 +643,11 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
             </td>
           </tr>
 
-          <!-- Footer with Orbix Brand Logo -->
+          <!-- Footer -->
           <tr>
             <td style="padding: 18px 28px 14px 28px; border-top: 1px solid #EEEEEE; background-color: #FAFAFA; text-align: center;">
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 0 auto;">
                 <tr>
-                  <td style="vertical-align: middle; padding-right: 7px; line-height: 0; font-size: 0;">
-                    <img src="https://res.cloudinary.com/bh1mhiwb/image/upload/c_fit,h_60,w_60/v1793205819/orbix/brand/orbix_logo_gray.png" 
-                         alt="Orbix" 
-                         width="14" 
-                         height="14" 
-                         style="display: block; width: 14px; height: 14px; border: 0; outline: none; text-decoration: none;" />
-                  </td>
                   <td style="vertical-align: middle; font-size: 11px; font-weight: 700; color: #888888; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
                     Orbix • Unified Developer Identity & Analytics
                   </td>
@@ -647,16 +656,6 @@ function generateVerificationEmailHtml(options: { name: string; otp: string; ema
               <p style="margin: 4px 0 0 0; font-size: 10px; color: #AAAAAA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
                 Automated security message. Please do not reply directly to this email.
               </p>
-            </td>
-          </tr>
-
-          <!-- Bottom Desk Shelf Illustration -->
-          <tr>
-            <td align="center" style="padding: 0; line-height: 0; font-size: 0; background-color: #FAFAFA; text-align: center;">
-              <img src="https://res.cloudinary.com/dj0ivep44/image/upload/v1793203068/98898242-5f9b-4587-afc3-c1b298d918d7.png" 
-                   alt="Orbix Workspace" 
-                   width="520" 
-                   style="display: block; width: 100%; max-width: 520px; height: auto; border: 0; margin: 0 auto; outline: none; text-decoration: none;" />
             </td>
           </tr>
 
@@ -697,7 +696,7 @@ function generateSecurityNotificationHtml(options: {
               ${otp}
             </div>
             <div style="font-size: 11px; font-weight: 700; color: #555555; margin-top: 10px;">
-              Expires in 10 minutes • Valid for one attempt
+              Expires in 10 minutes • Single use
             </div>
           </td>
         </tr>

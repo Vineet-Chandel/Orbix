@@ -1,3 +1,4 @@
+import { logServiceEvent } from "../utils/serviceLog.js";
 /**
  * Email Delivery Worker
  * Dedicated asynchronous BullMQ worker for executing individual recipient delivery jobs.
@@ -8,6 +9,7 @@ import { getBullMQConnectionOptions } from "../queues/workspaceQueues.js";
 import { EMAIL_QUEUE_NAMES, type EnqueueEmailJobPayload } from "../services/email/emailQueueService.js";
 import { EmailDeliveryService } from "../services/email/emailDeliveryService.js";
 import { executeDirectProviderDispatch } from "../services/email/resendService.js";
+import { recordAnalyticsEvent } from "../services/adminAnalytics/analyticsEventService.js";
 
 const WORKER_ID = `email-worker-${process.pid}-${Math.random().toString(36).slice(2, 7)}`;
 const CONCURRENCY = Math.max(1, parseInt(process.env.EMAIL_WORKER_CONCURRENCY || "10", 10));
@@ -92,6 +94,16 @@ export async function processEmailDeliveryJob(jobId: string, workerId = WORKER_I
             });
 
             await EmailDeliveryService.markFailure(job.id, failureError, workerId, currentAttempt);
+            void recordAnalyticsEvent({
+                eventName: "job.email.failed",
+                subtitle: `${job.emailType} (${job.priority}) · attempt ${currentAttempt}`,
+                severity: "warning",
+                actorType: "system",
+                entityType: "email_job",
+                entityRef: job.id.slice(0, 8),
+                source: "worker",
+                metadata: { priority: job.priority, attempts: currentAttempt, provider: sendResult.provider || "resend" },
+            });
             return false;
         }
     } catch (err: any) {
@@ -114,6 +126,16 @@ export async function processEmailDeliveryJob(jobId: string, workerId = WORKER_I
 
         // Mark failure & transition to RETRY_WAIT or DEAD_LETTER
         await EmailDeliveryService.markFailure(job.id, err, workerId, currentAttempt);
+        void recordAnalyticsEvent({
+            eventName: "job.email.failed",
+            subtitle: `${job.emailType} (${job.priority}) · attempt ${currentAttempt}`,
+            severity: "warning",
+            actorType: "system",
+            entityType: "email_job",
+            entityRef: job.id.slice(0, 8),
+            source: "worker",
+            metadata: { priority: job.priority, attempts: currentAttempt, errorCategory: "exception" },
+        });
         return false;
     }
 }
@@ -156,9 +178,9 @@ export function startEmailWorkers(): void {
         normalWorker.on("error", (err) => console.warn("[BullMQ:NormalWorker] Error:", err.message));
         lowWorker.on("error", (err) => console.warn("[BullMQ:LowWorker] Error:", err.message));
 
-        console.log(`[EmailWorker] Started background email workers [ID: ${WORKER_ID}, Concurrency: ${CONCURRENCY}]`);
+        logServiceEvent("worker.started", { worker: "email_delivery", workerId: WORKER_ID, concurrencyPerPrimaryQueue: CONCURRENCY });
     } catch (err: any) {
-        console.warn(`[EmailWorker] Failed to initialize BullMQ email workers (Redis may be offline):`, err.message);
+        logServiceEvent("worker.start_failed", { worker: "email_delivery", error: err.message }, "warn");
     }
 }
 

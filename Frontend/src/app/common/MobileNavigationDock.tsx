@@ -8,8 +8,10 @@ export interface DockItem {
     id: string;
     label: string;
     icon: ReactNode;
+    iconMotion?: string;
     path?: string;
     action?: () => void;
+    disabled?: boolean;
     badge?: string | number;
     badgeVariant?: "danger" | "default";
     color: string;
@@ -20,6 +22,7 @@ export interface DockTab {
     id: string;
     label: string;
     icon: ReactNode;
+    iconMotion?: string;
     shaderColor: string;
     path?: string;
     items?: DockItem[];
@@ -128,6 +131,7 @@ export function MobileNavigationDock({
                             {(activeTab?.items ?? []).map((item) => {
                                 const isCurrent = item.current ?? (item.path && matchPath({ path: item.path, end: false }, pathname));
                                 const itemProps = {
+                                    "data-sidebar-motion": item.iconMotion ?? item.id,
                                     className: "flex min-h-12 min-w-0 items-center gap-2 rounded-xl border-2 border-black bg-white px-2 py-1.5 text-left text-xs font-black text-black shadow-[2px_2px_0px_#000] hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black aria-[current=page]:bg-[#a2ff86]",
                                     "aria-current": isCurrent ? "page" as const : undefined,
                                     onClick: () => {
@@ -139,6 +143,7 @@ export function MobileNavigationDock({
                                 const content = (
                                     <>
                                         <span
+                                            data-sidebar-icon=""
                                             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-black"
                                             style={{ backgroundColor: item.color }}
                                         >
@@ -156,20 +161,21 @@ export function MobileNavigationDock({
                                 return item.path ? (
                                     <Link key={item.id} to={item.path} {...itemProps}>{content}</Link>
                                 ) : (
-                                    <button key={item.id} type="button" {...itemProps}>{content}</button>
+                                    <button key={item.id} type="button" disabled={item.disabled} {...itemProps}>{content}</button>
                                 );
                             })}
                         </motion.div>
                     )}
                 </AnimatePresence>
 
-                {/* Main 5-Option Toggle Dock Bar with Moving Shader */}
-                <div className="grid h-[var(--mobile-dock-height)] grid-cols-5 gap-1 rounded-2xl border-2 border-black bg-[#FAF6EE] p-1.5 shadow-[4px_4px_0px_#000]">
+                {/* Main Toggle Dock Bar with Moving Shader */}
+                <div style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="grid h-[var(--mobile-dock-height)] gap-1 rounded-2xl border-2 border-black bg-[#FAF6EE] p-1.5 shadow-[4px_4px_0px_#000]">
                     {tabs.map((tab) => {
                         const isActive = highlightedTab === tab.id;
                         return (
                             <button
                                 key={tab.id}
+                                data-sidebar-motion={tab.iconMotion ?? tab.id}
                                 type="button"
                                 onClick={(event) => handleTabClick(tab, event.currentTarget, event.detail === 0)}
                                 className="relative flex min-w-0 flex-col items-center justify-center rounded-xl border border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-transform active:scale-95 focus-visible:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
@@ -200,7 +206,7 @@ export function MobileNavigationDock({
                                             : "text-neutral-700 hover:text-black font-bold"
                                     }`}
                                 >
-                                    <div className="relative flex items-center justify-center">
+                                    <div data-sidebar-icon="" className="relative flex items-center justify-center">
                                         {tab.icon}
                                         {tab.badge !== undefined && (
                                             <span className="absolute -top-1 -right-2 z-20 px-1 h-3.5 min-w-[14px] flex items-center justify-center rounded-full text-[8.5px] font-black bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000] leading-none pointer-events-none">

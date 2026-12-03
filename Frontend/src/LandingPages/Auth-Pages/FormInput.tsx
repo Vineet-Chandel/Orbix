@@ -11,6 +11,14 @@ interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
     hideLabel?: boolean;
 }
 
+function passwordToggleLabel(label?: string, placeholder?: string): string {
+    const field = (label || placeholder || "").trim();
+    if (field && /password/i.test(field) && !/^(enter|type)\b/i.test(field)) {
+        return `Show ${field.toLowerCase()}`;
+    }
+    return "Show password";
+}
+
 export const FormInput = ({
     label,
     error,
@@ -26,7 +34,8 @@ export const FormInput = ({
 }: FormInputProps) => {
     const [showPassword, setShowPassword] = useState(false);
     const inputId = id || (label ? `input-${label.toLowerCase().replace(/\s+/g, "-")}` : undefined);
-    const actualType = isPassword ? (showPassword ? "text" : "password") : type;
+    const isPasswordField = Boolean(isPassword || type === "password");
+    const actualType = isPasswordField ? (showPassword ? "text" : "password") : type;
 
     return (
         <div className="w-full space-y-1">
@@ -63,23 +72,24 @@ export const FormInput = ({
                     id={inputId}
                     type={actualType}
                     placeholder={placeholder || label}
-                    className={`h-12 w-full bg-transparent text-sm font-semibold text-black placeholder:text-neutral-400 placeholder:font-normal focus:outline-none ${className}`}
+                    className={`h-12 min-w-0 w-full bg-transparent text-sm font-semibold text-black placeholder:text-neutral-400 placeholder:font-normal focus:outline-none ${className}`}
                     {...props}
                 />
 
                 {/* Password toggle */}
-                {isPassword && (
+                {isPasswordField && (
                     <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="ml-2 flex-shrink-0 p-1 text-neutral-500 hover:text-black transition-colors focus:outline-none cursor-pointer"
-                        tabIndex={-1}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        disabled={props.disabled}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="ml-2 flex-shrink-0 rounded-full p-1 text-neutral-500 transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        aria-pressed={showPassword}
+                        aria-label={passwordToggleLabel(label, placeholder)}
                     >
                         {showPassword ? (
-                            <Eye className="h-5 w-5" />
+                            <Eye className="h-5 w-5" aria-hidden="true" />
                         ) : (
-                            <EyeOff className="h-5 w-5" />
+                            <EyeOff className="h-5 w-5" aria-hidden="true" />
                         )}
                     </button>
                 )}

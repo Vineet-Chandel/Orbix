@@ -9,7 +9,7 @@ import Right from "./Right";
 interface AuthLayoutProps {
     title: string;
     subtitle: string;
-    trigger: boolean; // true for SignInBanner, false for SignUpBanner
+    mode: "signin" | "signup";
     children: ReactNode;
     switchText: string;
     switchLinkText: string;
@@ -21,7 +21,7 @@ interface AuthLayoutProps {
 export const AuthLayout = ({
     title,
     subtitle,
-    trigger,
+    mode,
     children,
     switchText,
     switchLinkText,
@@ -182,11 +182,8 @@ export const AuthLayout = ({
                 </div>
             </div>
 
-            {/* Right Column: Visual Pixel Banner */}
-            <div className={`hidden lg:block ${wide ? "lg:w-[40%] xl:w-[42%]" : "lg:w-[45%] xl:w-[48%]"} h-screen border-[15px] border-black order-2 relative overflow-hidden bg-black shadow-[-6px_0px_0px_#000] transition-all duration-200`}>
-                <div className="w-full h-full relative">
-                    <Right trigger={trigger} />
-                </div>
+            <div className={`hidden lg:block ${wide ? "lg:w-[40%] xl:w-[42%]" : "lg:w-[45%] xl:w-[48%]"} h-screen order-2 relative overflow-hidden transition-all duration-200`}>
+                <Right mode={mode} />
             </div>
         </div>
     );

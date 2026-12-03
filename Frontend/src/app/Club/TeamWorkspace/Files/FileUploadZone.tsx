@@ -134,15 +134,15 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
                             const resJson = JSON.parse(xhr.responseText);
                             resolve(resJson);
                         } catch {
-                            reject(new Error("Failed to parse Cloudinary response"));
+                            reject(new Error("Upload failed. Please try again."));
                         }
                     } else {
                         // Fallback: try direct upload through Orbix backend stream if CORS fails
-                        reject(new Error(`Upload failed with status ${xhr.status}`));
+                        reject(new Error("Upload failed. Please try again."));
                     }
                 };
 
-                xhr.onerror = () => reject(new Error("Network error during Cloudinary upload"));
+                xhr.onerror = () => reject(new Error("Upload failed. Please try again."));
                 xhr.onabort = () => reject(new Error("Upload cancelled"));
 
                 xhr.open("POST", intent.uploadUrl);

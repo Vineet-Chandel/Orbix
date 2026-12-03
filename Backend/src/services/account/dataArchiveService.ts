@@ -1,3 +1,4 @@
+import { archiveChecksum } from "./archiveChecksum.js";
 import { assertProductionDelivery } from "../email/verificationDelivery.js";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
@@ -499,9 +500,9 @@ export class DataArchiveService {
                         priority, status, resolution_note AS "resolutionNote",
                         created_at AS "createdAt", resolved_at AS "resolvedAt"
                  FROM help_tickets
-                 WHERE user_id = $1 OR username = $2 OR contact_email = $3
+                 WHERE source_account_id = $1 AND source_account_type IN ('personal', 'club')
                  ORDER BY created_at DESC;`,
-                [userId, user.username, user.email]
+                [userId]
             );
 
             dataPayload.supportAndTickets = ticketsRes.rows.map((t) => ({
@@ -562,9 +563,7 @@ export class DataArchiveService {
         };
 
         // Deterministic Payload Serialization for Checksum
-        const payloadString = JSON.stringify({ executiveSummary, data: dataPayload }, null, 2);
-        const sha256Checksum = crypto.createHash("sha256").update(payloadString).digest("hex");
-        const fileSizeBytes = Buffer.byteLength(payloadString, "utf8");
+        const { sha256Checksum, fileSizeBytes } = archiveChecksum(executiveSummary, dataPayload);
 
         const archiveManifest = {
             exportId,

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { store } from './store/index.ts'
 import './index.css'
+import './LandingPages/Auth-Pages/authShowcase.css'
 import App from './App.tsx'
 import { OrbixErrorBoundary } from './components/ui/error/OrbixErrorBoundary.tsx'
 

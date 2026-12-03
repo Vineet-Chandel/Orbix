@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../ui/button/SquarePressAction";
 import React, { useState } from "react";
 import {
     Plus,
@@ -163,15 +164,16 @@ export const TechnologyStackEditor: React.FC<TechnologyStackEditorProps> = ({
                         className="flex-1 px-3 py-2 text-xs border-2 border-black bg-white focus:outline-none"
                     />
 
-                    <button
+                    <SquarePressButton
+                        pressDepth={2}
                         type="button"
                         onClick={() => handleAddTechnology()}
                         disabled={!newTechName.trim()}
-                        className="px-4 py-2 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-40 text-black text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1 active:translate-x-[1px] active:translate-y-[1px]"
+                        className="px-4 py-2 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-40 text-black text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1 "
                     >
                         <Plus className="w-4 h-4" />
                         Add Tech
-                    </button>
+                    </SquarePressButton>
                 </div>
 
                 {/* Quick Add Suggestions */}

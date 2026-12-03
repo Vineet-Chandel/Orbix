@@ -605,7 +605,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
             }
 
             if (!response) {
-                throw new Error("Unable to connect to the authentication server. Please check backend status.");
+                throw new Error("Could not connect to Orbix. Check your internet connection and try again.");
             }
 
             if (!response.ok) {

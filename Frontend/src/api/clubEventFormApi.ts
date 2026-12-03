@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 export type FormQuestionType =
     | "short_answer"
     | "paragraph"
@@ -524,15 +525,10 @@ export function uploadFileToCloudinary(
                         mimeType: file.type || "application/octet-stream",
                     });
                 } catch {
-                    reject(new Error("Failed to parse Cloudinary response."));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             } else {
-                try {
-                    const errRes = JSON.parse(xhr.responseText);
-                    reject(new Error(errRes.error?.message || `Upload failed with HTTP ${xhr.status}`));
-                } catch {
-                    reject(new Error(`Upload failed with HTTP ${xhr.status}`));
-                }
+                reject(new Error("Upload failed. Please try again."));
             }
         });
 
@@ -589,17 +585,17 @@ export function uploadAttachmentDirectToServer(
                             mimeType: data.attachment.mimeType,
                         });
                     } else {
-                        reject(new Error(data.message || "Server upload failed."));
+                        reject(new Error(publicErrorMessage(data?.message, xhr.status, data?.code, "Upload failed. Please try again.")));
                     }
                 } catch {
-                    reject(new Error("Failed to parse server upload response."));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             } else {
                 try {
                     const err = JSON.parse(xhr.responseText);
-                    reject(new Error(err.message || `Upload failed with HTTP ${xhr.status}`));
+                    reject(new Error(publicErrorMessage(err?.message, xhr.status, err?.code, "Upload failed. Please try again.")));
                 } catch {
-                    reject(new Error(`Upload failed with HTTP ${xhr.status}`));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             }
         });

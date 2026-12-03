@@ -1,0 +1,64 @@
+/* Isolated Orbix Administration Console styles — Modern Web Guidance */
+
+.orbix-admin-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(520px, 72dvh);
+  container-type: inline-size;
+}
+
+.orbix-admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.orbix-admin-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+@container (width < 580px) {
+  .orbix-admin-table,
+  .orbix-admin-table thead,
+  .orbix-admin-table tbody,
+  .orbix-admin-table tr,
+  .orbix-admin-table th,
+  .orbix-admin-table td {
+    display: block;
+  }
+
+  .orbix-admin-table thead {
+    display: none;
+  }
+
+  .orbix-admin-table tr {
+    margin-block-end: 0.75rem;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .orbix-admin-table td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    opacity: 0.72;
+  }
+}
+
+dialog.orbix-admin-drawer {
+  margin-block: 0;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(100vw, 480px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+dialog.orbix-admin-drawer::backdrop {
+  background-color: rgba(9, 9, 11, 0.65);
+  backdrop-filter: blur(3px);
+}

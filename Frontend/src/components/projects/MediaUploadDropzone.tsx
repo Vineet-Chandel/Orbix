@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../ui/button/SquarePressAction";
 import React, { useState, useRef } from "react";
 import {
     Upload,
@@ -266,7 +267,8 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
                             }}
                         />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <button
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={() => {
                                     setEditorSource(coverImageUrl);
@@ -276,14 +278,15 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
                             >
                                 <Crop className="w-3.5 h-3.5" />
                                 Adjust Frame
-                            </button>
-                            <button
+                            </SquarePressButton>
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={() => triggerFilePicker("cover")}
                                 className="px-3 py-1.5 bg-[#a2ff86] border-2 border-black text-black font-black text-xs uppercase shadow-[2px_2px_0px_#000] hover:bg-[#86efac]"
                             >
                                 Replace File
-                            </button>
+                            </SquarePressButton>
                         </div>
                     </div>
                 ) : (
@@ -398,14 +401,15 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
                             Screenshots, architecture diagrams, and system flow visuals.
                         </p>
                     </div>
-                    <button
+                    <SquarePressButton
+                        pressDepth={2}
                         type="button"
                         onClick={() => triggerFilePicker("gallery")}
-                        className="px-3 py-1 bg-black text-white text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1 active:translate-x-[1px] active:translate-y-[1px]"
+                        className="px-3 py-1 bg-black text-white text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1 "
                     >
                         <Upload className="w-3.5 h-3.5" />
                         Upload Media
-                    </button>
+                    </SquarePressButton>
                 </div>
 
                 {/* Add via URL Form */}

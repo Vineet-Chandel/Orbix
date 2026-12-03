@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +12,6 @@ import {
     Trash2,
     Check,
     Ticket,
-    Copy,
     ShieldCheck,
     School,
     ExternalLink,
@@ -151,8 +151,6 @@ export const StudentFormRenderer: React.FC<StudentFormRendererProps> = ({
     const hasPendingUploads = Object.values(uploadProgress).some((progress) => progress > 0);
     const [submittedRegistration, setSubmittedRegistration] = useState<any>(userResponse || null);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-    const [copiedTicket, setCopiedTicket] = useState(false);
-    const [copiedRegId, setCopiedRegId] = useState(false);
     const [showIdentityEditor, setShowIdentityEditor] = useState(false);
     const [showAnswersSummary, setShowAnswersSummary] = useState(true);
     const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -855,22 +853,6 @@ export const StudentFormRenderer: React.FC<StudentFormRendererProps> = ({
         }
     };
 
-    // Copy Ticket Code
-    const handleCopyTicket = (code: string) => {
-        navigator.clipboard.writeText(code);
-        setCopiedTicket(true);
-        toast.success("Ticket pass code copied!");
-        setTimeout(() => setCopiedTicket(false), 2000);
-    };
-
-    // Copy Registration ID
-    const handleCopyRegId = (regId: string) => {
-        navigator.clipboard.writeText(regId);
-        setCopiedRegId(true);
-        toast.success("Registration ID copied!");
-        setTimeout(() => setCopiedRegId(false), 2000);
-    };
-
     // Download Pass as PDF
     const handleDownloadPdf = async () => {
         if (isDownloadingPdf) return;
@@ -1043,15 +1025,11 @@ export const StudentFormRenderer: React.FC<StudentFormRendererProps> = ({
                         <span className="text-black font-black truncate max-w-[120px] sm:max-w-[170px]" title={submittedRegistration.id}>
                             {submittedRegistration.id}
                         </span>
-                        <button
-                            type="button"
-                            onClick={() => handleCopyRegId(submittedRegistration.id)}
+                        <CopyCodeButton
+                            text={submittedRegistration.id}
+                            label="Copy registration ID"
                             className="p-1 rounded hover:bg-neutral-100 text-black cursor-pointer print:hidden no-print"
-                            title="Copy ID"
-                            data-no-print="true"
-                        >
-                            {copiedRegId ? <Check className="w-3 h-3 text-emerald-600 stroke-[3]" /> : <Copy className="w-3 h-3" />}
-                        </button>
+                        />
                     </div>
                 </div>
 
@@ -1124,16 +1102,11 @@ export const StudentFormRenderer: React.FC<StudentFormRendererProps> = ({
                                 Present this ticket code or pass during entry check-in.
                             </span>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => handleCopyTicket(submittedRegistration.ticketCode)}
+                        <CopyCodeButton
+                            text={submittedRegistration.ticketCode}
+                            label="Copy pass code"
                             className="w-full sm:w-auto px-4 py-2 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#8ee673] shadow-[2px_2px_0px_#000] text-black text-xs font-black cursor-pointer inline-flex items-center justify-center gap-1.5 transition-transform active:translate-x-0.5 active:translate-y-0.5 print:hidden no-print"
-                            data-no-print="true"
-                            title="Copy Pass Code"
-                        >
-                            {copiedTicket ? <Check className="w-3.5 h-3.5 text-black stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
-                            <span>{copiedTicket ? "Copied" : "Copy Code"}</span>
-                        </button>
+                        />
                     </div>
                 ) : (
                     <div className="p-4 rounded-2xl bg-[#FFFBEB] border-2 border-black shadow-[3px_3px_0px_#000] text-left space-y-2">

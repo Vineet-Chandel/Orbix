@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 // Frontend/src/app/Notifications/NotificationsView.tsx
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -2259,23 +2260,11 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                         <span className="font-mono text-xl sm:text-2xl font-black text-black tracking-widest bg-white px-4 py-1.5 rounded-xl border border-black shadow-[1px_1px_0px_#000]">
                                                             {meta.ticketCode}
                                                         </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                navigator.clipboard.writeText(meta.ticketCode);
-                                                                setCopiedField("pass_code");
-                                                                toast.success("Ticket pass code copied!");
-                                                                setTimeout(() => setCopiedField(null), 2000);
-                                                            }}
+                                                        <CopyCodeButton
+                                                            text={meta.ticketCode}
+                                                            label="Copy ticket pass code"
                                                             className="p-2.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                                            title="Copy Ticket Pass Code"
-                                                        >
-                                                            {copiedField === "pass_code" ? (
-                                                                <Check className="w-4 h-4 text-emerald-600" />
-                                                            ) : (
-                                                                <Copy className="w-4 h-4" />
-                                                            )}
-                                                        </button>
+                                                        />
                                                     </div>
                                                 </div>
 

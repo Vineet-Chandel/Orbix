@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/settingsGovernanceApi.ts
 
 const API_BASE = "/api";
@@ -127,7 +128,7 @@ export async function fetchAccountGovernanceStatus(): Promise<GovernanceStatusRe
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch account standing (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch account standing. Please try again."));
     }
 
     return data;
@@ -148,7 +149,7 @@ export async function fetchAccountStatusTimeline(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch status history (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch status history. Please try again."));
     }
 
     return data;
@@ -169,7 +170,7 @@ export async function fetchPrivacyPreferences(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch privacy preferences (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch privacy preferences. Please try again."));
     }
 
     return data;
@@ -194,7 +195,7 @@ export async function updatePrivacyPreferences(
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to update privacy preferences (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to update privacy preferences. Please try again."));
     }
 
     return data;
@@ -215,7 +216,7 @@ export async function fetchDataInventory(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch data inventory (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch data inventory. Please try again."));
     }
 
     return data;
@@ -238,7 +239,7 @@ export async function requestAccountDeletion(reason?: string): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to schedule account deletion (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to schedule account deletion. Please try again."));
     }
 
     return data;
@@ -259,7 +260,7 @@ export async function cancelAccountDeletion(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to cancel account deletion (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to cancel account deletion. Please try again."));
     }
 
     return data;
@@ -280,7 +281,7 @@ export async function fetchPrivacyRequestHistory(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch privacy history (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch privacy history. Please try again."));
     }
 
     return data;
@@ -297,7 +298,7 @@ export async function fetchPlatformAboutMetadata(): Promise<PlatformAboutMetadat
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch platform metadata (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch platform metadata. Please try again."));
     }
 
     return data;

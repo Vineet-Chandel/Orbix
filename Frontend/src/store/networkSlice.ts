@@ -22,13 +22,13 @@ import {
 } from "../api/relationshipApi";
 
 export interface NetworkState {
-    activeTab: "explore" | "connections" | "requests";
     explore: {
         items: ExploreDeveloper[];
         requestId?: string;
         queryKey?: string;
         total: number;
         page: number;
+        nextOffset: number | null;
         hasMore: boolean;
         isLoading: boolean;
         isLoadingMore: boolean;
@@ -47,7 +47,7 @@ export interface NetworkState {
         outgoing: PendingRequestItem[];
         totalIncoming: number;
         totalOutgoing: number;
-        activeSubTab: "incoming" | "outgoing";
+        requestId?: string;
         isLoading: boolean;
         error: string | null;
     };
@@ -61,11 +61,11 @@ export interface NetworkState {
 }
 
 const initialState: NetworkState = {
-    activeTab: "explore",
     explore: {
         items: [],
         total: 0,
         page: 1,
+        nextOffset: null,
         hasMore: false,
         isLoading: false,
         isLoadingMore: false,
@@ -84,7 +84,6 @@ const initialState: NetworkState = {
         outgoing: [],
         totalIncoming: 0,
         totalOutgoing: 0,
-        activeSubTab: "incoming",
         isLoading: false,
         error: null,
     },
@@ -112,6 +111,7 @@ export const fetchExploreDevelopersThunk = createAsyncThunk(
             sortBy?: "score" | "solved" | "contests" | "streak" | "recent" | "name";
             page?: number;
             limit?: number;
+            offset?: number;
             isInitial?: boolean;
         },
         { rejectWithValue, signal }
@@ -129,6 +129,7 @@ export const fetchExploreDevelopersThunk = createAsyncThunk(
                 total: res.total,
                 page: res.page,
                 totalPages: res.totalPages,
+                ...(res.nextOffset === undefined ? {} : { nextOffset: res.nextOffset }),
                 availableColleges: res.availableColleges || [],
                 isInitial: params.isInitial ?? false,
             };
@@ -166,26 +167,23 @@ export const fetchConnectionsThunk = createAsyncThunk(
 
 export const fetchPendingRequestsThunk = createAsyncThunk(
     "network/fetchPendingRequests",
-    async (
-        params: { filter?: "incoming" | "outgoing" | "all"; limit?: number; cursor?: string } = {},
-        { rejectWithValue }
-    ) => {
-        if (typeof navigator !== "undefined" && !navigator.onLine) {
+    async (_, { rejectWithValue, signal }) => {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
             return rejectWithValue("You appear to be offline. Please verify your internet connection.");
         }
         try {
-            const filter = params.filter || "all";
-            const res = await fetchPendingRequests(filter, params.limit, params.cursor);
-            if (!res.success) {
-                return rejectWithValue("Failed to load pending requests");
-            }
-            return {
-                requests: res.requests,
-                totalCount: res.totalCount,
-                filter,
-            };
-        } catch (err: any) {
-            return rejectWithValue(err.message || "Network error loading pending requests");
+            const requests: PendingRequestItem[] = [];
+            let cursor: string | null = null;
+            do {
+                const page = await fetchPendingRequests("all", 50, cursor ?? undefined, signal);
+                if (!page.success) return rejectWithValue("Failed to load pending requests");
+                requests.push(...page.requests);
+                cursor = page.nextCursor;
+            } while (cursor);
+
+            return requests;
+        } catch (err) {
+            return rejectWithValue(err instanceof Error ? err.message : "Network error loading pending requests");
         }
     }
 );
@@ -372,18 +370,6 @@ export const networkSlice = createSlice({
     name: "network",
     initialState,
     reducers: {
-        setActiveNetworkTab: (
-            state,
-            action: PayloadAction<"explore" | "connections" | "requests">
-        ) => {
-            state.activeTab = action.payload;
-        },
-        setRequestsSubTab: (
-            state,
-            action: PayloadAction<"incoming" | "outgoing">
-        ) => {
-            state.requests.activeSubTab = action.payload;
-        },
         removeExploreDeveloper: (state, action: PayloadAction<string>) => {
             const idOrUsername = action.payload.toLowerCase();
             const initialLen = state.explore.items.length;
@@ -398,6 +384,7 @@ export const networkSlice = createSlice({
             state.explore.items = [];
             state.explore.total = 0;
             state.explore.page = 1;
+            state.explore.nextOffset = null;
             state.explore.hasMore = false;
             state.explore.error = null;
         },
@@ -410,9 +397,13 @@ export const networkSlice = createSlice({
         // --- Fetch Explore Developers ---
         builder
             .addCase(fetchExploreDevelopersThunk.pending, (state, action) => {
-                const { search, college, openToWork, verifiedOnly, sortBy } = action.meta.arg;
-                const queryKey = JSON.stringify([search, college, openToWork, verifiedOnly, sortBy]);
-                if (action.meta.arg.isInitial && state.explore.queryKey !== queryKey) state.explore.items = [];
+                const { search, college, openToWork, verifiedOnly, sortBy, limit } = action.meta.arg;
+                const queryKey = JSON.stringify([search, college, openToWork, verifiedOnly, sortBy, limit]);
+                if (action.meta.arg.isInitial && state.explore.queryKey !== queryKey) {
+                    state.explore.items = [];
+                    state.explore.nextOffset = null;
+                    state.explore.hasMore = false;
+                }
                 state.explore.queryKey = queryKey;
                 state.explore.requestId = action.meta.requestId;
                 if (action.meta.arg.isInitial) {
@@ -439,12 +430,19 @@ export const networkSlice = createSlice({
                     state.explore.total = total;
                 } else {
                     const existingIds = new Set(state.explore.items.map((u) => u.id || u.username));
-                    const newItems = users.filter((u) => !existingIds.has(u.id || u.username));
+                    const newItems = users.filter((user) => {
+                        const key = user.id || user.username;
+                        if (existingIds.has(key)) return false;
+                        existingIds.add(key);
+                        return true;
+                    });
                     state.explore.items = [...state.explore.items, ...newItems];
                 }
 
                 state.explore.page = page;
-                state.explore.hasMore = page < totalPages && users.length > 0;
+                state.explore.nextOffset = action.payload.nextOffset ?? null;
+                state.explore.hasMore = action.payload.nextOffset === undefined
+                    ? page < totalPages && users.length > 0 : action.payload.nextOffset !== null;
             })
             .addCase(fetchExploreDevelopersThunk.rejected, (state, action) => {
                 if (state.explore.requestId !== action.meta.requestId) return;
@@ -530,21 +528,28 @@ export const networkSlice = createSlice({
 
         // --- Fetch Pending Requests ---
         builder
-            .addCase(fetchPendingRequestsThunk.pending, (state) => {
+            .addCase(fetchPendingRequestsThunk.pending, (state, action) => {
+                state.requests.requestId = action.meta.requestId;
                 state.requests.isLoading = true;
                 state.requests.error = null;
             })
             .addCase(fetchPendingRequestsThunk.fulfilled, (state, action) => {
+                if (state.requests.requestId !== action.meta.requestId) return;
+                state.requests.requestId = undefined;
                 state.requests.isLoading = false;
-                const { requests } = action.payload;
+                const requests = action.payload;
                 state.requests.incoming = requests.filter((r) => r.type === "incoming");
                 state.requests.outgoing = requests.filter((r) => r.type === "outgoing");
                 state.requests.totalIncoming = state.requests.incoming.length;
                 state.requests.totalOutgoing = state.requests.outgoing.length;
             })
             .addCase(fetchPendingRequestsThunk.rejected, (state, action) => {
+                if (state.requests.requestId !== action.meta.requestId) return;
+                state.requests.requestId = undefined;
                 state.requests.isLoading = false;
-                state.requests.error = (action.payload as string) || "Failed to load requests";
+                if (!action.meta.aborted) {
+                    state.requests.error = (action.payload as string) || "Failed to load requests";
+                }
             });
 
         // --- Cancel Pending Request ---
@@ -718,8 +723,6 @@ export const networkSlice = createSlice({
 });
 
 export const {
-    setActiveNetworkTab,
-    setRequestsSubTab,
     removeExploreDeveloper,
     clearExploreList,
     clearExploreError,

@@ -163,7 +163,11 @@ const COLLEGE_LEAGUES = [
     { id: "dtu", name: "DTU Delhi", count: "980 Coders" },
 ];
 
-export const LeaderboardShowcase: React.FC = () => {
+export interface LeaderboardShowcaseProps {
+    embedded?: boolean;
+}
+
+export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedded = false }) => {
     const [selectedCollege, setSelectedCollege] = useState("all");
     const [viewMode, setViewMode] = useState<"podium" | "table">("podium");
 
@@ -182,18 +186,18 @@ export const LeaderboardShowcase: React.FC = () => {
     const topThree = useMemo(() => displayEntries.slice(0, 3), [displayEntries]);
 
     return (
-        <section className="relative w-full bg-[#FAF6EE] text-neutral-900 py-16 sm:py-24 px-0 overflow-hidden font-sans select-none">
+        <section className={`relative w-full bg-[#FAF6EE] text-neutral-900 overflow-hidden font-sans select-none ${embedded ? "py-6 sm:py-8 px-2.5 sm:px-5 rounded-2xl border-2 border-black shadow-[4px_4px_0_#000]" : "py-16 sm:py-24 px-0"}`}>
             {/* Warm, eye-friendly dot grid matching Orbix platform canvas */}
             <div className="absolute inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
             {/* =========================================================================
                 SECTION HEADER: Exact styling from User Request Image & Neo-Brutalist Theme
             ========================================================================= */}
-            <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto mb-12 sm:mb-16 px-4 sm:px-0">
+            <div className={embedded ? "w-full mx-auto mb-8 sm:mb-10" : "w-[96%] sm:w-[94%] max-w-[1550px] mx-auto mb-12 sm:mb-16 px-4 sm:px-0"}>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     {/* Left Column: Bold Headline & Redirections */}
                     <div className="lg:col-span-6 space-y-6">
-                        <h2 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
+                        <h2 className={embedded ? "text-3xl sm:text-5xl font-black text-black tracking-tight leading-[1.08]" : "text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]"}>
                             See where you
                             <br />
                             <span className="inline-block mt-3 bg-[#FFE566] text-black px-5 sm:px-8 py-1.5 sm:py-2.5 rounded-2xl font-black -rotate-1 border-2 border-black shadow-[4px_4px_0px_#000]">
@@ -206,6 +210,7 @@ export const LeaderboardShowcase: React.FC = () => {
                         </p>
 
                         {/* Dual Redirections: 1. Leaderboard & 2. Orbix Score Algorithm Docs */}
+                        {!embedded && (
                         <div className="flex flex-wrap items-center gap-4 pt-2">
                             <Link
                                 to="/leaderboard"
@@ -229,6 +234,7 @@ export const LeaderboardShowcase: React.FC = () => {
                                 <span>Orbix Score Algorithm Docs →</span>
                             </Link>
                         </div>
+                        )}
                     </div>
 
                     {/* Right Column: 3 Feature Cards from Provided Image */}
@@ -290,7 +296,7 @@ export const LeaderboardShowcase: React.FC = () => {
             {/* =========================================================================
                 THE LEADERBOARD SHOWCASE CONTAINER (Matches Hero Covering Width Exactly)
             ========================================================================= */}
-            <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] border-2 border-black shadow-[8px_8px_0px_#000] p-4 sm:p-7 md:p-8 relative z-10 space-y-6 text-neutral-900">
+            <div className={`${embedded ? "w-full p-3.5 sm:p-5 md:p-6 shadow-[5px_5px_0px_#000]" : "w-[96%] sm:w-[94%] max-w-[1550px] p-4 sm:p-7 md:p-8 shadow-[8px_8px_0px_#000]"} mx-auto rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] border-2 border-black relative z-10 space-y-6 text-neutral-900`}>
                 {/* 1. Header Toolbar */}
                 <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-black/15">
                     <div className="flex items-center gap-3">

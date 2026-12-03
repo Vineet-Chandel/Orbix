@@ -1,9 +1,9 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
     X,
     Award,
-    Copy,
     Download,
     Share2,
     ShieldCheck,
@@ -30,11 +30,6 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     const certRef = useRef<HTMLDivElement>(null);
 
     if (!isOpen || !certificate) return null;
-
-    const handleCopyCode = () => {
-        navigator.clipboard.writeText(certificate.credentialCode);
-        toast.success("Credential Code copied to clipboard!");
-    };
 
     const handleCopyVerificationLink = () => {
         const url = `${window.location.origin}/verify-cert/${encodeURIComponent(certificate.credentialCode)}`;
@@ -280,12 +275,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                             <span className="font-bold text-neutral-700">
                                 Credential ID: <span className="text-black font-black">{certificate.credentialCode}</span>
                             </span>
-                            <button
-                                onClick={handleCopyCode}
+                            <CopyCodeButton
+                                text={certificate.credentialCode}
+                                label="Copy credential code"
                                 className="px-2 py-1 bg-white hover:bg-neutral-200 border border-black rounded text-[11px] font-black flex items-center gap-1 shadow-[1px_1px_0px_#000]"
-                            >
-                                <Copy className="w-3 h-3" /> Copy Code
-                            </button>
+                            />
                         </div>
                     </div>
                 </div>

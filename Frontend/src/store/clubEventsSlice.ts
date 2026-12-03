@@ -39,6 +39,7 @@ export interface ClubEvent {
     attendeesCount?: number;
     rejectedCount?: number;
     likesCount?: number;
+    sharesCount?: number;
 }
 
 export interface CreateClubEventPayload {

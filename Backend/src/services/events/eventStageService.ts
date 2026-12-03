@@ -402,13 +402,26 @@ export class EventStageService {
      * Delete a stage
      */
     static async deleteStage(stageId: string, eventId: string, actorId: string): Promise<boolean> {
-        // Check if there are active submissions
-        const subCount = await query(`SELECT count(*) FROM club_event_stage_submissions WHERE stage_id = $1;`, [stageId]);
+        // Check if there are active submissions scoped to this stage and event
+        const subCount = await query(
+            `SELECT count(*) FROM club_event_stage_submissions WHERE stage_id = $1 AND event_id = $2;`,
+            [stageId, eventId]
+        );
         if (parseInt(subCount.rows[0].count, 10) > 0) {
-            throw new Error("Cannot delete a stage with existing participant submissions. Pause or complete it instead.");
+            const err: any = new Error("Cannot delete a stage with existing participant submissions. Pause or complete it instead.");
+            err.statusCode = 400;
+            throw err;
         }
 
-        await query(`DELETE FROM club_event_stages WHERE id = $1 AND event_id = $2;`, [stageId, eventId]);
+        const deletedRes = await query(
+            `DELETE FROM club_event_stages WHERE id = $1 AND event_id = $2 RETURNING id;`,
+            [stageId, eventId]
+        );
+        if (!deletedRes.rows[0]) {
+            const err: any = new Error("Stage not found for this event.");
+            err.statusCode = 404;
+            throw err;
+        }
 
         await query(
             `INSERT INTO club_event_audit_logs (event_id, stage_id, actor_id, action, entity_type, entity_id)
@@ -571,20 +584,43 @@ export class EventStageService {
                 newStatus = "completed";
                 setClause = "status = 'completed', ends_at = NOW(), updated_at = NOW()";
                 break;
-            case "reopen":
+            case "reopen": {
                 newStatus = "active";
                 if (payload?.newEndsAt) {
-                    params.push(new Date(payload.newEndsAt));
+                    const parsedDate = new Date(payload.newEndsAt);
+                    if (isNaN(parsedDate.getTime())) {
+                        const err: any = new Error("Invalid newEndsAt date.");
+                        err.statusCode = 400;
+                        throw err;
+                    }
+                    params.push(parsedDate);
                     setClause = `status = 'active', ends_at = $${params.length}, updated_at = NOW()`;
                 } else {
                     setClause = "status = 'active', updated_at = NOW()";
                 }
                 break;
-            case "extend":
-                if (!payload?.newEndsAt) throw new Error("newEndsAt is required for deadline extension");
-                params.push(new Date(payload.newEndsAt));
+            }
+            case "extend": {
+                if (!payload?.newEndsAt) {
+                    const err: any = new Error("newEndsAt is required for deadline extension");
+                    err.statusCode = 400;
+                    throw err;
+                }
+                const parsedDate = new Date(payload.newEndsAt);
+                if (isNaN(parsedDate.getTime())) {
+                    const err: any = new Error("Invalid newEndsAt date.");
+                    err.statusCode = 400;
+                    throw err;
+                }
+                params.push(parsedDate);
                 setClause = `ends_at = $${params.length}, updated_at = NOW()`;
                 break;
+            }
+            default: {
+                const err: any = new Error("Invalid stage override action.");
+                err.statusCode = 400;
+                throw err;
+            }
         }
 
         const updateSql = `UPDATE club_event_stages SET ${setClause} WHERE id = $1 AND event_id = $2 RETURNING *;`;

@@ -1,3 +1,4 @@
+import { NeoCheckbox } from "../../../components/NeoCheckbox";
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChapterHeader } from '../components/documentation/ChapterHeader';
@@ -379,24 +380,11 @@ export function SecurityAndPermissionsPage({ onNavigate = () => {} }) {
                     : 'bg-white dark:bg-zinc-900 shadow-[3px_3px_0px_#000000] dark:shadow-[3px_3px_0px_#ffffff] hover:bg-zinc-50'
                 }`}
               >
-                <input
-                  type="checkbox"
+                <NeoCheckbox insideLabel boxClassName="dark:border-white"
                   id={`safety-check-${idx}`}
                   checked={isChecked}
                   onChange={() => toggleCheck(idx)}
-                  className="sr-only"
                 />
-
-                <div
-                  className={`mt-0.5 w-5 h-5 flex items-center justify-center shrink-0 border-2 border-black dark:border-white transition-all ${
-                    isChecked
-                      ? 'bg-[#a6ff70] text-black shadow-[1.5px_1.5px_0px_#000000]'
-                      : 'bg-white dark:bg-zinc-800 text-transparent'
-                  }`}
-                  aria-hidden="true"
-                >
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
 
                 <span
                   className={`text-xs sm:text-sm font-medium leading-relaxed transition-colors ${

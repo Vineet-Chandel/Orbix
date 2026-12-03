@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useState, useEffect, useId, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,7 +18,6 @@ import {
     X,
     GraduationCap,
     ShieldCheck,
-    Wifi,
     WifiOff,
     ServerCrash,
     AlertTriangle,
@@ -26,15 +25,10 @@ import {
     Lock,
     RefreshCw,
     Trophy,
-    Terminal,
-    ChevronDown,
-    ChevronUp,
-    Copy,
     Home,
     Clock,
     Settings,
     ShieldAlert,
-    Lightbulb,
     Sparkles,
     FolderKanban,
 } from "lucide-react";
@@ -43,6 +37,7 @@ import { ProjectDetailModal } from "../../components/projects/ProjectDetailModal
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { fetchUserProjects } from "../../api/projectApi";
 import type { ProjectItem } from "../../types/project";
+import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { RelationshipActionButton } from "../../components/RelationshipActionButton";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { OrbixLogo } from "../../components/OrbixLogo";
@@ -95,8 +90,6 @@ export interface ProfileDiagnosis {
         bg: string;
         text: string;
     };
-    statusCode?: number;
-    details?: string;
     suggestedHandle?: string;
 }
 
@@ -125,8 +118,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-amber-100",
                 text: "text-amber-900",
             },
-            statusCode: 0,
-            details: "Client browser reports navigator.onLine = false",
+
+
             suggestedHandle,
         };
     }
@@ -138,7 +131,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "NOT_FOUND",
                     title: "Profile Not Found",
                     subtitle: `The handle '@${cleanUser}' is not registered on Orbix or does not exist.`,
-                    badgeText: "404 · HANDLE NOT REGISTERED",
+                    badgeText: "HANDLE NOT REGISTERED",
                     badgeStyle: {
                         bg: "bg-neutral-100",
                         border: "border-neutral-300",
@@ -149,8 +142,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-[#FAF6EE]",
                         text: "text-neutral-900",
                     },
-                    statusCode: 404,
-                    details: err.details || "The requested profile could not be located in database.",
+
+
                     suggestedHandle,
                 };
             case "PRIVATE":
@@ -158,7 +151,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "PRIVATE",
                     title: "This Profile is Private",
                     subtitle: `Developer '@${cleanUser}' has configured their profile visibility to private. Only the profile owner can view their showcase and connected platforms.`,
-                    badgeText: "403 · PROFILE VISIBILITY: PRIVATE",
+                    badgeText: "PROFILE VISIBILITY: PRIVATE",
                     badgeStyle: {
                         bg: "bg-indigo-50",
                         border: "border-indigo-300",
@@ -169,8 +162,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-indigo-100",
                         text: "text-indigo-900",
                     },
-                    statusCode: 403,
-                    details: err.details || "Access restricted by profile privacy settings.",
+
+
                     suggestedHandle,
                 };
             case "RATE_LIMITED":
@@ -178,7 +171,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "RATE_LIMITED",
                     title: "Rate Limit Exceeded",
                     subtitle: "Too many profile lookup requests were made in a short time. Please wait a few moments and try again.",
-                    badgeText: "429 · TOO MANY REQUESTS",
+                    badgeText: "TOO MANY REQUESTS",
                     badgeStyle: {
                         bg: "bg-orange-50",
                         border: "border-orange-300",
@@ -189,8 +182,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-orange-100",
                         text: "text-orange-900",
                     },
-                    statusCode: 429,
-                    details: err.details || "Rate limit threshold reached for this IP/session.",
+
+
                     suggestedHandle,
                 };
             case "SERVER_ERROR":
@@ -198,7 +191,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "SERVER_ERROR",
                     title: "Server Temporarily Unavailable",
                     subtitle: `Orbix servers encountered an issue while retrieving stats for '@${cleanUser}'. This is usually temporary.`,
-                    badgeText: `${err.status || 500} · SERVER ERROR`,
+                    badgeText: "TEMPORARILY UNAVAILABLE",
                     badgeStyle: {
                         bg: "bg-rose-50",
                         border: "border-rose-300",
@@ -209,8 +202,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-rose-100",
                         text: "text-rose-900",
                     },
-                    statusCode: err.status || 500,
-                    details: err.details || err.message,
+
+
                     suggestedHandle,
                 };
             case "INVALID_USERNAME":
@@ -218,7 +211,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                     kind: "INVALID_USERNAME",
                     title: "Invalid Developer Handle",
                     subtitle: `The handle '@${cleanUser}' contains unsupported characters. Usernames should be 3-20 characters using letters, numbers, dots, underscores, or hyphens.`,
-                    badgeText: "400 · INVALID HANDLE FORMAT",
+                    badgeText: "INVALID HANDLE FORMAT",
                     badgeStyle: {
                         bg: "bg-neutral-100",
                         border: "border-neutral-300",
@@ -229,8 +222,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-amber-100",
                         text: "text-amber-900",
                     },
-                    statusCode: 400,
-                    details: err.details || "Handle failed format validation.",
+
+
                     suggestedHandle,
                 };
             case "NETWORK_ERROR":
@@ -238,7 +231,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 return {
                     kind: "NETWORK_ERROR",
                     title: "Unable to Connect to Server",
-                    subtitle: `Could not establish a connection to the Orbix backend server for '@${cleanUser}'. Please check your network connection or verify that the backend server is running.`,
+                    subtitle: "Could not connect to Orbix. Check your internet connection and try again.",
                     badgeText: "NETWORK / SERVER UNREACHABLE",
                     badgeStyle: {
                         bg: "bg-amber-50",
@@ -250,8 +243,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                         bg: "bg-amber-100",
                         text: "text-amber-900",
                     },
-                    statusCode: 0,
-                    details: err.details || err.message || "Failed to fetch from /api/profile/public",
+
+
                     suggestedHandle,
                 };
         }
@@ -271,7 +264,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
         return {
             kind: "NETWORK_ERROR",
             title: "Unable to Connect to Server",
-            subtitle: `Could not establish a connection to the Orbix backend server for '@${cleanUser}'. Please check your internet connection or verify the backend server is running.`,
+            subtitle: "Could not connect to Orbix. Check your internet connection and try again.",
             badgeText: "NETWORK / SERVER UNREACHABLE",
             badgeStyle: {
                 bg: "bg-amber-50",
@@ -283,8 +276,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-amber-100",
                 text: "text-amber-900",
             },
-            statusCode: 0,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -294,7 +287,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "NOT_FOUND",
             title: "Profile Not Found",
             subtitle: `The handle '@${cleanUser}' could not be found or does not exist.`,
-            badgeText: "404 · PROFILE NOT FOUND",
+            badgeText: "PROFILE NOT FOUND",
             badgeStyle: {
                 bg: "bg-neutral-100",
                 border: "border-neutral-300",
@@ -305,8 +298,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-[#FAF6EE]",
                 text: "text-neutral-900",
             },
-            statusCode: 404,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -316,7 +309,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "PRIVATE",
             title: "This Profile is Private",
             subtitle: `Developer '@${cleanUser}' has marked their profile as private.`,
-            badgeText: "403 · PRIVATE PROFILE",
+            badgeText: "PRIVATE PROFILE",
             badgeStyle: {
                 bg: "bg-indigo-50",
                 border: "border-indigo-300",
@@ -327,8 +320,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-indigo-100",
                 text: "text-indigo-900",
             },
-            statusCode: 403,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -338,7 +331,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "RATE_LIMITED",
             title: "Rate Limit Exceeded",
             subtitle: "Too many profile lookup requests were made in a short time. Please wait a moment and try again.",
-            badgeText: "429 · TOO MANY REQUESTS",
+            badgeText: "TOO MANY REQUESTS",
             badgeStyle: {
                 bg: "bg-orange-50",
                 border: "border-orange-300",
@@ -349,8 +342,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-orange-100",
                 text: "text-orange-900",
             },
-            statusCode: 429,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -360,7 +353,7 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             kind: "SERVER_ERROR",
             title: "Server Temporarily Unavailable",
             subtitle: `Orbix servers encountered an issue while retrieving stats for '@${cleanUser}'. This is usually temporary.`,
-            badgeText: `${status || 500} · SERVER ERROR`,
+            badgeText: "TEMPORARILY UNAVAILABLE",
             badgeStyle: {
                 bg: "bg-rose-50",
                 border: "border-rose-300",
@@ -371,8 +364,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
                 bg: "bg-rose-100",
                 text: "text-rose-900",
             },
-            statusCode: status || 500,
-            details: msg,
+
+
             suggestedHandle,
         };
     }
@@ -392,8 +385,8 @@ export function diagnoseProfileError(err: any, rawUsername?: string): ProfileDia
             bg: "bg-neutral-100",
             text: "text-neutral-900",
         },
-        statusCode: status,
-        details: msg,
+
+
         suggestedHandle,
     };
 }
@@ -562,17 +555,98 @@ export const getCleanDisplayHandle = (url: string, label?: string, platform?: st
 
 export interface PublicProfilePageProps {
     overrideUsername?: string;
-    isEmbedded?: boolean;
+    layout?: "page" | "showcase" | "explore";
+    onBlock?: (profile: PublicProfileData) => void;
 }
 
-export default function PublicProfilePage({ overrideUsername, isEmbedded = false }: PublicProfilePageProps = {}) {
+function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
+    bio: string;
+    showcase: RefObject<HTMLDivElement | null>;
+    details: RefObject<HTMLDivElement | null>;
+    alignToShowcase: boolean;
+}) {
+    const previewRef = useRef<HTMLDivElement>(null);
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const titleId = useId();
+    const [truncated, setTruncated] = useState(false);
+
+    useEffect(() => {
+        const preview = previewRef.current;
+        const text = textRef.current;
+        const card = details.current;
+        const left = showcase.current;
+        const cardContent = card?.firstElementChild;
+        if (!preview || !text || !card || !left || !cardContent) return;
+
+        const desktop = window.matchMedia("(min-width: 1024px)");
+        const measure = () => {
+            if (alignToShowcase && desktop.matches) {
+                const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+                const { paddingTop, paddingBottom } = getComputedStyle(card);
+                const cardChrome = card.offsetHeight - card.clientHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
+                const otherContent = cardContent.getBoundingClientRect().height - preview.getBoundingClientRect().height;
+                const available = left.offsetHeight - cardChrome - otherContent;
+                preview.style.maxHeight = `${Math.max(lineHeight * 3, Math.floor(available))}px`;
+            } else {
+                preview.style.maxHeight = "";
+            }
+            setTruncated(text.offsetHeight > preview.clientHeight);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        for (const element of [left, cardContent, text]) observer.observe(element);
+        desktop.addEventListener("change", measure);
+        return () => {
+            observer.disconnect();
+            desktop.removeEventListener("change", measure);
+        };
+    }, [alignToShowcase, bio, details, showcase]);
+
+    return <>
+        <div ref={previewRef} className="relative max-h-[7rem] overflow-hidden">
+            <p ref={textRef} className="text-xs font-bold leading-relaxed text-neutral-800 whitespace-pre-wrap break-words">
+                {bio}
+            </p>
+            {truncated && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end items-end bg-gradient-to-b from-white/0 via-white/90 to-white pt-4">
+                    <button type="button" aria-haspopup="dialog" aria-label="Read more of the biography"
+                        onClick={() => dialogRef.current?.showModal()}
+                        className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-black bg-white px-2 py-1 text-[11px] font-black text-black hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-[-2px]">
+                        Read more <ArrowRight aria-hidden="true" className="size-3" />
+                    </button>
+                </div>
+            )}
+        </div>
+        <dialog ref={dialogRef} aria-labelledby={titleId}
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900 shadow-[5px_5px_0px_#000] backdrop:bg-black/60"
+            onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+            <div>
+                <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
+                    <h2 id={titleId} className="text-lg font-black">Biography</h2>
+                    <button type="button" aria-label="Close biography" onClick={() => dialogRef.current?.close()}
+                        className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE]">
+                        <X aria-hidden="true" className="size-4" />
+                    </button>
+                </header>
+                <p className="whitespace-pre-wrap break-words px-5 py-4 text-sm leading-relaxed sm:px-6">{bio}</p>
+            </div>
+        </dialog>
+    </>;
+}
+
+export default function PublicProfilePage({ overrideUsername, layout = "page", onBlock }: PublicProfilePageProps = {}) {
+    const inExplore = layout === "explore";
+    const isShowcase = layout === "showcase";
+    const showPageChrome = layout === "page";
     const params = useParams<{ username: string }>();
     const username = overrideUsername || params.username;
     const toast = useToast();
     const { user } = useAppSelector((state) => state.user);
     const isDemo = isDemoProfileUsername(username);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-    const showSidebarShell = !isEmbedded && Boolean(user);
+    const showSidebarShell = showPageChrome && Boolean(user);
     const handleOpenMobileSidebar = showSidebarShell ? () => setIsMobileSidebarOpen(true) : undefined;
 
     const wrapWithSidebar = (content: ReactNode) => {
@@ -598,10 +672,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
     const [loading, setLoading] = useState(() => !isDemoProfileUsername(username));
     const [rawError, setRawError] = useState<any>(null);
     const [isRetrying, setIsRetrying] = useState<boolean>(false);
-    const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
-    const [isClientOnline, setIsClientOnline] = useState<boolean>(() => {
-        return typeof navigator !== "undefined" ? navigator.onLine : true;
-    });
     const [cardFace, setCardFace] = useState<"front" | "back">("front");
     const [activeField, setActiveField] = useState<"practice" | "development" | "projects">("practice");
     const [userProjects, setUserProjects] = useState<ProjectItem[]>(() => {
@@ -646,46 +716,8 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
     // Dynamic scale measurement for responsive LinkedInCard rendering
     const cardContainerRef = useRef<HTMLDivElement>(null);
+    const developerInfoRef = useRef<HTMLDivElement>(null);
     const [containerWidth, setContainerWidth] = useState<number>(0);
-
-    // Online/Offline status listeners
-    useEffect(() => {
-        const handleOnline = () => setIsClientOnline(true);
-        const handleOffline = () => setIsClientOnline(false);
-        window.addEventListener("online", handleOnline);
-        window.addEventListener("offline", handleOffline);
-        return () => {
-            window.removeEventListener("online", handleOnline);
-            window.removeEventListener("offline", handleOffline);
-        };
-    }, []);
-
-    const handleCopyDiagnostics = () => {
-        const diag = diagnoseProfileError(rawError, username);
-        const payload = JSON.stringify(
-            {
-                app: "Orbix",
-                route: `/profile/u/${username}`,
-                targetUsername: username,
-                kind: diag.kind,
-                httpStatus: diag.statusCode || 0,
-                technicalDetails: diag.details,
-                browserOnline: isClientOnline,
-                timestamp: new Date().toISOString(),
-            },
-            null,
-            2
-        );
-
-        navigator.clipboard.writeText(payload).then(
-            () => {
-                toast.success("Diagnostic technical details copied to clipboard!", { title: "Copied" });
-            },
-            () => {
-                toast.error("Failed to copy diagnostics", { title: "Error" });
-            }
-        );
-    };
 
     const handleRetry = () => {
         if (!username) return;
@@ -782,7 +814,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
         return () => {
             isMounted = false;
         };
-    }, [username, isEmbedded]);
+    }, [username]);
 
     // Build connectedPortals dictionary from profile platforms (or enhanced demo portals)
     const connectedPortals: Record<string, any> = useMemo(() => {
@@ -854,7 +886,9 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
     // Loading Skeleton
     if (loading) {
-        if (isEmbedded) {
+        if (inExplore) return <div className="flex min-h-64"><WorkspacePanelLoader label="Loading profile…" /></div>;
+
+        if (isShowcase) {
             return (
                 <div className="w-full p-8 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] animate-pulse">
                     <div className="h-48 bg-neutral-200 rounded-2xl mb-4" />
@@ -872,7 +906,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 <div className="fixed inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
                 {/* Orbix Brand Header */}
-                <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+                <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
                 {/* Loading Center Card */}
                 <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
@@ -888,7 +922,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     </div>
                 </main>
 
-                {!isEmbedded && <ProfileFooter />}
+                <ProfileFooter />
             </div>
         );
     }
@@ -897,8 +931,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
     if (rawError || !profile) {
         const diag = diagnoseProfileError(rawError, username);
 
-        // If this component is embedded in a showcase (e.g. Hero on landing page)
-        if (isEmbedded) {
+        if (!showPageChrome) {
             return (
                 <div className="w-full p-6 text-center rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000]">
                     <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-black/20 flex items-center justify-center mx-auto mb-3">
@@ -924,7 +957,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 <div className="fixed inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
                 {/* Orbix Brand Header */}
-                <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+                <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
                 {/* Main Error Diagnosis Card */}
                 <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
@@ -975,41 +1008,6 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                     <span>View Profile</span>
                                     <ArrowRight className="w-3.5 h-3.5" />
                                 </Link>
-                            </div>
-                        )}
-
-                        {/* Network Diagnostic Box */}
-                        {diag.kind === "NETWORK_ERROR" && (
-                            <div className="mb-6 p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black/15 text-left text-xs space-y-2">
-                                <span className="text-[11px] font-mono font-bold text-neutral-700 uppercase tracking-wider block">
-                                    Connection Health Check
-                                </span>
-                                <div className="flex items-center justify-between text-neutral-700">
-                                    <span>Browser Internet Status:</span>
-                                    <span className={`inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-full text-[10px] ${isClientOnline ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"}`}>
-                                        {isClientOnline ? (
-                                            <>
-                                                <Wifi className="w-2.5 h-2.5 text-emerald-700" />
-                                                <span>ONLINE</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <WifiOff className="w-2.5 h-2.5 text-rose-700" />
-                                                <span>OFFLINE</span>
-                                            </>
-                                        )}
-                                    </span>
-                                </div>
-                                <div className="flex items-center justify-between text-neutral-700">
-                                    <span>Backend Endpoint:</span>
-                                    <span className="font-mono text-[11px] text-neutral-900 truncate max-w-[220px]">
-                                        /api/profile/public/{username}
-                                    </span>
-                                </div>
-                                <div className="pt-2 border-t border-black/10 text-neutral-500 text-[11px] leading-relaxed flex items-center gap-1.5">
-                                    <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                                    <span><strong>Developer Tip:</strong> If running in development, ensure the backend server is active on <code className="bg-neutral-200/80 px-1 py-0.5 rounded font-mono text-neutral-900">localhost:3000</code>.</span>
-                                </div>
                             </div>
                         )}
 
@@ -1065,48 +1063,11 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                 <span>Home</span>
                             </Link>
                         </div>
-
-                        {/* Collapsible Technical Diagnostics */}
-                        <div className="pt-4 border-t border-neutral-200 text-left">
-                            <button
-                                type="button"
-                                onClick={() => setShowDiagnostics((prev) => !prev)}
-                                className="w-full flex items-center justify-between text-xs font-mono font-bold text-neutral-500 hover:text-black py-1 cursor-pointer transition-colors"
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <Terminal className="w-3.5 h-3.5" />
-                                    <span>Technical Diagnostic Info</span>
-                                </span>
-                                {showDiagnostics ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                            </button>
-
-                            {showDiagnostics && (
-                                <div className="mt-3 p-3 rounded-xl bg-neutral-900 text-neutral-200 font-mono text-[11px] space-y-1.5 overflow-x-auto shadow-inner">
-                                    <div className="flex items-center justify-between pb-1 mb-1 border-b border-neutral-800">
-                                        <span className="text-neutral-400">Diagnostic Snapshot:</span>
-                                        <button
-                                            type="button"
-                                            onClick={handleCopyDiagnostics}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[10px] cursor-pointer transition-colors"
-                                        >
-                                            <Copy className="w-3 h-3" />
-                                            <span>Copy</span>
-                                        </button>
-                                    </div>
-                                    <div><span className="text-neutral-500">Error Kind:</span> <span className="text-amber-400">{diag.kind}</span></div>
-                                    <div><span className="text-neutral-500">HTTP Status:</span> <span className="text-sky-400">{diag.statusCode || "0 (No Response / Network Error)"}</span></div>
-                                    <div><span className="text-neutral-500">Target Handle:</span> <span className="text-white">@{username}</span></div>
-                                    <div><span className="text-neutral-500">Browser Online:</span> <span className={isClientOnline ? "text-emerald-400" : "text-rose-400"}>{isClientOnline ? "true" : "false"}</span></div>
-                                    <div><span className="text-neutral-500">Details:</span> <span className="text-neutral-300 break-all">{diag.details || "None"}</span></div>
-                                    <div><span className="text-neutral-500">Timestamp:</span> <span className="text-neutral-400">{new Date().toISOString()}</span></div>
-                                </div>
-                            )}
-                        </div>
                     </div>
                 </main>
 
                 {/* Orbix Footer */}
-                {!isEmbedded && <ProfileFooter />}
+                <ProfileFooter />
             </div>
         );
     }
@@ -1116,10 +1077,14 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
         profile.avatarUrl ||
         DEFAULT_AVATAR_URL;
 
+    const ProfileContent = inExplore ? "section" : "main";
+    const contentWidth = inExplore ? "w-full" : "w-full max-w-[1600px] mx-auto";
+    const pageStyles = isShowcase ? "pb-4 embedded-showcase-container bg-[#FAF6EE]" : "min-h-screen pb-16 bg-[#FAF6EE] relative scroll-smooth";
+
     return wrapWithSidebar(
-        <div className={`${isEmbedded ? "pb-4 public-profile-page embedded-showcase-container bg-[#FAF6EE]" : "public-profile-page min-h-screen pb-16 bg-[#FAF6EE] relative scroll-smooth"} text-neutral-900 font-sans antialiased selection:bg-black selection:text-white`}>
+        <div className={`public-profile-page ${inExplore ? "min-w-0" : pageStyles} text-neutral-900 font-sans antialiased selection:bg-black selection:text-white`}>
             {/* Eye-friendly subtle canvas dot grid cached on GPU without fixed viewport re-rasterization */}
-            {!isEmbedded && (
+            {showPageChrome && (
                 <div
                     className="absolute inset-0 h-full w-full bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70"
                     style={{ willChange: "transform", transform: "translateZ(0)" }}
@@ -1127,7 +1092,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
             )}
 
             {/* Minimal Orbix Header — Navigates to "/" (Hidden when embedded in hero showcase) */}
-            <ProfileHeader isEmbedded={isEmbedded} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
+            <ProfileHeader isEmbedded={!showPageChrome} isDemo={isDemo} onOpenMobileSidebar={handleOpenMobileSidebar} />
 
             {/* Private Profile Banner for Owner */}
             {profile.isPublic === false && profile.isOwner && (
@@ -1152,9 +1117,12 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
             )}
 
             {/* Profile Showcase Container - Full Width */}
-            <main className={`w-full px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 ${isEmbedded ? "pb-4" : "pb-16"} min-w-0`}>
+            <ProfileContent
+                aria-label={inExplore ? `${profile.displayName}’s developer profile` : undefined}
+                className={`w-full min-w-0 ${inExplore ? "" : `px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 ${isShowcase ? "pb-4" : "pb-16"}`}`}
+            >
                 {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
-                <div className="w-full max-w-[1600px] mx-auto mb-10">
+                <div className={`${contentWidth} mb-10`}>
                     {/* Header Strip with Controls */}
                     <div className="w-full flex items-center justify-between mb-3 px-1 flex-wrap gap-2.5">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1184,7 +1152,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     {/* Split Layout: 3/4 Main Card + 1/4 Details, Bio & Links Card */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                         {/* LEFT (3/4 Screen Width on Large Screens): Main Developer Card with 3D Flip Animation */}
-                        <div ref={cardContainerRef} className="lg:col-span-9 flex flex-col justify-start items-center min-w-0">
+                        <div ref={cardContainerRef} className={`lg:col-span-9 flex flex-col justify-start items-center min-w-0 ${profile.isPublic !== false || profile.isOwner ? "self-start" : ""}`}>
                             {profile.isPublic === false && !profile.isOwner ? (
                                 <div className="w-full h-full min-h-[420px] rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] flex flex-col justify-between space-y-6">
                                     {/* Top Status Header */}
@@ -1477,7 +1445,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
                         {/* RIGHT (1/4 Screen Width on Large Screens): Bio, Location & Developer Info Card */}
                         <div className="lg:col-span-3 flex flex-col min-w-0">
-                            <div className="w-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3.5 xs:p-4 sm:p-5 md:p-6 flex flex-col select-none justify-between space-y-4">
+                            <div ref={developerInfoRef} className="w-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3.5 xs:p-4 sm:p-5 md:p-6 flex flex-col lg:flex-1">
                                 <div className="space-y-4">
                                     {/* Card Subheader */}
                                     <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
@@ -1543,9 +1511,8 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                             Bio
                                         </span>
                                         {profile.bio ? (
-                                            <p className="text-xs font-bold text-neutral-800 leading-relaxed whitespace-pre-line">
-                                                {profile.bio}
-                                            </p>
+                                            <ProfileBioPreview bio={profile.bio} showcase={cardContainerRef} details={developerInfoRef}
+                                                alignToShowcase={profile.isPublic !== false || Boolean(profile.isOwner)} />
                                         ) : (
                                             <p className="text-xs text-neutral-400 italic font-medium">
                                                 No biography provided.
@@ -1640,13 +1607,15 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                                                     initialState={(profile as any).relationship?.state}
                                                     initialPayload={(profile as any).relationship}
                                                     className="w-full"
+                                                    animateConnect
+                                                    onStateChange={() => invalidatePublicProfileClientCache(profile.username)}
                                                 />
                                             </div>
                                             <motion.button
                                                 type="button"
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}
-                                                onClick={() => setIsBlockModalOpen(true)}
+                                                onClick={() => onBlock ? onBlock(profile) : setIsBlockModalOpen(true)}
                                                 className="p-2 rounded-xl bg-white hover:bg-rose-50 text-neutral-600 hover:text-rose-600 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer transition-colors"
                                                 title="Block User"
                                             >
@@ -1720,7 +1689,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                 {/* PRACTICE & DEVELOPMENT ACTIVITY & PERFORMANCE SECTION */}
                 {/* ========================================================================= */}
                 {profile.isPublic === false && !profile.isOwner ? (
-                    <section className="w-full max-w-[1600px] mx-auto space-y-6">
+                    <section className={`${contentWidth} space-y-6`}>
                         <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-8 sm:p-12 text-center shadow-[6px_6px_0px_#000] space-y-4">
                             <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFE566] border-2 border-black flex items-center justify-center shadow-[3px_3px_0px_#000]">
                                 <Lock className="w-7 h-7 text-black stroke-[2.5]" />
@@ -1742,7 +1711,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                         </div>
                     </section>
                 ) : (
-                    <section className="w-full max-w-[1600px] mx-auto space-y-6">
+                    <section className={`${contentWidth} space-y-6`}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
                                 <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
@@ -1893,7 +1862,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                     <section
                         aria-label="Flagship Projects Showcase"
                         style={{ contentVisibility: "auto", containIntrinsicSize: "600px" }}
-                        className="w-full max-w-[1600px] mx-auto space-y-6 mt-14 sm:mt-20 pt-2"
+                        className={`${contentWidth} space-y-6 mt-14 sm:mt-20 pt-2`}
                     >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
@@ -1922,10 +1891,9 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
                         </div>
                     </section>
                 )}
-            </main>
+            </ProfileContent>
 
-            {/* Heavy Modals: Only rendered when viewing the full profile page, completely omitted in embedded hero showcase */}
-            {!isEmbedded && (
+            {!isShowcase && (
                 <>
                     {/* Project Architecture Deep-Dive Modal */}
                     <ProjectDetailModal
@@ -1964,7 +1932,7 @@ export default function PublicProfilePage({ overrideUsername, isEmbedded = false
 
                     {/* Confirmation Modal for Blocking User */}
                     <ConfirmationModal
-                        isOpen={isBlockModalOpen}
+                        isOpen={!onBlock && isBlockModalOpen}
                         title={`Block @${profile.username}?`}
                         message={`Blocking @${profile.username} will end any connection, cancel pending requests, and prevent them from viewing your profile or sending notifications.`}
                         confirmLabel="Block User"

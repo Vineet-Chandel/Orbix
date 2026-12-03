@@ -1,0 +1,92 @@
+# Reference Grafana Cloud Alerting Rules for Orbix Production
+groups:
+  - name: orbix-production-sre
+    interval: 1m
+    rules:
+      - alert: OrbixBackendDown
+        expr: up{service="orbix-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Orbix Backend API metrics scrape failing"
+
+      - alert: OrbixWebSsrDown
+        expr: up{service="orbix-web"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Orbix Web/SSR server down"
+
+      - alert: OrbixHighHttp5xxRate
+        expr: orbix_http_error_rate_percent > 2
+        for: 3m
+        labels:
+          severity: high
+        annotations:
+          summary: "Orbix 5xx error rate above 2%"
+
+      - alert: OrbixHighApiLatencyP95
+        expr: orbix_http_request_duration_ms{quantile="0.95"} > 1500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Orbix API P95 latency > 1.5s"
+
+      - alert: OrbixHostMemoryPressure
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 88
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "EC2 physical RAM utilization above 88%"
+
+      - alert: OrbixSwapThrashing
+        expr: (1 - (node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes)) * 100 > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "EC2 swap usage above 60%"
+
+      - alert: OrbixDiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 82
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "EC2 root disk usage above 82% on 28 GB volume"
+
+      - alert: OrbixDbPoolExhaustion
+        expr: orbix_db_pool_utilization_percent > 85
+        for: 3m
+        labels:
+          severity: high
+        annotations:
+          summary: "PostgreSQL pool utilization > 85%"
+
+      - alert: OrbixRedisDown
+        expr: orbix_redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Orbix Redis unreachable"
+
+      - alert: OrbixClamAvUnavailable
+        expr: orbix_clamav_up == 0
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "ClamAV malware scanner unreachable (educator note uploads failing closed)"
+
+      - alert: OrbixEmailDeadLetterBacklog
+        expr: orbix_email_dead_letters_open > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unrecovered email dead letters > 10"

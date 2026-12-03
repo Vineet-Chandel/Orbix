@@ -25,7 +25,8 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 
 interface SettingsHubProps {
     user: any;
-    isPublic: boolean;
+    isPublic?: boolean;
+    educator?: boolean;
     onSelectView: (view: SettingsViewKey) => void;
     onRequestLogout: () => void;
 }
@@ -33,6 +34,7 @@ interface SettingsHubProps {
 export const SettingsHub: React.FC<SettingsHubProps> = ({
     user,
     isPublic,
+    educator = false,
     onSelectView,
     onRequestLogout,
 }) => {
@@ -122,7 +124,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
 
     // Filter items if searching
     const query = searchQuery.trim().toLowerCase();
-    const filteredUsage = query
+    const filteredUsage = educator ? [] : query
         ? usageItems.filter(
               (i) =>
                   i.title.toLowerCase().includes(query) ||
@@ -144,7 +146,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <div className="relative">
                 <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[2.5]" />
                 <input
-                    type="text"
+                    type="search"
+                    aria-label="Search settings"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search settings, privacy, and account options..."
@@ -155,7 +158,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {/* ========================================================================= */}
             {/* 1. ACCOUNT CENTER (PROMINENT HERO SECTION)                                */}
             {/* ========================================================================= */}
-            {(!query || "account center verify verification college university enrollment degree privacy password manage".includes(query)) && (
+            {(!query || (educator ? "account center verify verification platform email privacy password security sessions manage export archive username" : "account center verify verification college university enrollment degree privacy password manage").includes(query)) && (
                 <div className="space-y-2.5">
                     <div className="flex items-center justify-between px-1">
                         <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
@@ -168,9 +171,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
 
                     <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-5 sm:p-6 shadow-[5px_5px_0px_#000] space-y-4">
                         {/* Account Center Header Hero */}
-                        <div
+                        <button
+                            type="button"
                             onClick={() => onSelectView("account-center")}
-                            className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                            className="w-full text-left p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                         >
                             <div className="flex items-center gap-3.5 min-w-0">
                                 <img
@@ -187,7 +191,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             {displayName}
                                         </h3>
                                         <span className="text-xs font-mono font-bold text-neutral-600">
-                                            @{user?.username}
+                                            {user?.username ? `@${user.username}` : educator ? user?.email : "@"}
                                         </span>
                                     </div>
                                     <p className="text-xs text-neutral-600 font-medium truncate">
@@ -205,7 +209,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                     <ChevronRight className="w-4 h-4 text-black stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
                                 </div>
                             </div>
-                        </div>
+                        </button>
 
                         {/* Account Center 4 Sub-options Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -224,7 +228,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             Verify account
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Collegiate identity & student coder badge
+                                            {educator ? "Verified email and connected platforms" : "Collegiate identity & student coder badge"}
                                         </p>
                                     </div>
                                 </div>
@@ -250,12 +254,12 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             <p className="text-xs font-black text-black group-hover:text-black">
                                                 Account & Privacy
                                             </p>
-                                            <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${isPublic ? "bg-[#a2ff86] text-black" : "bg-black text-white"}`}>
+                                            {isPublic !== undefined && <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${isPublic ? "bg-[#a2ff86] text-black" : "bg-black text-white"}`}>
                                                 {isPublic ? "Public" : "Private"}
-                                            </span>
+                                            </span>}
                                         </div>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Public profile, recruiter access & field matrix
+                                            {educator ? "Public profile, bio, and platform visibility" : "Public profile, recruiter access & field matrix"}
                                         </p>
                                     </div>
                                 </div>
@@ -277,7 +281,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             Password and Security
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Password credentials, 2FA & active devices
+                                            {educator ? "Password, email sign-in codes & active devices" : "Password credentials, 2FA & active devices"}
                                         </p>
                                     </div>
                                 </div>
@@ -299,7 +303,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                             Manage Account
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                            Email updates, data archive export & deactivation
+                                            {educator ? "Email updates, username changes & data archive export" : "Email updates, data archive export & deactivation"}
                                         </p>
                                     </div>
                                 </div>
@@ -416,7 +420,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                 Log Out
                             </p>
                             <p className="text-[11px] text-neutral-600 font-medium truncate">
-                                Sign out of @{user?.username || "account"} on this device
+                                Sign out of {educator ? user?.email : `@${user?.username || "account"}`} on this device
                             </p>
                         </div>
                     </div>

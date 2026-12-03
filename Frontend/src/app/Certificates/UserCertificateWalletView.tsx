@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -7,8 +8,6 @@ import {
     Download,
     Eye,
     Share2,
-    Copy,
-    Check,
     Building2,
     Calendar,
     Users,
@@ -64,9 +63,6 @@ export const UserCertificateWalletView: React.FC<UserCertificateWalletViewProps>
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
     const [selectedStatus, setSelectedStatus] = useState<string>("all");
     const [selectedType, setSelectedType] = useState<"all" | "individual" | "team">("all");
-
-    // UI States
-    const [copiedCode, setCopiedCode] = useState<string | null>(null);
     const [copiedHash, setCopiedHash] = useState<string | null>(null);
     const [expandedTeamRosters, setExpandedTeamRosters] = useState<Set<string>>(new Set());
     const [previewCert, setPreviewCert] = useState<UserWalletItem | null>(null);
@@ -169,14 +165,6 @@ export const UserCertificateWalletView: React.FC<UserCertificateWalletViewProps>
             else next.add(certId);
             return next;
         });
-    };
-
-    // Copy Credential Code
-    const handleCopyCode = (code: string) => {
-        navigator.clipboard.writeText(code);
-        setCopiedCode(code);
-        toast.success(`Copied Credential Code: ${code}`);
-        setTimeout(() => setCopiedCode(null), 2000);
     };
 
     // Copy Verification Link
@@ -611,18 +599,11 @@ export const UserCertificateWalletView: React.FC<UserCertificateWalletViewProps>
                                             <span className="font-bold text-neutral-500">ID:</span>
                                             <span className="font-black text-black truncate">{cert.credentialCode}</span>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopyCode(cert.credentialCode)}
+                                        <CopyCodeButton
+                                            text={cert.credentialCode}
+                                            label="Copy credential ID"
                                             className="p-1 rounded hover:bg-neutral-200 text-neutral-700 hover:text-black transition-colors cursor-pointer shrink-0"
-                                            title="Copy Credential ID"
-                                        >
-                                            {copiedCode === cert.credentialCode ? (
-                                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                            ) : (
-                                                <Copy className="w-3.5 h-3.5" />
-                                            )}
-                                        </button>
+                                        />
                                     </div>
 
                                     {/* SHA-256 Digest Strip */}

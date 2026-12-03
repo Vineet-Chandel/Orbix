@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../../../../components/ui/button/SquarePressAction";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, RefreshCw, Layers, ShieldCheck, Sparkles, X } from "lucide-react";
@@ -1028,7 +1029,8 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                             backfaceVisibility: "hidden",
                                         }}
                                     >
-                                        <button
+                                        <SquarePressButton
+                                            pressDepth={4}
                                             type="button"
                                             className={`relative bg-white flex items-center justify-center cursor-pointer transition-all duration-200 border-2 border-black ${isActive
                                                 ? "shadow-[4px_4px_0px_#000] scale-110 z-30"
@@ -1046,7 +1048,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                             <div className="relative z-10 flex items-center justify-center">
                                                 {platform.renderIcon(canvasConfig.outerIconClass)}
                                             </div>
-                                        </button>
+                                        </SquarePressButton>
                                     </div>
                                 </div>
                             );
@@ -1121,7 +1123,8 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                             backfaceVisibility: "hidden",
                                         }}
                                     >
-                                        <button
+                                        <SquarePressButton
+                                            pressDepth={4}
                                             type="button"
                                             className={`relative bg-white flex items-center justify-center cursor-pointer transition-all duration-200 border-2 border-black ${isActive
                                                 ? "shadow-[4px_4px_0px_#000] scale-110 z-30"
@@ -1139,7 +1142,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                             <div className="relative z-10 flex items-center justify-center">
                                                 {platform.renderIcon(canvasConfig.innerIconClass)}
                                             </div>
-                                        </button>
+                                        </SquarePressButton>
                                     </div>
                                 </div>
                             );

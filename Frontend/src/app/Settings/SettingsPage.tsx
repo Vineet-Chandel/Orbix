@@ -1,10 +1,7 @@
+import { SettingsHeader, SettingsBreadcrumbs, isAccountCenterSubview } from "./SettingsNavigation";
 import { beginSignOut } from "../../api/authRequests";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate, useOutletContext } from "react-router-dom";
-import {
-    Settings,
-    ArrowLeft,
-} from "lucide-react";
 import { useAppDispatch, useAppSelector, updateUserProfile, clearUser } from "../../store";
 import { useToast } from "../../context/ToastContext";
 import { updateProfile } from "../../utils/profileApi";
@@ -178,7 +175,7 @@ export default function SettingsPage() {
                 viewKey={currentView}
                 user={user}
                 onBack={() => {
-                    if (["verify-account", "password-security", "manage-account"].includes(currentView)) {
+                    if (isAccountCenterSubview(currentView)) {
                         handleSelectView("account-center");
                     } else {
                         handleSelectView("hub");
@@ -199,69 +196,8 @@ export default function SettingsPage() {
                     className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
                 >
                     <div className="p-4 sm:p-6 lg:p-8 pb-24 sm:pb-24 lg:pb-8 flex-1 space-y-6 w-full">
-                        {/* Page Header (rendered on hub view) */}
-                        {currentView === "hub" && (
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-black/15">
-                                <div className="flex items-start gap-3">
-                                    <div className="space-y-1">
-                                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black text-black font-black text-xs shadow-[2px_2px_0px_#000] uppercase tracking-wider">
-                                            <Settings className="w-3.5 h-3.5 stroke-[2.5]" />
-                                            <span>Settings & Preferences</span>
-                                        </div>
-                                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black tracking-tight pt-1">
-                                            Settings
-                                        </h1>
-                                        <p className="text-xs sm:text-sm text-neutral-600 font-bold">
-                                            Manage your account center, privacy controls, activity history, and platform preferences.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Breadcrumbs for Subviews */}
-                        {currentView !== "hub" && (
-                            <div className="flex items-center justify-between gap-3 text-xs font-bold text-neutral-600 pb-2">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <button
-                                        type="button"
-                                        onClick={openMobileSidebar}
-                                        className="lg:hidden p-2 bg-white text-black rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-100 cursor-pointer shrink-0"
-                                        aria-label="Open sidebar"
-                                    >
-                                        <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <line x1="3" y1="12" x2="21" y2="12" />
-                                            <line x1="3" y1="6" x2="21" y2="6" />
-                                            <line x1="3" y1="18" x2="21" y2="18" />
-                                        </svg>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSelectView("hub")}
-                                        className="hover:text-black hover:underline cursor-pointer flex items-center gap-1 font-black text-black"
-                                    >
-                                        <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                                        <span>Settings</span>
-                                    </button>
-                                    <span>/</span>
-                                    {["verify-account", "account-privacy", "password-security", "manage-account"].includes(currentView) && (
-                                        <>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleSelectView("account-center")}
-                                                className="hover:text-black hover:underline cursor-pointer"
-                                            >
-                                                Account Center
-                                            </button>
-                                            <span>/</span>
-                                        </>
-                                    )}
-                                    <span className="text-black font-black capitalize">
-                                        {currentView.replace(/-/g, " ")}
-                                    </span>
-                                </div>
-                            </div>
-                        )}
+                        {currentView === "hub" ? <SettingsHeader />
+                            : <SettingsBreadcrumbs view={currentView} onSelectView={handleSelectView} onOpenSidebar={openMobileSidebar} />}
 
                         {/* Active View Container */}
                         {renderActiveView()}

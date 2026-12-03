@@ -56,6 +56,7 @@ const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubC
 import { ClubEventCard } from "./ClubEventCard";
 import { DashboardRouteSkeleton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
+import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
 
 interface VerifiedClub {
     id: string;
@@ -757,9 +758,10 @@ export default function ClubDashboardPage() {
                             />
                         )}
 
-                        {/* TAB: DASHBOARD OVERVIEW */}
+                    {/* TAB: DASHBOARD OVERVIEW */}
                         {activeTab === "overview" && (
                             <div className="space-y-6">
+                                <OfficialAnnouncementsHost audience="club" />
                                 {/* Overview Metrics Grid (Top of Dashboard) */}
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                                     {/* Card 1: Upcoming Sessions */}

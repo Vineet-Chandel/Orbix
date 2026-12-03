@@ -20,15 +20,15 @@ import {
     Link2,
     Settings,
     LogOut,
+    BookOpen,
 } from "lucide-react";
-import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
+import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import type { SidebarTab } from "./Sidebar";
 
 export interface MobileBottomNavProps {
     activeTab?: SidebarTab;
     onTabChange?: (tab: SidebarTab) => void;
     user?: any;
-    displayName: string;
     avatarSrc?: string;
     clubWorkspaces?: any[];
     unreadNotificationsCount?: number;
@@ -41,7 +41,6 @@ export interface MobileBottomNavProps {
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     activeTab,
     onTabChange,
-    displayName,
     avatarSrc,
     clubWorkspaces = [],
     unreadNotificationsCount = 0,
@@ -80,6 +79,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             icon: <FolderGit2 className="w-5 h-5 stroke-[2.3]" />,
             path: "/projects",
             color: "#38BDF8",
+        },
+        {
+            id: "my-notes",
+            label: "My Notes",
+            icon: <BookOpen className="w-5 h-5 stroke-[2.3]" />,
+            path: "/my-notes",
+            color: "#A2FF86",
         },
         {
             id: "resume",
@@ -213,11 +219,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             location.pathname.startsWith("/trends") ||
             location.pathname.startsWith("/leaderboard") ||
             location.pathname.startsWith("/projects") ||
+            location.pathname.startsWith("/my-notes") ||
+            location.pathname === "/notes" ||
+            location.pathname.startsWith("/notes/") ||
             location.pathname.startsWith("/resume") ||
             activeTab === "explore" ||
             activeTab === "trends" ||
             activeTab === "leaderboard" ||
             activeTab === "projects" ||
+            activeTab === "my-notes" ||
             activeTab === "resume"
         ) {
             return "explore";
@@ -290,47 +300,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         {
             id: "profile",
             label: "Profile",
-            icon: (
-                <div className="relative w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0">
-                    {/* Segmented outer ring matching Sidebar.tsx */}
-                    <div
-                        className="absolute inset-0 rounded-full"
-                        style={{
-                            background: `
-                                conic-gradient(
-                                    from -75deg,
-                                    #C084FC 0deg 98deg,
-                                    #000000 98deg 103deg,
-                                    #38BDF8 103deg 190deg,
-                                    #000000 190deg 195deg,
-                                    #ff80d7ff 195deg 355deg,
-                                    #000000 355deg 360deg
-                                )
-                            `,
-                            padding: "1.5px",
-                        }}
-                    >
-                        <div className="w-full h-full rounded-full bg-black p-[1px]">
-                            <div className="w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center">
-                                {avatarSrc ? (
-                                    <img
-                                        src={avatarSrc}
-                                        alt={displayName}
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
-                                        }}
-                                        className="w-full h-full rounded-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full bg-black flex items-center justify-center font-black text-[9px] text-[#a2ff86]">
-                                        {displayName.slice(0, 2).toUpperCase()}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            ),
+            icon: <WorkspaceAvatar src={avatarSrc} mobile />,
             shaderColor: "#ff80d7ff",
             items: profileSubItems.map((item) => ({ ...item, current: item.id === activeTab || undefined })),
             badge: unreadNotificationsCount > 0 ? unreadNotificationsCount : undefined,

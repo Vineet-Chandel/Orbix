@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../../../components/ui/button/SquarePressAction";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, X, Hash, CornerDownLeft } from 'lucide-react';
 
@@ -761,7 +762,8 @@ export function DocumentSearch({ isOpen, onClose, onSelectResult = () => {} }) {
               {results.map((item, idx) => {
                 const isSelected = idx === selectedIndex;
                 return (
-                  <button
+                  <SquarePressButton
+                    pressDepth={2.5}
                     key={`${item.pageId}-${item.slug}-${idx}`}
                     type="button"
                     onClick={() => handleSelect(item)}
@@ -789,7 +791,7 @@ export function DocumentSearch({ isOpen, onClose, onSelectResult = () => {} }) {
                         {highlightMatch(item.text, query.trim())}
                       </p>
                     </div>
-                  </button>
+                  </SquarePressButton>
                 );
               })}
             </div>

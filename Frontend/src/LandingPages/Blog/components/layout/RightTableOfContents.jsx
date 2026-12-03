@@ -1,3 +1,4 @@
+import { SquarePressLink } from "../../../../components/ui/button/SquarePressAction";
 import React, { useState, useEffect } from 'react';
 import { Bookmark } from 'lucide-react';
 
@@ -86,7 +87,8 @@ export function RightTableOfContents({ headings = [] }) {
             const isH3 = item.level === 3;
 
             return (
-              <a
+              <SquarePressLink
+                pressDepth={2}
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => handleClick(e, item.id)}
@@ -99,7 +101,7 @@ export function RightTableOfContents({ headings = [] }) {
                 }`}
               >
                 <span className="truncate block">{item.text}</span>
-              </a>
+              </SquarePressLink>
             );
           })}
         </nav>

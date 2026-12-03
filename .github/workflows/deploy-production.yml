@@ -1,0 +1,145 @@
+name: Deploy Production (GHCR + Approved SSH)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      deploy_ref:
+        description: Branch or tag to release (only main or v*.*.* allowed)
+        required: false
+        type: string
+        default: main
+      skip_migrate:
+        description: Skip one-time database migration runner during deploy
+        required: false
+        type: boolean
+        default: false
+      confirm_production:
+        description: Type DEPLOY-PRODUCTION to authorize production release
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  authorize:
+    name: Validate Trusted Branch/Release & Confirmation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Enforce branch/tag and confirmation rules
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.confirm_production }}" != "DEPLOY-PRODUCTION" ]; then
+              echo "ERROR: Expected confirm_production=DEPLOY-PRODUCTION." >&2
+              exit 1
+            fi
+            REF="${{ inputs.deploy_ref }}"
+            if [ "$REF" != "main" ] && ! echo "$REF" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+'; then
+              echo "ERROR: Production deploy_ref restricted to 'main' or semver release tags ('vX.Y.Z')." >&2
+              exit 1
+            fi
+          fi
+
+  build:
+    needs: [authorize]
+    uses: ./.github/workflows/build-images.yml
+    with:
+      target_env: production
+      force_rebuild_all: true
+    secrets: inherit
+
+  deploy-production:
+    name: Approved SSH Deploy -> Production EC2
+    needs: [build]
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Checkout runtime config bundle
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_ref || github.ref }}
+
+      - name: Connect Tailscale mesh VPN (zero public port 22 mode)
+        if: vars.PROD_SSH_DEPLOY_ENABLED == 'true' && secrets.TAILSCALE_OAUTH_CLIENT_ID != ''
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci-deployer
+
+      - name: Verify host key & deploy via restricted orbix-deploy SSH account (or output manual release command)
+        env:
+          ENABLED: ${{ vars.PROD_SSH_DEPLOY_ENABLED }}
+          HOST: ${{ secrets.PROD_EC2_HOST }}
+          USER: ${{ vars.PROD_SSH_USER || 'orbix-deploy' }}
+          PORT: ${{ vars.PROD_SSH_PORT || '22' }}
+          KNOWN_HOSTS: ${{ secrets.PROD_EC2_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.PROD_DEPLOY_SSH_KEY }}
+          RELEASE_SHA: ${{ needs.build.outputs.short_sha }}
+          BACKEND_REF: ${{ needs.build.outputs.backend_ref }}
+          WEB_REF: ${{ needs.build.outputs.web_ref }}
+          SKIP_MIGRATE_FLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_migrate && '--skip-migrate' || '' }}
+        run: |
+          set -euo pipefail
+          set +x
+
+          # Always publish immutable operator release instructions in Job Summary (never shows secrets)
+          {
+            echo "### Production Release Ready (\`${RELEASE_SHA}\`)"
+            echo "- Backend: \`ghcr.io/${{ needs.build.outputs.ghcr_owner }}/orbix-backend:${BACKEND_REF}\`"
+            echo "- Web SSR: \`ghcr.io/${{ needs.build.outputs.ghcr_owner }}/orbix-web:${WEB_REF}\`"
+            echo ""
+            echo "#### Manual Operator Workstation Command (when SSH is locked to owner IP only)"
+            echo '```bash'
+            echo "tar -cf - compose.production.yaml compose.staging.yaml compose.scanner-external.yaml infrastructure/nginx infrastructure/redis infrastructure/clamav infrastructure/monitoring infrastructure/scripts | gzip -9 | ssh orbix-deploy@<EC2_PUBLIC_OR_TAILSCALE_IP> \"deploy-bundle production ${RELEASE_SHA} ${BACKEND_REF} ${WEB_REF} ${SKIP_MIGRATE_FLAG}\""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$ENABLED" != "true" ]; then
+            echo "PROD_SSH_DEPLOY_ENABLED is not 'true'. GHCR images built & scanned cleanly; deploy manually using the command in the Job Summary (or configure Tailscale/SSH connectivity)."
+            exit 0
+          fi
+
+          : "${HOST:?PROD_EC2_HOST secret required}"
+          : "${KNOWN_HOSTS:?PROD_EC2_KNOWN_HOSTS secret required (host fingerprint verification mandatory)}"
+          : "${SSH_KEY:?PROD_DEPLOY_SSH_KEY secret required (dedicated restricted deploy key, never EC2 root PEM)}"
+
+          SSH_DIR="$(mktemp -d)"
+          chmod 0700 "$SSH_DIR"
+          trap 'rm -rf "$SSH_DIR"' EXIT
+
+          printf '%s\n' "$SSH_KEY" > "${SSH_DIR}/id_ed25519"
+          printf '%s\n' "$KNOWN_HOSTS" > "${SSH_DIR}/known_hosts"
+          chmod 0600 "${SSH_DIR}/id_ed25519" "${SSH_DIR}/known_hosts"
+
+          ssh-keygen -F "$HOST" -f "${SSH_DIR}/known_hosts" >/dev/null || \
+            ssh-keygen -F "[${HOST}]:${PORT}" -f "${SSH_DIR}/known_hosts" >/dev/null
+
+          tar -cf - \
+            compose.production.yaml \
+            compose.staging.yaml \
+            compose.scanner-external.yaml \
+            infrastructure/nginx \
+            infrastructure/redis \
+            infrastructure/clamav \
+            infrastructure/monitoring \
+            infrastructure/scripts | gzip -9 | \
+            ssh \
+              -i "${SSH_DIR}/id_ed25519" \
+              -o UserKnownHostsFile="${SSH_DIR}/known_hosts" \
+              -o StrictHostKeyChecking=yes \
+              -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 \
+              -p "$PORT" \
+              "${USER}@${HOST}" \
+              "deploy-bundle production ${RELEASE_SHA} ${BACKEND_REF} ${WEB_REF} ${SKIP_MIGRATE_FLAG}"

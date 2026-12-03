@@ -1,3 +1,4 @@
+import { SquarePressLink } from "../../../../components/ui/button/SquarePressAction";
 import React from 'react';
 import { ChapterHeader } from '../../components/documentation/ChapterHeader';
 import { ChapterPagination } from '../../components/documentation/ChapterPagination';
@@ -93,15 +94,15 @@ export function ProjectTwoPage({ onNavigate = () => {} }) {
               </div>
             </div>
 
-            <a
+            <SquarePressLink
               href="https://github.com/Maryam-Skaik/static-website-demo"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-black bg-[#a6ff70] text-black hover:bg-[#b8ff8a] text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all shrink-0 select-none"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-black bg-[#a6ff70] text-black hover:bg-[#b8ff8a] text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#000000] transition-all shrink-0 select-none"
             >
               <span>Open Project 2 repository</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
-            </a>
+            </SquarePressLink>
           </div>
         </div>
 

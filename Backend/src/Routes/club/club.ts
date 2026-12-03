@@ -12,7 +12,7 @@ import ClubRegistrationValidator, {
     type ValidatedClubRegistrationData,
 } from "../../validators/ClubRegistrationValidator.js";
 import { ValidationError } from "../../validators/SignupValidator.js";
-import { checkHandleAvailabilityAcrossPlatform, isDemoProfileHandle, isDemoClubHandle, isSystemReservedHandle } from "../../validators/usernamePolicy.js";
+import { checkHandleAvailabilityAcrossPlatform } from "../../validators/usernamePolicy.js";
 import { EmailVerificationService } from "../../services/email/emailVerificationService.js";
 import { PhoneVerificationService } from "../../services/sms/phoneVerificationService.js";
 import { normalizePhoneNumber } from "../../services/sms/smsGatewayService.js";
@@ -40,6 +40,7 @@ import { notifyClubAndCollegeUsers, notifyEventCancelledToAllApplicants } from "
 import { ClubEventFormService } from "../../services/club/clubEventFormService.js";
 import { ClubEventTeamService } from "../../services/club/clubEventTeamService.js";
 import { sendGuardianConsentEmail, OnboardingEmailService } from "../../services/email/resendService.js";
+import { APPLICATION_TRANSITIONS, ClubApplicationReviewError, generateSlug, lockClubApplication, promoteVerifiedClub, type ApplicationStatus } from "../../services/club/clubApplicationReviewService.js";
 import { ClubCredibilityService } from "../../services/club/clubCredibilityService.js";
 import { ClubCredibilityEngine } from "../../scoring/clubCredibilityEngine.js";
 import { sendSoleRegistrationEmail } from "../../services/email/eventRegistrationEmailService.js";
@@ -115,14 +116,7 @@ const getAuthCookieOptions = () => ({
 /**
  * Helper to generate a clean, URL-safe slug.
  */
-export function generateSlug(text: string): string {
-    return text
-        .toLowerCase()
-        .trim()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/[\s_-]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-}
+export { generateSlug };
 
 /**
  * Record a persistent timeline event for an application.
@@ -1412,7 +1406,7 @@ clubRouter.patch(
 
             // 1. Fetch current application state
             const currentRes = await query(
-                `SELECT * FROM club_verification_requests WHERE id = $1 LIMIT 1;`,
+                `SELECT *, updated_at::text AS review_version FROM club_verification_requests WHERE id = $1 LIMIT 1;`,
                 [id]
             );
             if (!currentRes.rows[0]) {
@@ -1492,15 +1486,7 @@ clubRouter.patch(
                 }
 
                 // Allowed status transitions
-                const allowedTransitions: Record<string, string[]> = {
-                    pending: ["under_review"],
-                    under_review: ["needs_information", "rejected", "ready_for_promotion"],
-                    needs_information: ["under_review"],
-                    ready_for_promotion: ["under_review"], // allowed for correction
-                    rejected: ["under_review"], // allowed for reconsideration
-                };
-
-                const permitted = allowedTransitions[current.status] || [];
+                const permitted: readonly string[] = APPLICATION_TRANSITIONS[current.status as ApplicationStatus] ?? [];
                 if (!permitted.includes(newStatus)) {
                     return res.status(400).json({
                         success: false,
@@ -1542,7 +1528,7 @@ clubRouter.patch(
                     reviewed_by = $8,
                     reviewed_at = NOW(),
                     updated_at = NOW()
-                 WHERE id = $9
+                 WHERE id = $9 AND updated_at = $10::timestamptz
                  RETURNING *;`,
                 [
                     updatedContactStatus,
@@ -1554,8 +1540,10 @@ clubRouter.patch(
                     targetStatus,
                     reviewerId || null,
                     id,
+                    current.review_version,
                 ]
             );
+            if (!updateRes.rows[0]) return res.status(409).json({ success: false, message: "The application changed. Refresh the review before making a decision." });
 
             // Record timeline events for state transitions
             if (targetStatus !== current.status) {
@@ -1640,132 +1628,8 @@ const handlePromoteClub = async (req: Request, res: Response) => {
         const { id } = req.params;
         const reviewerId = req.user?.id;
 
-        // 1. Lock and validate application
-        const appRes = await client.query(
-            `SELECT * FROM club_verification_requests WHERE id = $1 FOR UPDATE;`,
-            [id]
-        );
-        if (!appRes.rows[0]) {
-            await client.query("ROLLBACK");
-            return res.status(404).json({ success: false, message: "Verification request not found." });
-        }
-        const app = appRes.rows[0];
-
-        // 2. Strict checklist revalidation: All 4 items MUST be confirmed
-        if (
-            app.college_contact_status !== "confirmed" ||
-            !app.club_existence_confirmed ||
-            !app.college_authorization_confirmed ||
-            !app.representative_authority_confirmed
-        ) {
-            await client.query("ROLLBACK");
-            return res.status(400).json({
-                success: false,
-                message: "Cannot promote club: All 4 verification checklist items (College Contact Confirmed, Club Existence, College Authorization, and Representative Authority) must be verified first.",
-            });
-        }
-
-        // 3. Ensure auth_user_id does not already belong to another verified club
-        const existingClub = await client.query(
-            `SELECT id, slug FROM verified_clubs WHERE auth_user_id = $1 LIMIT 1;`,
-            [app.auth_user_id]
-        );
-        if (existingClub.rows[0]) {
-            await client.query("ROLLBACK");
-            return res.status(409).json({
-                success: false,
-                message: "An active verified club is already associated with this account.",
-                verifiedClub: existingClub.rows[0],
-            });
-        }
-
-        // 4. Generate unique readable slug from the registered club username (preferred)
-        const clubUserRes = await client.query(
-            `SELECT username FROM users WHERE id = $1 LIMIT 1;`,
-            [app.auth_user_id]
-        );
-        const clubUsername = clubUserRes.rows[0]?.username;
-        let baseSlug = clubUsername ? generateSlug(clubUsername) : generateSlug(app.club_name);
-        if (!baseSlug || baseSlug.length < 2) baseSlug = "club";
-        let candidateSlug = baseSlug;
-        let counter = 1;
-        while (true) {
-            // Guard against demo profiles, demo clubs, and system reserved route collision
-            if (
-                isDemoProfileHandle(candidateSlug) ||
-                isDemoClubHandle(candidateSlug) ||
-                isSystemReservedHandle(candidateSlug)
-            ) {
-                counter++;
-                candidateSlug = `${baseSlug}-${counter}`;
-                continue;
-            }
-
-            const slugCheck = await client.query(
-                `SELECT id FROM verified_clubs WHERE LOWER(slug) = LOWER($1) LIMIT 1;`,
-                [candidateSlug]
-            );
-            if (!slugCheck.rows[0]) break;
-            counter++;
-            candidateSlug = `${baseSlug}-${counter}`;
-        }
-
-        // 5. Insert into verified_clubs
-        const newClubId = crypto.randomUUID();
-        const clubInsertRes = await client.query(
-            `INSERT INTO verified_clubs (
-                id,
-                auth_user_id,
-                college_id,
-                name,
-                slug,
-                category,
-                college_name,
-                college_city,
-                college_state,
-                college_country,
-                short_description,
-                about,
-                website_url,
-                social_links,
-                public_email,
-                is_active,
-                verified_at,
-                created_at,
-                updated_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, true, NOW(), NOW(), NOW())
-            RETURNING *;`,
-            [
-                newClubId,
-                app.auth_user_id,
-                app.college_id || null,
-                app.club_name,
-                candidateSlug,
-                app.club_category,
-                app.college_name,
-                app.college_city,
-                app.college_state,
-                app.college_country,
-                app.club_description,
-                app.club_description || `Official chapter of ${app.club_name} at ${app.college_name}.`,
-                app.club_website_url,
-                JSON.stringify(app.club_social_url ? { website: app.club_website_url, social: app.club_social_url } : {}),
-                app.contact_email || null,
-            ]
-        );
-        const verifiedClub = clubInsertRes.rows[0];
-
-        // 6. Transition request to 'approved' and associate verified_club_id
-        await client.query(
-            `UPDATE club_verification_requests
-             SET status = 'approved',
-                 verified_club_id = $1,
-                 reviewed_by = $2,
-                 reviewed_at = NOW(),
-                 updated_at = NOW()
-             WHERE id = $3;`,
-            [newClubId, reviewerId || null, app.id]
-        );
+        const app = await lockClubApplication(client, String(id));
+        const verifiedClub = await promoteVerifiedClub(client, app, reviewerId ?? null);
 
         await client.query("COMMIT");
 
@@ -1798,6 +1662,9 @@ const handlePromoteClub = async (req: Request, res: Response) => {
         });
     } catch (err: any) {
         await client.query("ROLLBACK");
+        if (err instanceof ClubApplicationReviewError) {
+            return res.status(err.status).json({ success: false, message: err.message });
+        }
         console.error("Atomic club promotion error:", err);
         return res.status(500).json({
             success: false,

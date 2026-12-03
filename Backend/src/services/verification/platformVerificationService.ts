@@ -16,10 +16,9 @@
  */
 
 import { invalidateAllUserCaches } from "../../redis/cache/cache-profile.js";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
 import { generateChallengeToken, verifyCandidateMatch } from "./challengeCryptoService.js";
 import { platformAdapterRegistry } from "./adapters/adapterRegistry.js";
-import { GitHubAdapter } from "./adapters/githubAdapter.js";
 import { checkVerificationSchemaStatus } from "./schemaCompatibility.js";
 import { syncLeaderboardForUser } from "../../Routes/leaderboard/leaderboard.js";
 
@@ -104,70 +103,36 @@ export class PlatformVerificationService {
             };
         }
 
-        // 3. Check if handle is already verified by another user
         const existingVerifiedRes = await query(`
-            SELECT id, user_id, portal_username, verification_method, verified_at
-            FROM public.user_links 
-            WHERE LOWER(TRIM(portal)) = $1 
-              AND LOWER(TRIM(portal_username)) = LOWER(TRIM($2)) 
+            SELECT verification_method, verified_at
+            FROM public.user_links
+            WHERE user_id = $3 AND LOWER(TRIM(portal)) = $1
+              AND LOWER(TRIM(portal_username)) = LOWER(TRIM($2))
               AND ownership_status = 'VERIFIED'
             LIMIT 1;
-        `, [cleanPortal, cleanUsername]);
+        `, [cleanPortal, cleanUsername, userId]);
 
         if (existingVerifiedRes.rows.length > 0) {
-            const ownerId = existingVerifiedRes.rows[0].user_id;
-            if (ownerId === userId) {
-                await this.refreshOwnershipAfterCommit(userId);
-                return {
-                    success: true,
-                    portal: cleanPortal,
-                    portalUsername: cleanUsername,
-                    alreadyVerified: true,
-                    verificationMethod: existingVerifiedRes.rows[0].verification_method,
-                    verifiedAt: existingVerifiedRes.rows[0].verified_at,
-                    error: `You have already verified ownership of ${adapter.displayName} handle '${cleanUsername}'.`,
-                };
-            } else {
-                return {
-                    success: false,
-                    portal: cleanPortal,
-                    portalUsername: cleanUsername,
-                    code: 'ACCOUNT_ALREADY_VERIFIED',
-                    error: `The ${adapter.displayName} handle '${cleanUsername}' is already verified by another Orbix user.`,
-                };
-            }
+            await this.refreshOwnershipAfterCommit(userId);
+            return {
+                success: true,
+                portal: cleanPortal,
+                portalUsername: cleanUsername,
+                alreadyVerified: true,
+                verificationMethod: existingVerifiedRes.rows[0].verification_method,
+                verifiedAt: existingVerifiedRes.rows[0].verified_at,
+            };
         }
 
-        // 4. Special handling for OAuth platforms (GitHub)
-        if (adapter.supportsOAuthVerification && adapter instanceof GitHubAdapter) {
-            const oauthResult = await adapter.verifyOAuthOwnership(userId, cleanUsername);
-            if (oauthResult.verified) {
-                // Instantly confirm ownership
-                await this.recordVerifiedOwnership(
-                    userId,
-                    cleanPortal,
-                    oauthResult.resolvedHandle || cleanUsername,
-                    'oauth',
-                    { githubId: oauthResult.githubId }
-                );
-
-                return {
-                    success: true,
-                    portal: cleanPortal,
-                    portalUsername: oauthResult.resolvedHandle || cleanUsername,
-                    alreadyVerified: true,
-                };
-            } else {
-                return {
-                    success: false,
-                    portal: cleanPortal,
-                    portalUsername: cleanUsername,
-                    requiresOAuth: true,
-                    oauthUrl: '/api/auth/github',
-                    code: oauthResult.errorCode || 'OAUTH_VERIFICATION_FAILED',
-                    error: oauthResult.errorMessage || 'GitHub verification requires active GitHub OAuth identity.',
-                };
-            }
+        if (adapter.supportsOAuthVerification && cleanPortal === "github") {
+            return {
+                success: false,
+                portal: cleanPortal,
+                portalUsername: cleanUsername,
+                requiresOAuth: true,
+                code: 'OAUTH_REQUIRED',
+                error: 'Authorize with GitHub to verify ownership.',
+            };
         }
 
         // 5. Handle Bio/Profile Token Challenge Platforms (LeetCode, Codeforces, HackerRank)
@@ -324,36 +289,15 @@ export class PlatformVerificationService {
             };
         }
 
-        // Special handling for GitHub OAuth
-        if (adapter.supportsOAuthVerification && adapter instanceof GitHubAdapter) {
-            const handle = portalUsername || "";
-            const oauthResult = await adapter.verifyOAuthOwnership(userId, handle);
-            if (oauthResult.verified) {
-                await this.recordVerifiedOwnership(
-                    userId,
-                    cleanPortal,
-                    oauthResult.resolvedHandle || handle,
-                    'oauth',
-                    { githubId: oauthResult.githubId }
-                );
-                return {
-                    success: true,
-                    verified: true,
-                    portal: cleanPortal,
-                    portalUsername: oauthResult.resolvedHandle || handle,
-                    verificationMethod: 'oauth',
-                    verifiedAt: new Date(),
-                };
-            } else {
-                return {
-                    success: false,
-                    verified: false,
-                    portal: cleanPortal,
-                    portalUsername: handle,
-                    code: oauthResult.errorCode || 'OAUTH_VERIFICATION_FAILED',
-                    error: oauthResult.errorMessage || 'GitHub OAuth verification failed',
-                };
-            }
+        if (adapter.supportsOAuthVerification && cleanPortal === "github") {
+            return {
+                success: false,
+                verified: false,
+                portal: cleanPortal,
+                portalUsername: portalUsername || "",
+                code: 'OAUTH_REQUIRED',
+                error: 'Authorize with GitHub to verify ownership.',
+            };
         }
 
         // =========================================================================
@@ -473,10 +417,11 @@ export class PlatformVerificationService {
         // =========================================================================
         // STAGE 3: ATOMIC SUB-10MS TRANSACTIONAL COMMIT WITH ROW LOCK
         // =========================================================================
-        await query('BEGIN;');
+        const client = await pool.connect();
         try {
+            await client.query('BEGIN;');
             // Re-select challenge with FOR UPDATE of pvc to prevent concurrent confirmation races
-            const lockRes = await query(`
+            const lockRes = await client.query(`
                 SELECT pvc.id, pvc.status, pvc.attempts, pvc.max_attempts, ul.portal_username AS current_link_username 
                 FROM public.platform_verification_challenges pvc
                 LEFT JOIN public.user_links ul ON (ul.id = pvc.link_id OR (ul.user_id = pvc.user_id AND LOWER(TRIM(ul.portal)) = LOWER(TRIM(pvc.portal))))
@@ -485,7 +430,7 @@ export class PlatformVerificationService {
             `, [challenge.id]);
 
             if (lockRes.rows.length === 0 || lockRes.rows[0].status !== 'pending') {
-                await query('ROLLBACK;');
+                await client.query('ROLLBACK;');
                 return {
                     success: false,
                     verified: false,
@@ -499,7 +444,7 @@ export class PlatformVerificationService {
             // Invariant: verify identity has not mutated concurrently during external HTTP fetch
             const currentLinkUser = lockRes.rows[0].current_link_username;
             if (currentLinkUser && currentLinkUser.toLowerCase().trim() !== challenge.portal_username.toLowerCase().trim()) {
-                await query('ROLLBACK;');
+                await client.query('ROLLBACK;');
                 return {
                     success: false,
                     verified: false,
@@ -515,7 +460,7 @@ export class PlatformVerificationService {
 
             if (tokenMatched) {
                 // Success: mark challenge verified and consumed
-                await query(`
+                await client.query(`
                     UPDATE public.platform_verification_challenges
                     SET status = 'verified',
                         consumed_at = CURRENT_TIMESTAMP,
@@ -524,25 +469,13 @@ export class PlatformVerificationService {
                     WHERE id = $2;
                 `, [newAttempts, challenge.id]);
 
-                // Update user_links to verified status (strictly scoped to user, portal AND verified handle)
-                await query(`
-                    UPDATE public.user_links
-                    SET ownership_status = 'VERIFIED',
-                        verified_at = CURRENT_TIMESTAMP,
-                        verified_handle = $1,
-                        verification_method = $2,
-                        sync_status = 'SYNCED',
-                        last_sync_status = 'valid',
-                        last_sync_at = CURRENT_TIMESTAMP,
-                        updated_at = CURRENT_TIMESTAMP
-                    WHERE user_id = $3 
-                      AND LOWER(TRIM(portal)) = $4
-                      AND LOWER(TRIM(portal_username)) = LOWER(TRIM($1));
-                `, [challenge.portal_username, `profile_${challenge.target_field}`, userId, cleanPortal]);
+                const displaced = await this.recordVerifiedOwnership(
+                    userId, cleanPortal, challenge.portal_username,
+                    `profile_${challenge.target_field}`, {}, client, true,
+                );
+                await client.query('COMMIT;');
 
-                await query('COMMIT;');
-
-                await this.refreshOwnershipAfterCommit(userId);
+                await this.refreshTransferredOwnership(userId, displaced);
 
                 return {
                     success: true,
@@ -557,7 +490,7 @@ export class PlatformVerificationService {
                 const isFinalFailure = newAttempts >= challenge.max_attempts;
                 const newStatus = isFinalFailure ? 'failed' : 'pending';
 
-                await query(`
+                await client.query(`
                     UPDATE public.platform_verification_challenges
                     SET status = $1,
                         attempts = $2,
@@ -566,7 +499,7 @@ export class PlatformVerificationService {
                     WHERE id = $3;
                 `, [newStatus, newAttempts, challenge.id]);
 
-                await query('COMMIT;');
+                await client.query('COMMIT;');
 
                 const remaining = Math.max(0, challenge.max_attempts - newAttempts);
                 return {
@@ -582,8 +515,10 @@ export class PlatformVerificationService {
                 };
             }
         } catch (err) {
-            await query('ROLLBACK;');
+            await client.query('ROLLBACK;').catch(() => {});
             throw err;
+        } finally {
+            client.release();
         }
     }
 
@@ -610,20 +545,64 @@ export class PlatformVerificationService {
         verifiedHandle: string,
         method: string,
         metadata: Record<string, unknown> = {},
-        dbClient?: { query: (text: string, params?: any[]) => Promise<any> }
-    ): Promise<void> {
-        const runQuery = dbClient ? dbClient.query.bind(dbClient) : query;
+        dbClient?: { query: (text: string, params?: any[]) => Promise<any> },
+        requireMatchingLink = false,
+    ): Promise<string[]> {
+        if (!dbClient) {
+            const client = await pool.connect();
+            let displaced: string[];
+            try {
+                await client.query('BEGIN;');
+                displaced = await this.recordVerifiedOwnership(
+                    userId, portal, verifiedHandle, method, metadata, client, requireMatchingLink,
+                );
+                await client.query('COMMIT;');
+            } catch (error) {
+                await client.query('ROLLBACK;').catch(() => {});
+                throw error;
+            } finally {
+                client.release();
+            }
+            await this.refreshTransferredOwnership(userId, displaced);
+            return displaced;
+        }
+
+        const runQuery = dbClient.query.bind(dbClient);
         const cleanPortal = portal.toLowerCase().trim();
         const cleanHandle = verifiedHandle.trim();
 
-        // Check if user_links row exists
+        // Serialize claims for a platform, including swaps between two handles.
+        await runQuery("SELECT pg_advisory_xact_lock(hashtext('orbix:platform-ownership'), hashtext($1));", [cleanPortal]);
+
+        const displaced = await runQuery(`
+            UPDATE public.user_links
+            SET ownership_status = 'CONNECTED_UNVERIFIED',
+                verified = false, verified_handle = NULL, verified_at = NULL,
+                verification_method = NULL, verification_metadata = '{}'::jsonb,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE user_id <> $1 AND LOWER(TRIM(portal)) = $2
+              AND LOWER(TRIM(portal_username)) = LOWER(TRIM($3))
+              AND ownership_status = 'VERIFIED'
+            RETURNING user_id;
+        `, [userId, cleanPortal, cleanHandle]);
+
         const linkRes = await runQuery(`
-            SELECT id FROM public.user_links 
-            WHERE user_id = $1 AND LOWER(TRIM(portal)) = $2 
-            LIMIT 1;
+            SELECT id, portal_username FROM public.user_links
+            WHERE user_id = $1 AND LOWER(TRIM(portal)) = $2
+            LIMIT 1 FOR UPDATE;
         `, [userId, cleanPortal]);
 
-        if (linkRes.rows.length > 0) {
+        const link = linkRes.rows[0];
+        if (requireMatchingLink && link?.portal_username?.trim().toLowerCase() !== cleanHandle.toLowerCase()) {
+            throw new Error('Connected account identity changed during verification.');
+        }
+
+        if (link) {
+            if (link.portal_username?.trim().toLowerCase() !== cleanHandle.toLowerCase()) {
+                await runQuery(`
+                    UPDATE public.user_links SET portal_username = $1, link = $2 WHERE id = $3;
+                `, [cleanHandle, `https://${cleanPortal}.com/${cleanHandle}`, link.id]);
+            }
             await runQuery(`
                 UPDATE public.user_links
                 SET ownership_status = 'VERIFIED',
@@ -660,7 +639,11 @@ export class PlatformVerificationService {
             ]);
         }
 
-        if (!dbClient) await this.refreshOwnershipAfterCommit(userId);
+        return displaced.rows.map((row: { user_id: string }) => row.user_id);
+    }
+
+    public async refreshTransferredOwnership(userId: string, displaced: string[]): Promise<void> {
+        await Promise.all([...new Set([userId, ...displaced])].map((id) => this.refreshOwnershipAfterCommit(id)));
     }
 
     /**

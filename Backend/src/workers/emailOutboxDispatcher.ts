@@ -1,3 +1,4 @@
+import { logServiceEvent } from "../utils/serviceLog.js";
 /**
  * Email Outbox Dispatcher & Recovery Poller
  * Continuously polls PostgreSQL for:
@@ -129,7 +130,7 @@ export function startEmailOutboxDispatcher(): void {
         runOutboxDispatcherCycle().catch((err) => console.error("[OutboxDispatcher] Cycle error:", err));
     }, POLL_INTERVAL_MS);
 
-    console.log(`[OutboxDispatcher] Started transactional outbox poller (Interval: ${POLL_INTERVAL_MS}ms)`);
+    logServiceEvent("worker.started", { worker: "email_outbox", intervalMs: POLL_INTERVAL_MS });
 }
 
 export function stopEmailOutboxDispatcher(): void {

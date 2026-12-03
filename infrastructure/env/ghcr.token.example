@@ -1,0 +1,8 @@
+# ==============================================================================
+# Read-only GitHub Container Registry Pull Token (/etc/orbix/ghcr.token)
+# Ownership: root:root | Mode: 0600
+# Store a GitHub fine-grained Personal Access Token (or read-only classic PAT)
+# containing ONLY the `read:packages` permission on `github.com/Vineet-Chandel`.
+# NEVER put package write permissions on the production EC2 token!
+# ==============================================================================
+github_pat_REPLACE_WITH_READ_PACKAGES_ONLY_TOKEN

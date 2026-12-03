@@ -1,19 +1,12 @@
+import "../config/loadEnv.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import dotenv from "dotenv";
 import pg from "pg";
+import { logServiceEvent } from "../utils/serviceLog.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Robustly resolve Backend/.env regardless of execution working directory
-const backendEnvPath = path.resolve(__dirname, "../../.env");
-if (fs.existsSync(backendEnvPath)) {
-    dotenv.config({ path: backendEnvPath });
-} else {
-    dotenv.config();
-}
 
 import {
     resolveDatabaseConfig,
@@ -24,6 +17,7 @@ import {
 } from "./config.js";
 
 const { Pool } = pg;
+const firstStartupMigration = 71;
 
 export interface MigrationOptions {
     dryRun?: boolean | undefined;
@@ -33,6 +27,7 @@ export interface MigrationOptions {
     confirm?: boolean | undefined;
     migrationsDir?: string | undefined;
     poolOverride?: any;
+    startup?: boolean;
     stagingUrl?: string | undefined;
     expectedIdentity?: string | undefined;
     env?: Record<string, string | undefined> | undefined;
@@ -54,6 +49,13 @@ export interface MigrationResult {
     skipped: string[];
     adopted: string[];
     pending: string[];
+    startupInventory?: {
+        repositoryFiles: number;
+        startupManaged: number;
+        latestStartupMigration: string | null;
+        legacyFiles: number;
+        legacyRecorded: number;
+    };
     dryRunReport?: DryRunReport | undefined;
 }
 
@@ -277,16 +279,35 @@ export function performStaticMigrationAnalysis(migrationsDir: string, targetFile
     };
 }
 
+async function withMigrationLock<T>(pool: pg.Pool, task: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+    const client = await pool.connect();
+    let discard = false;
+    try {
+        await client.query("BEGIN;");
+        await client.query("SET LOCAL lock_timeout = '60s';");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext('orbix_schema_migrations_lock'));");
+        const result = await task(client);
+        await client.query("COMMIT;");
+        return result;
+    } catch (error) {
+        await client.query("ROLLBACK;").catch(() => { discard = true; });
+        throw error;
+    } finally {
+        client.release(discard);
+    }
+}
+
 /**
  * Main migration execution function.
  * Enforces fail-closed destination identity checks before connecting or executing queries.
  */
 export async function runMigrations(options: MigrationOptions = {}): Promise<MigrationResult> {
-    const isDryRun = options.dryRun || process.argv.includes("--dry-run");
-    const isAdopt = options.adopt || process.argv.includes("--adopt");
-    const isConfirm = options.confirm || process.argv.includes("--confirm");
+    const isDryRun = options.dryRun || (!options.startup && process.argv.includes("--dry-run"));
+    const isAdopt = options.adopt || (!options.startup && process.argv.includes("--adopt"));
+    const isConfirm = options.confirm || (!options.startup && process.argv.includes("--confirm"));
+    const isStartupMode = Boolean(options.startup || process.argv.includes("--startup"));
 
-    const targetArg = options.targetFile || process.argv.find((a) => a.startsWith("--file="))?.split("=")[1];
+    const targetArg = options.targetFile || (!options.startup ? process.argv.find((a) => a.startsWith("--file="))?.split("=")[1] : undefined);
     const targetFile = targetArg ? path.basename(targetArg.trim()) : undefined;
 
     const migrationsDir = options.migrationsDir || path.join(__dirname, "migrations");
@@ -376,8 +397,14 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
             expectedIdentity,
             env: options.env,
         });
+    } else if (resolvedTarget === "production") {
+        if (!options.poolOverride && !isConfirm && env.CONFIRM_PRODUCTION_MIGRATION !== "true") {
+            throw new Error(
+                "Production migration execution requires explicit --confirm (or CONFIRM_PRODUCTION_MIGRATION=true) with --target=production."
+            );
+        }
     } else if (!options.poolOverride) {
-        // Global check: refuse shared Supabase in all migration executions
+        // Non-production guard: refuse shared Supabase in development/test/unspecified target executions
         const effectiveUrl = options.stagingUrl ?? env.SUPABASE_DB_URL ?? env.DATABASE_URL ?? "";
         if (effectiveUrl) {
             try {
@@ -390,7 +417,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
                         parsed.rawUrl.toLowerCase().includes(forbidden)
                     ) {
                         throw new Error(
-                            `Migration execution rejected: Connecting to the shared Supabase database (${forbidden}) is strictly forbidden for migration execution.`
+                            `Migration execution rejected: Connecting to the shared Supabase database (${forbidden}) is strictly forbidden outside explicit --target=production.`
                         );
                     }
                 }
@@ -413,7 +440,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         const stagingExpId = resolvedTarget === "staging" ? (options.expectedIdentity ?? env.EXPECTED_STAGING_DB_IDENTITY) : undefined;
 
         const dbConfig: ResolvedDatabaseConfig = resolveDatabaseConfig({
-            targetEnv: resolvedTarget === "staging" ? "staging" : undefined,
+            targetEnv: resolvedTarget === "staging" ? "staging" : resolvedTarget === "production" ? "production" : undefined,
             connectionString: stagingConnStr,
             expectedIdentity: stagingExpId,
             env: options.env,
@@ -442,10 +469,14 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         }
 
         // 1. Deterministic dependency order using natural numeric sorting
-        let files = fs
+        const repositoryFiles = fs
             .readdirSync(migrationsDir)
             .filter((f) => f.endsWith(".sql"))
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+
+        // Older migrations may already have been run through the legacy bootstrap or release scripts.
+        const startupFiles = repositoryFiles.filter((file) => Number(file.split("_", 1)[0]) >= firstStartupMigration);
+        let files = isStartupMode ? startupFiles : repositoryFiles;
 
         // 2. Exact --file matching with path traversal prevention
         if (targetFile) {
@@ -460,15 +491,27 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
             files = [exactMatch];
         }
 
-        // 3. Schema Migrations Ledger
-        await activePool.query(`
-            CREATE TABLE IF NOT EXISTS public.schema_migrations (
-                version VARCHAR(255) PRIMARY KEY,
-                applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-        `);
+        await withMigrationLock(activePool, async (client) => {
+            await client.query(`
+                CREATE TABLE IF NOT EXISTS public.schema_migrations (
+                    version VARCHAR(255) PRIMARY KEY,
+                    applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+            `);
+        });
         const appliedRes = await activePool.query(`SELECT version FROM public.schema_migrations;`);
         const appliedVersions = new Set(appliedRes.rows.map((r: any) => r.version));
+        if (isStartupMode) {
+            const managed = new Set(startupFiles);
+            const legacyFiles = repositoryFiles.filter(file => !managed.has(file));
+            result.startupInventory = {
+                repositoryFiles: repositoryFiles.length,
+                startupManaged: startupFiles.length,
+                latestStartupMigration: startupFiles.at(-1) ?? null,
+                legacyFiles: legacyFiles.length,
+                legacyRecorded: legacyFiles.filter(file => appliedVersions.has(file)).length,
+            };
+        }
 
         result.skipped = files.filter((f) => appliedVersions.has(f));
         const pendingFiles = files.filter((f) => !appliedVersions.has(f));
@@ -522,107 +565,46 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
                 return result;
             }
 
-            // Perform adoption writes with advisory lock
-            const lockClient = await activePool.connect();
-            try {
-                const lockRes = await lockClient.query(
-                    `SELECT pg_try_advisory_lock(hashtext('orbix_schema_migrations_lock')) AS acquired;`
-                );
-                if (!lockRes.rows[0]?.acquired) {
-                    throw new Error(
-                        "Another migration runner process is currently executing. Aborting adoption to prevent race conditions."
+            await withMigrationLock(activePool, async (client) => {
+                for (const file of adoptable) {
+                    const inserted = await client.query(
+                        `INSERT INTO public.schema_migrations (version) VALUES ($1)
+                         ON CONFLICT (version) DO NOTHING;`, [file],
                     );
+                    if (inserted.rowCount) result.adopted.push(file);
                 }
-
-                const adoptClient = await activePool.connect();
-                try {
-                    await adoptClient.query("BEGIN;");
-                    for (const file of adoptable) {
-                        await adoptClient.query(
-                            `INSERT INTO public.schema_migrations (version, applied_at) VALUES ($1, CURRENT_TIMESTAMP)
-                             ON CONFLICT (version) DO NOTHING;`,
-                            [file]
-                        );
-                        result.adopted.push(file);
-                        console.log(`✅ [Adopted] ${file} recorded in schema_migrations without executing DDL.`);
-                    }
-                    await adoptClient.query("COMMIT;");
-                    console.log(`Successfully adopted ${result.adopted.length} migration(s).`);
-                } catch (adoptErr: any) {
-                    try {
-                        await adoptClient.query("ROLLBACK;");
-                    } catch { }
-                    throw adoptErr;
-                } finally {
-                    adoptClient.release();
-                }
-            } finally {
-                try {
-                    await lockClient.query(`SELECT pg_advisory_unlock(hashtext('orbix_schema_migrations_lock'));`);
-                } catch { }
-                lockClient.release();
-            }
+            });
+            console.log(`Successfully adopted ${result.adopted.length} migration(s).`);
 
             return result;
         }
 
-        if (pendingFiles.length === 0) {
-            console.log("No pending migrations. Database schema is completely up to date.");
-            return result;
-        }
+        for (const file of pendingFiles) {
+            const sql = fs.readFileSync(path.join(migrationsDir, file), "utf-8")
+                .replace(/^\s*BEGIN;\s*/i, "")
+                .replace(/\s*COMMIT;\s*$/i, "");
+            try {
+                const applied = await withMigrationLock(activePool, async (client) => {
+                    // Another instance may have applied this file while we waited.
+                    const existing = await client.query(
+                        "SELECT version FROM public.schema_migrations WHERE version = $1;", [file],
+                    );
+                    if (existing.rowCount) return false;
 
-        console.log(`Found ${pendingFiles.length} pending migration(s): ${pendingFiles.join(", ")}`);
-
-        // 5. Concurrent Runner Advisory Lock
-        const lockClient = await activePool.connect();
-        try {
-            const lockRes = await lockClient.query(
-                `SELECT pg_try_advisory_lock(hashtext('orbix_schema_migrations_lock')) AS acquired;`
-            );
-            if (!lockRes.rows[0]?.acquired) {
-                throw new Error(
-                    "Another migration runner process is currently executing. Aborting to prevent race conditions."
-                );
-            }
-
-            // 6. Transactional Migration Execution with immediate Rollback on failure
-            for (const file of pendingFiles) {
-                const sqlPath = path.join(migrationsDir, file);
-                const sql = fs.readFileSync(sqlPath, "utf-8");
-                console.log(`Applying migration: ${file}...`);
-
-                const client = await activePool.connect();
-                try {
-                    await client.query("BEGIN;");
                     await client.query(sql);
-                    await client.query(
-                        `INSERT INTO public.schema_migrations (version, applied_at) VALUES ($1, CURRENT_TIMESTAMP)
-                         ON CONFLICT (version) DO NOTHING;`,
-                        [file]
-                    );
-                    await client.query("COMMIT;");
-                    result.applied.push(file);
-                    console.log(`✅ ${file} applied and recorded successfully!`);
-                } catch (fileErr: any) {
-                    try {
-                        await client.query("ROLLBACK;");
-                    } catch { }
-                    const safeMsg = sanitizeErrorMessage(fileErr.message);
-                    console.error(`❌ Migration failed in ${file}: ${safeMsg}`);
-                    throw new Error(`Migration ${file} failed: ${safeMsg}`);
-                } finally {
-                    client.release();
-                }
+                    await client.query("INSERT INTO public.schema_migrations (version) VALUES ($1);", [file]);
+                    return true;
+                });
+                (applied ? result.applied : result.skipped).push(file);
+                if (applied) logServiceEvent("migration.applied", { file });
+            } catch (error) {
+                const message = sanitizeErrorMessage(error instanceof Error ? error.message : String(error));
+                throw new Error(`Migration ${file} failed: ${message}`);
             }
-
-            console.log("All pending migrations applied successfully!");
-        } finally {
-            try {
-                await lockClient.query(`SELECT pg_advisory_unlock(hashtext('orbix_schema_migrations_lock'));`);
-            } catch { }
-            lockClient.release();
         }
 
+        result.pending = [];
+        if (!options.startup) logServiceEvent("migrations.checked", { applied: result.applied.length, alreadyRecorded: result.skipped.length });
         return result;
     } finally {
         if (poolCreatedInternally && activePool) {

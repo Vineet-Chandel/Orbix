@@ -24,10 +24,23 @@ import {
     X,
     FileCheck,
     Sparkles,
+    Shield,
+    User,
+    Trophy,
+    Users,
+    Calendar,
+    Award,
+    BookOpen,
+    ShoppingBag,
+    CreditCard,
+    Lock,
+    Star,
+    RotateCcw,
 } from "lucide-react";
 import { OrbixLoader, OrbixButton } from "../../components/ui/loader";
 import {
     createHelpTicket,
+    type HelpAudience,
     fetchUserHelpTickets,
     fetchHelpTicketDetail,
     sendTicketReply,
@@ -35,17 +48,22 @@ import {
     submitFAQFeedback,
     extractClientSystemInfo,
     uploadHelpScreenshot,
+    reopenHelpTicket,
+    submitHelpTicketFeedback,
+    fetchLinkableHelpEntities,
     type HelpTicketCategory,
     type HelpTicketPriority,
     type HelpTicketStatus,
     type HelpTicketItem,
     type HelpTicketDetail,
+    type LinkableHelpEntity,
     type FAQItem,
 } from "../../api/helpApi";
 import { useToast } from "../../context/ToastContext";
 
 interface HelpCenterViewProps {
-    user: any;
+    user: { email?: string; gmail?: string } | null;
+    audience?: HelpAudience;
     onBack?: () => void;
 }
 
@@ -61,46 +79,21 @@ interface CategoryOption {
 }
 
 const CATEGORIES: CategoryOption[] = [
-    {
-        id: "bug_report",
-        label: "Bug Report",
-        icon: <Bug className="w-3.5 h-3.5 stroke-[2.5]" />,
-        placeholderSubject: "e.g., Contest rating graph not rendering on mobile",
-        placeholderDetails: "Describe the bug, what you clicked, and what happened vs what you expected...",
-        accentColor: "bg-rose-100 hover:bg-rose-200 border-black",
-    },
-    {
-        id: "sync_issue",
-        label: "Sync & Stats",
-        icon: <RefreshCw className="w-3.5 h-3.5 stroke-[2.5]" />,
-        placeholderSubject: "e.g., LeetCode solved count hasn't synced in 24 hours",
-        placeholderDetails: "Which platform is affected? What are your expected numbers vs what Orbix shows?",
-        accentColor: "bg-amber-100 hover:bg-amber-200 border-black",
-    },
-    {
-        id: "college_verification",
-        label: "College & Club",
-        icon: <GraduationCap className="w-3.5 h-3.5 stroke-[2.5]" />,
-        placeholderSubject: "e.g., Inquiry regarding club verification status",
-        placeholderDetails: "State your college or club name, representative details, or verification query...",
-        accentColor: "bg-emerald-100 hover:bg-emerald-200 border-black",
-    },
-    {
-        id: "feature_request",
-        label: "Feature Request",
-        icon: <Lightbulb className="w-3.5 h-3.5 stroke-[2.5]" />,
-        placeholderSubject: "e.g., Add CodeChef contest reminder widget",
-        placeholderDetails: "What capability would improve your workflow on Orbix? Why would it help?",
-        accentColor: "bg-[#FFE566] hover:bg-[#ffe043] border-black",
-    },
-    {
-        id: "general_inquiry",
-        label: "General Help",
-        icon: <HelpCircle className="w-3.5 h-3.5 stroke-[2.5]" />,
-        placeholderSubject: "e.g., Question about Orbix Score calculation",
-        placeholderDetails: "How can our team help you today?",
-        accentColor: "bg-sky-100 hover:bg-sky-200 border-black",
-    },
+    { id: "account_auth", label: "Account & Auth", icon: <Shield className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Unable to complete MFA login", placeholderDetails: "Describe the sign-in or recovery issue without sharing passwords...", accentColor: "bg-sky-100 hover:bg-sky-200 border-black" },
+    { id: "personal_profile", label: "Personal Profile", icon: <User className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Bio or showcase visibility mismatch", placeholderDetails: "Include your profile route and what looks incorrect...", accentColor: "bg-sky-100 hover:bg-sky-200 border-black" },
+    { id: "student_verification", label: "Student Verification", icon: <GraduationCap className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., College verification OCR rejected", placeholderDetails: "State your college name and verification attempt details...", accentColor: "bg-emerald-100 hover:bg-emerald-200 border-black" },
+    { id: "connected_profiles", label: "Connected Profiles", icon: <RefreshCw className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., GitHub / LeetCode verification or sync issue", placeholderDetails: "Which developer platform failed verification or sync?", accentColor: "bg-amber-100 hover:bg-amber-200 border-black" },
+    { id: "orbix_score", label: "Orbix Score", icon: <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Orbix Score pillar not updated", placeholderDetails: "Describe expected vs displayed pillar metrics...", accentColor: "bg-[#FFE566] hover:bg-[#ffe043] border-black" },
+    { id: "leaderboards", label: "Leaderboards", icon: <Trophy className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., College ranking eligibility dispute", placeholderDetails: "Mention leaderboard scope and cohort details...", accentColor: "bg-amber-100 hover:bg-amber-200 border-black" },
+    { id: "clubs", label: "Clubs", icon: <Users className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Club accreditation or officer roster issue", placeholderDetails: "Mention club slug and officer action...", accentColor: "bg-emerald-100 hover:bg-emerald-200 border-black" },
+    { id: "events", label: "Events", icon: <Calendar className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Event registration or QR attendance error", placeholderDetails: "Mention event title and registration step...", accentColor: "bg-sky-100 hover:bg-sky-200 border-black" },
+    { id: "certificates", label: "Certificates", icon: <Award className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Certificate PDF missing after event attendance", placeholderDetails: "Link the relevant certificate or event if applicable...", accentColor: "bg-emerald-100 hover:bg-emerald-200 border-black" },
+    { id: "creator_workspace", label: "Creator Workspace", icon: <BookOpen className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Creator notes scan or listing verification", placeholderDetails: "Mention note title or bundle review state...", accentColor: "bg-[#FFE566] hover:bg-[#ffe043] border-black" },
+    { id: "marketplace", label: "Marketplace", icon: <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Purchased notes locked or unreadable", placeholderDetails: "Link your order below so staff can inspect entitlement...", accentColor: "bg-amber-100 hover:bg-amber-200 border-black" },
+    { id: "payments_refunds", label: "Payments & Refunds", icon: <CreditCard className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Captured Razorpay payment missing entitlement", placeholderDetails: "Link the order or describe Razorpay payment timestamp...", accentColor: "bg-rose-100 hover:bg-rose-200 border-black" },
+    { id: "bug_report", label: "Bug Reports", icon: <Bug className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Unexpected UI or API error", placeholderDetails: "Describe steps to reproduce and attach screenshot...", accentColor: "bg-rose-100 hover:bg-rose-200 border-black" },
+    { id: "feature_request", label: "Feature Requests", icon: <Lightbulb className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Platform improvement suggestion", placeholderDetails: "How would this improve your Orbix workflow?", accentColor: "bg-[#FFE566] hover:bg-[#ffe043] border-black" },
+    { id: "security_privacy", label: "Security & Privacy", icon: <Lock className="w-3.5 h-3.5 stroke-[2.5]" />, placeholderSubject: "e.g., Suspicious session or privacy concern", placeholderDetails: "Share timestamps and affected area (never share passwords)...", accentColor: "bg-rose-100 hover:bg-rose-200 border-black" },
 ];
 
 interface ResolutionStage {
@@ -170,8 +163,13 @@ const RESOLUTION_STAGES: ResolutionStage[] = [
 function getStageStep(status: HelpTicketStatus): number {
     switch (status) {
         case "open": return 1;
-        case "investigating": return 2;
-        case "waiting_on_user": return 3;
+        case "acknowledged":
+        case "in_progress":
+        case "investigating":
+        case "reopened": return 2;
+        case "waiting_on_user":
+        case "waiting_internal":
+        case "escalated": return 3;
         case "resolved": return 4;
         case "closed": return 5;
         default: return 1;
@@ -230,7 +228,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     },
 ];
 
-export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) => {
+export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, audience = "default" }) => {
     const toast = useToast();
 
     // Mode: "new" (form), "history" (tickets list), "faqs" (knowledge base)
@@ -261,11 +259,18 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     // Ticket list states
     const [tickets, setTickets] = useState<HelpTicketItem[]>([]);
     const [isLoadingTickets, setIsLoadingTickets] = useState(false);
+    const [ticketsError, setTicketsError] = useState("");
     const [selectedTicket, setSelectedTicket] = useState<HelpTicketDetail | null>(null);
     const [isLoadingDetail, setIsLoadingDetail] = useState(false);
     const [isSyncingLiveStatus, setIsSyncingLiveStatus] = useState(false);
     const [replyText, setReplyText] = useState("");
     const [isSendingReply, setIsSendingReply] = useState(false);
+    const [linkableEntities, setLinkableEntities] = useState<LinkableHelpEntity[]>([]);
+    const [selectedEntityKey, setSelectedEntityKey] = useState("");
+    const [isReopening, setIsReopening] = useState(false);
+    const [csatScoreInput, setCsatScoreInput] = useState<number>(5);
+    const [csatCommentInput, setCsatCommentInput] = useState("");
+    const [isSubmittingCsat, setIsSubmittingCsat] = useState(false);
 
     // FAQs state (initialized with rich default answers)
     const [faqs, setFaqs] = useState<FAQItem[]>(DEFAULT_FAQS);
@@ -293,21 +298,22 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     // Fetch user tickets when switching to history tab
     const loadTickets = useCallback(async () => {
         setIsLoadingTickets(true);
+        setTicketsError("");
         try {
-            const data = await fetchUserHelpTickets();
+            const data = await fetchUserHelpTickets(audience);
             setTickets(data.tickets || []);
-        } catch {
-            // Silently handled
+        } catch (error) {
+            setTicketsError(error instanceof Error ? error.message : "Could not load your tickets.");
         } finally {
             setIsLoadingTickets(false);
         }
-    }, []);
+    }, [audience]);
 
     // Refresh live ticket status on demand
     const handleRefreshTicket = async (ticketId: string) => {
         setIsSyncingLiveStatus(true);
         try {
-            const data = await fetchHelpTicketDetail(ticketId);
+            const data = await fetchHelpTicketDetail(ticketId, audience);
             setSelectedTicket(data.ticket);
             // Also refresh tickets list in background
             loadTickets();
@@ -331,6 +337,14 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                 // Preserves DEFAULT_FAQS smoothly
             });
     }, []);
+
+    useEffect(() => {
+        fetchLinkableHelpEntities(audience)
+            .then((res) => {
+                if (res?.entities) setLinkableEntities(res.entities);
+            })
+            .catch(() => {});
+    }, [audience]);
 
     useEffect(() => {
         if (activeTab === "history") {
@@ -363,7 +377,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
         try {
             const result = await uploadHelpScreenshot(file, (percent) => {
                 setUploadProgress(percent);
-            });
+            }, audience);
             setAttachmentUrl(result.secureUrl);
             setUploadProgress(100);
             toast.success("Screenshot uploaded to Cloudinary successfully!", {
@@ -448,18 +462,23 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
 
         setIsSubmitting(true);
         try {
+            const [relType, ...relRest] = selectedEntityKey ? selectedEntityKey.split(":") : [""];
+            const relId = relRest.join(":");
             const result = await createHelpTicket({
                 category,
                 subject: subject.trim(),
                 description: description.trim(),
                 priority,
+                userUrgency: priority === "urgent" ? "critical" : (priority as "low" | "normal" | "high" | "critical"),
+                relatedEntityType: relType || undefined,
+                relatedEntityId: relId || undefined,
                 contactEmail: contactEmail.trim(),
                 attachmentUrl: attachmentUrl.trim() || undefined,
                 systemInfo: sysInfo,
-            });
+            }, audience);
 
             toast.success(
-                `Your ticket #${result.ticket.ticketNumber} was submitted. Confirmation email dispatched to ${contactEmail.trim()}.`,
+                `Your ticket #${result.ticket.ticketNumber} was submitted.`,
                 { title: "Ticket Created" }
             );
 
@@ -481,7 +500,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
     const handleSelectTicket = async (ticketId: string) => {
         setIsLoadingDetail(true);
         try {
-            const data = await fetchHelpTicketDetail(ticketId);
+            const data = await fetchHelpTicketDetail(ticketId, audience);
             setSelectedTicket(data.ticket);
         } catch (err: any) {
             toast.error(err.message || "Failed to load ticket details.", {
@@ -499,7 +518,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
 
         setIsSendingReply(true);
         try {
-            const res = await sendTicketReply(selectedTicket.id, replyText.trim());
+            const res = await sendTicketReply(selectedTicket.id, replyText.trim(), audience);
             setSelectedTicket({
                 ...selectedTicket,
                 messages: [...selectedTicket.messages, res.reply],
@@ -820,25 +839,27 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                                     <label className="text-xs font-black uppercase tracking-wider text-neutral-700">
                                         Priority / Urgency
                                     </label>
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {(["low", "normal", "high"] as const).map((p) => {
+                                    <div className="grid grid-cols-4 gap-2">
+                                        {(["low", "normal", "high", "critical"] as const).map((p) => {
                                             const isP = priority === p;
                                             const labels = {
                                                 low: "Low",
                                                 normal: "Normal",
-                                                high: "Urgent",
+                                                high: "High",
+                                                critical: "Critical",
                                             };
                                             const colors = {
                                                 low: "bg-emerald-100",
                                                 normal: "bg-sky-100",
-                                                high: "bg-rose-100",
+                                                high: "bg-amber-100",
+                                                critical: "bg-rose-200",
                                             };
                                             return (
                                                 <button
                                                     key={p}
                                                     type="button"
                                                     onClick={() => setPriority(p)}
-                                                    className={`py-2 px-2.5 rounded-xl border-2 text-xs font-black capitalize transition-all cursor-pointer ${
+                                                    className={`py-2 px-2 rounded-xl border-2 text-xs font-black capitalize transition-all cursor-pointer ${
                                                         isP
                                                             ? `${colors[p]} border-black shadow-[2px_2px_0px_#000] -translate-y-0.5`
                                                             : "bg-white border-black/20 hover:border-black text-neutral-700"
@@ -869,6 +890,27 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                                     />
                                 </div>
                             </div>
+
+                            {linkableEntities.length > 0 && (
+                                <div className="space-y-1.5">
+                                    <label htmlFor="help-linked-entity" className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                                        Link Affected Order, Club, Event or Certificate (Optional)
+                                    </label>
+                                    <select
+                                        id="help-linked-entity"
+                                        value={selectedEntityKey}
+                                        onChange={(e) => setSelectedEntityKey(e.target.value)}
+                                        className="w-full px-3.5 py-2.5 bg-[#FAF6EE] text-black text-xs font-bold rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] focus:outline-none"
+                                    >
+                                        <option value="">None linked</option>
+                                        {linkableEntities.map((ent) => (
+                                            <option key={`${ent.entityType}:${ent.entityId}`} value={`${ent.entityType}:${ent.entityId}`}>
+                                                {ent.label} ({ent.detail})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
 
                             {/* 5. Cloudinary Drag & Drop / Tap-To-Upload Zone */}
                             <div className="space-y-2">
@@ -1278,6 +1320,86 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                                     </p>
                                 )}
 
+                                {/* Reopen & Post-Resolution Satisfaction Survey */}
+                                {(selectedTicket.status === "resolved" || selectedTicket.status === "closed") && (
+                                    <div className="p-4 rounded-xl border-2 border-black bg-[#FAF6EE] space-y-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <span className="text-xs font-black text-black block">Issue not fully fixed?</span>
+                                                <span className="text-[11px] text-neutral-600">You can reopen this resolved ticket anytime to resume investigation.</span>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                disabled={isReopening}
+                                                onClick={() => {
+                                                    setIsReopening(true);
+                                                    void reopenHelpTicket(selectedTicket.id, "Issue recurred for customer", audience)
+                                                        .then(() => {
+                                                            toast.success("Ticket reopened and queued for support review.");
+                                                            return handleRefreshTicket(selectedTicket.id);
+                                                        })
+                                                        .catch((err) => toast.error(err.message))
+                                                        .finally(() => setIsReopening(false));
+                                                }}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FFE566] text-xs font-black cursor-pointer"
+                                            >
+                                                <RotateCcw className="w-3.5 h-3.5" />
+                                                <span>{isReopening ? "Reopening..." : "Reopen Ticket"}</span>
+                                            </button>
+                                        </div>
+
+                                        {selectedTicket.csatScore ? (
+                                            <div className="pt-2 border-t border-black/15 text-xs font-bold flex items-center gap-2">
+                                                <Star className="w-4 h-4 fill-amber-400 text-black" />
+                                                <span>Your CSAT Rating: {selectedTicket.csatScore}/5</span>
+                                                {selectedTicket.csatComment && <span className="text-neutral-600 font-normal">"{selectedTicket.csatComment}"</span>}
+                                            </div>
+                                        ) : (
+                                            <div className="pt-2 border-t border-black/15 space-y-2">
+                                                <span className="text-xs font-black text-black block">Rate Support Experience (1–5 Stars)</span>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    {[1, 2, 3, 4, 5].map((s) => (
+                                                        <button
+                                                            key={s}
+                                                            type="button"
+                                                            onClick={() => setCsatScoreInput(s)}
+                                                            className={`px-2.5 py-1 rounded-lg border-2 border-black text-xs font-black cursor-pointer ${
+                                                                csatScoreInput === s ? "bg-[#FFE566]" : "bg-white"
+                                                            }`}
+                                                        >
+                                                            {s} ★
+                                                        </button>
+                                                    ))}
+                                                    <input
+                                                        type="text"
+                                                        value={csatCommentInput}
+                                                        onChange={(e) => setCsatCommentInput(e.target.value)}
+                                                        placeholder="Optional feedback..."
+                                                        className="flex-1 min-w-[10rem] px-3 py-1.5 rounded-lg border-2 border-black bg-white text-xs"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        disabled={isSubmittingCsat}
+                                                        onClick={() => {
+                                                            setIsSubmittingCsat(true);
+                                                            void submitHelpTicketFeedback(selectedTicket.id, csatScoreInput, csatCommentInput, audience)
+                                                                .then(() => {
+                                                                    toast.success("Thank you for rating your support experience!");
+                                                                    return handleRefreshTicket(selectedTicket.id);
+                                                                })
+                                                                .catch((err) => toast.error(err.message))
+                                                                .finally(() => setIsSubmittingCsat(false));
+                                                        }}
+                                                        className="px-3 py-1.5 rounded-lg border-2 border-black bg-[#a2ff86] text-xs font-black cursor-pointer"
+                                                    >
+                                                        Submit Rating
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
                                 {/* Reply Box */}
                                 <form onSubmit={handleSendReply} className="pt-2 space-y-2">
                                     <textarea
@@ -1311,6 +1433,11 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack }) 
                                 <div className="py-20 flex flex-col items-center justify-center gap-3 text-black">
                                     <OrbixLoader size="md" />
                                     <p className="text-xs font-bold text-neutral-500">Fetching your tickets...</p>
+                                </div>
+                            ) : ticketsError ? (
+                                <div className="space-y-2 py-8 text-center">
+                                    <p role="alert" className="text-sm font-bold">{ticketsError}</p>
+                                    <button type="button" onClick={() => void loadTickets()} className="text-sm font-bold underline">Try again</button>
                                 </div>
                             ) : tickets.length === 0 ? (
                                 <div className="py-14 text-center space-y-3">

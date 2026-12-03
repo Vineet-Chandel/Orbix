@@ -1162,7 +1162,7 @@ const Landing = ({ mode }: HeroProps) => {
                                             {mode === 'club' ? (
                                                 <PublicClubProfilePage overrideSlug={DEMO_CLUB_SLUG} isEmbedded={true} />
                                             ) : (
-                                                <PublicProfilePage overrideUsername="Vineet-Chandel" isEmbedded={true} />
+                                                <PublicProfilePage overrideUsername="Vineet-Chandel" layout="showcase" />
                                             )}
                                         </Suspense>
                                     </DeferredSection>

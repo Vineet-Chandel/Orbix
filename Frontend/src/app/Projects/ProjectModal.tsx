@@ -1,3 +1,4 @@
+import { SquarePressButton } from "../../components/ui/button/SquarePressAction";
 import React, { useState, useEffect } from "react";
 import {
     X,
@@ -1092,20 +1093,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             </button>
                         )}
 
-                        <button
+                        <SquarePressButton
+                            pressDepth={2}
                             onClick={handleAttemptClose}
-                            className="p-2 border-2 border-black bg-white hover:bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer"
+                            className="p-2 border-2 border-black bg-white hover:bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
                             aria-label="Close modal"
                         >
                             <X className="w-5 h-5" />
-                        </button>
+                        </SquarePressButton>
                     </div>
                 </div>
 
                 {/* Sub-Header Tabs (Active when in reviewed_and_editing) */}
                 {lifecycleStage === "reviewed_and_editing" && (
                     <div className="bg-[#FAF6EE] border-b-2 border-black px-4 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
-                        <button
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("identity")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1115,8 +1118,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             A. Identity
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("story")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1126,8 +1130,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             B. Story
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("features")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1137,8 +1142,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             C. Features ({features.length})
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("tech")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1148,8 +1154,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             D. Tech Stack ({totalTechCount})
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("links")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1159,8 +1166,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             E. Links ({totalLinksCount})
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("media")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1170,8 +1178,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             F. Media ({totalMediaCount})
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("contribution")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1181,8 +1190,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             G. Contributor
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("details")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1192,8 +1202,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             H. Details
-                        </button>
-                        <button
+                        </SquarePressButton>
+                        <SquarePressButton
+                            pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("privacy")}
                             className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
@@ -1203,7 +1214,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             }`}
                         >
                             Privacy & Audit
-                        </button>
+                        </SquarePressButton>
                     </div>
                 )}
 
@@ -1271,22 +1282,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                     )}
 
                                     <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                                        <button
+                                        <SquarePressButton
                                             type="submit"
                                             disabled={!repoInput.trim()}
-                                            className="w-full sm:w-auto px-6 py-3 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 transition-all"
+                                            className="w-full sm:w-auto px-6 py-3 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 transition-all"
                                         >
                                             <Sparkles className="w-4 h-4" />
                                             Extract Repository Intelligence
-                                        </button>
+                                        </SquarePressButton>
 
-                                        <button
+                                        <SquarePressButton
                                             type="button"
                                             onClick={handleManualEntryFallback}
-                                            className="w-full sm:w-auto px-5 py-3 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all"
+                                            className="w-full sm:w-auto px-5 py-3 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] transition-all"
                                         >
                                             Create Project Manually
-                                        </button>
+                                        </SquarePressButton>
                                     </div>
                                 </form>
                             </div>
@@ -1376,11 +1387,12 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </p>
                                     </div>
                                     <div className="pt-4 border-t border-black/10 mt-4">
-                                        <button
+                                        <SquarePressButton
+                                            pressDepth={2}
                                             type="button"
                                             onClick={handleConnectGithubApp}
                                             disabled={isConnectingGithub}
-                                            className="w-full py-2.5 px-4 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 transition-all"
+                                            className="w-full py-2.5 px-4 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
                                         >
                                             {isConnectingGithub ? (
                                                 <OrbixLoaderIcon size="xs" color="#000" />
@@ -1388,7 +1400,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 <Shield className="w-4 h-4" />
                                             )}
                                             Grant Repository Access
-                                        </button>
+                                        </SquarePressButton>
                                     </div>
                                 </div>
 
@@ -1405,13 +1417,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </p>
                                     </div>
                                     <div className="pt-4 border-t border-black/10 mt-4">
-                                        <button
+                                        <SquarePressButton
+                                            pressDepth={2}
                                             type="button"
                                             onClick={handleManualEntryFallback}
-                                            className="w-full py-2.5 px-4 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 transition-all"
+                                            className="w-full py-2.5 px-4 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
                                         >
                                             Proceed Manually
-                                        </button>
+                                        </SquarePressButton>
                                     </div>
                                 </div>
                             </div>
@@ -2561,22 +2574,24 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2 w-full sm:w-auto">
-                            <button
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={() => handleSave("draft")}
-                                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 transition-all"
+                                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Save className="w-4 h-4" />
                                 Save Draft
-                            </button>
-                            <button
+                            </SquarePressButton>
+                            <SquarePressButton
+                                pressDepth={2}
                                 type="button"
                                 onClick={() => handleSave("published")}
-                                className="flex-1 sm:flex-none px-5 py-2 bg-[#a2ff86] hover:bg-[#8ee673] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 transition-all"
+                                className="flex-1 sm:flex-none px-5 py-2 bg-[#a2ff86] hover:bg-[#8ee673] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Rocket className="w-4 h-4" />
                                 Publish Showcase
-                            </button>
+                            </SquarePressButton>
                         </div>
                     </div>
                 )}

@@ -1,0 +1,166 @@
+/* Activate only the marked SVGs on the current row. Individual transforms
+   let chevrons keep their existing expanded rotation. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sidebar-motion]:focus-visible {
+    --sidebar-icon-hover: var(--sidebar-icon-animation, orbix-icon-lift);
+    --sidebar-part-hover: orbix-icon-detail;
+  }
+
+  @media (any-hover: hover) {
+    [data-sidebar-motion]:where(:hover:not(:disabled)) {
+      --sidebar-icon-hover: var(--sidebar-icon-animation, orbix-icon-lift);
+      --sidebar-part-hover: orbix-icon-detail;
+    }
+  }
+
+  [data-sidebar-motion] :is(svg[data-sidebar-icon], [data-sidebar-icon] > svg) {
+    animation: var(--sidebar-icon-hover, none) 440ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  [data-sidebar-motion="brand"] { --sidebar-icon-animation: orbix-icon-orbit; }
+  :is([data-sidebar-motion="explore"], [data-sidebar-motion="explore-clubs"]) { --sidebar-icon-animation: orbix-icon-compass; }
+  [data-sidebar-motion="settings"] { --sidebar-icon-animation: orbix-icon-gear; }
+  [data-sidebar-motion="notifications"] { --sidebar-icon-animation: orbix-icon-ring; }
+  [data-sidebar-motion="signout"] { --sidebar-icon-animation: orbix-icon-exit; }
+  [data-sidebar-motion="announcements"] { --sidebar-icon-animation: orbix-icon-broadcast; }
+  [data-sidebar-motion="edit"] { --sidebar-icon-animation: orbix-icon-write; }
+  [data-sidebar-motion="close"] { --sidebar-icon-animation: orbix-icon-close; }
+  [data-sidebar-motion="chevron"] { --sidebar-icon-animation: orbix-icon-chevron; }
+  :is([data-sidebar-motion="trends"], [data-sidebar-motion="analytics"]) { --sidebar-icon-animation: orbix-icon-trend; }
+  :is([data-sidebar-motion="roadmaps"], [data-sidebar-motion="book"], [data-sidebar-motion="public-page"]) { --sidebar-icon-animation: orbix-icon-unfold; }
+  :is([data-sidebar-motion="events"], [data-sidebar-motion="notes"], [data-sidebar-motion="resume"], [data-sidebar-motion="workspace"]) { --sidebar-icon-animation: orbix-icon-page; }
+  :is([data-sidebar-motion="projects"], [data-sidebar-motion="feedback-surveys"], [data-sidebar-motion="connect-platform"]) { --sidebar-icon-animation: orbix-icon-pop; }
+  :is([data-sidebar-motion="leaderboard"], [data-sidebar-motion="certificates"], [data-sidebar-motion="college-events"]) { --sidebar-icon-animation: orbix-icon-award; }
+
+  [data-sidebar-motion] :is(svg[data-sidebar-icon], [data-sidebar-icon] > svg) > :is(path, rect, circle, line, polyline, polygon) {
+    transform-box: fill-box;
+    transform-origin: var(--sidebar-part-origin, center);
+    animation: var(--sidebar-part-animation, none) 390ms cubic-bezier(0.2, 0.75, 0.25, 1) var(--sidebar-part-delay, 0ms);
+  }
+
+  /* Animate only the artwork that gives each icon its character. */
+  [data-sidebar-motion="dashboard"] svg > path,
+  :is([data-sidebar-motion="overview"], [data-sidebar-motion="home"]) svg > rect {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-scale: 0.77;
+  }
+  [data-sidebar-motion="dashboard"] svg > path:nth-child(2),
+  :is([data-sidebar-motion="overview"], [data-sidebar-motion="home"]) svg > rect:nth-child(even) {
+    --sidebar-part-delay: 65ms;
+  }
+  [data-sidebar-motion="dashboard"] svg > path:nth-child(3) { --sidebar-part-delay: 100ms; }
+  [data-sidebar-motion="bars"] svg > path {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-origin: center bottom;
+    --sidebar-part-scale: 1 0.58;
+  }
+  [data-sidebar-motion="bars"] svg > path:nth-child(2) { --sidebar-part-delay: 45ms; }
+  [data-sidebar-motion="bars"] svg > path:nth-child(3) { --sidebar-part-delay: 90ms; }
+
+  :is([data-sidebar-motion="notes"], [data-sidebar-motion="resume"]) svg > :nth-child(n + 3),
+  [data-sidebar-motion="blogs"] svg > :is(path:nth-child(-n + 2), rect) {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-origin: left center;
+    --sidebar-part-scale: 0.55 1;
+  }
+  :is([data-sidebar-motion="notes"], [data-sidebar-motion="resume"]) svg > :nth-child(4),
+  [data-sidebar-motion="blogs"] svg > path:nth-child(2) { --sidebar-part-delay: 45ms; }
+  :is([data-sidebar-motion="notes"], [data-sidebar-motion="resume"]) svg > :nth-child(5),
+  [data-sidebar-motion="blogs"] svg > rect { --sidebar-part-delay: 90ms; }
+
+  [data-sidebar-motion="team-workspace"] svg > path:first-child {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-y: -2px;
+  }
+  [data-sidebar-motion="team-workspace"] svg > path:last-child {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-y: 2px;
+  }
+  :is([data-sidebar-motion="clubs"], [data-sidebar-motion="team"], [data-sidebar-motion="profile"]) svg > circle {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-y: -1.5px;
+  }
+  :is([data-sidebar-motion="join-club"], [data-sidebar-motion="recruitment"]) svg > line {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-x: 1.5px;
+    --sidebar-part-scale: 1.18;
+  }
+  [data-sidebar-motion="activity"] svg > :is(path, polyline):last-child {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-scale: 1.18;
+    --sidebar-part-x: 1px;
+    --sidebar-part-y: -1px;
+  }
+  [data-sidebar-motion="projects"] svg > polygon {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-x: 2px;
+  }
+  [data-sidebar-motion="building"] svg > path:nth-child(2n) {
+    --sidebar-part-animation: var(--sidebar-part-hover, none);
+    --sidebar-part-y: -1px;
+    --sidebar-part-delay: 45ms;
+  }
+}
+
+@keyframes orbix-icon-detail {
+  42% {
+    translate: var(--sidebar-part-x, 0px) var(--sidebar-part-y, 0px);
+    scale: var(--sidebar-part-scale, 1);
+  }
+}
+
+@keyframes orbix-icon-lift {
+  40% { translate: 0 -1.5px; scale: 1.09; }
+}
+@keyframes orbix-icon-orbit {
+  44% { rotate: -12deg; scale: 1.06; }
+  72% { rotate: 3deg; }
+}
+@keyframes orbix-icon-compass {
+  44% { rotate: 24deg; scale: 1.05; }
+  74% { rotate: -7deg; }
+}
+@keyframes orbix-icon-gear {
+  58% { rotate: 58deg; scale: 1.09; }
+  82% { rotate: -6deg; }
+}
+@keyframes orbix-icon-ring {
+  25% { rotate: 14deg; }
+  51% { rotate: -11deg; }
+  74% { rotate: 5deg; }
+}
+@keyframes orbix-icon-exit {
+  42% { translate: 2.5px 0; }
+}
+@keyframes orbix-icon-broadcast {
+  39% { rotate: -12deg; translate: 1px -1px; scale: 1.1; }
+  73% { rotate: 3deg; }
+}
+@keyframes orbix-icon-write {
+  32% { translate: -1px 1px; rotate: -8deg; }
+  65% { translate: 2px -1px; rotate: 4deg; }
+}
+@keyframes orbix-icon-close {
+  40% { scale: 0.83; rotate: -10deg; }
+}
+@keyframes orbix-icon-chevron {
+  45% { translate: 0 2px; }
+}
+@keyframes orbix-icon-trend {
+  42% { translate: 2px -2px; scale: 1.07; }
+}
+@keyframes orbix-icon-unfold {
+  42% { scale: 0.82 1.07; }
+  70% { scale: 1.08 1; }
+}
+@keyframes orbix-icon-page {
+  45% { rotate: -7deg; translate: 0 -1.5px; }
+}
+@keyframes orbix-icon-pop {
+  40% { scale: 1.13; }
+  70% { scale: 0.97; }
+}
+@keyframes orbix-icon-award {
+  43% { translate: 0 -2.5px; rotate: -7deg; }
+  72% { rotate: 4deg; }
+}

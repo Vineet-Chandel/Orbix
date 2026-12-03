@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { OrbixLoader } from "./ui/loader";
 import { OrbixButton } from "./OrbixButton";
+import { ConnectButton, connectConfirmationClass } from "./ConnectButton";
 import { useRelationship } from "../hooks/useRelationship";
 import { ConfirmationModal } from "./ConfirmationModal";
 import type { RelationshipState } from "../api/relationshipApi";
@@ -23,6 +24,7 @@ interface RelationshipActionButtonProps {
     initialPayload?: any;
     size?: "sm" | "md";
     className?: string;
+    animateConnect?: boolean;
     onStateChange?: (state: RelationshipState) => void;
 }
 
@@ -34,6 +36,7 @@ export const RelationshipActionButton: React.FC<RelationshipActionButtonProps> =
     initialPayload,
     size = "md",
     className = "",
+    animateConnect = false,
     onStateChange,
 }) => {
     const {
@@ -50,6 +53,7 @@ export const RelationshipActionButton: React.FC<RelationshipActionButtonProps> =
 
     const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+    const [confirmedRequestFor, setConfirmedRequestFor] = useState<string>();
 
     const displayName = targetDisplayName || targetUsername || "User";
 
@@ -77,6 +81,26 @@ export const RelationshipActionButton: React.FC<RelationshipActionButtonProps> =
 
     // STATE: NONE -> Connect
     if (state === "none") {
+        const connect = async () => {
+            setConfirmedRequestFor(undefined);
+            const ok = await request();
+            if (ok) {
+                if (animateConnect) setConfirmedRequestFor(targetUserId ?? undefined);
+                handleActionComplete("outgoing_pending");
+            }
+        };
+
+        if (animateConnect) {
+            return <ConnectButton
+                name={displayName}
+                size={size}
+                fullWidth
+                className={className}
+                connecting={mutating}
+                onConnect={connect}
+            />;
+        }
+
         return (
             <OrbixButton
                 size={isSmall ? "sm" : "md"}
@@ -84,10 +108,7 @@ export const RelationshipActionButton: React.FC<RelationshipActionButtonProps> =
                 icon={<UserPlus className="w-4 h-4 stroke-[2.5]" />}
                 loading={mutating}
                 loadingLabel="Connecting..."
-                onClick={async () => {
-                    const ok = await request();
-                    if (ok) handleActionComplete("outgoing_pending");
-                }}
+                onClick={connect}
                 className={className}
                 title={`Send connection request to ${displayName}`}
             >
@@ -104,7 +125,7 @@ export const RelationshipActionButton: React.FC<RelationshipActionButtonProps> =
                     type="button"
                     onClick={() => setIsCancelModalOpen(true)}
                     disabled={mutating}
-                    className={`${baseBtnClasses} bg-amber-100 hover:bg-rose-100 text-amber-900 hover:text-rose-700 hover:border-rose-700 transition-colors ${className}`}
+                    className={`${baseBtnClasses} bg-amber-100 hover:bg-rose-100 text-amber-900 hover:text-rose-700 hover:border-rose-700 transition-colors ${className} ${animateConnect && confirmedRequestFor && confirmedRequestFor === targetUserId ? connectConfirmationClass : ""}`}
                     title="Connection request sent. Click to cancel."
                 >
                     {mutating ? (

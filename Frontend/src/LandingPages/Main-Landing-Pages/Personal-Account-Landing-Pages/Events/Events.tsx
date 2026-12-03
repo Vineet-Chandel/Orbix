@@ -209,9 +209,10 @@ const downloadIcsFile = (event: EventItem) => {
 
 export interface EventsProps {
     className?: string;
+    embedded?: boolean;
 }
 
-export const Events: React.FC<EventsProps> = ({ className = "" }) => {
+export const Events: React.FC<EventsProps> = ({ className = "", embedded = false }) => {
     // Live ticking clock for hero timer (updates every second)
     const [nowMs, setNowMs] = useState<number>(Date.now());
     useEffect(() => {
@@ -615,7 +616,7 @@ export const Events: React.FC<EventsProps> = ({ className = "" }) => {
 
     return (
         <section
-            className={`relative w-full py-20 px-0 bg-[#FAF6EE] text-neutral-900 overflow-hidden select-none flex flex-col items-center justify-center ${className}`}
+            className={`relative w-full bg-[#FAF6EE] text-neutral-900 overflow-hidden select-none flex flex-col items-center justify-center ${embedded ? "py-6 sm:py-8 px-2.5 sm:px-5 rounded-2xl border-2 border-black shadow-[4px_4px_0_#000]" : "py-20 px-0"} ${className}`}
         >
             {/* Subtle clean background dot grid matching Orbix platform style */}
             <div className="absolute inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
@@ -623,8 +624,8 @@ export const Events: React.FC<EventsProps> = ({ className = "" }) => {
             {/* =========================================================================
                 SECTION HEADINGS: Clean, High Contrast, Neo-Brutalist Orbix Platform Style
             ========================================================================= */}
-            <div className="text-center max-w-4xl mx-auto mb-12 sm:mb-16 relative z-10 px-4 sm:px-6">
-                <h2 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.12]">
+            <div className={`text-center max-w-4xl mx-auto relative z-10 ${embedded ? "mb-7 sm:mb-9 px-2" : "mb-12 sm:mb-16 px-4 sm:px-6"}`}>
+                <h2 className={`${embedded ? "text-3xl sm:text-5xl" : "text-4xl sm:text-6xl md:text-7xl"} font-black text-black tracking-tight leading-[1.12]`}>
                     Every contest,
                     <br />
                     <span className="inline-block mt-3 bg-[#FFE566] text-black px-5 sm:px-8 py-1.5 sm:py-2.5 rounded-2xl font-black -rotate-1 border-2 border-black shadow-[4px_4px_0px_#000]">
@@ -640,7 +641,7 @@ export const Events: React.FC<EventsProps> = ({ className = "" }) => {
             {/* =========================================================================
                 THE EVENT TRACKER SHOWCASE CONTAINER (Matches Hero Covering Width Exactly)
             ========================================================================= */}
-            <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] border-2 border-black shadow-[8px_8px_0px_#000] p-4 sm:p-7 md:p-8 relative z-10 space-y-6 text-neutral-900">
+            <div className={`${embedded ? "w-full p-3.5 sm:p-5 md:p-6 shadow-[5px_5px_0px_#000]" : "w-[96%] sm:w-[94%] max-w-[1550px] p-4 sm:p-7 md:p-8 shadow-[8px_8px_0px_#000]"} mx-auto rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] border-2 border-black relative z-10 space-y-6 text-neutral-900`}>
                 {/* 1. Header Row */}
                 <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b-2 border-black/15">
                     <div className="flex items-center gap-3">

@@ -10,12 +10,20 @@
     "test": "npx tsx --test src/app/Club/eventWizardNavigationGuard.test.ts src/app/Club/eventScopePoolSize.test.ts src/app/Club/ApplicationsRoster/teamReadinessFilterSort.test.ts src/app/Club/EventTracking/analyticsFormatters.test.ts src/app/Club/TeamWorkspace/utils/workspaceHelpers.test.ts src/data/demoProfileData.test.ts src/api/platformVerificationApi.test.ts src/components/verification/ownershipVerification.test.ts src/app/Leaderboard/verificationConnections.test.ts src/app/Club/CertificateStudio/templateDiscovery.test.ts",
     "test:workspace": "npx tsx --test src/app/Club/TeamWorkspace/utils/workspaceHelpers.test.ts",
     "preview": "vite preview",
+    "test:partners": "TSX_TSCONFIG_PATH=tsconfig.app.json node --import ../Backend/node_modules/tsx/dist/loader.mjs --test src/LandingPages/Auth-Pages/AccountChoice.test.tsx src/app/Educator/WorkspacePages.test.tsx",
     "test:forms": "npx tsx --test src/api/clubEventFormApi.test.ts src/app/Club/FormBuilder/draftSaveQueue.test.ts",
     "test:announcements": "npx tsx --tsconfig tsconfig.app.json --test src/api/clubAnnouncementsApi.test.ts src/app/Club/Announcements/announcementRendering.test.tsx"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.13.0",
+    "@tiptap/extension-highlight": "3.34.0",
+    "@tiptap/extension-text-align": "3.34.0",
+    "@tiptap/extension-text-style": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/react": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
     "dompurify": "^3.4.17",
+    "echarts": "^6.1.0",
     "framer-motion": "^14.1.0",
     "html-to-image": "^1.11.13",
     "jsqr": "^1.4.0",
@@ -34,13 +42,7 @@
     "rehype-raw": "^7.0.0",
     "remark-emoji": "^5.0.2",
     "remark-gfm": "^4.0.1",
-    "remark-math": "^6.0.0",
-    "@tiptap/react": "3.34.0",
-    "@tiptap/pm": "3.34.0",
-    "@tiptap/starter-kit": "3.34.0",
-    "@tiptap/extension-text-style": "3.34.0",
-    "@tiptap/extension-text-align": "3.34.0",
-    "@tiptap/extension-highlight": "3.34.0"
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

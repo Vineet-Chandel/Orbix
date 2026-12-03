@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { CopyCodeButton } from "../../components/CopyCodeButton";
+import React, { } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
@@ -11,8 +12,6 @@ import {
     ExternalLink,
     Building2,
     BookOpen,
-    Copy,
-    Check,
     Video,
     ShieldCheck,
     ShieldAlert,
@@ -22,7 +21,6 @@ import {
     Lock,
     Sparkles,
 } from "lucide-react";
-import { useToast } from "../../context/ToastContext";
 import type { CollegeEventItem } from "../../api/collegeEventsApi";
 import { ClubMarkdownRenderer } from "../Club/Profile/ClubMarkdownRenderer";
 import { EventPublicTimelineView } from "./EventPublicTimelineView";
@@ -42,8 +40,6 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
     onClose,
     onApply,
 }) => {
-    const toast = useToast();
-    const [copiedCode, setCopiedCode] = useState(false);
 
     if (!isOpen || !event) return null;
 
@@ -100,14 +96,6 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
 
     const isRegClosed = checkIsRegistrationClosed();
     const isRegUpcoming = checkIsRegistrationUpcoming();
-
-    const handleCopyTicket = () => {
-        if (!event.ticketCode) return;
-        navigator.clipboard.writeText(event.ticketCode);
-        setCopiedCode(true);
-        toast.success("Pass code copied to clipboard!");
-        setTimeout(() => setCopiedCode(false), 2000);
-    };
 
     if (typeof document === "undefined") return null;
 
@@ -393,14 +381,11 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
                                                 <span className="font-bold text-neutral-600">Ticket Pass:</span>
                                                 <div className="flex items-center gap-2 font-black text-black">
                                                     <span>{event.ticketCode}</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={handleCopyTicket}
+                                                    <CopyCodeButton
+                                                        text={event.ticketCode}
+                                                        label="Copy ticket code"
                                                         className="p-1 hover:bg-neutral-100 rounded cursor-pointer"
-                                                        title="Copy Ticket Code"
-                                                    >
-                                                        {copiedCode ? <Check className="w-3.5 h-3.5 text-green-700" /> : <Copy className="w-3.5 h-3.5" />}
-                                                    </button>
+                                                    />
                                                 </div>
                                             </div>
                                         )}

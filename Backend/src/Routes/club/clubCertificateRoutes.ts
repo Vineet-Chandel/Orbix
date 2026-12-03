@@ -1291,6 +1291,7 @@ certificateRouter.get("/:certificateId/download", optionalAuthenticate, async (r
  * SHA-256 digest fingerprint, zero PII exposure, and version traceability.
  */
 certificateRouter.get("/verify/:credentialCode", optionalAuthenticate, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
         const { credentialCode } = req.params;
         const result = await CertificateVerificationService.verifyPublic(String(credentialCode));
@@ -1354,6 +1355,7 @@ certificateRouter.get("/verify/:credentialCode", optionalAuthenticate, async (re
  * Canonical Phase 16 public verification route (supports opaque-id or credential-code)
  */
 certificateRouter.get("/public/verify/:identifier", optionalAuthenticate, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
         const { identifier } = req.params;
         const result = await CertificateVerificationService.verifyPublic(String(identifier));

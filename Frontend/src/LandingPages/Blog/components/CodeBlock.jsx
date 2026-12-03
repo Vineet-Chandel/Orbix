@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Copy, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
+import React, { useMemo } from 'react';
 import Prism from 'prismjs';
 
 import 'prismjs/components/prism-bash';
@@ -26,7 +25,6 @@ function normalizeLanguage(lang) {
 }
 
 export function CodeBlock({ code, language = 'plaintext', className = '' }) {
-  const [copied, setCopied] = useState(false);
   const normalizedLang = normalizeLanguage(language);
 
   const highlightedHtml = useMemo(() => {
@@ -39,17 +37,6 @@ export function CodeBlock({ code, language = 'plaintext', className = '' }) {
     }
   }, [code, normalizedLang]);
 
-  const handleCopy = async () => {
-    const rawCode = String(code || '').replace(/\n$/, '');
-    try {
-      await navigator.clipboard.writeText(rawCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy code to clipboard', err);
-    }
-  };
-
   return (
     <div
       className={`my-6 border-2 border-black dark:border-white bg-[#0e0f12] text-zinc-100 shadow-[4px_4px_0px_#000000] dark:shadow-[4px_4px_0px_#ffffff] overflow-hidden ${className}`}
@@ -59,30 +46,10 @@ export function CodeBlock({ code, language = 'plaintext', className = '' }) {
         <span className="font-mono text-xs font-bold uppercase tracking-wider text-black bg-[#fde047] px-2 py-0.5 border border-black select-none">
           {language || 'code'}
         </span>
-        <motion.button
-          type="button"
-          onClick={handleCopy}
-          whileHover={{ x: -1, y: -1 }}
-          whileTap={{ x: 1, y: 1 }}
-          className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-bold border-2 border-black transition-colors focus:outline-none ${
-            copied
-              ? 'bg-[#a6ff70] text-black shadow-[1.5px_1.5px_0px_#000000]'
-              : 'bg-white text-black shadow-[2px_2px_0px_#000000] hover:bg-slate-100'
-          }`}
-          aria-label={copied ? 'Code copied to clipboard' : 'Copy code to clipboard'}
-        >
-          {copied ? (
-            <>
-              <Check className="w-3 h-3 stroke-[3]" />
-              <span>COPIED!</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3 h-3 stroke-[2.5]" />
-              <span>COPY</span>
-            </>
-          )}
-        </motion.button>
+        <CopyCodeButton
+            text={String(code || '').replace(/\n$/, '')}
+            label="Copy code"
+        />
       </div>
 
       {/* Code Body */}

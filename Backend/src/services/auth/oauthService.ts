@@ -641,6 +641,28 @@ export class OAuthService {
     }
 
     /**
+     * A coding-profile claim uses fresh OAuth proof without changing GitHub sign-in.
+     */
+    public static async verifyGitHubCodingProfile(
+        userId: string,
+        profile: NormalizedOAuthProfile,
+        targetUsername: string,
+    ): Promise<void> {
+        assertGitHubLinkIdentity(targetUsername, profile.usernameCandidate);
+        await assertVerificationSchemaReady();
+
+        const githubId = String(profile.providerId || "").trim();
+        if (!userId || !githubId) {
+            throw new Error("Missing Orbix user or GitHub provider ID");
+        }
+
+        await platformVerificationService.recordVerifiedOwnership(
+            userId, "github", targetUsername, "oauth",
+            { githubId, githubUsername: profile.usernameCandidate },
+        );
+    }
+
+    /**
      * Authenticated Account Linking:
      * Links an immutable GitHub provider ID to an existing authenticated Orbix user.
      * Enforces:
@@ -763,17 +785,7 @@ export class OAuthService {
                 [numericProviderId, userId]
             );
 
-            // The selected identity was proven by GitHub. Update its saved handle
-            // before recording proof, so identity-reset triggers run before verification.
-            await client.query(
-                `UPDATE public.user_links SET portal_username = $1, link = $2, updated_at = CURRENT_TIMESTAMP
-                 WHERE user_id = $3 AND LOWER(TRIM(portal)) = 'github'
-                   AND LOWER(TRIM(portal_username)) IS DISTINCT FROM LOWER(TRIM($1));`,
-                [resolvedHandle, `https://github.com/${resolvedHandle}`, userId]
-            );
-
-            // 7. Authoritative ownership recording in user_links within same transaction
-            await platformVerificationService.recordVerifiedOwnership(
+            const displaced = await platformVerificationService.recordVerifiedOwnership(
                 userId,
                 "github",
                 resolvedHandle,
@@ -788,7 +800,7 @@ export class OAuthService {
 
             if (shouldManageTransaction) {
                 await client.query("COMMIT;");
-                await platformVerificationService.refreshOwnershipAfterCommit(userId);
+                await platformVerificationService.refreshTransferredOwnership(userId, displaced);
             }
 
             // 8. Update Redis details cache after successful commit

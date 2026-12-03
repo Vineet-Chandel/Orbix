@@ -1,8 +1,7 @@
+import { CopyCodeButton } from "../CopyCodeButton";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
-    Copy,
-    Check,
     Clock,
     ExternalLink,
     AlertCircle,
@@ -70,25 +69,6 @@ export const getGuideScreenshot = (portalId?: string): string | undefined => {
             return undefined;
     }
 };
-
-interface CopySuccessIconProps {
-    className?: string;
-}
-
-const CopySuccessIcon: React.FC<CopySuccessIconProps> = ({ className = "w-4 h-4 sm:w-4.5 sm:h-4.5" }) => (
-    <span className={`relative inline-flex items-center justify-center ${className}`}>
-        {/* Rear square: Hollow with crisp white outline and transparent/dark interior */}
-        <Copy className="w-full h-full text-white stroke-[2.5]" aria-hidden="true" />
-
-        {/* Front square: Solid bright white fill with dark contrasting checkmark */}
-        <span
-            className="absolute top-[33.33%] left-[33.33%] w-[58.33%] h-[58.33%] bg-white rounded-[2px] flex items-center justify-center pointer-events-none"
-            aria-hidden="true"
-        >
-            <Check className="w-[82%] h-[82%] text-neutral-900 stroke-[3.5]" aria-hidden="true" />
-        </span>
-    </span>
-);
 
 interface ScreenshotPreviewModalProps {
     isOpen: boolean;
@@ -220,80 +200,8 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
     const [isSuccess, setIsSuccess] = useState(false);
     const [oauthRedirecting, setOauthRedirecting] = useState(false);
     const [oauthError, setOauthError] = useState<string | null>(null);
-    const [showCheck, setShowCheck] = useState(false);
-    const [isRotating, setIsRotating] = useState(false);
-    const [rotationKey, setRotationKey] = useState(0);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const initiatedIdentity = useRef<string | null>(null);
-
-    const animMidTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const animEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const revertMidTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const revertEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const clearAllCopyTimers = () => {
-        if (animMidTimerRef.current) clearTimeout(animMidTimerRef.current);
-        if (animEndTimerRef.current) clearTimeout(animEndTimerRef.current);
-        if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-        if (revertMidTimerRef.current) clearTimeout(revertMidTimerRef.current);
-        if (revertEndTimerRef.current) clearTimeout(revertEndTimerRef.current);
-    };
-
-    useEffect(() => {
-        return () => {
-            clearAllCopyTimers();
-        };
-    }, []);
-
-    const startRevertAnimation = () => {
-        setRotationKey((k) => k + 1);
-        setIsRotating(true);
-
-        // Near midpoint of 360deg rotation (180ms), transition back to Copy icon
-        revertMidTimerRef.current = setTimeout(() => {
-            setShowCheck(false);
-        }, 180);
-
-        // Complete rotation at 360ms
-        revertEndTimerRef.current = setTimeout(() => {
-            setIsRotating(false);
-        }, 360);
-    };
-
-    const handleCopyClick = async () => {
-        const success = await copyToken();
-        // If clipboard copy fails, do not trigger animation or success state
-        if (!success) return;
-
-        clearAllCopyTimers();
-
-        if (showCheck) {
-            // Re-click while already in success state: cleanly restart the 1.5s hold
-            setIsRotating(false);
-            holdTimerRef.current = setTimeout(() => {
-                startRevertAnimation();
-            }, 1500);
-        } else {
-            // Initial copy: start 360-degree clockwise rotation
-            setRotationKey((k) => k + 1);
-            setIsRotating(true);
-
-            // Near midpoint of 360deg rotation (180ms), switch rendered icon to CopyCheck
-            animMidTimerRef.current = setTimeout(() => {
-                setShowCheck(true);
-            }, 180);
-
-            // Complete first rotation at 360ms
-            animEndTimerRef.current = setTimeout(() => {
-                setIsRotating(false);
-                // Hold visible for ~1.5 seconds, then smoothly rotate back
-                holdTimerRef.current = setTimeout(() => {
-                    startRevertAnimation();
-                }, 1500);
-            }, 360);
-        }
-    };
 
     // Initial initiation when modal opens
     useEffect(() => {
@@ -311,9 +219,6 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
 
     const handleCloseModal = () => {
         if (isConfirming || isCancelling || oauthRedirecting) return;
-        clearAllCopyTimers();
-        setShowCheck(false);
-        setIsRotating(false);
         setIsPreviewOpen(false);
         if (challenge && !isSuccess) {
             cancelChallenge(portalId);
@@ -494,7 +399,7 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                 ) : challenge ? (
                     /* State: Active Challenge Presentation - Desktop Two-Panel Layout */
                     <div className="flex-1 flex flex-col min-h-0 animate-fadeIn">
-                        {/* Presentational CSS for countdown text pulse & 2D clockwise copy rotation */}
+                        {/* Presentational CSS for countdown text pulse */}
                         <style>{`
                             @keyframes orbixExpiryTextPulse {
                                 0%, 100% {
@@ -507,23 +412,8 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                             .animate-expiry-pulse {
                                 animation: orbixExpiryTextPulse 2s ease-in-out infinite;
                             }
-                            @keyframes copyClockwiseSpin {
-                                from {
-                                    transform: rotate(0deg);
-                                }
-                                to {
-                                    transform: rotate(360deg);
-                                }
-                            }
-                            .copy-rotate-clockwise {
-                                animation: copyClockwiseSpin 360ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-                                transform-origin: center;
-                            }
                             @media (prefers-reduced-motion: reduce) {
                                 .animate-expiry-pulse {
-                                    animation: none !important;
-                                }
-                                .copy-rotate-clockwise {
                                     animation: none !important;
                                 }
                             }
@@ -543,35 +433,16 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                                             {renderCountdownTimer("flex lg:hidden")}
                                         </div>
 
-                                        {/* Minimal Token Container with Integrated Lucide Copy Icon */}
+                                        {/* Verification token and copy control */}
                                         <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-black bg-neutral-900 text-white px-3.5 py-3 font-mono text-xs sm:text-sm shadow-[3px_3px_0px_#000]">
                                             <span className="select-all tracking-wider font-bold truncate pr-2 text-[#FFE566]">
                                                 {challenge.token}
                                             </span>
-                                            <button
-                                                type="button"
-                                                onClick={handleCopyClick}
-                                                className="p-1.5 -mr-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 active:bg-neutral-700 transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#FFE566] shrink-0 flex items-center justify-center"
-                                                aria-label={showCheck ? "Verification token copied" : "Copy verification token"}
-                                                title={showCheck ? "Copied" : "Copy verification token"}
-                                            >
-                                                <span className="sr-only">
-                                                    {showCheck ? "Verification token copied to clipboard" : "Copy verification token"}
-                                                </span>
-                                                <span className="relative w-4 h-4 sm:w-4.5 sm:h-4.5 flex items-center justify-center">
-                                                    <span
-                                                        key={rotationKey}
-                                                        className={`w-full h-full flex items-center justify-center ${isRotating ? "copy-rotate-clockwise" : ""
-                                                            }`}
-                                                    >
-                                                        {showCheck ? (
-                                                            <CopySuccessIcon className="w-full h-full" />
-                                                        ) : (
-                                                            <Copy className="w-full h-full stroke-[2.5]" aria-hidden="true" />
-                                                        )}
-                                                    </span>
-                                                </span>
-                                            </button>
+                                            <CopyCodeButton
+                                                label="Copy verification token"
+                                                className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-white hover:bg-neutral-800 focus-visible:outline focus-visible:outline-offset-2"
+                                                copy={copyToken} key={challenge.token}
+                                            />
                                         </div>
                                     </div>
 

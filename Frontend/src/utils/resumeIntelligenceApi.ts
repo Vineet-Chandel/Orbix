@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 import type {
     ComprehensiveIntelligenceReport,
     ComprehensiveScoringResult,
@@ -11,7 +12,7 @@ import type {
     StructuredResumeFacts,
     ExtractedFact,
     GeminiAnalysisReport
-} from "../../../Backend/src/services/resume/resumeTypes";
+} from "../../../shared/resumeTypes.js";
 
 export type {
     ComprehensiveIntelligenceReport,
@@ -60,7 +61,7 @@ export async function fetchResumeDetailsApi(): Promise<ResumeProfileData> {
     });
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to fetch resume details (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to fetch resume details. Please try again."));
     }
     return res.json();
 }
@@ -86,7 +87,7 @@ export async function uploadResumeApi(file: File): Promise<{
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to upload and analyze resume (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to upload and analyze resume. Please try again."));
     }
 
     return res.json();
@@ -108,7 +109,7 @@ export async function reAnalyzeResumeApi(): Promise<{
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to re-analyze resume (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to re-analyze resume. Please try again."));
     }
 
     return res.json();
@@ -130,7 +131,7 @@ export async function toggleResumeVisibilityApi(isResumePublic: boolean): Promis
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to update visibility (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to update visibility. Please try again."));
     }
 
     return res.json();
@@ -148,7 +149,7 @@ export async function deleteResumeApi(): Promise<{ success: boolean; message: st
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to delete resume (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to delete resume. Please try again."));
     }
 
     return res.json();
@@ -169,7 +170,7 @@ export async function fetchProfileSyncProposalApi(): Promise<{
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Failed to fetch profile sync proposal (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to fetch profile sync proposal. Please try again."));
     }
 
     return res.json();
@@ -194,7 +195,7 @@ export async function applyProfileSyncApi(approvedFields: string[]): Promise<{
 
     if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.error || err?.message || `Failed to apply profile sync (${res.status})`);
+        throw new Error(publicErrorMessage(err?.message, res.status, err?.code, "Failed to apply profile sync. Please try again."));
     }
 
     return res.json();

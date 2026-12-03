@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../../components/CopyCodeButton";
 import React, { useMemo, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -13,8 +14,6 @@ import {
     ShieldAlert,
     ExternalLink,
     Hash,
-    Copy,
-    Check,
     ImageOff,
 } from "lucide-react";
 import { highlightCode } from "../../../utils/prismHelper";
@@ -168,7 +167,6 @@ interface CodeBlockProps {
 }
 
 export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" }) => {
-    const [copied, setCopied] = useState(false);
     const trimmedCode = String(code || "").replace(/\n$/, "");
     const lowerLang = (language || "").toLowerCase().trim();
 
@@ -181,16 +179,6 @@ export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" })
         return highlightCode(trimmedCode, language);
     }, [trimmedCode, language]);
 
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(trimmedCode);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error("Clipboard copy failed:", err);
-        }
-    };
-
     const displayLabel = normalizedLang !== "plaintext" ? normalizedLang : language || "code";
 
     return (
@@ -201,28 +189,10 @@ export const ClubCodeBlock: React.FC<CodeBlockProps> = ({ code, language = "" })
                     {displayLabel}
                 </span>
 
-                <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg border-2 border-black transition-all cursor-pointer ${
-                        copied
-                            ? "bg-[#a2ff86] text-black shadow-[1.5px_1.5px_0px_#000]"
-                            : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
-                    }`}
-                    aria-label={copied ? "Code copied to clipboard" : "Copy code"}
-                >
-                    {copied ? (
-                        <>
-                            <Check className="w-3 h-3 stroke-[3]" />
-                            <span>COPIED!</span>
-                        </>
-                    ) : (
-                        <>
-                            <Copy className="w-3 h-3 stroke-[2.5]" />
-                            <span>COPY</span>
-                        </>
-                    )}
-                </button>
+                <CopyCodeButton
+                    text={trimmedCode}
+                    label="Copy code"
+                />
             </div>
 
             {/* Code Body Container */}
@@ -391,7 +361,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({ src, alt = "", title }) =>
 /**
  * Factory for creating heading components with unique slug IDs and anchor permalinks.
  */
-function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, number>) {
+function createHeading(level: number, idCounterMap: Map<string, number>, headingAnchors: boolean) {
     return ({ children, ...props }: any) => {
         const rawText = extractText(children);
         const baseSlug = githubSlug(rawText) || `section-${level}`;
@@ -412,7 +382,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, n
             6: "text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-500 mt-3 mb-1",
         };
 
-        const anchor = (
+        const anchor = headingAnchors ? (
             <span className="relative">
                 {children}
                 <a
@@ -424,22 +394,26 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6, idCounterMap: Map<string, n
                     <Hash className="w-4 h-4 stroke-[2.5]" />
                 </a>
             </span>
-        );
+        ) : children;
 
+        const headingId = headingAnchors ? id : undefined;
         const cls = `group relative scroll-mt-24 ${styleClasses[level] || ""}`;
 
-        if (level === 1) return <h1 id={id} className={cls} {...props}>{anchor}</h1>;
-        if (level === 2) return <h2 id={id} className={cls} {...props}>{anchor}</h2>;
-        if (level === 3) return <h3 id={id} className={cls} {...props}>{anchor}</h3>;
-        if (level === 4) return <h4 id={id} className={cls} {...props}>{anchor}</h4>;
-        if (level === 5) return <h5 id={id} className={cls} {...props}>{anchor}</h5>;
-        return <h6 id={id} className={cls} {...props}>{anchor}</h6>;
+        if (level === 1) return <h1 id={headingId} className={cls} {...props}>{anchor}</h1>;
+        if (level === 2) return <h2 id={headingId} className={cls} {...props}>{anchor}</h2>;
+        if (level === 3) return <h3 id={headingId} className={cls} {...props}>{anchor}</h3>;
+        if (level === 4) return <h4 id={headingId} className={cls} {...props}>{anchor}</h4>;
+        if (level === 5) return <h5 id={headingId} className={cls} {...props}>{anchor}</h5>;
+        return <h6 id={headingId} className={cls} {...props}>{anchor}</h6>;
     };
 }
 
 interface ClubMarkdownRendererProps {
     content: string;
     className?: string;
+    allowRawHtml?: boolean;
+    headingOffset?: number;
+    headingAnchors?: boolean;
 }
 
 /**
@@ -448,18 +422,21 @@ interface ClubMarkdownRendererProps {
 export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
     content,
     className = "",
+    allowRawHtml = true,
+    headingOffset = 0,
+    headingAnchors = true,
 }) => {
     // Unique ID counter per render pass ensuring 1:1 deterministic heading anchor resolution
     const idCounterMap = useMemo(() => new Map<string, number>(), [content]);
 
     const components: any = useMemo(() => {
         return {
-            h1: createHeading(1, idCounterMap),
-            h2: createHeading(2, idCounterMap),
-            h3: createHeading(3, idCounterMap),
-            h4: createHeading(4, idCounterMap),
-            h5: createHeading(5, idCounterMap),
-            h6: createHeading(6, idCounterMap),
+            h1: createHeading(Math.min(6, 1 + headingOffset), idCounterMap, headingAnchors),
+            h2: createHeading(Math.min(6, 2 + headingOffset), idCounterMap, headingAnchors),
+            h3: createHeading(Math.min(6, 3 + headingOffset), idCounterMap, headingAnchors),
+            h4: createHeading(Math.min(6, 4 + headingOffset), idCounterMap, headingAnchors),
+            h5: createHeading(Math.min(6, 5 + headingOffset), idCounterMap, headingAnchors),
+            h6: createHeading(Math.min(6, 6 + headingOffset), idCounterMap, headingAnchors),
 
             p: ({ children, ...props }: any) => (
                 <div className="my-3 text-sm leading-relaxed text-neutral-800" {...props}>
@@ -601,6 +578,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
                 const cleanHref = (href || "").trim();
                 // Block dangerous scripting schemes for untrusted user inputs
                 const isUnsafe = /^(javascript:|data:|vbscript:)/i.test(cleanHref);
+                if (!headingAnchors && (!cleanHref || cleanHref.startsWith("#") || isUnsafe)) return <span>{children}</span>;
                 const safeHref = isUnsafe ? "#" : cleanHref;
                 const isExternal = safeHref.startsWith("http://") || safeHref.startsWith("https://");
 
@@ -680,7 +658,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
             base: () => null,
             form: () => null,
         };
-    }, [idCounterMap]);
+    }, [headingAnchors, headingOffset, idCounterMap]);
 
     if (!content || !content.trim()) {
         return (
@@ -695,7 +673,8 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
             <div className={`club-markdown-preview prose prose-neutral max-w-none text-neutral-900 ${className}`}>
                 <ReactMarkdown
                     remarkPlugins={[remarkGfm, remarkMath, remarkEmoji]}
-                    rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, strict: false, errorColor: "#cc0000" }]]}
+                    rehypePlugins={[...(allowRawHtml ? [rehypeRaw] : []), [rehypeKatex, { throwOnError: false, strict: false, errorColor: "#cc0000" }]]}
+                    skipHtml={!allowRawHtml}
                     components={components}
                 >
                     {content}

@@ -1,6 +1,7 @@
 import { demoPublicProfile, isDemoProfileUsername } from "../data/demoProfileData";
 import type { ProjectItem } from "../types/project";
 import type { OwnershipStatus } from "../types/platformVerification";
+import { connectionErrorMessage, publicErrorMessage, safePublicErrorText } from "../../../shared/publicErrors.js";
 
 export interface PublicProfilePlatform {
     portal: string;
@@ -121,18 +122,12 @@ async function apiFetch<T = any>(
         }
 
         if (response.status === 502 || response.status === 503 || response.status === 504) {
-            throw new Error(`Backend server unreachable (${response.status}: ${response.statusText}). Please ensure backend is running.`);
+            throw new Error("This service is temporarily unavailable. Please try again shortly.");
         }
 
         const errJson = await response.json().catch(() => null);
-        const errMsg =
-            errJson?.message ||
-            errJson?.error ||
-            (response.status === 401
-                ? "Authentication required. Please log in."
-                : response.status === 502
-                ? "Backend server is unavailable (502 Bad Gateway). Please ensure the backend server is running."
-                : `Server returned error (${response.status}): ${response.statusText}`);
+        const errMsg = publicErrorMessage(errJson?.message, response.status, errJson?.code,
+            response.status === 401 ? "Please sign in and try again." : "Couldn’t complete your profile request. Please try again.");
         throw new Error(errMsg);
     } catch (netErr: any) {
         if (options?.signal?.aborted || netErr?.name === "AbortError" || String(netErr?.message || "").toLowerCase().includes("abort")) {
@@ -154,22 +149,16 @@ export type ProfileErrorKind =
 export class ProfileApiError extends Error {
     kind: ProfileErrorKind;
     status?: number;
-    details?: string;
-    endpoint?: string;
 
     constructor(
         kind: ProfileErrorKind,
         message: string,
-        status?: number,
-        details?: string,
-        endpoint?: string
+        status?: number
     ) {
         super(message);
         this.name = "ProfileApiError";
         this.kind = kind;
         this.status = status;
-        this.details = details;
-        this.endpoint = endpoint;
     }
 }
 
@@ -201,9 +190,8 @@ export async function fetchPublicProfile(username: string, force = false): Promi
     if (typeof navigator !== "undefined" && !navigator.onLine) {
         throw new ProfileApiError(
             "NETWORK_ERROR",
-            "You appear to be offline. Please verify your internet connection.",
-            0,
-            "Browser reports navigator.onLine = false"
+            connectionErrorMessage,
+            0
         );
     }
 
@@ -236,15 +224,13 @@ export async function fetchPublicProfile(username: string, force = false): Promi
 
             lastStatus = response.status;
             const errJson = await response.json().catch(() => null);
-            const serverMsg = errJson?.message || errJson?.error;
+            const serverMsg = safePublicErrorText(errJson?.message);
 
             if (response.status === 404) {
                 throw new ProfileApiError(
                     "NOT_FOUND",
                     serverMsg || `Profile '@${raw}' does not exist on Orbix.`,
-                    404,
-                    "The username was not found in the Orbix database.",
-                    endpoint
+                    404
                 );
             }
 
@@ -252,9 +238,7 @@ export async function fetchPublicProfile(username: string, force = false): Promi
                 throw new ProfileApiError(
                     "PRIVATE",
                     serverMsg || `The profile '@${raw}' is private.`,
-                    403,
-                    "This profile has been configured as private by its owner.",
-                    endpoint
+                    403
                 );
             }
 
@@ -262,28 +246,22 @@ export async function fetchPublicProfile(username: string, force = false): Promi
                 throw new ProfileApiError(
                     "RATE_LIMITED",
                     serverMsg || "Too many profile lookup requests. Please wait a moment and try again.",
-                    429,
-                    "Client exceeded rate limit.",
-                    endpoint
+                    429
                 );
             }
 
             if (response.status >= 500) {
                 throw new ProfileApiError(
                     "SERVER_ERROR",
-                    serverMsg || `Server error (${response.status}): Failed to retrieve public profile.`,
-                    response.status,
-                    serverMsg || `HTTP ${response.status} from ${endpoint}`,
-                    endpoint
+                    "Couldn’t load this profile right now. Please try again shortly.",
+                    response.status
                 );
             }
 
             throw new ProfileApiError(
                 response.status === 400 ? "INVALID_USERNAME" : "UNKNOWN",
-                serverMsg || `Request failed (${response.status})`,
-                response.status,
-                serverMsg || response.statusText,
-                endpoint
+                serverMsg || "Couldn’t load this profile. Please try again.",
+                response.status
             );
         } catch (err: any) {
             if (err instanceof ProfileApiError) {
@@ -294,10 +272,8 @@ export async function fetchPublicProfile(username: string, force = false): Promi
             }
             throw new ProfileApiError(
                 "NETWORK_ERROR",
-                "Unable to establish a connection to the Orbix server. Please verify your internet connection or check if the backend service is running.",
-                lastStatus || 0,
-                err?.message || String(err),
-                endpoint
+                connectionErrorMessage,
+                lastStatus || 0
             );
         }
     })();
@@ -716,16 +692,10 @@ export function uploadPhotoToCloudinary(
                         secureUrl: response.secure_url,
                     });
                 } catch {
-                    reject(new Error("Failed to parse Cloudinary response."));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             } else {
-                try {
-                    const errRes = JSON.parse(xhr.responseText);
-                    const rawMsg = errRes.error?.message || `Upload failed with HTTP ${xhr.status}`;
-                    reject(new Error(rawMsg));
-                } catch {
-                    reject(new Error(`Upload failed with HTTP ${xhr.status}`));
-                }
+                reject(new Error("Upload failed. Please try again."));
             }
         });
 
@@ -906,9 +876,9 @@ export async function uploadResume(
                 } else {
                     try {
                         const parsed = JSON.parse(xhr.responseText);
-                        reject(new Error(parsed.message || `Upload failed with status ${xhr.status}`));
+                        reject(new Error(parsed.message || "Upload failed. Please try again."));
                     } catch {
-                        reject(new Error(`Upload failed with status ${xhr.status}`));
+                        reject(new Error("Upload failed. Please try again."));
                     }
                 }
             };
@@ -1053,6 +1023,7 @@ export interface ExploreQueryParams {
     page?: number;
     limit?: number;
     excludeUsername?: string;
+    offset?: number;
 }
 
 export interface ExploreResponse {
@@ -1061,6 +1032,7 @@ export interface ExploreResponse {
     page: number;
     limit: number;
     totalPages: number;
+    nextOffset?: number | null;
     users: ExploreDeveloper[];
     availableColleges?: string[];
 }
@@ -1095,6 +1067,7 @@ export async function fetchExploreProfiles(params: ExploreQueryParams = {}, sign
     if (params.sortBy) query.set("sortBy", params.sortBy);
     if (params.page) query.set("page", String(params.page));
     if (params.limit) query.set("limit", String(params.limit));
+    if (params.offset !== undefined) query.set("offset", String(params.offset));
     if (params.excludeUsername) query.set("excludeUsername", params.excludeUsername);
 
     const qs = query.toString();

@@ -33,7 +33,7 @@ oauthRouter.get("/google", async (req: Request, res: Response) => {
         const frontendUrl = OAuthService.getFrontendUrl();
         return res.redirect(
             `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                err.message || "Failed to initiate Google sign-in"
+                "Couldn’t start Google sign-in. Please try again."
             )}`
         );
     }
@@ -54,7 +54,7 @@ oauthRouter.get("/google/callback", async (req: Request, res: Response) => {
         if (providerError) {
             return res.redirect(
                 `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                    `Google sign-in was cancelled or denied: ${providerError}`
+                    "Google sign-in was cancelled or denied. You can try again."
                 )}`
             );
         }
@@ -62,7 +62,7 @@ oauthRouter.get("/google/callback", async (req: Request, res: Response) => {
         if (!code) {
             return res.redirect(
                 `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                    "Missing authorization code from Google"
+                    "Google sign-in couldn’t finish. Please try again."
                 )}`
             );
         }
@@ -97,7 +97,7 @@ oauthRouter.get("/google/callback", async (req: Request, res: Response) => {
         console.error("Google OAuth callback error:", err);
         return res.redirect(
             `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                err.message || "Failed to authenticate with Google"
+                "Couldn’t sign in with Google. Please try again."
             )}`
         );
     }
@@ -128,7 +128,7 @@ oauthRouter.get("/github", async (req: Request, res: Response) => {
         const frontendUrl = OAuthService.getFrontendUrl();
         return res.redirect(
             `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                err.message || "Failed to initiate GitHub sign-in"
+                "Couldn’t start GitHub sign-in. Please try again."
             )}`
         );
     }
@@ -194,13 +194,13 @@ oauthRouter.all("/github/link", authenticate, async (req: Request, res: Response
             return res.status(err.statusCode || 503).json({
                 success: false,
                 code: err.code || "GITHUB_LINK_FAILED",
-                message: err.message || "Could not start GitHub verification. Please retry.",
+                message: "Couldn’t start GitHub verification. Please try again.",
             });
         }
         const frontendUrl = OAuthService.getFrontendUrl();
         return res.redirect(
             `${frontendUrl}/dashboard?error=${encodeURIComponent(
-                err.message || "Failed to initiate GitHub account linking"
+                "Couldn’t start linking your GitHub account. Please try again."
             )}`
         );
     }
@@ -218,8 +218,6 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
         const code = req.query.code as string;
         const incomingState = req.query.state as string;
         const providerError = req.query.error as string;
-        const providerErrorDescription = req.query.error_description as string;
-        const errorMessage = providerErrorDescription || providerError;
 
         if (providerError) {
             if (incomingState) {
@@ -235,14 +233,14 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
                 const sep = statePayload.returnTo.includes("?") ? "&" : "?";
                 return res.redirect(
                     `${statePayload.returnTo}${sep}status=cancelled&error=${encodeURIComponent(
-                        errorMessage || "GitHub account linking was cancelled on GitHub"
+                        "GitHub account linking was cancelled. You can try again."
                     )}&portal=github`
                 );
             }
 
             return res.redirect(
                 `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                    `GitHub sign-in was cancelled or denied: ${errorMessage}`
+                    "GitHub sign-in was cancelled or denied. You can try again."
                 )}`
             );
         }
@@ -250,7 +248,7 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
         if (!code) {
             return res.redirect(
                 `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                    "Missing authorization code from GitHub"
+                    "GitHub sign-in couldn’t finish. Please try again."
                 )}`
             );
         }
@@ -278,12 +276,13 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
                 );
             }
 
-            // Safe to execute atomic database transaction binding
-            await OAuthService.linkGitHubAccount(
-                statePayload.userId,
-                profile,
-                statePayload.targetUsername
-            );
+            if (statePayload.targetUsername) {
+                await OAuthService.verifyGitHubCodingProfile(
+                    statePayload.userId, profile, statePayload.targetUsername,
+                );
+            } else {
+                await OAuthService.linkGitHubAccount(statePayload.userId, profile);
+            }
 
             return res.redirect(
                 `${targetDestination}${separator}status=success&portal=github&action=linked&username=${encodeURIComponent(
@@ -318,13 +317,13 @@ oauthRouter.get(["/github/callback", "/github/link/callback"], async (req: Reque
             const sep = statePayload.returnTo.includes("?") ? "&" : "?";
             return res.redirect(
                 `${statePayload.returnTo}${sep}status=error&error=${encodeURIComponent(
-                    err.message || "Failed to link GitHub account"
+                    "Couldn’t link your GitHub account. Please try again."
                 )}&portal=github`
             );
         }
         return res.redirect(
             `${frontendUrl}/auth/signin?error=${encodeURIComponent(
-                err.message || "Failed to authenticate with GitHub"
+                "Couldn’t sign in with GitHub. Please try again."
             )}`
         );
     }
@@ -364,9 +363,16 @@ oauthRouter.post(["/oauth/session", "/session/sync"], async (req: Request, res: 
 
         const user = outcome.user;
         const sessionId = outcome.sessionId;
+        if (!sessionId) {
+            return res.status(401).json({
+                success: false,
+                message: "Valid active session is required.",
+            });
+        }
         const JWT_SECRET = process.env.JWT_SECRET;
         if (!JWT_SECRET) {
-            return res.status(500).json({ success: false, message: "JWT secret not configured." });
+            console.error({ event: "oauth_session_unavailable", reason: "missing_session_configuration" });
+            return res.status(500).json({ success: false, message: "We couldn’t sign you in right now. Please try again shortly." });
         }
 
         const accessToken = jwt.sign(

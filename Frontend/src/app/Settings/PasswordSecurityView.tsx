@@ -23,24 +23,25 @@ import { NeoToggle } from "../../components/NeoToggle";
 import { PasswordStrengthIndicator } from "../../LandingPages/Auth-Pages/PasswordStrengthIndicator";
 import { evaluatePassword } from "../../LandingPages/Auth-Pages/passwordValidator";
 import OtpSegmentedInput from "../../LandingPages/Auth-Pages/OtpSegmentedInput";
+import { educatorRequest } from "../../api/educatorApi";
 import { buildApiUrl } from "../../api/apiClient";
 import { OrbixLoader } from "../../components/ui/loader";
 import {
     fetchSessionOverview,
     terminateSession,
     terminateOtherSessions,
-    type SessionOverviewData,
+    type UserSessionItem,
 } from "../../api/sessionActivityApi";
 
 export interface PasswordSecurityViewProps {
-    accountType?: "personal" | "club";
+    accountType?: "personal" | "club" | "educator";
     user: any;
     club?: any;
     twoFactorEnabled: boolean;
     onToggleTwoFactor: (val: boolean) => void;
 }
 
-function maskEmailAddress(email?: string): string {
+export function maskEmailAddress(email?: string): string {
     if (!email || !email.includes("@")) return email || "";
     const [localPart, domain] = email.split("@");
     if (!localPart) return email;
@@ -52,6 +53,27 @@ function maskEmailAddress(email?: string): string {
     return `${visibleStart}***${visibleEnd}@${domain}`;
 }
 
+type SecuritySession = Pick<UserSessionItem, "sessionId" | "deviceType" | "deviceName" | "browser"
+    | "operatingSystem" | "ipAddressMasked" | "locationSummary" | "isCurrentSession"> & { id?: string };
+type SecuritySessionOverview = {
+    currentSession: SecuritySession | null;
+    activeSessions: SecuritySession[];
+};
+
+async function postPasswordRequest<T>(path: string, body: object, errorMessage: string, requireSuccess = true): Promise<T> {
+    const response = await fetch(buildApiUrl(path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || (requireSuccess && !data?.success)) {
+        throw new Error(data?.message || errorMessage);
+    }
+    return data;
+}
+
 export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
     accountType = "personal",
     user,
@@ -60,6 +82,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
     onToggleTwoFactor,
 }) => {
     const toast = useToast();
+    const educator = accountType === "educator";
 
     // Mode: "current-password" | "email-otp"
     const [changePasswordMode, setChangePasswordMode] = useState<"current-password" | "email-otp">("current-password");
@@ -108,24 +131,18 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
 
         setIsSavingPassword(true);
         try {
-            const endpoint = accountType === "club"
-                ? buildApiUrl("/api/club/settings/password/change")
-                : buildApiUrl("/api/settings/manage-account/password/change");
-
-            const res = await fetch(endpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
+            if (educator) {
+                await educatorRequest("/settings/password", {
                     currentPassword,
-                    newPassword,
-                    confirmPassword,
-                }),
-            });
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok) {
-                throw new Error(data?.message || "Failed to update password. Please check your current password.");
+                    password: newPassword,
+                    passwordConfirm: confirmPassword,
+                });
+            } else {
+                const path = accountType === "club"
+                    ? "/api/club/settings/password/change"
+                    : "/api/settings/manage-account/password/change";
+                await postPasswordRequest(path, { currentPassword, newPassword, confirmPassword },
+                    "Failed to update password. Please check your current password.", false);
             }
 
             setCurrentPassword("");
@@ -175,6 +192,24 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
         return () => clearInterval(timer);
     }, [cooldownSeconds]);
 
+    const sendResetOtp = async (resend = false) => {
+        if (educator) {
+            const { challengeId, cooldownSeconds } = await educatorRequest<{ challengeId: string; cooldownSeconds: number }>(
+                "/settings/password/reset/send", {});
+            setResetSessionToken(challengeId);
+            return cooldownSeconds;
+        }
+        if (resend) {
+            const data = await postPasswordRequest<{ cooldownSeconds: number }>("/api/auth/forgot-password/resend-otp",
+                { resetSessionToken }, "Failed to resend code.");
+            return data.cooldownSeconds || 60;
+        }
+        const data = await postPasswordRequest<{ resetSessionToken: string; cooldownSeconds: number }>(
+            "/api/auth/forgot-password/find-account", { identifier: registeredEmail, accountType }, "Failed to dispatch verification code.");
+        setResetSessionToken(data.resetSessionToken);
+        return data.cooldownSeconds || 60;
+    };
+
     const handleSendResetOtp = async () => {
         if (!registeredEmail) {
             toast.error("No registered email address found for this account.", { title: "Email Missing" });
@@ -183,23 +218,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
 
         setIsSendingOtp(true);
         try {
-            const res = await fetch(buildApiUrl("/api/auth/forgot-password/find-account"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    identifier: registeredEmail,
-                    accountType,
-                }),
-            });
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok || !data?.success) {
-                throw new Error(data?.message || "Failed to dispatch verification code.");
-            }
-
-            setResetSessionToken(data.resetSessionToken);
-            setCooldownSeconds(data.cooldownSeconds || 60);
+            setCooldownSeconds(await sendResetOtp());
             setOtpCode("");
             setOtpStep("verify");
             toast.success(`Verification code dispatched to ${maskedRegisteredEmail}`, { title: "OTP Sent" });
@@ -214,17 +233,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
         if (cooldownSeconds > 0 || isSendingOtp) return;
         setIsSendingOtp(true);
         try {
-            const res = await fetch(buildApiUrl("/api/auth/forgot-password/resend-otp"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({ resetSessionToken }),
-            });
-            const data = await res.json().catch(() => null);
-            if (!res.ok || !data?.success) {
-                throw new Error(data?.message || "Failed to resend code.");
-            }
-            setCooldownSeconds(data.cooldownSeconds || 60);
+            setCooldownSeconds(await sendResetOtp(true));
             toast.success(`A fresh 6-digit code has been sent to ${maskedRegisteredEmail}`, { title: "Code Resent" });
         } catch (err: any) {
             toast.error(err?.message || "Failed to resend code.");
@@ -242,20 +251,13 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
 
         setIsVerifyingOtp(true);
         try {
-            const res = await fetch(buildApiUrl("/api/auth/forgot-password/verify-otp"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    resetSessionToken,
-                    otp: code,
-                }),
-            });
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok || !data?.success) {
-                throw new Error(data?.message || "Invalid or expired verification code.");
-            }
+            const data = educator
+                ? await educatorRequest<{ resetProofToken: string }>("/settings/password/reset/verify", {
+                    challengeId: resetSessionToken,
+                    code,
+                })
+                : await postPasswordRequest<{ resetProofToken: string }>("/api/auth/forgot-password/verify-otp",
+                    { resetSessionToken, otp: code }, "Invalid or expired verification code.");
 
             setResetProofToken(data.resetProofToken);
             setOtpStep("set_password");
@@ -287,20 +289,11 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
 
         setIsResettingViaOtp(true);
         try {
-            const res = await fetch(buildApiUrl("/api/auth/forgot-password/reset"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    resetProofToken,
-                    newPassword: otpNewPassword,
-                    confirmPassword: otpConfirmPassword,
-                }),
-            });
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok || !data?.success) {
-                throw new Error(data?.message || "Failed to reset password.");
+            const body = { resetProofToken, newPassword: otpNewPassword, confirmPassword: otpConfirmPassword };
+            if (educator) {
+                await educatorRequest("/settings/password/reset/complete", body);
+            } else {
+                await postPasswordRequest("/api/auth/forgot-password/reset", body, "Failed to reset password.");
             }
 
             setOtpStep("done");
@@ -320,7 +313,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
     // -------------------------------------------------------------------------
     // SECTION 3: WHERE YOU'RE LOGGED IN (INLINE REAL SESSIONS - NO REDIRECTION)
     // -------------------------------------------------------------------------
-    const [overview, setOverview] = useState<SessionOverviewData | null>(null);
+    const [overview, setOverview] = useState<SecuritySessionOverview | null>(null);
     const [isLoadingSessions, setIsLoadingSessions] = useState<boolean>(true);
     const [isRefreshingSessions, setIsRefreshingSessions] = useState<boolean>(false);
     const [terminatingSessionId, setTerminatingSessionId] = useState<string | null>(null);
@@ -331,28 +324,33 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
             if (showToast) setIsRefreshingSessions(true);
             else setIsLoadingSessions(true);
 
-            const res = await fetchSessionOverview();
+            const res = educator
+                ? await educatorRequest<{ overview: SecuritySessionOverview }>("/settings/sessions")
+                : await fetchSessionOverview();
             setOverview(res.overview || null);
 
             if (showToast) {
                 toast.success("Device sessions and login locations refreshed.");
             }
         } catch (err: any) {
-            console.warn("[PasswordSecurityView] Failed to load session overview:", err.message);
+            if (educator) toast.error(err?.message || "Failed to load device sessions.");
+            else console.warn("[PasswordSecurityView] Failed to load session overview:", err.message);
         } finally {
             setIsLoadingSessions(false);
             setIsRefreshingSessions(false);
         }
-    }, [toast]);
+    }, [educator, toast]);
 
+    const creatorTwoFactorEnabled = educator && twoFactorEnabled;
     useEffect(() => {
-        loadSessionData();
-    }, [loadSessionData]);
+        void loadSessionData();
+    }, [loadSessionData, creatorTwoFactorEnabled]);
 
     const handleTerminateSingleSession = async (sessionId: string, deviceName: string) => {
         setTerminatingSessionId(sessionId);
         try {
-            await terminateSession(sessionId);
+            if (educator) await educatorRequest("/settings/sessions/revoke", { sessionId });
+            else await terminateSession(sessionId);
             toast.success(`Logged out of ${deviceName || "remote device"} successfully.`);
             await loadSessionData();
         } catch (err: any) {
@@ -365,7 +363,9 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
     const handleTerminateOtherDevices = async () => {
         setIsTerminatingOthers(true);
         try {
-            const res = await terminateOtherSessions();
+            const res = educator
+                ? await educatorRequest<{ revokedCount: number }>("/settings/sessions/revoke-others", {})
+                : await terminateOtherSessions();
             toast.success(`Logged out of ${res.revokedCount} other device(s) successfully.`, { title: "Devices Terminated" });
             await loadSessionData();
         } catch (err: any) {

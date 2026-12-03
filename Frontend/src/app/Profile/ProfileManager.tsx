@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef, useId } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useId } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, Mail, Trash2, Plus, FileText, Globe, Lock, GraduationCap, ExternalLink } from "lucide-react";
 import { useAppDispatch, useAppSelector, updateUserProfile } from "../../store";
@@ -101,6 +101,34 @@ export default function ProfileManager() {
     const [lastName, setLastName] = useState(user?.lastName || "");
     const [headline, setHeadline] = useState(user?.headline || "");
     const [bio, setBio] = useState(user?.bio || "");
+    const bioRef = useRef<HTMLTextAreaElement>(null);
+
+    useLayoutEffect(() => {
+        const field = bioRef.current;
+        if (!field) return;
+
+        const resizeBiography = () => {
+            const baseHeight = 96;
+            const { height } = field.style;
+            const scrollTop = field.scrollTop;
+            field.style.minHeight = `${baseHeight}px`;
+            field.style.height = `${baseHeight}px`;
+            const overflows = field.scrollHeight > field.clientHeight;
+            field.style.height = height;
+            field.style.minHeight = overflows ? `${baseHeight * 1.5}px` : "";
+            field.scrollTop = scrollTop;
+        };
+
+        resizeBiography();
+        let width = field.offsetWidth;
+        const observer = new ResizeObserver(() => {
+            if (field.offsetWidth === width) return;
+            width = field.offsetWidth;
+            resizeBiography();
+        });
+        observer.observe(field);
+        return () => observer.disconnect();
+    }, [bio]);
     const [location, setLocation] = useState(user?.location || "");
     const [skills, setSkills] = useState<string[]>(user?.skills || []);
     const [links, setLinks] = useState<LinkRow[]>(() => parseInitialLinks(user));
@@ -771,6 +799,7 @@ export default function ProfileManager() {
                                                 </span>
                                             </div>
                                             <textarea
+                                                ref={bioRef}
                                                 id={bioId}
                                                 name="bio"
                                                 rows={3}

@@ -6,6 +6,7 @@ export function createCorsMiddleware(env: NodeJS.ProcessEnv = process.env): Requ
         env.FRONTEND_URL,
         env.SITE_URL,
         env.APP_BASE_URL,
+        ...(env.ADMIN_ALLOWED_ORIGIN || "").split(","),
         ...(env.CORS_ALLOWED_ORIGINS || "").split(","),
     ]) {
         if (!candidate?.trim()) continue;
@@ -34,7 +35,7 @@ export function createCorsMiddleware(env: NodeJS.ProcessEnv = process.env): Requ
         }
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] ||
-            "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Orbix-Device-Id");
+            "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Orbix-Device-Id, X-Admin-CSRF-Token");
         res.setHeader("Access-Control-Expose-Headers", "Authorization");
         res.setHeader("Access-Control-Max-Age", "600");
         if (req.method === "OPTIONS") { res.sendStatus(204); return; }

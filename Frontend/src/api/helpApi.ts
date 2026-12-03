@@ -1,15 +1,40 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/helpApi.ts
 
+import { buildApiUrl } from "./apiClient";
+
 const API_BASE = "/api";
+export type HelpAudience = "educator" | "default";
+
+function helpAccountRequest(path: string, audience: HelpAudience, options: RequestInit) {
+    return fetch(audience === "educator" ? buildApiUrl(`/help${path}`) : `${API_BASE}/help${path}`, {
+        ...options,
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...(audience === "educator" ? { "X-Orbix-Educator": "1" } : {}) },
+    });
+}
 
 export type HelpTicketCategory =
+    | "account_auth"
+    | "personal_profile"
+    | "student_verification"
+    | "connected_profiles"
+    | "orbix_score"
+    | "leaderboards"
+    | "clubs"
+    | "events"
+    | "certificates"
+    | "creator_workspace"
+    | "marketplace"
+    | "payments_refunds"
     | "bug_report"
+    | "feature_request"
+    | "security_privacy"
     | "sync_issue"
     | "college_verification"
-    | "feature_request"
     | "general_inquiry";
 
-export type HelpTicketPriority = "low" | "normal" | "high" | "urgent";
+export type HelpTicketPriority = "low" | "normal" | "high" | "critical" | "urgent";
 
 export type HelpTicketStatus =
     | "open"
@@ -17,8 +42,11 @@ export type HelpTicketStatus =
     | "in_progress"
     | "investigating"
     | "waiting_on_user"
+    | "waiting_internal"
+    | "escalated"
     | "resolved"
-    | "closed";
+    | "closed"
+    | "reopened";
 
 export interface HelpCategoryItem {
     id: HelpTicketCategory;
@@ -58,6 +86,12 @@ export interface HelpTicketItem {
     contactEmail: string;
     attachmentUrl?: string | null;
     resolutionNote?: string | null;
+    relatedEntityType?: string | null;
+    relatedEntityId?: string | null;
+    firstResponseDueAt?: string | null;
+    resolutionDueAt?: string | null;
+    reopenCount?: number;
+    csatScore?: number | null;
     createdAt: string;
     updatedAt: string;
     resolvedAt?: string | null;
@@ -73,7 +107,16 @@ export interface HelpTicketMessage {
 
 export interface HelpTicketDetail extends HelpTicketItem {
     systemInfo?: Record<string, any>;
+    csatComment?: string | null;
+    csatSubmittedAt?: string | null;
     messages: HelpTicketMessage[];
+}
+
+export interface LinkableHelpEntity {
+    entityType: string;
+    entityId: string;
+    label: string;
+    detail: string;
 }
 
 export interface CreateTicketPayload {
@@ -81,6 +124,9 @@ export interface CreateTicketPayload {
     subject: string;
     description: string;
     priority?: HelpTicketPriority;
+    userUrgency?: "low" | "normal" | "high" | "critical";
+    relatedEntityType?: string;
+    relatedEntityId?: string;
     contactEmail?: string;
     attachmentUrl?: string;
     systemInfo?: Record<string, any>;
@@ -129,21 +175,19 @@ export function extractClientSystemInfo(): SystemDiagnosticInfo {
 /**
  * Create a new help ticket
  */
-export async function createHelpTicket(payload: CreateTicketPayload): Promise<{
+export async function createHelpTicket(payload: CreateTicketPayload, audience: HelpAudience = "default"): Promise<{
     success: boolean;
     message: string;
     ticket: HelpTicketItem;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets`, {
+    const res = await helpAccountRequest(`/tickets`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(payload),
     });
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to create ticket (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to create ticket. Please try again."));
     }
 
     return data;
@@ -152,20 +196,18 @@ export async function createHelpTicket(payload: CreateTicketPayload): Promise<{
 /**
  * List all tickets for current authenticated user
  */
-export async function fetchUserHelpTickets(): Promise<{
+export async function fetchUserHelpTickets(audience: HelpAudience = "default"): Promise<{
     success: boolean;
     stats: { total: number; open: number; resolved: number };
     tickets: HelpTicketItem[];
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets`, {
+    const res = await helpAccountRequest(`/tickets`, audience, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch tickets (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch tickets. Please try again."));
     }
 
     return data;
@@ -174,19 +216,17 @@ export async function fetchUserHelpTickets(): Promise<{
 /**
  * Get ticket details with discussion messages
  */
-export async function fetchHelpTicketDetail(ticketId: string): Promise<{
+export async function fetchHelpTicketDetail(ticketId: string, audience: HelpAudience = "default"): Promise<{
     success: boolean;
     ticket: HelpTicketDetail;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets/${encodeURIComponent(ticketId)}`, {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}`, audience, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch ticket detail (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch ticket detail. Please try again."));
     }
 
     return data;
@@ -197,22 +237,21 @@ export async function fetchHelpTicketDetail(ticketId: string): Promise<{
  */
 export async function sendTicketReply(
     ticketId: string,
-    message: string
+    message: string,
+    audience: HelpAudience = "default"
 ): Promise<{
     success: boolean;
     message: string;
     reply: HelpTicketMessage;
 }> {
-    const res = await fetch(`${API_BASE}/help/tickets/${encodeURIComponent(ticketId)}/messages`, {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/messages`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ message }),
     });
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to send reply (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to send reply. Please try again."));
     }
 
     return data;
@@ -233,7 +272,7 @@ export async function fetchHelpCategories(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch categories (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch categories. Please try again."));
     }
 
     return data;
@@ -268,7 +307,7 @@ export async function fetchHelpFAQs(params?: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch FAQs (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch FAQs. Please try again."));
     }
 
     return data;
@@ -293,7 +332,7 @@ export async function submitFAQFeedback(
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to submit feedback (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to submit feedback. Please try again."));
     }
 
     return data;
@@ -314,11 +353,9 @@ export interface HelpUploadConfig {
 /**
  * Step A: Request signed upload configuration for Help Center screenshot attachments
  */
-export async function requestHelpUploadSignature(): Promise<HelpUploadConfig> {
-    const res = await fetch(`${API_BASE}/help/upload-signature`, {
+export async function requestHelpUploadSignature(audience: HelpAudience = "default"): Promise<HelpUploadConfig> {
+    const res = await helpAccountRequest(`/upload-signature`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
     });
 
     const data = await res.json();
@@ -332,7 +369,7 @@ export async function requestHelpUploadSignature(): Promise<HelpUploadConfig> {
 /**
  * Fallback: Upload screenshot directly via backend proxy
  */
-export async function uploadHelpScreenshotDirect(file: File): Promise<{
+export async function uploadHelpScreenshotDirect(file: File, audience: HelpAudience = "default"): Promise<{
     secureUrl: string;
     url: string;
     publicId: string;
@@ -344,10 +381,8 @@ export async function uploadHelpScreenshotDirect(file: File): Promise<{
         reader.readAsDataURL(file);
     });
 
-    const res = await fetch(`${API_BASE}/help/upload`, {
+    const res = await helpAccountRequest(`/upload`, audience, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ image: base64Data }),
     });
 
@@ -364,10 +399,11 @@ export async function uploadHelpScreenshotDirect(file: File): Promise<{
  */
 export async function uploadHelpScreenshot(
     file: File,
-    onProgress?: (percent: number) => void
+    onProgress?: (percent: number) => void,
+    audience: HelpAudience = "default"
 ): Promise<{ secureUrl: string; publicId: string }> {
     try {
-        const config = await requestHelpUploadSignature();
+        const config = await requestHelpUploadSignature(audience);
 
         return await new Promise((resolve, reject) => {
             const xhr = new XMLHttpRequest();
@@ -388,10 +424,10 @@ export async function uploadHelpScreenshot(
                             secureUrl: response.secure_url,
                         });
                     } catch {
-                        reject(new Error("Failed to parse Cloudinary response."));
+                        reject(new Error("Upload failed. Please try again."));
                     }
                 } else {
-                    reject(new Error(`Cloudinary upload returned status ${xhr.status}`));
+                    reject(new Error("Upload failed. Please try again."));
                 }
             });
 
@@ -412,8 +448,51 @@ export async function uploadHelpScreenshot(
     } catch (directErr) {
         console.warn("[Help Cloudinary] Direct upload failed, falling back to backend upload:", directErr);
         if (onProgress) onProgress(50);
-        const result = await uploadHelpScreenshotDirect(file);
+        const result = await uploadHelpScreenshotDirect(file, audience);
         if (onProgress) onProgress(100);
         return { secureUrl: result.secureUrl, publicId: result.publicId };
     }
+}
+
+export async function reopenHelpTicket(
+    ticketId: string,
+    reason?: string,
+    audience: HelpAudience = "default",
+): Promise<{ success: boolean; status: HelpTicketStatus; message: string }> {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/reopen`, audience, {
+        method: "POST",
+        body: JSON.stringify({ reason }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to reopen ticket."));
+    }
+    return data;
+}
+
+export async function submitHelpTicketFeedback(
+    ticketId: string,
+    score: number,
+    comment?: string,
+    audience: HelpAudience = "default",
+): Promise<{ success: boolean; score: number; message: string }> {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/feedback`, audience, {
+        method: "POST",
+        body: JSON.stringify({ score, comment }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to submit satisfaction rating."));
+    }
+    return data;
+}
+
+export async function fetchLinkableHelpEntities(audience: HelpAudience = "default"): Promise<{
+    success: boolean;
+    entities: LinkableHelpEntity[];
+}> {
+    const res = await helpAccountRequest(`/linkable-entities`, audience, { method: "GET" });
+    const data = await res.json().catch(() => ({ success: false, entities: [] }));
+    if (!res.ok) return { success: false, entities: [] };
+    return data;
 }

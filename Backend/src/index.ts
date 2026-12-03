@@ -1,13 +1,12 @@
+import "./config/loadEnv.js";
+import { performance } from "node:perf_hooks";
 import { createSeoWeb } from "./seo/web.js";
 import { responsePrivacy, safeUnhandledError } from "./middlewares/responsePrivacy.middleware.js";
-if (typeof process.loadEnvFile === 'function' && process.env.NODE_ENV !== 'test') {
-    try {
-        process.loadEnvFile();
-    } catch { }
-}
+import { logServiceEvent, printStartupBanner } from "./utils/serviceLog.js";
 import { startAnnouncementWorker, stopAnnouncementWorker } from './workers/announcementWorker.js';
 import express, { type Express, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
+import { educatorRouter } from './Routes/educators/educators.js';
 import authRouter from './Routes/auth/auth.js';
 import { oauthRouter } from './Routes/auth/oauthRoutes.js';
 import portalsRouter from './Routes/portals/portals.js';
@@ -38,7 +37,31 @@ import { clubCredibilityRouter } from './Routes/club/clubCredibilityRoutes.js';
 import projectRouter from './Routes/projects/projectRoutes.js';
 import { workspaceRouter } from './Routes/workspace/workspaceRoutes.js';
 import { emailMonitoringRouter } from './Routes/admin/emailMonitoringRoutes.js';
-import { testDatabaseConnection, pool } from './database/client.js';
+import { adminManagementRouter } from './Routes/admin/adminManagementRoutes.js';
+import { adminAuthRouter } from './Routes/admin/adminAuthRoutes.js';
+import {
+    adminAnalyticsRouter,
+    adminDashboardRouter,
+    adminLiveRouter,
+} from './Routes/admin/adminPhase2Routes.js';
+import {
+    createAdminAnnouncementsRouter,
+    createAdminFinanceRouter,
+    createAdminReportsRouter,
+    createAdminSupportRouter,
+} from './Routes/admin/adminBusinessRoutes.js';
+import { officialAnnouncementsRouter } from './Routes/announcements/officialAnnouncementsRoutes.js';
+import { publicTelemetryRouter } from './Routes/telemetry/publicTelemetryRoutes.js';
+import { apiTelemetryObserver } from './middlewares/apiTelemetryObserver.js';
+import { requireAdminAuthentication } from './middlewares/adminAuth.middleware.js';
+import { validateAdminProductionConfig } from './services/adminAuth/adminConfig.js';
+import { startAdminSessionCleanupWorker, stopAdminSessionCleanupWorker } from './services/adminAuth/adminSessionCleanupWorker.js';
+import { startAdminAnalyticsWorker, stopAdminAnalyticsWorker } from './services/adminAnalytics/rollupWorker.js';
+import { startOfficialAnnouncementWorker, stopOfficialAnnouncementWorker } from './workers/officialAnnouncementWorker.js';
+import { startReportGenerationWorker, stopReportGenerationWorker } from './workers/reportGenerationWorker.js';
+import { activeDbConfig, testDatabaseConnection, pool } from './database/client.js';
+import { runMigrations } from './database/run_migration.js';
+import { sanitizeDatabaseError } from './database/config.js';
 import { startAccountPurgeWorker, stopAccountPurgeWorker } from './services/account/accountPurgeService.js';
 import { startEmailWorkers, stopEmailWorkers } from './workers/emailWorker.js';
 import { startCampaignFanoutWorker, stopCampaignFanoutWorker } from './workers/emailCampaignFanoutWorker.js';
@@ -47,6 +70,7 @@ import { EmailQueueService } from './services/email/emailQueueService.js';
 import redis from './redis/client.js';
 import { apiPerformance } from './middlewares/apiPerformance.middleware.js';
 import { createCorsMiddleware } from './middlewares/cors.middleware.js';
+import { renderPrometheusMetrics } from './services/observability/prometheusMetrics.js';
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -56,11 +80,12 @@ app.use(responsePrivacy);
 app.use(createCorsMiddleware());
 
 app.use(cookieParser());
+app.post("/api/educators/marketplace/razorpay/webhook", express.raw({ type: "application/json", limit: "128kb", inflate: false }));
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {
     if (err instanceof SyntaxError && 'body' in err) {
-        res.status(400).json({ success: false, message: "Invalid JSON payload" });
+        res.status(400).json({ success: false, message: "We couldn’t read the information you sent. Check it and try again." });
         return;
     }
     next(err);
@@ -71,6 +96,7 @@ app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {
 // ============================================================================
 const apiRouter = express.Router();
 apiRouter.use(apiPerformance);
+apiRouter.use(apiTelemetryObserver);
 apiRouter.use((_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
 
 // System Health & Root Status Endpoints
@@ -95,6 +121,7 @@ apiRouter.get('/', (req: Request, res: Response) => {
 // Authentication & OAuth
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/auth', oauthRouter);
+apiRouter.use('/educators', educatorRouter);
 
 // Profile, Users & Portals
 apiRouter.use('/profile', profileRouter);
@@ -144,11 +171,33 @@ apiRouter.use('/account/sessions', sessionRouter);
 apiRouter.use('/account', sessionRouter);
 apiRouter.use('/account', manageAccountsRouter);
 
-// Support & Help Desk
+// Support, Public Official Announcements, Public Telemetry & Help Desk
 apiRouter.use('/help', helpRouter);
+apiRouter.use('/announcements/official', officialAnnouncementsRouter);
+apiRouter.use('/telemetry', publicTelemetryRouter);
+
+// Isolated Phase 1 Administrator Authentication & Session Console
+apiRouter.use('/admin/auth', adminAuthRouter);
+
+// Isolated Phase 2 Executive Dashboard, Live Activity & Analytics Console
+apiRouter.use('/admin/dashboard', adminDashboardRouter);
+apiRouter.use('/admin/live', adminLiveRouter);
+apiRouter.use('/admin/analytics', adminAnalyticsRouter);
+apiRouter.use('/admin/management', adminManagementRouter);
+
+// Isolated Phase 4 Business Management & Operational Intelligence
+apiRouter.use('/admin/finance', createAdminFinanceRouter());
+apiRouter.use('/admin/support', createAdminSupportRouter());
+apiRouter.use('/admin/announcements', createAdminAnnouncementsRouter());
+apiRouter.use('/admin/reports', createAdminReportsRouter());
 
 // Fault-Tolerant Email Subsystem Admin & DLQ Monitoring
 apiRouter.use('/admin/email', emailMonitoringRouter);
+
+// Deny-by-default boundary for any undeclared /api/admin/* endpoints
+apiRouter.use('/admin', requireAdminAuthentication(), (_req: Request, res: Response) => {
+    res.status(404).json({ success: false, message: "Administrative endpoint not found." });
+});
 
 // Platform, About & Editorial Blogs
 apiRouter.use('/platform', platformRouter);
@@ -179,6 +228,19 @@ app.get('/health', (req: Request, res: Response) => {
     });
 });
 
+// Internal Prometheus/OpenTelemetry scrape endpoint (must NOT be exposed by Nginx)
+app.get('/internal/metrics', async (req: Request, res: Response) => {
+    const token = process.env.METRICS_BEARER_TOKEN?.trim();
+    if (token && req.get('authorization') !== `Bearer ${token}`) {
+        res.status(401).json({ success: false, message: 'Unauthorized' });
+        return;
+    }
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/plain; version=0.0.4; charset=utf-8');
+    res.send(await renderPrometheusMetrics({ service: 'orbix-backend', includeDbProbes: true }));
+});
+
 // Legacy root fallback aliases for backwards compatibility
 app.use('/profile', profileRouter);
 app.use('/relationships', relationshipRouter);
@@ -198,29 +260,58 @@ app.get('/', (req: Request, res: Response) => {
 
 
 
+app.use('/api', (_req, res) => {
+    res.status(404).json({ success: false, message: "We couldn’t find what you requested." });
+});
 app.use(safeUnhandledError);
 
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
+    const started = performance.now();
+    printStartupBanner();
+    logServiceEvent("server.starting", { environment: activeDbConfig.environment, pid: process.pid });
     try {
-        app.listen(Number(PORT), '0.0.0.0', () => {
-            console.log(`Server running on port ${PORT}`);
-        });
+        if (process.env.NODE_ENV === "production") {
+            validateAdminProductionConfig();
+        }
+        await testDatabaseConnection({ connectionOnly: true });
+        if (process.env.DB_MIGRATE_ON_STARTUP !== "false") {
+            const result = await runMigrations({ startup: true, target: activeDbConfig.environment, poolOverride: pool });
+            logServiceEvent("migrations.checked", {
+                ...result.startupInventory,
+                applied: result.applied.length,
+                alreadyRecorded: result.skipped.length,
+                pending: result.pending.length,
+            });
+        } else {
+            logServiceEvent("migrations.skipped", { reason: "managed_by_release" });
+        }
 
-        // Initialize and verify primary database connection pool
-        await testDatabaseConnection().catch((error) => {
-            console.warn("⚠️ Database connection check warning:", error.message || error);
+        const server = app.listen(Number(PORT), '0.0.0.0', () => {
+            const address = server.address();
+            logServiceEvent("server.listening", {
+                port: address && typeof address === "object" ? address.port : Number(PORT),
+                startupMs: Math.round(performance.now() - started),
+            });
+        });
+        server.once('error', (error) => {
+            logServiceEvent("server.listen_failed", { error: error.message }, "error");
+            process.exit(1);
         });
 
         // Start background workers after database is responsive
+        startAdminSessionCleanupWorker();
+        startAdminAnalyticsWorker();
         try {
             startAccountPurgeWorker();
         } catch (workerErr) {
-            console.error("Failed to initialize account purge worker:", workerErr);
+            logServiceEvent("worker.start_failed", { worker: "account_purge", error: String(workerErr) }, "error");
         }
 
         startAnnouncementWorker();
+        startOfficialAnnouncementWorker();
+        startReportGenerationWorker();
 
         // Initialize production fault-tolerant email infrastructure & workers
         try {
@@ -229,18 +320,23 @@ const startServer = async () => {
             startEmailOutboxDispatcher();
 
         } catch (emailWorkerErr: any) {
-            console.warn("⚠️ Failed to initialize email delivery workers:", emailWorkerErr.message);
+            logServiceEvent("worker.start_failed", { worker: "email_delivery", error: emailWorkerErr.message }, "warn");
         }
     } catch (error) {
-        console.error("Server startup failed:", error);
+        logServiceEvent("server.start_failed", { error: sanitizeDatabaseError(String(error)) }, "error");
+        process.exit(1);
     }
 };
 
 const gracefulShutdown = async (signal: string) => {
-    console.log(`[Orbix Server] Received ${signal}. Performing graceful shutdown...`);
+    logServiceEvent("server.stopping", { signal });
     try {
+        await stopAdminSessionCleanupWorker();
+        await stopAdminAnalyticsWorker();
         stopEmailOutboxDispatcher();
         stopAnnouncementWorker();
+        stopOfficialAnnouncementWorker();
+        stopReportGenerationWorker();
         stopAccountPurgeWorker();
         await Promise.allSettled([
             stopEmailWorkers(),
@@ -249,7 +345,7 @@ const gracefulShutdown = async (signal: string) => {
             pool.end().catch(() => {}),
         ]);
     } catch (shutdownErr: any) {
-        console.error("[Orbix Server] Error during shutdown:", shutdownErr.message);
+        logServiceEvent("server.shutdown_failed", { error: shutdownErr.message }, "error");
     }
     process.exit(0);
 };

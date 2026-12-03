@@ -24,8 +24,7 @@ export const OAuthCallbackPage: React.FC = () => {
         const returnTo = searchParams.get("returnTo") || "/dashboard";
 
         if (error) {
-            const readableError = decodeURIComponent(error);
-            toast.error(readableError, { title: "Authentication Error" });
+            toast.error(error, { title: "Authentication Error" });
             navigate("/auth/signin", { replace: true });
             return;
         }

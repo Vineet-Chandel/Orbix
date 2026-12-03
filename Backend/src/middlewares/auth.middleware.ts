@@ -45,14 +45,19 @@ export async function resolveAuthenticatedUser(req: Request): Promise<ResolvedAu
         return { ok: false, status: 401, message: "Authentication required" };
     }
 
-    let decoded: any;
+    let decoded: any = null;
     let verifiedToken: string | null = null;
     for (const token of tokens) {
         try {
-            decoded = jwt.verify(token, JWT_SECRET, {
+            const candidateDecoded: any = jwt.verify(token, JWT_SECRET, {
                 issuer: "orbix",
                 audience: "orbix-users",
+                algorithms: ["HS256"],
             });
+            if (candidateDecoded && typeof candidateDecoded === "object" && candidateDecoded.type && candidateDecoded.type !== "access") {
+                continue;
+            }
+            decoded = candidateDecoded;
             verifiedToken = token;
             break;
         } catch {

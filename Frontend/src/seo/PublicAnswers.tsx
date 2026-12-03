@@ -1,38 +1,18 @@
 import { Link } from 'react-router-dom';
 
-export function PublicAnswers() {
-    return null;
-}
-
-export default function AboutPage() {
+export function OrbixOverview() {
     return (
-        <main className="max-w-5xl mx-auto p-6 py-16 space-y-8 bg-[#FAF6EE] min-h-screen">
-            <Link to="/" className="inline-flex items-center gap-2 font-bold underline hover:text-neutral-700">
-                ← Orbix home
-            </Link>
-            <h1 className="text-4xl font-black">About Orbix</h1>
-            <p className="text-lg text-neutral-700 leading-relaxed font-medium">
-                Orbix brings connected developer profiles, contest tracking, verified credentials, and campus communities together into a single unified platform.
+        <section aria-labelledby="orbix-overview" className="mx-auto max-w-5xl space-y-4 px-6 py-12">
+            <h2 id="orbix-overview" className="text-2xl font-black sm:text-3xl">What is Orbix?</h2>
+            <p className="max-w-3xl text-base leading-relaxed text-slate-700">
+                Orbix, also known as The Orbix World, lets developers connect coding accounts like GitHub and LeetCode in one shareable profile. Use it to track coding progress, compare global and college rankings, find campus events, and explore educator notes.
             </p>
-            <div className="grid gap-6 md:grid-cols-2 pt-4">
-                <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                    <h3 className="font-bold text-lg">Developer Portfolios</h3>
-                    <p className="text-sm text-neutral-600 font-medium">
-                        Connect LeetCode, Codeforces, GitHub, and 16+ platforms into a verified developer profile with zero password sharing.
-                    </p>
-                </div>
-                <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                    <h3 className="font-bold text-lg">Campus Club Ecosystem</h3>
-                    <p className="text-sm text-neutral-600 font-medium">
-                        Organize hackathons, issue cryptographically verifiable certificates, and coordinate member teams in one place.
-                    </p>
-                </div>
-            </div>
-            <nav aria-label="Explore Orbix" className="flex flex-wrap gap-5 pt-4 text-sm font-bold underline">
-                <Link to="/docs">Documentation</Link>
-                <Link to="/blogs">Engineering workbooks</Link>
-                <Link to="/privacy">Privacy policy</Link>
+            <nav aria-label="Orbix features" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
+                <Link to="/platforms">Supported coding platforms</Link>
+                <Link to="/events">Public campus events</Link>
+                <Link to="/leaderboard">Global and college leaderboards</Link>
+                <Link to="/about">About The Orbix World</Link>
             </nav>
-        </main>
+        </section>
     );
 }

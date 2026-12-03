@@ -19,6 +19,8 @@ export interface NeoCheckboxProps
     colorScheme?: "green" | "yellow" | "cyan" | "pink";
     /** Optional primary label text or node */
     label?: React.ReactNode;
+    /** Use inside an existing label, for example a clickable checklist card. */
+    insideLabel?: boolean;
     /** Optional secondary supporting description */
     description?: React.ReactNode;
     /** Optional error message displayed below */
@@ -73,6 +75,7 @@ export const NeoCheckbox = forwardRef<HTMLInputElement, NeoCheckboxProps>(
             size = "md",
             colorScheme = "green",
             label,
+            insideLabel,
             description,
             error,
             className = "",
@@ -113,10 +116,11 @@ export const NeoCheckbox = forwardRef<HTMLInputElement, NeoCheckboxProps>(
         // Visual indicator state
         const isBoxActive = indeterminate || isChecked;
 
+        const Label = insideLabel ? "div" : "label";
         return (
             <div className={`inline-flex flex-col select-none ${className}`}>
-                <label
-                    htmlFor={id}
+                <Label
+                    htmlFor={insideLabel ? undefined : id}
                     className={`inline-flex items-start gap-2.5 cursor-pointer group ${
                         disabled ? "opacity-50 cursor-not-allowed" : ""
                     }`}
@@ -191,7 +195,7 @@ export const NeoCheckbox = forwardRef<HTMLInputElement, NeoCheckboxProps>(
                             )}
                         </div>
                     )}
-                </label>
+                </Label>
 
                 {error && (
                     <p className="mt-1 text-xs font-bold text-rose-600 px-0.5">{error}</p>

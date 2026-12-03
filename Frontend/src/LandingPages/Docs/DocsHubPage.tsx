@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import NavBar from "../NavBar/Landing";
 import { Footer } from "../Main-Landing-Pages/Footer/Footer";
 import { NeoSelect } from "../../components/NeoSelect";
+import { OrbixLogo } from "../../components/OrbixLogo";
 import {
     DOCS_FOLDERS,
     type DocFolder,
@@ -131,6 +132,21 @@ export const DocsHubPage: React.FC = () => {
                         </span>
                     </div>
                 </header>
+
+                <Link to="/about"
+                    className="group relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border-2 border-black bg-[#20231E] p-4 text-white shadow-[4px_4px_0_#000] hover:shadow-[6px_6px_0_#000] focus-visible:outline focus-visible:outline-offset-4 motion-safe:transition-shadow sm:rounded-3xl sm:p-7">
+                    <OrbixLogo className="pointer-events-none absolute -right-12 -top-24 -z-10 size-72 -rotate-12 text-[#A2FF86]/10" />
+                    <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#A2FF86] text-black sm:size-12"><OrbixLogo className="size-6" /></span>
+                        <div className="space-y-1">
+                            <h2 className="text-xl font-black tracking-tight sm:text-3xl">Welcome to Orbix</h2>
+                            <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">Start with the Orbix guide. Compare account types, follow onboarding, and see how the workspaces and marketplace fit together.</p>
+                        </div>
+                    </div>
+                    <span className="inline-flex items-center gap-2 rounded-lg border border-[#A2FF86] px-3 py-2 text-sm font-black text-[#A2FF86] group-hover:bg-[#A2FF86] group-hover:text-black">
+                        Open the guide <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                </Link>
 
                 {/* ========================================================================= */}
                 {/* SEARCH & FOLDER FILTER BAR                                                */}

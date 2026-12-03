@@ -25,11 +25,12 @@ import type { InternalShareResponse } from "../../hooks/useEventEngagement";
 export interface EventShareModalProps {
     isOpen: boolean;
     onClose: () => void;
-    eventId: string;
+    eventId?: string;
+    folderUrl?: string;
     eventTitle?: string;
     eventSummary?: string;
     shareCount: number;
-    onInternalShare: (
+    onInternalShare?: (
         recipientUserIds: string | string[],
         note?: string
     ) => Promise<InternalShareResponse>;
@@ -41,6 +42,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
     isOpen,
     onClose,
     eventId,
+    folderUrl,
     eventTitle = "Orbix Campus Event",
     eventSummary,
     shareCount,
@@ -54,7 +56,9 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
     const isClubAccount = user?.accountType === "club";
 
     const [activeTab, setActiveTab] = useState<"internal" | "external">("internal");
-    const effectiveTab = isClubAccount ? "external" : activeTab;
+    const externalOnly = isClubAccount || Boolean(folderUrl);
+    const effectiveTab = externalOnly ? "external" : activeTab;
+    const resource = folderUrl ? "Folder" : "Event";
 
     // Connections state
     const [connections, setConnections] = useState<ConnectedUserItem[]>([]);
@@ -69,9 +73,10 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
     const [copiedLink, setCopiedLink] = useState(false);
 
     const canonicalUrl = useMemo(() => {
+        if (folderUrl) return folderUrl;
         if (typeof window === "undefined") return "";
-        return `${window.location.origin}/college-events?event=${encodeURIComponent(eventId)}`;
-    }, [eventId]);
+        return `${window.location.origin}/college-events?event=${encodeURIComponent(eventId ?? "")}`;
+    }, [eventId, folderUrl]);
 
     // Load connections when modal opens and user is authenticated (personal accounts only)
     useEffect(() => {
@@ -85,7 +90,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
         }
 
         // Club accounts and unauthenticated users must never fetch peer connections
-        if (!isAuthenticated || isClubAccount) return;
+        if (!isAuthenticated || externalOnly) return;
 
         let isMounted = true;
         setIsLoadingConnections(true);
@@ -116,7 +121,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
         return () => {
             isMounted = false;
         };
-    }, [isOpen, isAuthenticated, isClubAccount, searchQuery]);
+    }, [isOpen, isAuthenticated, externalOnly, searchQuery]);
 
     // Escape key listener to close modal
     useEffect(() => {
@@ -167,7 +172,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
 
     // Internal send action
     const handleSendInternal = async () => {
-        if (selectedUserIds.size === 0 || isSending) return;
+        if (!onInternalShare || selectedUserIds.size === 0 || isSending) return;
         setIsSending(true);
 
         const recipients = Array.from(selectedUserIds);
@@ -249,7 +254,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                         id="share-modal-title"
                                         className="text-base sm:text-lg font-black text-black tracking-tight leading-tight truncate"
                                     >
-                                        Share Event
+                                        Share {resource}
                                     </h2>
                                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-neutral-100 text-neutral-700 border border-black/30">
                                         {shareCount} share{shareCount !== 1 ? "s" : ""}
@@ -278,12 +283,12 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                     </div>
 
                     {/* Navigation Header: 2 Tabs for Normal Users, Direct Banner for Club Accounts */}
-                    {isClubAccount ? (
+                    {externalOnly ? (
                         <div className="px-5 py-2.5 bg-[#F3EEDF] border-b-2 border-black flex items-center justify-between gap-2 shrink-0">
                             <div className="flex items-center gap-2">
                                 <Globe className="w-4 h-4 text-neutral-800 stroke-[2.5]" />
                                 <span className="text-xs font-black text-neutral-900 tracking-tight">
-                                    Share Event Outside Orbix
+                                    Share {resource} Outside Orbix
                                 </span>
                             </div>
                             <span className="text-[10px] font-bold text-neutral-600 bg-white px-2 py-0.5 rounded-full border border-black/20 uppercase tracking-wider">
@@ -502,7 +507,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                     {effectiveTab === "external" && (
                         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
                             {/* Club Account Informational Banner */}
-                            {isClubAccount && (
+                            {isClubAccount && !folderUrl && (
                                 <div className="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-300 shadow-[2px_2px_0px_#f59e0b] flex items-start gap-2.5">
                                     <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                                     <div className="text-[11px] font-bold text-amber-900 leading-snug">
@@ -550,10 +555,10 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                     </div>
                                     <div>
                                         <h3 className="text-xs sm:text-sm font-black text-black">
-                                            Copy Event Link
+                                            Copy {resource} Link
                                         </h3>
                                         <p className="text-[11px] font-semibold text-neutral-500">
-                                            Link copies are tracked separately from public shares.
+                                            {folderUrl ? "Copy the link to share this folder anywhere." : "Link copies are tracked separately from public shares."}
                                         </p>
                                     </div>
                                 </div>

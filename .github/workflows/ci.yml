@@ -1,0 +1,188 @@
+name: CI Verification
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-infra-lint:
+    name: Secret Scan, Scripts, Compose & Host Nginx Validation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check for committed secrets, private keys, or live credentials
+        run: |
+          set -euo pipefail
+          FORBIDDEN_FILES="$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$' | grep -vE '\.env\.example$' || true)"
+          if [ -n "$FORBIDDEN_FILES" ]; then
+            echo "ERROR: Tracked secret/env files found in git index:"
+            echo "$FORBIDDEN_FILES"
+            exit 1
+          fi
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|rzp_live_[A-Za-z0-9]{10,}|glc_[A-Za-z0-9=_-]{20,}' -- ':!infrastructure/env/*.example' ':!docs/**' ':!.github/**'; then
+            echo "ERROR: Potential plaintext credential or live key pattern detected!"
+            exit 1
+          fi
+
+      - name: Validate shell script syntax
+        run: |
+          set -euo pipefail
+          for f in infrastructure/scripts/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Validate Docker Compose schemas (production, staging, development, external scanner)
+        run: |
+          set -euo pipefail
+          TMP_ENV="$(mktemp)"
+          cat > "$TMP_ENV" <<'EOF'
+          NODE_ENV=production
+          TARGET_ENV=production
+          APP_ENV=production
+          EOF
+          export GHCR_REGISTRY="ghcr.io"
+          export GHCR_OWNER="vineet-chandel"
+          export BACKEND_IMAGE_REF="sha-ci00000"
+          export WEB_IMAGE_REF="sha-ci00000"
+          export REDIS_CACHE_PASSWORD="ci-dummy-cache-password"
+          export REDIS_DURABLE_PASSWORD="ci-dummy-durable-password"
+          export ORBIX_PROD_ENV_FILE="$TMP_ENV"
+          export ORBIX_STAGING_ENV_FILE="$TMP_ENV"
+          export ORBIX_MONITORING_ENV_FILE="$TMP_ENV"
+          export EXTERNAL_CLAMD_HOST="10.0.1.50"
+          docker compose -f compose.yaml config -q
+          docker compose -f compose.production.yaml config -q
+          docker compose -f compose.staging.yaml config -q
+          docker compose -f compose.development.yaml config -q
+          docker compose -f compose.production.yaml -f compose.scanner-external.yaml config -q
+          rm -f "$TMP_ENV"
+
+      - name: Validate Host Ubuntu Nginx configuration syntax (bootstrap, staging & live TLS vhosts)
+        run: |
+          set -euo pipefail
+          TMP_TLS="$(mktemp -d)"
+          mkdir -p "${TMP_TLS}/live/theorbix.world" "${TMP_TLS}/live/staging.theorbix.world" /tmp/acme
+          openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
+            -keyout "${TMP_TLS}/live/theorbix.world/privkey.pem" \
+            -out "${TMP_TLS}/live/theorbix.world/fullchain.pem" \
+            -subj "/CN=theorbix.world" >/dev/null 2>&1
+          cp "${TMP_TLS}/live/theorbix.world/privkey.pem" "${TMP_TLS}/live/staging.theorbix.world/privkey.pem"
+          cp "${TMP_TLS}/live/theorbix.world/fullchain.pem" "${TMP_TLS}/live/staging.theorbix.world/fullchain.pem"
+
+          for MODE in bootstrap live; do
+            docker run --rm \
+              -v "${PWD}/infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+              -v "${PWD}/infrastructure/nginx/snippets:/etc/nginx/snippets:ro" \
+              -v "${PWD}/infrastructure/nginx/conf.d/${MODE}:/etc/nginx/conf.d:ro" \
+              -v "${TMP_TLS}:/etc/letsencrypt:ro" \
+              -v "/tmp/acme:/var/www/certbot:ro" \
+              nginx:1.28.3 sh -c 'mkdir -p /var/log/orbix/nginx && chown www-data:adm /var/log/orbix/nginx && nginx -t'
+          done
+
+          docker run --rm \
+            -v "${PWD}/infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            -v "${PWD}/infrastructure/nginx/snippets:/etc/nginx/snippets:ro" \
+            -v "${PWD}/infrastructure/nginx/conf.d/staging.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "${TMP_TLS}:/etc/letsencrypt:ro" \
+            -v "/tmp/acme:/var/www/certbot:ro" \
+            nginx:1.28.3 sh -c 'mkdir -p /var/log/orbix/nginx && chown www-data:adm /var/log/orbix/nginx && nginx -t'
+          rm -rf "$TMP_TLS"
+
+  frontend-checks:
+    name: Frontend Typecheck, Scoped Lint, Unit Tests & Client/SSR Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 22.23.5
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.5"
+          cache: "npm"
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install Frontend dependencies deterministically
+        run: npm ci --prefix Frontend --no-audit --no-fund
+
+      - name: TypeScript check (Frontend)
+        working-directory: Frontend
+        run: npx tsc -b --noEmit
+
+      - name: Scoped ESLint (SEO, Vite config & core Admin layout)
+        working-directory: Frontend
+        run: npx eslint src/seo vite.config.ts src/admin/AdminWorkspaceLayout.tsx
+
+      - name: Run Frontend Vitest unit suite
+        run: npm test --prefix Frontend
+
+      - name: Build Frontend client + SSR bundles
+        env:
+          VITE_API_BASE_URL: /api
+          SITE_URL: https://theorbix.world
+        run: npm run build --prefix Frontend
+
+      - name: Upload Frontend client + SSR artifacts for SEO render tests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-dist-${{ github.sha }}
+          path: |
+            Frontend/dist
+            Frontend/dist-server
+          retention-days: 1
+
+  backend-checks:
+    name: Backend Admin/Privacy/Perf/Migration/Observability/SSR Tests
+    needs: [frontend-checks]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 22.23.5
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.23.5"
+          cache: "npm"
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Download built Frontend dist + dist-server
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frontend-dist-${{ github.sha }}
+          path: Frontend
+
+      - name: Install Backend dependencies deterministically
+        run: npm ci --prefix Backend --no-audit --no-fund
+
+      - name: Run Admin auth & RBAC security tests
+        run: npm run test:admin --prefix Backend
+
+      - name: Run Privacy compliance tests
+        run: npm run test:privacy --prefix Backend
+
+      - name: Run Performance & telemetry tests
+        run: npm run test:performance --prefix Backend
+
+      - name: Run SSR SEO rendered route tests
+        run: npm run test:seo --prefix Backend
+
+      - name: Run Educator marketplace unit tests
+        run: npm run test:educators --prefix Backend
+
+      - name: Run migration & observability tests + migration sequence dry-run
+        working-directory: Backend
+        run: |
+          node --import tsx --test src/database/run_migration.test.ts src/services/observability/prometheusMetrics.test.ts
+          node --import tsx src/database/run_migration.ts --dry-run

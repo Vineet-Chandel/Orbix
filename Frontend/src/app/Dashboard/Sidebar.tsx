@@ -1,3 +1,4 @@
+import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import { beginSignOut } from "../../api/authRequests";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -29,6 +30,7 @@ export type SidebarTab =
     | "profile"
     | "resume"
     | "projects"
+    | "my-notes"
     | "blogs"
     | "docs"
     | "codexa"
@@ -250,8 +252,10 @@ export const Sidebar = ({
             icon: (
 
 
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
-                    <path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2 5a2 2 0 0 1 2-2h6v18H4a2 2 0 0 1-2-2zm12-2h6a2 2 0 0 1 2 2v5h-8zm0 11h8v5a2 2 0 0 1-2 2h-6z"></path>
+                <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}>
+                    <path d="M2 5a2 2 0 0 1 2-2h6v18H4a2 2 0 0 1-2-2z" />
+                    <path d="M14 3h6a2 2 0 0 1 2 2v5h-8z" />
+                    <path d="M14 14h8v5a2 2 0 0 1-2 2h-6z" />
                 </svg>
             ),
             path: "/dashboard",
@@ -309,6 +313,17 @@ export const Sidebar = ({
                 </svg>
             ),
             path: "/projects",
+        },
+        {
+            id: "my-notes" as SidebarTab,
+            label: "My Notes",
+            icon: (
+                <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+            ),
+            path: "/my-notes",
         },
     ];
 
@@ -393,6 +408,7 @@ export const Sidebar = ({
         return (
             <Link
                 key={item.id}
+                data-sidebar-motion={item.id}
                 to={item.path}
                 onClick={() => handleItemClick(item.id)}
                 className={`flex items-center h-11 rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${isCurrentActive
@@ -410,6 +426,7 @@ export const Sidebar = ({
                     {/* SVG Icon: DEAD-CENTER in 44px container */}
                     <div className="w-11 h-11 flex items-center justify-center flex-shrink-0">
                         <span
+                            data-sidebar-icon=""
                             className={`w-5 h-5 flex items-center justify-center transition-colors ${isCurrentActive
                                 ? "text-black"
                                 : "text-neutral-700 group-hover:text-black"
@@ -480,6 +497,7 @@ export const Sidebar = ({
             >
                 <Link
                     to="/dashboard"
+                    data-sidebar-motion="brand"
                     onClick={() => handleItemClick("dashboard")}
                     className={`flex items-center group cursor-pointer ${
                         isExpanded ? "gap-2.5 min-w-0 flex-1" : "justify-center mx-auto"
@@ -487,7 +505,7 @@ export const Sidebar = ({
                     title="Orbix — AI Powered Ecosystem"
                 >
                     {/* Pure Black Orbix Brand Star Logo (DEAD CENTER when collapsed) */}
-                    <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 flex items-center justify-center flex-shrink-0" data-sidebar-icon="">
                         <OrbixLogo className="w-full h-full text-black" />
                     </div>
 
@@ -509,10 +527,11 @@ export const Sidebar = ({
                     <button
                         type="button"
                         onClick={onClose}
+                        data-sidebar-motion="close"
                         className="lg:hidden p-1.5 text-black hover:bg-black/10 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[0.5px] active:translate-y-[0.5px] transition-all cursor-pointer flex-shrink-0 ml-1.5"
                         aria-label="Close Sidebar"
                     >
-                        <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg data-sidebar-icon="" className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
@@ -534,6 +553,7 @@ export const Sidebar = ({
                     {(!isExpanded && openSection === "events") ? null : (
                         <button
                             type="button"
+                            data-sidebar-motion="events"
                             onClick={() => handleToggleSection("events")}
                             className={`flex items-center transition-all group select-none cursor-pointer ${
                                 isExpanded
@@ -546,7 +566,7 @@ export const Sidebar = ({
                             <div className={`flex items-center min-w-0 ${isExpanded ? "" : "justify-center"}`}>
                                 {!isExpanded && openSection !== "events" && (
                                     <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                                        <CalendarDays className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
+                                        <CalendarDays data-sidebar-icon="" className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
                                     </span>
                                 )}
                                 {isExpanded && (
@@ -557,6 +577,7 @@ export const Sidebar = ({
                             </div>
                             {isExpanded && (
                                 <ChevronDown
+                                    data-sidebar-icon=""
                                     className={`w-3.5 h-3.5 text-neutral-600 group-hover:text-black transition-transform duration-200 stroke-[2.5] flex-shrink-0 ${
                                         openSection === "events" ? "rotate-180" : ""
                                     }`}
@@ -579,13 +600,14 @@ export const Sidebar = ({
                                     item.isComingSoon || !item.path ? (
                                         <div
                                             key={item.id}
+                                            data-sidebar-motion={item.id}
                                             className="flex items-center h-11 rounded-xl text-xs sm:text-sm font-bold text-neutral-700 select-none overflow-x-hidden relative w-full cursor-default"
                                             title={!isExpanded ? `${item.label} (Coming Soon)` : `${item.label} — Coming Soon`}
                                         >
                                             <div className="flex items-center overflow-x-hidden w-full min-w-0">
                                                 {/* SVG Icon: DEAD-CENTER in 44px container */}
                                                 <div className="w-11 h-11 flex items-center justify-center flex-shrink-0">
-                                                    <span className="w-5 h-5 flex items-center justify-center text-neutral-700">
+                                                    <span data-sidebar-icon="" className="w-5 h-5 flex items-center justify-center text-neutral-700">
                                                         {item.icon}
                                                     </span>
                                                 </div>
@@ -599,7 +621,7 @@ export const Sidebar = ({
 
                                             {isExpanded && (
                                                 <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 border-black bg-[#FFE566] text-black text-[10px] font-black tracking-tight whitespace-nowrap flex-shrink-0 mr-1 shadow-[2px_2px_0px_#000] animate-fadeIn">
-                                                    <Lock className="w-2.5 h-2.5 text-black stroke-[2.5] flex-shrink-0" />
+                                                    <Lock data-sidebar-icon="" className="w-2.5 h-2.5 text-black stroke-[2.5] flex-shrink-0" />
                                                     <span>Coming soon</span>
                                                 </div>
                                             )}
@@ -621,6 +643,7 @@ export const Sidebar = ({
                     {(!isExpanded && openSection === "workspaces") ? null : (
                         <button
                             type="button"
+                            data-sidebar-motion="workspace"
                             onClick={() => handleToggleSection("workspaces")}
                             className={`flex items-center transition-all group select-none cursor-pointer ${
                                 isExpanded
@@ -633,7 +656,7 @@ export const Sidebar = ({
                             <div className={`flex items-center min-w-0 ${isExpanded ? "" : "justify-center"}`}>
                                 {!isExpanded && openSection !== "workspaces" && (
                                     <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                                        <Briefcase className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
+                                        <Briefcase data-sidebar-icon="" className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
                                     </span>
                                 )}
                                 {isExpanded && (
@@ -652,6 +675,7 @@ export const Sidebar = ({
                                         </span>
                                     ) : null}
                                     <ChevronDown
+                                        data-sidebar-icon=""
                                         className={`w-3.5 h-3.5 text-neutral-600 group-hover:text-black transition-transform duration-200 stroke-[2.5] flex-shrink-0 ${
                                             openSection === "workspaces" ? "rotate-180" : ""
                                         }`}
@@ -739,6 +763,7 @@ export const Sidebar = ({
                                         <div className="pt-1 mt-1 border-t border-black/10 space-y-1">
                                             <button
                                                 type="button"
+                                                data-sidebar-motion="join-club"
                                                 onClick={() => setIsJoinClubModalOpen(true)}
                                                 className={`flex items-center rounded-xl text-xs transition-all duration-150 group cursor-pointer w-full bg-[#A6FF70]/30 hover:bg-[#A6FF70] text-black border-2 border-black/30 hover:border-black font-black ${
                                                     isExpanded ? "px-2.5 py-1.5 justify-between" : "w-11 h-11 justify-center mx-auto"
@@ -746,7 +771,7 @@ export const Sidebar = ({
                                                 title={!isExpanded ? "Join Another Club" : undefined}
                                             >
                                                 <div className="flex items-center gap-2 min-w-0">
-                                                    <UserPlus className="w-3.5 h-3.5 text-black flex-shrink-0" />
+                                                    <UserPlus data-sidebar-icon="" className="w-3.5 h-3.5 text-black flex-shrink-0" />
                                                     {isExpanded && (
                                                         <span className="truncate text-[11px] font-black text-black">Join Another Club</span>
                                                     )}
@@ -765,17 +790,19 @@ export const Sidebar = ({
                                                 <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                                                     <Link
                                                         to="/college-clubs"
+                                                        data-sidebar-motion="explore"
                                                         className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[10px] font-black bg-[#FFE566] hover:bg-[#fedb30] text-black border-2 border-black rounded-xl shadow-neo-xs transition cursor-pointer"
                                                     >
-                                                        <Compass className="w-3.5 h-3.5 text-black" />
+                                                        <Compass data-sidebar-icon="" className="w-3.5 h-3.5 text-black" />
                                                         <span>Explore Club</span>
                                                     </Link>
                                                     <button
                                                         type="button"
+                                                        data-sidebar-motion="join-club"
                                                         onClick={() => setIsJoinClubModalOpen(true)}
                                                         className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[10px] font-black bg-[#A6FF70] hover:bg-[#92f557] text-black border-2 border-black rounded-xl shadow-neo-xs transition cursor-pointer"
                                                     >
-                                                        <UserPlus className="w-3.5 h-3.5 text-black" />
+                                                        <UserPlus data-sidebar-icon="" className="w-3.5 h-3.5 text-black" />
                                                         <span>Join Club</span>
                                                     </button>
                                                 </div>
@@ -784,18 +811,20 @@ export const Sidebar = ({
                                             <div className="flex flex-col items-center gap-1.5 py-1">
                                                 <Link
                                                     to="/college-clubs"
+                                                    data-sidebar-motion="explore"
                                                     className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#FFE566] hover:bg-[#fedb30] text-black border-2 border-black shadow-neo-xs transition-all mx-auto"
                                                     title="Explore Club"
                                                 >
-                                                    <Compass className="w-4 h-4 text-black" />
+                                                    <Compass data-sidebar-icon="" className="w-4 h-4 text-black" />
                                                 </Link>
                                                 <button
                                                     type="button"
+                                                    data-sidebar-motion="join-club"
                                                     onClick={() => setIsJoinClubModalOpen(true)}
                                                     className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#A6FF70] hover:bg-[#92f557] text-black border-2 border-black shadow-neo-xs transition-all cursor-pointer mx-auto"
                                                     title="Join Club"
                                                 >
-                                                    <UserPlus className="w-4 h-4 text-black" />
+                                                    <UserPlus data-sidebar-icon="" className="w-4 h-4 text-black" />
                                                 </button>
                                             </div>
                                         )}
@@ -816,53 +845,15 @@ export const Sidebar = ({
                     onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                     className="w-full h-14 flex items-center rounded-xl hover:bg-black/5 border-2 border-transparent hover:border-black/25 transition-all cursor-pointer group text-left relative"
                     title={`${displayName} (${displayEmail})`}
+                    data-sidebar-motion="chevron"
                     aria-expanded={isProfileMenuOpen}
                     aria-haspopup="menu"
                 >
                     <div className={`flex items-center w-full ${isExpanded ? "justify-start" : "justify-center"}`}>
                         {/* Circular Avatar: Prominent & Centered with glowing segmented ring */}
                         <div className="flex items-center justify-center flex-shrink-0">
-                            <div className="relative flex-shrink-0 w-12 h-12 sm:w-[50px] sm:h-[50px]">
-                                {/* Segmented outer ring */}
-                                <div
-                                    className="absolute inset-0 rounded-full"
-                                    style={{
-                                        background: `
-                conic-gradient(
-                    from -75deg,
-                    #C084FC 0deg 98deg,
-                    #000000 98deg 103deg,
-                    #38BDF8 103deg 190deg,
-                    #000000 190deg 195deg,
-                    #ff80d7ff 195deg 355deg,
-                    #000000 355deg 360deg
-                )
-            `,
-                                        padding: "2.5px",
-                                    }}
-                                >
-                                    {/* Dark separator / inner ring */}
-                                    <div className="w-full h-full rounded-full bg-black p-[2px]">
-                                        {/* Avatar image */}
-                                        <div className="w-full h-full rounded-full overflow-hidden bg-white border border-black">
-                                            {avatarSrc ? (
-                                                <img
-                                                    src={avatarSrc}
-                                                    alt={displayName}
-                                                    onError={(e) => {
-                                                        (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
-                                                    }}
-                                                    className="w-full h-full rounded-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full bg-black flex items-center justify-center font-black text-base text-[#a2ff86]">
-                                                    {displayName.slice(0, 2).toUpperCase()}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
+                            <div className="relative">
+                                <WorkspaceAvatar src={avatarSrc} />
                                 {unreadNotificationsCount > 0 && (
                                     <span className="absolute -top-1 -right-1 z-30 flex h-3.5 w-3.5">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B6B] opacity-75" />
@@ -887,6 +878,7 @@ export const Sidebar = ({
                         {isExpanded && (
                             <div className="text-black transition-colors p-1 flex-shrink-0 pr-2 ml-auto">
                                 <svg
+                                    data-sidebar-icon=""
                                     className={`w-4 h-4 transition-transform duration-200 stroke-[2.5] ${isProfileMenuOpen ? "rotate-180" : ""
                                         }`}
                                     viewBox="0 0 24 24"
@@ -919,13 +911,14 @@ export const Sidebar = ({
 
                         <Link
                             to="/profile"
+                            data-sidebar-motion="profile"
                             onClick={() => {
                                 setIsProfileMenuOpen(false);
                                 handleItemClick("profile");
                             }}
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-800 font-bold hover:text-black hover:bg-black/5 transition-colors"
                         >
-                            <svg className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                            <svg data-sidebar-icon="" className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
                             <span className="truncate">Profile</span>
@@ -933,6 +926,7 @@ export const Sidebar = ({
 
                         <Link
                             to="/notifications"
+                            data-sidebar-motion="notifications"
                             onClick={() => {
                                 setIsProfileMenuOpen(false);
                                 handleItemClick("notifications");
@@ -940,7 +934,7 @@ export const Sidebar = ({
                             className="flex items-center justify-between px-3 py-2 rounded-xl text-neutral-800 font-bold hover:text-black hover:bg-black/5 transition-colors"
                         >
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <svg className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                <svg data-sidebar-icon="" className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.73 21a2 2 0 01-3.46 0" />
                                 </svg>
@@ -955,6 +949,7 @@ export const Sidebar = ({
 
                         <Link
                             to="/onboarding"
+                            data-sidebar-motion="connect-platform"
                             onClick={() => {
                                 setIsProfileMenuOpen(false);
                                 handleItemClick("connect-platform");
@@ -962,7 +957,7 @@ export const Sidebar = ({
                             className="flex items-center justify-between px-3 py-2 rounded-xl text-neutral-800 font-bold hover:text-black hover:bg-black/5 transition-colors"
                         >
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <svg className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <svg data-sidebar-icon="" className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                                 </svg>
@@ -981,13 +976,14 @@ export const Sidebar = ({
 
                         <Link
                             to="/settings"
+                            data-sidebar-motion="settings"
                             onClick={() => {
                                 setIsProfileMenuOpen(false);
                                 handleItemClick("settings");
                             }}
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-neutral-800 font-bold hover:text-black hover:bg-black/5 transition-colors"
                         >
-                            <Settings className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" />
+                            <Settings data-sidebar-icon="" className="w-3.5 h-3.5 text-neutral-700 flex-shrink-0" />
                             <span className="truncate">Settings</span>
                         </Link>
 
@@ -999,9 +995,10 @@ export const Sidebar = ({
                                 setIsProfileMenuOpen(false);
                                 handleSignOut();
                             }}
+                            data-sidebar-motion="signout"
                             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-700 font-black hover:bg-rose-100/60 transition-colors cursor-pointer text-left"
                         >
-                            <svg className="w-3.5 h-3.5 text-rose-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                            <svg data-sidebar-icon="" className="w-3.5 h-3.5 text-rose-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
                             <span className="truncate">Sign out</span>
@@ -1038,7 +1035,6 @@ export const Sidebar = ({
                     activeTab={activeTab}
                     onTabChange={onTabChange}
                     user={user}
-                    displayName={displayName}
                     avatarSrc={avatarSrc}
                     clubWorkspaces={clubWorkspaces}
                     unreadNotificationsCount={unreadNotificationsCount}

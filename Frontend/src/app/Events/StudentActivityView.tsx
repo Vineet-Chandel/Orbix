@@ -1,3 +1,4 @@
+import { CopyCodeButton } from "../../components/CopyCodeButton";
 import { personalDataApi, useApplicationsQuery, useCertificatesQuery } from "../../store/personalDataApi";
 import React, { useEffect, useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -7,7 +8,6 @@ import {
     Calendar,
     Clock,
     MapPin,
-    Copy,
     Search,
     Ban,
     Award,
@@ -152,12 +152,6 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
     useEffect(() => {
         loadInvitations();
     }, []);
-
-    const handleCopyTicket = (code?: string | null) => {
-        if (!code) return;
-        navigator.clipboard.writeText(code);
-        toast.success("Ticket code copied to clipboard!");
-    };
 
     const [isDownloadingPass, setIsDownloadingPass] = useState(false);
 
@@ -675,13 +669,11 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                                         <span className="font-mono text-black font-black flex items-center gap-1">
                                                             {app.ticketCode}
                                                             {app.ticketCode && (
-                                                                <button
-                                                                    onClick={() => handleCopyTicket(app.ticketCode!)}
+                                                                <CopyCodeButton
+                                                                    text={app.ticketCode}
+                                                                    label="Copy pass code"
                                                                     className="p-1 hover:bg-neutral-200 rounded cursor-pointer"
-                                                                    title="Copy Ticket Code"
-                                                                >
-                                                                    <Copy className="w-3 h-3" />
-                                                                </button>
+                                                                />
                                                             )}
                                                         </span>
                                                     ) : app.status === "pending" ? (
@@ -921,13 +913,11 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                                     Show QR Pass
                                                 </button>
 
-                                                <button
-                                                    onClick={() => handleCopyTicket(item.ticketCode)}
+                                                <CopyCodeButton
+                                                    text={item.ticketCode}
+                                                    label="Copy pass code"
                                                     className="px-3 py-1.5 rounded-lg border border-black bg-neutral-100 hover:bg-neutral-200 text-xs font-black flex items-center gap-1"
-                                                >
-                                                    <Copy className="w-3 h-3" />
-                                                    Copy Code
-                                                </button>
+                                                />
                                             </div>
                                         </div>
                                     );
@@ -1083,14 +1073,11 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                     <span className="text-[10px] uppercase font-bold text-neutral-500 font-sans">Application ID</span>
                                     <div className="flex items-center gap-1.5 text-black">
                                         <span>APP-{activePassApp.id ? activePassApp.id.slice(0, 8).toUpperCase() : "VERIFIED"}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopyTicket(`APP-${activePassApp.id ? activePassApp.id.slice(0, 8).toUpperCase() : "VERIFIED"}`)}
+                                        <CopyCodeButton
+                                            text={`APP-${activePassApp.id ? activePassApp.id.slice(0, 8).toUpperCase() : "VERIFIED"}`}
+                                            label="Copy application ID"
                                             className="p-1 hover:bg-neutral-100 rounded cursor-pointer"
-                                            title="Copy Application ID"
-                                        >
-                                            <Copy className="w-3 h-3 text-neutral-600" />
-                                        </button>
+                                        />
                                     </div>
                                 </div>
 
@@ -1139,14 +1126,11 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                         <span className="font-mono text-xl sm:text-2xl font-black text-black tracking-widest">
                                             {activePassApp.ticketCode}
                                         </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopyTicket(activePassApp.ticketCode)}
+                                        <CopyCodeButton
+                                            text={activePassApp.ticketCode}
+                                            label="Copy pass code"
                                             className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 shadow-[1px_1px_0px_#000] cursor-pointer"
-                                            title="Copy Pass Code"
-                                        >
-                                            <Copy className="w-3.5 h-3.5" />
-                                        </button>
+                                        />
                                     </div>
                                 </div>
                             </>
@@ -1208,14 +1192,11 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
 
                         {/* Modal Action Controls */}
                         <div className="grid grid-cols-2 gap-2 pt-1 print:hidden" data-no-print="true">
-                            <button
-                                type="button"
-                                onClick={() => handleCopyTicket(activePassApp.ticketCode || `APP-${activePassApp.id ? activePassApp.id.slice(0, 8).toUpperCase() : "VERIFIED"}`)}
+                            <CopyCodeButton
+                                text={activePassApp.ticketCode || `APP-${activePassApp.id ? activePassApp.id.slice(0, 8).toUpperCase() : "VERIFIED"}`}
+                                label="Copy application ID"
                                 className="py-2.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 font-black text-xs shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
-                            >
-                                <Copy className="w-3.5 h-3.5" />
-                                {activePassApp.status === "pending" ? "Copy App ID" : "Copy Code"}
-                            </button>
+                            />
                             <button
                                 type="button"
                                 onClick={handleDownloadPassPdf}

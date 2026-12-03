@@ -27,6 +27,16 @@ const MemberAnnouncementsPage = lazyWithRetry(() => import("./app/Club/Announcem
 const ClubLanding = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/Landing"));
 
 // Code-split other routes & showcases with resilient retry logic
+const EducatorWorkspace = lazyWithRetry(() => import("./app/Educator/EducatorWorkspace"));
+const PublicEducatorPage = lazyWithRetry(() => import("./app/Educator/PublicEducatorPage"));
+const NotesMarketplaceRoute = lazyWithRetry(() => import("./app/Educator/NotesMarketplaceRoute"));
+const PersonalNotesView = lazyWithRetry(() => import("./app/Educator/PersonalNotesView"));
+const EducatorOverview = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorOverview })));
+const EducatorContent = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContent })));
+const EducatorContentType = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorContentType })));
+const EducatorAnalyticsPage = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorAnalyticsPage })));
+const EducatorSettings = lazyWithRetry(() => import("./app/Educator/EducatorSettings"));
+const EducatorProfile = lazyWithRetry(() => import('./app/Educator/EducatorProfile'));
 const SignInPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signin/Landing'));
 const SignUpPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signup/Landing'));
 const OAuthCallbackPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/OAuthCallbackPage'));
@@ -47,7 +57,7 @@ const ProfilesOnboardingPage = lazyWithRetry(() => import("./LandingPages/Auth-P
 const LeaderboardPage = lazyWithRetry(() => import("./app/Leaderboard/LeaderboardPage"));
 const EventsIndex = lazyWithRetry(() => import("./seo/EventsIndex"));
 const PublicEventPage = lazyWithRetry(() => import("./seo/PublicEventPage"));
-const AboutPage = lazyWithRetry(() => import("./seo/PublicAnswers"));
+const OrbixGuidePage = lazyWithRetry(() => import("./LandingPages/Docs/OrbixGuidePage"));
 const Card = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Card").then(m => ({ default: m.Card })));
 const Platform = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Platform").then(m => ({ default: m.Platform })));
 const Events = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Events").then(m => ({ default: m.Events })));
@@ -61,6 +71,29 @@ const GuardianConsentPage = lazyWithRetry(() => import("./LandingPages/Legal/Gua
 const PublicEventRegistrationPage = lazyWithRetry(() => import("./app/Events/PublicEventRegistrationPage"));
 const PublicCertificateVerifyPage = lazyWithRetry(() => import("./app/Certificates/PublicCertificateVerifyPage"));
 const JoinClubPage = lazyWithRetry(() => import("./app/Club/JoinClubPage"));
+
+// Isolated Phase 1 Administration Console (independent of Personal, Club & Creator auth)
+import {
+  AdminRootLayout,
+  AdminGuestOnlyGuard,
+  AdminOnboardingGuard,
+  AdminProtectedRouteGuard,
+} from "./admin/AdminRouteGuards";
+import { AdminConsoleLoader } from "./admin/AdminConsoleShell";
+import { AdminWorkspaceLayout } from "./admin/AdminWorkspaceLayout";
+import { MANAGEMENT_WORKSPACES } from "./admin/managementWorkspaces";
+const AdminSigninPage = lazyWithRetry(() => import("./admin/AdminSigninPage"));
+const AdminChangePasswordPage = lazyWithRetry(() => import("./admin/AdminChangePasswordPage"));
+const AdminSetupMfaPage = lazyWithRetry(() => import("./admin/AdminSetupMfaPage"));
+const AdminVerifyMfaPage = lazyWithRetry(() => import("./admin/AdminVerifyMfaPage"));
+const AdminDashboardPage = lazyWithRetry(() => import("./admin/AdminDashboardPage"));
+const AdminLiveActivityPage = lazyWithRetry(() => import("./admin/AdminLiveActivityPage"));
+const AdminAnalyticsPage = lazyWithRetry(() => import("./admin/AdminAnalyticsPage"));
+const AdminFinancePage = lazyWithRetry(() => import("./admin/business/AdminFinancePage"));
+const AdminSupportPage = lazyWithRetry(() => import("./admin/business/AdminSupportPage"));
+const AdminAnnouncementsPage = lazyWithRetry(() => import("./admin/business/AdminAnnouncementsPage"));
+const AdminReportsPage = lazyWithRetry(() => import("./admin/business/AdminReportsPage"));
+const AdminManagementPage = lazyWithRetry(() => import("./admin/AdminManagementPage"));
 
 const LegacyProfileRedirect = () => {
   const { username } = useParams<{ username: string }>();
@@ -92,11 +125,22 @@ const PublicClubRoute = () => {
   return <PublicClubProfilePage initialClubData={initialSeoData(location.pathname)?.entity?.club} />;
 };
 
+function LegacyAuthRedirect({ recovery = false }: { recovery?: boolean }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (recovery) params.set("view", "forgot-password");
+  const search = params.toString();
+  return <Navigate to={`/auth/signin${search ? `?${search}` : ""}`} replace />;
+}
+
 const App = () => {
   const dispatch = useAppDispatch();
 
-  // Fetch /profile/me on app load/refresh to sync Redux with active session
+  // Fetch /profile/me on app load/refresh to sync Redux with active session (never run on isolated /admin portal)
   useEffect(() => {
+    if (typeof window !== "undefined" && (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"))) {
+      return;
+    }
     try {
       if (localStorage.getItem("orbix_signed_out")) return;
     } catch { /* Verify the session normally when storage is unavailable. */ }
@@ -106,6 +150,9 @@ const App = () => {
     }
 
     const handleOnline = () => {
+      if (typeof window !== "undefined" && (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"))) {
+        return;
+      }
       try {
         if (!localStorage.getItem("orbix_signed_out") && localStorage.getItem("orbix_token")) {
           dispatch(fetchUserProfile({ force: true }));
@@ -155,7 +202,7 @@ const App = () => {
                 <Route path="/demo-club" element={<Navigate to="/clubs/aws-swg-psit" replace />} />
                 <Route path="/events" element={<EventsIndex />} />
                 <Route path="/events/:eventId" element={<PublicEventPage />} />
-                <Route path="/about" element={<AboutPage />} />
+                <Route path="/about" element={<OrbixGuidePage />} />
                 <Route path="/events/:eventId/register" element={<PublicEventRegistrationPage />} />
                 <Route path="/card" element={<StandaloneShowcase path="/card"><Card /></StandaloneShowcase>} />
                 <Route path="/platforms" element={<StandaloneShowcase path="/platforms"><Platform /></StandaloneShowcase>} />
@@ -192,12 +239,25 @@ const App = () => {
                 <Route path="/verify" element={<PublicCertificateVerifyPage />} />
 
                 {/* Auth Pages */}
+                <Route path="/educators/:publicId" element={<PublicEducatorPage />} />
+                <Route path="/notes" element={<NotesMarketplaceRoute mode="index" />} />
+                <Route path="/notes/:noteId" element={<NotesMarketplaceRoute mode="note" />} />
+                <Route path="/notes/:noteId/read" element={<NotesMarketplaceRoute mode="reader" />} />
+                <Route path="/notes/folders/:folderId" element={<NotesMarketplaceRoute mode="folder" />} />
+                <Route path="/educator" element={<Suspense fallback={<AuthRouteLoader label="Opening your educator workspace…" />}><EducatorWorkspace /></Suspense>}>
+                    <Route index element={<EducatorOverview />} />
+                    <Route path="/educator/content" element={<EducatorContent />} />
+                    <Route path="/educator/content/:type" element={<EducatorContentType />} />
+                    <Route path="/educator/analytics" element={<EducatorAnalyticsPage />} />
+                    <Route path="/educator/status" element={<EducatorProfile />} />
+                    <Route path="/educator/settings" element={<EducatorSettings />} />
+                </Route>
                 <Route path="/auth/signup" element={<Suspense fallback={<AuthRouteLoader label="Loading the sign-up form…" />}><SignUpPage /></Suspense>} />
                 <Route path="/auth/signin" element={<Suspense fallback={<AuthRouteLoader label="Loading the sign-in form…" />}><SignInPage /></Suspense>} />
-                <Route path="/auth/forgot-password" element={<Navigate to="/auth/signin?view=forgot-password" replace />} />
-                <Route path="/forgot-password" element={<Navigate to="/auth/signin?view=forgot-password" replace />} />
+                <Route path="/auth/forgot-password" element={<LegacyAuthRedirect recovery />} />
+                <Route path="/forgot-password" element={<LegacyAuthRedirect recovery />} />
                 <Route path="/auth/callback" element={<OAuthCallbackPage />} />
-                <Route path="/login" element={<Navigate to="/auth/signin" replace />} />
+                <Route path="/login" element={<LegacyAuthRedirect />} />
 
                 {/* Legacy Activity, Tracker & Invitation Redirects */}
                 <Route path="/student/activity" element={<LegacyActivityRedirect />} />
@@ -265,6 +325,7 @@ const App = () => {
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/resume" element={<Dashboard />} />
                     <Route path="/projects" element={<Dashboard />} />
+                    <Route path="/my-notes" element={<PersonalNotesView />} />
                     <Route path="/wallet" element={<Navigate to="/activity?tab=certificates" replace />} />
                     <Route path="/certificates" element={<Navigate to="/activity?tab=certificates" replace />} />
                     <Route path="/workspace" element={<Dashboard />} />
@@ -272,6 +333,48 @@ const App = () => {
                     <Route path="/workspace/:clubId/:section" element={<Dashboard />} />
                   </Route>
                 </Route>
+
+                {/* Isolated Phase 1 Administration Console Routes */}
+                <Route element={<Suspense fallback={<AdminConsoleLoader />}><AdminRootLayout /></Suspense>}>
+                  <Route element={<AdminGuestOnlyGuard />}>
+                    <Route path="/admin/signin" element={<AdminSigninPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["change_initial_password"]} />}>
+                    <Route path="/admin/onboarding/change-password" element={<AdminChangePasswordPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["mfa_setup_required", "acknowledge_recovery_codes"]} />}>
+                    <Route path="/admin/onboarding/setup-mfa" element={<AdminSetupMfaPage />} />
+                  </Route>
+                  <Route element={<AdminOnboardingGuard allowedSteps={["mfa_verify_required"]} />}>
+                    <Route path="/admin/verify" element={<AdminVerifyMfaPage />} />
+                  </Route>
+                  <Route element={<AdminProtectedRouteGuard />}>
+                    <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                    <Route element={<AdminWorkspaceLayout />}>
+                      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                      <Route path="/admin/live-activity" element={<AdminLiveActivityPage />} />
+                      <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+                      <Route path="/admin/analytics/:section" element={<AdminAnalyticsPage />} />
+                      <Route path="/admin/finance" element={<AdminFinancePage />} />
+                      <Route path="/admin/finance/transactions/:transactionId" element={<AdminFinancePage />} />
+                      <Route path="/admin/finance/*" element={<AdminFinancePage />} />
+                      <Route path="/admin/support" element={<AdminSupportPage />} />
+                      <Route path="/admin/support/*" element={<AdminSupportPage />} />
+                      <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
+                      <Route path="/admin/announcements/*" element={<AdminAnnouncementsPage />} />
+                      <Route path="/admin/reports" element={<AdminReportsPage />} />
+                      <Route path="/admin/reports/*" element={<AdminReportsPage />} />
+                      {MANAGEMENT_WORKSPACES.map((workspace) => (
+                        <Route
+                          key={workspace.id}
+                          path={`/admin/${workspace.id}/*`}
+                          element={<AdminManagementPage key={workspace.id} workspace={workspace} />}
+                        />
+                      ))}
+                    </Route>
+                  </Route>
+                </Route>
+
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

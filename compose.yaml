@@ -1,0 +1,5 @@
+# Orbix Canonical Base Compose Definition
+# Default entrypoint validates/runs local development stack when used with compose.development.yaml,
+# or production/staging stacks via their dedicated self-contained compose.<env>.yaml files.
+include:
+  - compose.development.yaml

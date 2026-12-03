@@ -88,7 +88,7 @@ export default function CollegeOnboardingPage() {
         <AuthLayout
             title="Link Your College"
             subtitle="Connect your campus to unlock university leaderboards, official campus chapters, and student hackathons."
-            trigger={false}
+            mode="signup"
             switchText="Prefer to do this later?"
             switchLinkText="Skip to developer profiles"
             switchLinkHref={redirectTarget}

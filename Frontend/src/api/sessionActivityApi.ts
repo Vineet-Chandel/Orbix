@@ -1,3 +1,4 @@
+import { publicErrorMessage } from "../../../shared/publicErrors.js";
 // Frontend/src/api/sessionActivityApi.ts
 
 const API_BASE = "/api";
@@ -245,7 +246,7 @@ export async function fetchSessionOverview(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch session overview (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch session overview. Please try again."));
     }
 
     return data;
@@ -266,7 +267,7 @@ export async function fetchActiveSessions(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch active sessions (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch active sessions. Please try again."));
     }
 
     return data;
@@ -298,7 +299,7 @@ export async function fetchSessionHistory(params?: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch session history (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch session history. Please try again."));
     }
 
     return data;
@@ -319,7 +320,7 @@ export async function terminateSession(sessionId: string): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to terminate session (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to terminate session. Please try again."));
     }
 
     return data;
@@ -341,7 +342,7 @@ export async function terminateOtherSessions(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to terminate other sessions (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to terminate other sessions. Please try again."));
     }
 
     return data;
@@ -363,7 +364,7 @@ export async function terminateAllSessions(): Promise<{
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to terminate all sessions (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to terminate all sessions. Please try again."));
     }
 
     return data;
@@ -395,7 +396,7 @@ export async function fetchSecurityEvents(params?: {
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch security events (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch security events. Please try again."));
     }
 
     return data;
@@ -429,7 +430,7 @@ export async function fetchClubAccessActivity(
 
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(data.message || `Failed to fetch club activity logs (${res.status})`);
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to fetch club activity logs. Please try again."));
     }
 
     return data;

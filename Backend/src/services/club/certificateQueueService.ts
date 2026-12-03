@@ -5,6 +5,17 @@ import { ClubCredibilityService } from "./clubCredibilityService.js";
 import { CertificateNotificationService, type UserAwardsEntry } from "./certificateNotificationService.js";
 import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certificateStudio.js";
 
+const certificateIssueFailed = "We couldn’t issue this certificate. Please try again.";
+const certificateBatchFailed = "We couldn’t finish this certificate batch. Please try again.";
+
+function publicCertificateErrors(errors: BatchProgressInfo["errorLog"]): BatchProgressInfo["errorLog"] {
+    if (!Array.isArray(errors)) return [];
+    return errors.map(({ recipientName, email, timestamp }) => ({
+        recipientName, email, timestamp,
+        error: recipientName || email ? certificateIssueFailed : certificateBatchFailed,
+    }));
+}
+
 export interface BatchProgressInfo {
     id: string;
     clubId: string;
@@ -402,7 +413,7 @@ export class CertificateQueueService {
                 console.error(`[CertificateQueueService] Fatal error processing batch ${batchId}:`, err);
                 jobState.status = "failed";
                 jobState.errorLog.push({
-                    error: err.message || "Unknown worker failure",
+                    error: certificateBatchFailed,
                     timestamp: new Date().toISOString(),
                 });
                 await query(
@@ -699,7 +710,7 @@ export class CertificateQueueService {
                         jobState.failedCount++;
                         jobState.errorLog.push({
                             recipientName: tm.teamName,
-                            error: teamErr.message || "Team PDF generation or insert failed",
+                            error: certificateIssueFailed,
                             timestamp: new Date().toISOString(),
                         });
                     } finally {
@@ -981,7 +992,7 @@ export class CertificateQueueService {
                         jobState.errorLog.push({
                             recipientName: user.name,
                             email: user.email,
-                            error: userErr.message || "PDF generation or insert failed",
+                            error: certificateIssueFailed,
                             timestamp: new Date().toISOString(),
                         });
                     } finally {
@@ -1156,7 +1167,7 @@ export class CertificateQueueService {
             failedCount,
             progressPercentage,
             currentThroughput: throughput,
-            errorLog,
+            errorLog: publicCertificateErrors(errorLog),
             isRecoverable,
             canRetry: isRecoverable,
             canCancel,
@@ -1383,7 +1394,7 @@ export class CertificateQueueService {
             totalRecipients: row.totalRecipients,
             successfulCount: memoryState ? memoryState.successfulCount : row.successfulCount,
             failedCount: memoryState ? memoryState.failedCount : row.failedCount,
-            errors,
+            errors: publicCertificateErrors(errors),
         };
     }
 
@@ -1447,7 +1458,7 @@ export class CertificateQueueService {
         }
 
         // 2. Failed recipients from error_log
-        const errorLog = Array.isArray(batch.error_log) ? batch.error_log : [];
+        const errorLog = publicCertificateErrors(batch.error_log);
         for (const err of errorLog) {
             records.push({
                 recipientName: err.recipientName || "Unknown",
@@ -1455,7 +1466,7 @@ export class CertificateQueueService {
                 credentialCode: "",
                 sha256Hash: "",
                 status: "failed",
-                error: err.error || "Generation error",
+                error: err.error,
             });
         }
 

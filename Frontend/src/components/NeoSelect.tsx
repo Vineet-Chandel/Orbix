@@ -29,7 +29,7 @@ export interface NeoSelectProps {
     "aria-label"?: string;
     size?: "sm" | "md" | "lg";
     portal?: boolean;
-    placement?: "bottom" | "top" | "auto";
+    placement?: "bottom" | "top" | "auto" | "inline";
     dropdownWidth?: number | string;
 }
 
@@ -158,6 +158,9 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
 
     const effectivePlacement =
         placement === "top" ? "top" : placement === "bottom" ? "bottom" : autoPlacement;
+    const menuPosition = portal ? "" : placement === "inline" ? "mt-1.5" : effectivePlacement === "top"
+        ? "absolute inset-x-0 bottom-full mb-1.5"
+        : "absolute inset-x-0 top-full mt-1.5";
 
     // Selected option object
     const selectedOption = parsedOptions.find(
@@ -346,7 +349,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 } ${triggerClassName}`}
             >
                 <div className="flex items-center gap-2 truncate text-left min-w-0">
-                    {selectedOption?.icon && <span className="flex-shrink-0">{selectedOption.icon}</span>}
+                    {selectedOption?.icon && <span className="flex shrink-0 items-center">{selectedOption.icon}</span>}
                     <span
                         className={`truncate ${!selectedOption ? "text-neutral-500 font-medium" : "text-black font-bold"}`}
                         style={selectedOption?.style}
@@ -373,11 +376,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                     style={portal ? menuStyle : undefined}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => e.stopPropagation()}
-                    className={`${portal ? "" : "absolute left-0 right-0"} ${
-                        portal ? "" : effectivePlacement === "top"
-                            ? "bottom-full mb-1.5"
-                            : "top-full mt-1.5"
-                    } z-[100] rounded-xl sm:rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-1.5 space-y-1 overflow-y-auto max-h-60 animate-fadeIn ${dropdownClassName}`}
+                    className={`${menuPosition} z-[100] rounded-xl sm:rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-1.5 space-y-1 overflow-y-auto max-h-60 animate-fadeIn ${dropdownClassName}`}
                 >
                     {parsedOptions.length === 0 ? (
                         <li className="px-3 py-2 text-xs font-bold text-neutral-500 text-center select-none">
@@ -412,7 +411,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                                     }`}
                                 >
                                     <div className="flex items-center gap-2 truncate min-w-0">
-                                        {opt.icon && <span className="flex-shrink-0">{opt.icon}</span>}
+                                        {opt.icon && <span className="flex shrink-0 items-center">{opt.icon}</span>}
                                         <div className="truncate">
                                             <div className="truncate text-xs sm:text-sm" style={opt.style}>
                                                 {opt.label}

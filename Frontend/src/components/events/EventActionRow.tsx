@@ -99,6 +99,40 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
 
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
+    return (
+        <EngagementActionButtons resource="event" size={size} className={className} likeCount={likeCount} likedByViewer={likedByViewer}
+            shareCount={shareCount} loading={loading} isLiking={isLiking} isSharing={isSharing}
+            onLike={toggleLike} onShare={() => setIsShareModalOpen(true)}>
+            <EventShareModal
+                isOpen={isShareModalOpen}
+                onClose={() => setIsShareModalOpen(false)}
+                eventId={eventId}
+                eventTitle={eventTitle}
+                eventSummary={eventSummary}
+                shareCount={shareCount}
+                onInternalShare={shareEventInternally}
+                onNativeShare={shareEvent}
+                onCopyLink={copyEventLink}
+            />
+        </EngagementActionButtons>
+    );
+};
+
+export function EngagementActionButtons({ resource, size = "sm", className = "", likeCount, likedByViewer, shareCount, loading = false,
+    isLiking = false, isSharing = false, onLike, onShare, children }: {
+    resource: "event" | "folder";
+    size?: EventActionRowSize;
+    className?: string;
+    likeCount: number;
+    likedByViewer: boolean;
+    shareCount: number;
+    loading?: boolean;
+    isLiking?: boolean;
+    isSharing?: boolean;
+    onLike: () => void;
+    onShare: () => void;
+    children?: React.ReactNode;
+}) {
     const config = SIZE_CONFIG[size];
     const formattedLikeCount = formatCompactNumber(likeCount);
     const formattedShareCount = formatCompactNumber(shareCount);
@@ -106,13 +140,13 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
     const handleLikeClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        toggleLike();
+        onLike();
     };
 
     const handleShareClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        setIsShareModalOpen(true);
+        onShare();
     };
 
     return (
@@ -120,7 +154,7 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
             className={`inline-flex items-center ${config.rowGap} ${className}`}
             onClick={(e) => e.stopPropagation()}
             role="toolbar"
-            aria-label="Event actions"
+            aria-label={`${resource} actions`}
         >
             {/* 1. Like Button */}
             <motion.button
@@ -130,9 +164,9 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 className={`group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`}
-                aria-label={likedByViewer ? "Unlike event" : "Appreciate event"}
+                aria-label={likedByViewer ? `Unlike ${resource}` : `Appreciate ${resource}`}
                 aria-pressed={likedByViewer}
-                title={likedByViewer ? "Unlike event" : "Appreciate event"}
+                title={likedByViewer ? `Unlike ${resource}` : `Appreciate ${resource}`}
             >
                 <motion.div
                     key={likedByViewer ? "liked" : "unliked"}
@@ -176,8 +210,8 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 className={`group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`}
-                aria-label="Share event"
-                title="Share event link"
+                aria-label={`Share ${resource}`}
+                title={`Share ${resource} link`}
             >
                 <div className="flex items-center justify-center shrink-0">
                     <Share2
@@ -199,20 +233,9 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
                 </span>
             </motion.button>
 
-            {/* 3. Event Share Modal */}
-            <EventShareModal
-                isOpen={isShareModalOpen}
-                onClose={() => setIsShareModalOpen(false)}
-                eventId={eventId}
-                eventTitle={eventTitle}
-                eventSummary={eventSummary}
-                shareCount={shareCount}
-                onInternalShare={shareEventInternally}
-                onNativeShare={shareEvent}
-                onCopyLink={copyEventLink}
-            />
+            {children}
         </div>
     );
-};
+}
 
 export default EventActionRow;
