@@ -52,8 +52,12 @@ export interface AnalyticsChartSpec {
         | "funnel"
         | "sankey"
         | "waterfall"
-        | "boxplot";
+        | "boxplot"
+        | "scatter"
+        | "treemap";
     unit?: MetricUnit;
+    stacked?: boolean;
+    scatterSeries?: Array<{ name: string; points: number[][] }>;
     xAxis?: string[];
     yAxis?: string[];
     series?: AnalyticsChartSeries[];

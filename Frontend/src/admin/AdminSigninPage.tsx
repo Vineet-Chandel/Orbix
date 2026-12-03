@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AdminApiRequestError, ensureAdminCsrfToken, signinAdminAccount } from "./adminAuthApi";
 import { pathForPendingStep, useAdminAuth } from "./adminAuthState";
 import { AdminBusySpinner, AdminConsoleShell } from "./AdminConsoleShell";
 
 export default function AdminSigninPage() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const { applyChallengeStep } = useAdminAuth();
 
     const identifierId = useId();
@@ -87,7 +88,7 @@ export default function AdminSigninPage() {
             const result = await signinAdminAccount(identifier.trim(), password, controller.signal);
             setPassword("");
             applyChallengeStep(result.nextStep, result.challengeExpiresAt);
-            navigate(pathForPendingStep(result.nextStep), { replace: true });
+            navigate(pathForPendingStep(result.nextStep), { replace: true, state });
         } catch (err) {
             if (err instanceof AdminApiRequestError) {
                 setFormError(err.message);

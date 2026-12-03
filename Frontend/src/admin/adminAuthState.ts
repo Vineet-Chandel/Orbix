@@ -48,3 +48,13 @@ export function useAdminAuth(): AdminAuthContextValue {
     }
     return ctx;
 }
+
+export function adminReturnDestination(state: unknown): string {
+    if (!state || typeof state !== "object" || !("adminDestination" in state)) return "/admin/dashboard";
+    const destination = state.adminDestination;
+    if (typeof destination !== "string" || !destination.startsWith("/admin/") || destination.includes("\\") || /[\r\n]/.test(destination)) return "/admin/dashboard";
+    const resolved = new URL(destination, "https://admin.invalid");
+    return resolved.origin === "https://admin.invalid" && /^\/admin\/(dashboard|live-activity|analytics|users|clubs|events|creators|marketplace|certificates|leaderboards|connected-profiles)(?:\/|$)/.test(resolved.pathname)
+        ? `${resolved.pathname}${resolved.search}${resolved.hash}`
+        : "/admin/dashboard";
+}

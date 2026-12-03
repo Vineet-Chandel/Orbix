@@ -353,6 +353,22 @@ export class AdminRateLimitService {
         }
     }
 
+    static async checkManagementLimit(
+        adminId: string,
+        operation: "read" | "export" | "reauthenticate" | "execute",
+    ): Promise<void> {
+        const store = this.resolveStore(getAdminAuthConfig());
+        const limits = { read: 180, export: 3, reauthenticate: 8, execute: 15 };
+        const bucket = await store.incrementWindow(`management:${operation}:${adminId}`, 60);
+        if (bucket.count > limits[operation]) {
+            throw new AdminAuthRateLimitError(
+                "Too many management requests. Please wait and try again.",
+                bucket.ttlSeconds,
+                "account_challenge",
+            );
+        }
+    }
+
     static async close(): Promise<void> {
         if (dedicatedAdminRateLimitRedis) {
             const client = dedicatedAdminRateLimitRedis;

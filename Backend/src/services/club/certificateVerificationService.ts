@@ -1,5 +1,6 @@
 import crypto from "crypto";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
+import { certificateReviewVersionSql, certificateStatusSql, revokeIssuedCertificate } from "./certificateRevocation.js";
 import redis from "../../redis/client.js";
 import { CertificatePdfService } from "./certificatePdfService.js";
 import { CertificatePreviewService } from "./certificatePreviewService.js";
@@ -128,21 +129,25 @@ export class CertificateVerificationService {
                 const cached = await redis.get(cacheKey);
                 if (cached) {
                     const parsed: PublicVerificationPayload = JSON.parse(cached);
-                    if (parsed.certificate) {
-                        parsed.certificate.verificationCount = (parsed.certificate.verificationCount || 1) + 1;
-                        parsed.certificate.lastVerifiedAt = new Date().toISOString();
-                        // Asynchronously increment DB verification counter
-                        query(
-                            `UPDATE public.club_certificates
+                    if (parsed.verified && parsed.certificate?.credentialCode) {
+                        // Recheck status while recording the lookup. Revocation remains effective
+                        // even if Redis contains a positive result cached before the decision.
+                        const current = await query(
+                            `UPDATE public.club_certificates c
                              SET verification_count = COALESCE(verification_count, 0) + 1,
                                  last_verified_at = NOW()
-                             WHERE LOWER(credential_code) = LOWER($1) OR id::text = $1;`,
-                            [cleanId]
-                        ).catch(() => {});
-                        // Update cache with incremented verification count
-                        redis.setex(cacheKey, 300, JSON.stringify(parsed)).catch(() => {});
+                             WHERE c.credential_code = $1
+                               AND (${certificateStatusSql}) = 'valid'
+                             RETURNING verification_count, last_verified_at;`,
+                            [parsed.certificate.credentialCode]
+                        );
+                        const state = current.rows[0];
+                        if (state) {
+                            parsed.certificate.verificationCount = state.verification_count;
+                            parsed.certificate.lastVerifiedAt = state.last_verified_at;
+                            return parsed;
+                        }
                     }
-                    return parsed;
                 }
             } catch (err) {
                 // Ignore Redis errors gracefully
@@ -346,59 +351,37 @@ export class CertificateVerificationService {
             throw new Error("A specific revocation reason (at least 5 characters) is required for audit compliance.");
         }
 
-        // Verify certificate belongs to club
-        const certRes = await query(
-            `SELECT id, credential_code, status, is_revoked, recipient_name
-             FROM public.club_certificates
-             WHERE id = $1 AND club_id = $2
-             LIMIT 1;`,
-            [certificateId, clubId]
-        );
-
-        if (certRes.rowCount === 0) {
-            throw new Error("Certificate not found or not owned by your club.");
-        }
-
-        const cert = certRes.rows[0];
-        if (cert.status === "revoked" || cert.is_revoked) {
-            throw new Error("Certificate is already revoked.");
-        }
-
-        // Update status to revoked
-        await query(
-            `UPDATE public.club_certificates
-             SET status = 'revoked',
-                 is_revoked = true,
-                 revocation_reason = $1,
-                 revoked_by_user_id = $2,
-                 revoked_at = NOW(),
-                 updated_at = NOW()
-             WHERE id = $3;`,
-            [reason.trim(), staffUserId, certificateId]
-        );
-
-        // Record immutable audit log
-        await query(
-            `INSERT INTO public.certificate_audit_logs (
-                club_id, actor_user_id, action, entity_type, entity_id, metadata, created_at
-             ) VALUES ($1, $2, 'CERTIFICATE_REVOKED', 'club_certificate', $3, $4, NOW());`,
-            [
+        const client = await pool.connect();
+        let result: Awaited<ReturnType<typeof revokeIssuedCertificate>>;
+        try {
+            await client.query("BEGIN");
+            result = await revokeIssuedCertificate(client, {
+                id: certificateId,
                 clubId,
                 staffUserId,
-                certificateId,
-                JSON.stringify({
-                    credentialCode: cert.credential_code,
-                    recipientName: cert.recipient_name,
-                    reason: reason.trim(),
-                    revokedAt: new Date().toISOString(),
-                }),
-            ]
-        );
+                publicReason: reason.trim(),
+            });
+            if (!result) {
+                throw new Error("Certificate was not found or is no longer valid.");
+            }
+            await client.query(
+                `INSERT INTO public.certificate_audit_logs (
+                    club_id, actor_user_id, action, entity_type, entity_id, metadata
+                 ) VALUES ($1, $2, 'CERTIFICATE_REVOKED', 'club_certificate', $3, $4);`,
+                [clubId, staffUserId, certificateId, JSON.stringify({ reason: reason.trim() })]
+            );
+            await client.query("COMMIT");
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+        } finally {
+            client.release();
+        }
 
         // Invalidate Redis verification cache (Phase 19)
         if (redis && redis.status === "ready") {
             try {
-                await redis.del(`orbix:cert:public_verification:${cert.credential_code.toLowerCase()}`);
+                await redis.del(`orbix:cert:public_verification:${result.credentialCode.toLowerCase()}`);
                 await redis.del(`orbix:cert:public_verification:${certificateId.toLowerCase()}`);
             } catch (err) {}
         }
@@ -406,7 +389,7 @@ export class CertificateVerificationService {
         return {
             success: true,
             certificateId,
-            credentialCode: cert.credential_code,
+            credentialCode: result.credentialCode,
         };
     }
 
@@ -438,6 +421,7 @@ export class CertificateVerificationService {
         const certRes = await query(
             `SELECT
                 c.*,
+                ${certificateReviewVersionSql} AS "reviewVersion",
                 vc.name AS "clubName",
                 vc.slug AS "clubSlug",
                 COALESCE(vc.logo_url, '') AS "clubLogoUrl",
@@ -524,97 +508,111 @@ export class CertificateVerificationService {
             console.warn("Failed to render preview SVG:", err);
         }
 
-        // Transition old certificate to 'superseded' before inserting new version
-        await query(
-            `UPDATE public.club_certificates
-             SET status = 'superseded',
-                 updated_at = NOW()
-             WHERE id = $1;`,
-            [certificateId]
-        );
+        const client = await pool.connect();
+        let newCertId: string;
+        try {
+            await client.query("BEGIN");
+            const previous = await client.query(
+                `UPDATE public.club_certificates c
+                 SET status = 'superseded',
+                     updated_at = NOW()
+                 WHERE c.id = $1 AND ${certificateReviewVersionSql} = $2
+                   AND c.status IS DISTINCT FROM 'superseded';`,
+                [certificateId, oldCert.reviewVersion]
+            );
+            if (!previous.rowCount) {
+                throw new Error("Certificate changed before reissue. Refresh and try again.");
+            }
 
-        const resolvedRecipientType = oldCert.recipient_type || (oldCert.team_id ? "team" : (oldCert.claim_token ? "external" : "individual"));
+            const resolvedRecipientType = oldCert.recipient_type || (oldCert.team_id ? "team" : (oldCert.claim_token ? "external" : "individual"));
 
-        // Insert new certificate version in a safe transaction
-        const insertRes = await query(
-            `INSERT INTO public.club_certificates (
-                club_id, user_id, event_id, title, certificate_type,
-                recipient_name, recipient_email, description, credential_code,
-                signer_name, signer_role, issued_by_user_id, issue_date,
-                metadata, template_id, template_version, batch_id, team_id,
-                design_snapshot, recipient_snapshot, sha256_hash, status,
-                version, reissued_from_id, is_revoked, verification_count,
-                recipient_type, created_at, updated_at
-             ) VALUES (
-                $1, $2, $3, $4, $5,
-                $6, $7, $8, $9,
-                $10, $11, $12, NOW(),
-                $13, $14, $15, $16, $17,
-                $18, $19, $20, 'valid',
-                $21, $22, false, 0,
-                $23, NOW(), NOW()
-             ) RETURNING id;`,
-            [
-                clubId,
-                oldCert.user_id,
-                oldCert.event_id,
-                oldCert.title,
-                oldCert.certificate_type,
-                newRecipientName,
-                oldCert.recipient_email,
-                newDescription,
-                newCredentialCode,
-                newSignerName,
-                newSignerRole,
-                staffUserId,
-                JSON.stringify({
-                    ...(oldCert.metadata || {}),
-                    reissuedAt: new Date().toISOString(),
-                    reissueReason: updates.reissueReason || "Updated credential details",
-                    previewSvgLength: previewSvg.length,
-                }),
-                oldCert.template_id,
-                oldCert.template_version,
-                oldCert.batch_id,
-                oldCert.team_id,
-                JSON.stringify(design),
-                JSON.stringify(updatedSnapshot),
-                newSha256,
-                newVersion,
-                certificateId,
-                resolvedRecipientType,
-            ]
-        );
-
-        const newCertId = insertRes.rows[0].id;
-
-        // Transition old certificate to link to new certificate
-        await query(
-            `UPDATE public.club_certificates
-             SET superseded_by_id = $1
-             WHERE id = $2;`,
-            [newCertId, certificateId]
-        );
-
-        // Record audit logs
-        await query(
-            `INSERT INTO public.certificate_audit_logs (
-                club_id, actor_user_id, action, entity_type, entity_id, metadata, created_at
-             ) VALUES ($1, $2, 'CERTIFICATE_REISSUED', 'club_certificate', $3, $4, NOW());`,
-            [
-                clubId,
-                staffUserId,
-                newCertId,
-                JSON.stringify({
-                    previousCertificateId: certificateId,
-                    previousCredentialCode: oldCert.credential_code,
+            const insertRes = await client.query(
+                `INSERT INTO public.club_certificates (
+                    club_id, user_id, event_id, title, certificate_type,
+                    recipient_name, recipient_email, description, credential_code,
+                    signer_name, signer_role, issued_by_user_id, issue_date,
+                    metadata, template_id, template_version, batch_id, team_id,
+                    design_snapshot, recipient_snapshot, sha256_hash, status,
+                    version, reissued_from_id, is_revoked, verification_count,
+                    recipient_type, created_at, updated_at
+                 ) VALUES (
+                    $1, $2, $3, $4, $5,
+                    $6, $7, $8, $9,
+                    $10, $11, $12, NOW(),
+                    $13, $14, $15, $16, $17,
+                    $18, $19, $20, 'valid',
+                    $21, $22, false, 0,
+                    $23, NOW(), NOW()
+                 ) RETURNING id;`,
+                [
+                    clubId,
+                    oldCert.user_id,
+                    oldCert.event_id,
+                    oldCert.title,
+                    oldCert.certificate_type,
+                    newRecipientName,
+                    oldCert.recipient_email,
+                    newDescription,
                     newCredentialCode,
-                    version: newVersion,
-                    reissueReason: updates.reissueReason || "Administrative reissue",
-                    updates,
-                }),
-            ]
-        );
+                    newSignerName,
+                    newSignerRole,
+                    staffUserId,
+                    JSON.stringify({
+                        ...(oldCert.metadata || {}),
+                        reissuedAt: new Date().toISOString(),
+                        reissueReason: updates.reissueReason || "Updated credential details",
+                        previewSvgLength: previewSvg.length,
+                    }),
+                    oldCert.template_id,
+                    oldCert.template_version,
+                    oldCert.batch_id,
+                    oldCert.team_id,
+                    JSON.stringify(design),
+                    JSON.stringify(updatedSnapshot),
+                    newSha256,
+                    newVersion,
+                    certificateId,
+                    resolvedRecipientType,
+                ]
+            );
+
+            newCertId = insertRes.rows[0].id;
+
+            // Transition old certificate to link to new certificate
+            await client.query(
+                `UPDATE public.club_certificates
+                 SET superseded_by_id = $1
+                 WHERE id = $2;`,
+                [newCertId, certificateId]
+            );
+
+            // Record audit logs
+            await client.query(
+                `INSERT INTO public.certificate_audit_logs (
+                    club_id, actor_user_id, action, entity_type, entity_id, metadata, created_at
+                 ) VALUES ($1, $2, 'CERTIFICATE_REISSUED', 'club_certificate', $3, $4, NOW());`,
+                [
+                    clubId,
+                    staffUserId,
+                    newCertId,
+                    JSON.stringify({
+                        previousCertificateId: certificateId,
+                        previousCredentialCode: oldCert.credential_code,
+                        newCredentialCode,
+                        version: newVersion,
+                        reissueReason: updates.reissueReason || "Administrative reissue",
+                        updates,
+                    }),
+                ]
+            );
+
+            await client.query("COMMIT");
+        } catch (error) {
+            await client.query("ROLLBACK");
+            throw error;
+        } finally {
+            client.release();
+        }
 
         // If recipient has user profile, send update notification
         if (oldCert.user_id) {

@@ -81,12 +81,14 @@ import {
 } from "./admin/AdminRouteGuards";
 import { AdminConsoleLoader } from "./admin/AdminConsoleShell";
 import { AdminWorkspaceLayout } from "./admin/AdminWorkspaceLayout";
+import { MANAGEMENT_WORKSPACES } from "./admin/managementWorkspaces";
 const AdminSigninPage = lazyWithRetry(() => import("./admin/AdminSigninPage"));
 const AdminChangePasswordPage = lazyWithRetry(() => import("./admin/AdminChangePasswordPage"));
 const AdminSetupMfaPage = lazyWithRetry(() => import("./admin/AdminSetupMfaPage"));
 const AdminVerifyMfaPage = lazyWithRetry(() => import("./admin/AdminVerifyMfaPage"));
 const AdminDashboardPage = lazyWithRetry(() => import("./admin/AdminDashboardPage"));
 const AdminLiveActivityPage = lazyWithRetry(() => import("./admin/AdminLiveActivityPage"));
+const AdminManagementPage = lazyWithRetry(() => import("./admin/AdminManagementPage"));
 const AdminAnalyticsPage = lazyWithRetry(() => import("./admin/AdminAnalyticsPage"));
 
 const LegacyProfileRedirect = () => {
@@ -349,6 +351,13 @@ const App = () => {
                       <Route path="/admin/live-activity" element={<AdminLiveActivityPage />} />
                       <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
                       <Route path="/admin/analytics/:section" element={<AdminAnalyticsPage />} />
+                      {MANAGEMENT_WORKSPACES.map((workspace) => (
+                        <Route
+                          key={workspace.id}
+                          path={`/admin/${workspace.id}/*`}
+                          element={<AdminManagementPage key={workspace.id} workspace={workspace} />}
+                        />
+                      ))}
                     </Route>
                   </Route>
                 </Route>

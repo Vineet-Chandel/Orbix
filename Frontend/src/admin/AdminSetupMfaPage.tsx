@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Download, RefreshCw, ShieldAlert } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
     acknowledgeAdminRecoveryCodes,
     AdminApiRequestError,
@@ -8,11 +8,12 @@ import {
     requestAdminMfaSetup,
     type AdminMfaSetupPayload,
 } from "./adminAuthApi";
-import { useAdminAuth } from "./adminAuthState";
+import { adminReturnDestination, useAdminAuth } from "./adminAuthState";
 import { AdminBusySpinner, AdminConsoleShell } from "./AdminConsoleShell";
 
 export default function AdminSetupMfaPage() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const {
         pendingStep,
         recoveryCodesOnce,
@@ -61,7 +62,7 @@ export default function AdminSetupMfaPage() {
                     (err.code === "CHALLENGE_REQUIRED" || err.code === "CHALLENGE_EXPIRED")
                 ) {
                     resetToUnauthenticated();
-                    navigate("/admin/signin", { replace: true });
+                    navigate("/admin/signin", { replace: true, state });
                     return;
                 }
                 setSetupError(err instanceof AdminApiRequestError ? err.message : "Unable to load authenticator setup.");
@@ -118,7 +119,7 @@ export default function AdminSetupMfaPage() {
         } catch (err) {
             if (err instanceof AdminApiRequestError && err.status === 401 && (err.code === "CHALLENGE_REQUIRED" || err.code === "CHALLENGE_EXPIRED")) {
                 resetToUnauthenticated();
-                navigate("/admin/signin", { replace: true });
+                navigate("/admin/signin", { replace: true, state });
                 return;
             }
             setCodeError(err instanceof AdminApiRequestError ? err.message : "Unable to verify authenticator code.");
@@ -172,11 +173,11 @@ export default function AdminSetupMfaPage() {
         try {
             const res = await acknowledgeAdminRecoveryCodes(true);
             applyAuthenticatedSession(res.admin, res.session);
-            navigate("/admin", { replace: true });
+            navigate(adminReturnDestination(state), { replace: true, state });
         } catch (err) {
             if (err instanceof AdminApiRequestError && err.status === 401) {
                 resetToUnauthenticated();
-                navigate("/admin/signin", { replace: true });
+                navigate("/admin/signin", { replace: true, state });
                 return;
             }
             setAckError(err instanceof AdminApiRequestError ? err.message : "Unable to finalize administrative session.");

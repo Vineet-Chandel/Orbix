@@ -1,4 +1,5 @@
-import { query } from "../../database/client.js";
+import type { PoolClient } from "pg";
+import { pool, query } from "../../database/client.js";
 import {
     ClubCredibilityEngine,
     type CredibilityEvidenceItem,
@@ -108,8 +109,9 @@ export class ClubCredibilityService {
     /**
      * Get or initialize club credibility snapshot
      */
-    public static async getSnapshot(clubId: string): Promise<CredibilitySnapshot> {
-        const res = await query(
+    public static async getSnapshot(clubId: string, db?: PoolClient): Promise<CredibilitySnapshot> {
+        const runQuery = db ? db.query.bind(db) : query;
+        const res = await runQuery(
             `SELECT
                 club_id AS "clubId",
                 current_score::float AS "currentScore",
@@ -136,7 +138,7 @@ export class ClubCredibilityService {
         }
 
         // Initialize default snapshot for newly enrolled club
-        const insertRes = await query(
+        const insertRes = await runQuery(
             `INSERT INTO public.club_credibility_snapshots (
                 club_id, current_score, lifetime_score, recent_score,
                 score_level, confidence_level, is_provisional,
@@ -234,9 +236,13 @@ export class ClubCredibilityService {
      * Record an immutable credibility ledger entry & update club snapshot
      */
     public static async recordCredibilityEvent(params: RecordCredibilityEventParams) {
+        return this.withCredibilityTransaction(params.clubId, db => this.persistCredibilityEvent(params, db));
+    }
+
+    private static async persistCredibilityEvent(params: RecordCredibilityEventParams, db: PoolClient) {
         // Idempotency check: prevent duplicate credit/penalty on retries
         if (params.idempotencyKey) {
-            const existingRes = await query(
+            const existingRes = await db.query(
                 `SELECT id, score_after::float AS "scoreAfter", score_delta::float AS "scoreDelta"
                  FROM public.club_credibility_ledger
                  WHERE idempotency_key = $1
@@ -244,7 +250,7 @@ export class ClubCredibilityService {
                 [params.idempotencyKey]
             );
             if (existingRes.rows[0]) {
-                const snapshot = await this.getSnapshot(params.clubId);
+                const snapshot = await this.getSnapshot(params.clubId, db);
                 return {
                     ledgerEntry: existingRes.rows[0],
                     snapshot,
@@ -253,10 +259,10 @@ export class ClubCredibilityService {
             }
         }
 
-        const snapshot = await this.getSnapshot(params.clubId);
+        const snapshot = await this.getSnapshot(params.clubId, db);
 
         // Fetch past confirmed ledger entries to build dynamic streak and historical evidence list
-        const pastEntriesRes = await query(
+        const pastEntriesRes = await db.query(
             `SELECT outcome_quality::float AS "outcomeQuality", evidence_weight::float AS "evidenceWeight", created_at AS "createdAt"
              FROM public.club_credibility_ledger
              WHERE club_id = $1 AND status = 'confirmed'
@@ -314,7 +320,7 @@ export class ClubCredibilityService {
         }
 
         // Insert into ledger (append-only)
-        const insertLedgerRes = await query(
+        const insertLedgerRes = await db.query(
             `INSERT INTO public.club_credibility_ledger (
                 club_id, event_id, source_action, reason_code,
                 outcome_quality, evidence_weight, score_before, score_after, score_delta,
@@ -355,7 +361,7 @@ export class ClubCredibilityService {
         );
 
         // Update cached snapshot
-        const updateSnapshotRes = await query(
+        const updateSnapshotRes = await db.query(
             `UPDATE public.club_credibility_snapshots
              SET
                 current_score = $1,
@@ -668,8 +674,30 @@ export class ClubCredibilityService {
     /**
      * Full recomputation of club snapshot from confirmed ledger records
      */
-    public static async recalculateSnapshot(clubId: string): Promise<CredibilitySnapshot> {
-        const recordsRes = await query(
+    public static async recalculateSnapshot(clubId: string, db?: PoolClient): Promise<CredibilitySnapshot> {
+        if (db) return this.updateCalculatedSnapshot(clubId, db);
+        return this.withCredibilityTransaction(clubId, client => this.updateCalculatedSnapshot(clubId, client));
+    }
+
+    private static async withCredibilityTransaction<T>(clubId: string, action: (db: PoolClient) => Promise<T>): Promise<T> {
+        const db = await pool.connect();
+        try {
+            await db.query("BEGIN");
+            await this.getSnapshot(clubId, db);
+            await db.query("SELECT club_id FROM public.club_credibility_snapshots WHERE club_id = $1 FOR UPDATE", [clubId]);
+            const result = await action(db);
+            await db.query("COMMIT");
+            return result;
+        } catch (error) {
+            await db.query("ROLLBACK");
+            throw error;
+        } finally {
+            db.release();
+        }
+    }
+
+    private static async updateCalculatedSnapshot(clubId: string, db: PoolClient): Promise<CredibilitySnapshot> {
+        const recordsRes = await db.query(
             `SELECT
                 outcome_quality::float AS "outcomeQuality",
                 evidence_weight::float AS "evidenceWeight",
@@ -677,7 +705,7 @@ export class ClubCredibilityService {
                 created_at AS "createdAt"
              FROM public.club_credibility_ledger
              WHERE club_id = $1 AND status = 'confirmed'
-             ORDER BY created_at ASC;`,
+             ORDER BY created_at ASC, id ASC;`,
             [clubId]
         );
 
@@ -698,7 +726,7 @@ export class ClubCredibilityService {
             }
         }
 
-        const updateRes = await query(
+        const updateRes = await db.query(
             `UPDATE public.club_credibility_snapshots
              SET
                 current_score = $1,
@@ -727,6 +755,7 @@ export class ClubCredibilityService {
                 successful_event_streak AS "successfulEventStreak",
                 total_evidence_weight::float AS "totalEvidenceWeight",
                 dimensional_scores AS "dimensionalScores",
+                scoring_version AS "scoringVersion",
                 last_calculated_at AS "lastCalculatedAt";`,
             [
                 newScoreResult.finalScore,

@@ -13,7 +13,8 @@ function buildChartOption(spec: AnalyticsChartSpec, dark: boolean, reducedMotion
     const tooltipBorder = dark ? "#27272a" : "#e2e8f0";
 
     const baseTooltip = {
-        trigger: spec.kind === "donut" || spec.kind === "funnel" || spec.kind === "sankey" ? "item" : "axis",
+        trigger: ["donut", "funnel", "sankey", "scatter", "treemap"].includes(spec.kind) ? "item" : "axis",
+        renderMode: "richText",
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         textStyle: { color: titleColor, fontSize: 12 },
@@ -72,6 +73,7 @@ function buildChartOption(spec: AnalyticsChartSpec, dark: boolean, reducedMotion
             series: (spec.series || []).map((s, idx) => ({
                 name: s.name,
                 type: "bar",
+                stack: spec.stacked ? "total" : undefined,
                 barMaxWidth: 32,
                 itemStyle: { borderRadius: [4, 4, 0, 0], color: s.color || PALETTE[idx % PALETTE.length] },
                 data: s.data,
@@ -81,11 +83,14 @@ function buildChartOption(spec: AnalyticsChartSpec, dark: boolean, reducedMotion
 
     if (spec.kind === "horizontal_bar") {
         const items = [...(spec.items || [])].reverse();
+        const grouped = Boolean(spec.xAxis?.length && spec.series?.length);
+        const labels = grouped ? [...spec.xAxis!].reverse() : items.map((item) => item.name);
         return {
             ...animProps,
-            color: ["#3b82f6"],
+            color: PALETTE,
             tooltip: baseTooltip,
-            grid: { left: 130, right: 24, top: 12, bottom: 24 },
+            legend: grouped ? { bottom: 0, textStyle: { color: textColor, fontSize: 11 } } : undefined,
+            grid: { left: 130, right: 24, top: 12, bottom: grouped ? 44 : 24 },
             xAxis: {
                 type: "value",
                 axisLabel: { color: textColor, fontSize: 10 },
@@ -93,17 +98,17 @@ function buildChartOption(spec: AnalyticsChartSpec, dark: boolean, reducedMotion
             },
             yAxis: {
                 type: "category",
-                data: items.map((i) => i.name),
+                data: labels,
                 axisLabel: { color: textColor, fontSize: 11, width: 115, overflow: "truncate" },
             },
-            series: [
-                {
+            series: (grouped ? spec.series! : [{ name: spec.title, data: items.map((item) => item.value) }])
+                .map(({ name, data, color }, index) => ({
+                    name,
                     type: "bar",
                     barMaxWidth: 20,
-                    itemStyle: { borderRadius: [0, 4, 4, 0], color: "#3b82f6" },
-                    data: items.map((i) => i.value),
-                },
-            ],
+                    itemStyle: { borderRadius: [0, 4, 4, 0], color: color || PALETTE[index % PALETTE.length] },
+                    data: grouped ? [...data].reverse() : data,
+                })),
         };
     }
 
@@ -225,6 +230,53 @@ function buildChartOption(spec: AnalyticsChartSpec, dark: boolean, reducedMotion
         };
     }
 
+    if (spec.kind === "scatter" || spec.kind === "boxplot") {
+        const isScatter = spec.kind === "scatter";
+        const labels = spec.boxplotItems?.map((item) => item.label) || [];
+        return {
+            ...animProps,
+            color: PALETTE,
+            tooltip: baseTooltip,
+            grid: { left: 56, right: 20, top: 20, bottom: 54 },
+            xAxis: {
+                type: isScatter ? "value" : "category",
+                data: isScatter ? undefined : labels,
+                name: isScatter ? spec.xAxis?.[0] : undefined,
+                nameLocation: "middle",
+                nameGap: 28,
+                axisLabel: { color: textColor },
+            },
+            yAxis: {
+                type: "value",
+                name: isScatter ? spec.yAxis?.[0] : undefined,
+                nameLocation: "middle",
+                nameGap: 38,
+                axisLabel: { color: textColor },
+                splitLine: { lineStyle: { color: splitLineColor } },
+            },
+            series: isScatter
+                ? (spec.scatterSeries || []).map(({name, points}) => ({ name, type: "scatter", data: points, symbolSize: 7 }))
+                : [{ type: "boxplot", data: spec.boxplotItems?.map((item) => item.stats) ?? [] }],
+        };
+    }
+
+    if (spec.kind === "treemap") {
+        return {
+            ...animProps,
+            color: PALETTE,
+            tooltip: baseTooltip,
+            series: [{
+                type: "treemap",
+                data: spec.items || [],
+                roam: false,
+                nodeClick: false,
+                label: { color: "#0f172a", overflow: "truncate" },
+                breadcrumb: { show: false },
+                itemStyle: { gapWidth: 3, borderWidth: 2, borderColor: dark ? "#111114" : "#fff" },
+            }],
+        };
+    }
+
     if (spec.kind === "waterfall") {
         const steps = spec.waterfallSteps || [];
         let running = 0;
@@ -326,6 +378,27 @@ export function AdminEChart({
             return spec.xAxis.map((x, idx) => ({
                 label: x,
                 value: spec.series!.map((s) => `${s.name}: ${s.data[idx] ?? "—"}`).join(" · "),
+            }));
+        }
+        if (spec.boxplotItems?.length) {
+            return spec.boxplotItems.map((item) => ({ label: item.label, value: item.stats.join(" / ") }));
+        }
+        if (spec.scatterSeries?.length) {
+            return spec.scatterSeries.flatMap(({ name, points }) => points.map((point) => ({
+                label: name,
+                value: point.join(" / "),
+            })));
+        }
+        if (spec.heatmapCells?.length) {
+            return spec.heatmapCells.map(([x, y, value]) => ({
+                label: `${spec.yAxis?.[y] ?? y} · ${spec.xAxis?.[x] ?? x}`,
+                value: value === null ? "—" : String(value),
+            }));
+        }
+        if (spec.radarIndicators?.length && spec.series?.length) {
+            return spec.radarIndicators.map(({ name }, idx) => ({
+                label: name,
+                value: spec.series!.map((series) => `${series.name}: ${series.data[idx] ?? "—"}`).join(" · "),
             }));
         }
         if (spec.waterfallSteps?.length) {

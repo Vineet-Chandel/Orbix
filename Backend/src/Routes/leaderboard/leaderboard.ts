@@ -16,20 +16,14 @@ import { requireGovernanceAdmin } from "../../middlewares/staff.middleware.js";
 import { getVerifiedLinksCondition } from "../../services/verification/schemaCompatibility.js";
 import { recordAnalyticsEvent } from "../../services/adminAnalytics/analyticsEventService.js";
 
+import {
+    LEADERBOARD_RANK_ORDER,
+    PUBLIC_PLATFORM_LINK,
+    leaderboardParticipants,
+} from "../../services/verification/leaderboardRankingPolicy.js";
+
 const leaderboardRouter = express.Router();
 
-// Shared by score sync and every public ranking surface.
-const PUBLIC_PLATFORM_LINK = "is_public IS NOT FALSE";
-const LINKED_PARTICIPANT = `owner.id IN (SELECT user_id FROM user_links WHERE ${PUBLIC_PLATFORM_LINK})`;
-const DEMO_PARTICIPANT = `EXISTS (
-    SELECT 1 FROM leaderboard_entries demo
-    WHERE demo.user_id = owner.id AND demo.score_breakdown @> '{"demoFixture": true}'::jsonb
-)`;
-const leaderboardParticipants = (includeDemo: boolean) => `
-    SELECT owner.id
-    FROM users owner
-    WHERE owner.is_public IS NOT FALSE
-      AND (${LINKED_PARTICIPANT} ${includeDemo ? "OR" : "AND NOT"} ${DEMO_PARTICIPANT})`;
 const LEADERBOARD_PARTICIPANTS = leaderboardParticipants(leaderboardDemoEnabled);
 
 export interface LeaderboardEntryDTO {
@@ -584,7 +578,7 @@ async function getUserRank(username: string, collegeIdContext?: string | null): 
             FROM (
                 SELECT 
                     user_id,
-                    DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank
                 FROM leaderboard_entries
                 WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS})
             ) ranked
@@ -606,7 +600,7 @@ async function getUserRank(username: string, collegeIdContext?: string | null): 
                 FROM (
                     SELECT 
                         user_id,
-                        DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank
+                        DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank
                     FROM leaderboard_entries
                     WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS})
                 ) ranked
@@ -629,7 +623,7 @@ async function getUserRank(username: string, collegeIdContext?: string | null): 
                 SELECT rank FROM (
                     SELECT 
                         user_id,
-                        DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank
+                        DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank
                     FROM leaderboard_entries
                     WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS}) AND college_id = $1
                 ) col_ranked
@@ -1101,7 +1095,7 @@ leaderboardRouter.get("/colleges/:collegeId", optionalAuthenticate, async (req: 
                 SELECT 
                     user_id, username, display_name, avatar_url, college, college_id, is_verified,
                     score, score_breakdown, total_solved, total_contests, platform_ratings, streak,
-                    DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank,
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank,
                     updated_at
                 FROM leaderboard_entries
                 WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS}) AND college_id = $1
@@ -1157,7 +1151,7 @@ leaderboardRouter.get("/colleges/:collegeId", optionalAuthenticate, async (req: 
                 SELECT 
                     user_id, username, display_name, avatar_url, college, college_id, is_verified,
                     score, score_breakdown, total_solved, total_contests, platform_ratings, streak,
-                    DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank,
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank,
                     updated_at
                 FROM leaderboard_entries
                 ${whereClause}
@@ -1332,7 +1326,7 @@ leaderboardRouter.get(["/", "/global"], optionalAuthenticate, async (req: Reques
             FROM (
                 SELECT 
                     user_id,
-                    DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank
                 FROM leaderboard_entries
                 WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS})
             ) ranked
@@ -1389,7 +1383,7 @@ leaderboardRouter.get(["/", "/global"], optionalAuthenticate, async (req: Reques
             FROM (
                 SELECT 
                     user_id,
-                    DENSE_RANK() OVER (ORDER BY score DESC, total_solved DESC, username ASC) as rank
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) as rank
                 FROM leaderboard_entries
                 WHERE is_public = true AND user_id IN (${LEADERBOARD_PARTICIPANTS})
             ) ranked

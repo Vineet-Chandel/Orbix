@@ -30,7 +30,7 @@ import { findPublicEducator, listPublicEducators, PUBLIC_EDUCATOR_ELIGIBILITY, v
 import { educatorSubscription, setEducatorSubscription, subscriptionProfileId } from "../../services/educators/subscriptions.js";
 import { deleteProfileBanner, readBannerForm, serveProfileBanner, uploadProfileBanner } from "../../services/educators/profileBanner.js";
 import { analyticsRange, buildAnalytics } from "../../services/educators/workspaceAnalytics.js";
-import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash } from "../../services/educators/session.js";
+import { educatorSessionCookie as sessionCookie, educatorSessionHash as tokenHash, revokeEducatorSessions } from "../../services/educators/session.js";
 
 import { NOTE_UPLOAD_MAX_BYTES, NOTE_UPLOAD_MAX_PAGES, OTHER_NOTE_SUBJECT } from "../../../../shared/educatorNotes.js";
 import { changeNoteStatus, checkSourceUpload, createNote, listNotes, lockNoteOwner, noteId, noteRevision, readNote, readNoteCatalogue, readNoteDetails, readNoteSource, restoreMissingNotePreview, saveNoteCatalogue, storeNoteSource, updateNote } from "../../services/educators/notes.js";
@@ -629,7 +629,7 @@ endpoint("post", "/recovery/reset", async (req, res) => {
         if (!account || !await checkEmailCode(client, body, "reset", email)) return false;
         const hash = await bcrypt.hash(password, 12);
         await client.query("UPDATE public.educator_accounts SET password_hash = $1 WHERE id = $2", [hash, account.id]);
-        await client.query("DELETE FROM public.educator_sessions WHERE educator_id = $1", [account.id]);
+        await revokeEducatorSessions(client, account.id);
         await client.query("DELETE FROM public.educator_email_challenges WHERE email = $1 AND purpose <> 'signup'", [email]);
         return true;
     });

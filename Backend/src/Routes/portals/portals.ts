@@ -1,4 +1,5 @@
 import { publicAnalyticsPrivacy } from "../../middlewares/publicAnalyticsPrivacy.middleware.js";
+import { createHash } from "node:crypto";
 import express, { type Request, type Response } from "express";
 import { query } from "../../database/client.js";
 import redis from "../../redis/client.js";
@@ -22,6 +23,7 @@ import {
 import { platformVerificationService } from "../../services/verification/platformVerificationService.js";
 import { checkVerificationRateLimit } from "../../services/verification/verificationRateLimiter.js";
 import { checkVerificationSchemaStatus } from "../../services/verification/schemaCompatibility.js";
+import { recordAnalyticsEvent } from "../../services/adminAnalytics/analyticsEventService.js";
 
 const portalsRouter = express.Router();
 portalsRouter.use([
@@ -2164,6 +2166,28 @@ export async function fetchKaggle(username: string): Promise<PortalProfileData |
     return res.success ? res.data : null;
 }
 
+const portalProfileFetchers = {
+    leetcode: fetchLeetCode,
+    codeforces: fetchCodeforces,
+    github: fetchGitHub,
+    codechef: fetchCodeChef,
+    geeksforgeeks: fetchGeeksforGeeks,
+    hackerrank: fetchHackerRank,
+    atcoder: fetchAtCoder,
+    cses: fetchCSES,
+    hackerearth: fetchHackerEarth,
+    interviewbit: fetchInterviewBit,
+    topcoder: fetchTopCoder,
+    code360: fetchCode360,
+    spoj: fetchSPOJ,
+    medium: fetchMedium,
+    substack: fetchSubstack,
+};
+
+export function getProfileFetchProviders(): string[] {
+    return [...Object.keys(portalProfileFetchers), "kaggle"];
+}
+
 export async function verifyAndFetchPortalDetailed(
     portal: string,
     username: string,
@@ -2203,62 +2227,17 @@ export async function verifyAndFetchPortalDetailed(
     if (cleanPortal === "kaggle") {
         detailedResult = await fetchKaggleDetailed(cleanUsername);
     } else {
-        let result: PortalProfileData | null = null;
-        switch (cleanPortal) {
-            case "leetcode":
-                result = await fetchLeetCode(cleanUsername);
-                break;
-            case "codeforces":
-                result = await fetchCodeforces(cleanUsername);
-                break;
-            case "github":
-                result = await fetchGitHub(cleanUsername);
-                break;
-            case "codechef":
-                result = await fetchCodeChef(cleanUsername);
-                break;
-            case "geeksforgeeks":
-                result = await fetchGeeksforGeeks(cleanUsername);
-                break;
-            case "hackerrank":
-                result = await fetchHackerRank(cleanUsername);
-                break;
-            case "atcoder":
-                result = await fetchAtCoder(cleanUsername);
-                break;
-            case "cses":
-                result = await fetchCSES(cleanUsername);
-                break;
-            case "hackerearth":
-                result = await fetchHackerEarth(cleanUsername);
-                break;
-            case "interviewbit":
-                result = await fetchInterviewBit(cleanUsername);
-                break;
-            case "topcoder":
-                result = await fetchTopCoder(cleanUsername);
-                break;
-            case "code360":
-            case "codingninjas":
-                result = await fetchCode360(cleanUsername);
-                break;
-            case "spoj":
-                result = await fetchSPOJ(cleanUsername);
-                break;
-            case "medium":
-                result = await fetchMedium(cleanUsername);
-                break;
-            case "substack":
-                result = await fetchSubstack(cleanUsername);
-                break;
-            default:
-                return {
-                    success: false,
-                    code: "ACCOUNT_NOT_FOUND",
-                    statusCode: 404,
-                    message: `Platform '${cleanPortal}' is unsupported`,
-                };
+        const providerKey = cleanPortal === "codingninjas" ? "code360" : cleanPortal;
+        if (!Object.hasOwn(portalProfileFetchers, providerKey)) {
+            return {
+                success: false,
+                code: "ACCOUNT_NOT_FOUND",
+                statusCode: 404,
+                message: `Platform '${cleanPortal}' is unsupported`,
+            };
         }
+        const fetchProfile = portalProfileFetchers[providerKey as keyof typeof portalProfileFetchers];
+        const result = await fetchProfile(cleanUsername);
 
         if (result && result.success) {
             detailedResult = { success: true, data: result };
@@ -4391,6 +4370,32 @@ export interface ResyncPortalResult {
     lastSyncAt: string;
 }
 
+function recordSavedSyncOutcome(
+    rows: { id: string; user_id: string; portal_username: string }[],
+    userId: string | null,
+    item: { portal: string; username: string },
+    status: ResyncPortalResult["status"],
+    durationMs: number,
+) {
+    if (!userId || !/^[a-z0-9-]{1,50}$/.test(item.portal)) return;
+    const saved = rows.find((row) => row.user_id === userId
+        && row.portal_username.trim().toLowerCase() === item.username.trim().toLowerCase());
+    if (!saved) return;
+    const idempotencyKey = createHash("sha256").update(
+        `developer.platform.synced:${saved.id}:${status}:${Math.floor(Date.now() / 60_000)}`,
+    ).digest("hex");
+    void recordAnalyticsEvent({
+        eventName: "developer.platform.synced",
+        actorType: "personal",
+        actorRef: userId,
+        entityType: "connected_profile",
+        entityRef: saved.id,
+        durationMs,
+        idempotencyKey,
+        metadata: { portal: item.portal, syncStatus: status },
+    }).catch(() => {});
+}
+
 // Background Platform Re-Sync endpoint
 export const handleResyncPortals = async (req: Request, res: Response) => {
     try {
@@ -4472,15 +4477,17 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
 
         // Check platforms in parallel with timeout safety
         const promises = portalsToCheck.map(async (item): Promise<ResyncPortalResult> => {
+            const startedAt = performance.now();
             try {
                 const profile = await verifyAndFetchPortal(item.portal, item.username);
+                const durationMs = performance.now() - startedAt;
 
                 if (profile && profile.success) {
                     // Live account confirmed active and synchronized
                     // Invariant: Synchronization health NEVER establishes or alters ownership_status
                     if (userIdentifier) {
                         try {
-                            await query(
+                            const saved = await query(
                                 `UPDATE user_links
                                  SET last_sync_status = 'valid',
                                      last_sync_at = CURRENT_TIMESTAMP,
@@ -4489,7 +4496,8 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
                                      stats = COALESCE($3, stats),
                                      snapshot = $4::jsonb,
                                      updated_at = CURRENT_TIMESTAMP
-                                 WHERE (username = $5 OR user_id = $7) AND LOWER(portal) = LOWER($6);`,
+                                 WHERE (username = $5 OR user_id = $7) AND LOWER(portal) = LOWER($6)
+                                 RETURNING id,user_id,portal_username;`,
                                 [
                                     profile.name || null,
                                     profile.avatar || null,
@@ -4500,6 +4508,7 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
                                     userId,
                                 ]
                             );
+                            recordSavedSyncOutcome(saved.rows, userId, item, "valid", durationMs);
                         } catch (uErr: any) {
                             console.warn(`Resync update valid DB error for ${item.portal}:`, uErr.message);
                         }
@@ -4517,14 +4526,16 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
                     // Invariant: Synchronization failure NEVER revokes proven ownership
                     if (userIdentifier) {
                         try {
-                            await query(
+                            const saved = await query(
                                 `UPDATE user_links
                                  SET last_sync_status = 'broken',
                                      last_sync_at = CURRENT_TIMESTAMP,
                                      updated_at = CURRENT_TIMESTAMP
-                                 WHERE (username = $1 OR user_id = $3) AND LOWER(portal) = LOWER($2);`,
+                                 WHERE (username = $1 OR user_id = $3) AND LOWER(portal) = LOWER($2)
+                                 RETURNING id,user_id,portal_username;`,
                                 [userIdentifier, item.portal, userId]
                             );
+                            recordSavedSyncOutcome(saved.rows, userId, item, "broken", durationMs);
                         } catch (uErr: any) {
                             console.warn(`Resync update broken DB error for ${item.portal}:`, uErr.message);
                         }
@@ -4540,16 +4551,19 @@ export const handleResyncPortals = async (req: Request, res: Response) => {
                 }
             } catch (err: any) {
                 // Network error / external service timeout
+                const durationMs = performance.now() - startedAt;
                 if (userIdentifier) {
                     try {
-                        await query(
+                        const saved = await query(
                             `UPDATE user_links
                              SET last_sync_status = 'error',
                                  last_sync_at = CURRENT_TIMESTAMP,
                                  updated_at = CURRENT_TIMESTAMP
-                             WHERE username = $1 AND portal = $2;`,
+                             WHERE username = $1 AND portal = $2
+                             RETURNING id,user_id,portal_username;`,
                             [userIdentifier, item.portal]
                         );
+                        recordSavedSyncOutcome(saved.rows, userId, item, "error", durationMs);
                     } catch {
                         // ignore
                     }

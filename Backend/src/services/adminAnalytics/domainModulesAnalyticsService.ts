@@ -1,6 +1,8 @@
+import type { PoolClient } from "pg";
 import type { AnalyticsQueryWindow } from "../../../../shared/adminAnalytics/contracts.js";
 import { ORBIX_ANALYTICS_COVERAGE_MATRIX } from "../../../../shared/adminAnalytics/coverageMatrix.js";
 import { buildDateSeriesKeys, safeQuery } from "./analyticsQueryUtils.js";
+import { OBSERVED_ATTENDANCE } from "../events/eventRecordMetrics.js";
 import { buildKpi, type DomainAnalyticsPayload } from "./analyticsDomainTypes.js";
 
 function metaFor(slug: DomainAnalyticsPayload["section"]) {
@@ -401,7 +403,7 @@ export async function getEventsSection(window: AnalyticsQueryWindow): Promise<Do
             `SELECT
                 COUNT(*) AS total_regs,
                 COUNT(*) FILTER (WHERE status = 'registered') AS registered_cnt,
-                COUNT(*) FILTER (WHERE status = 'attended' OR checked_in_at IS NOT NULL) AS attended_cnt,
+                COUNT(*) FILTER (WHERE ${OBSERVED_ATTENDANCE}) AS attended_cnt,
                 COUNT(*) FILTER (WHERE team_id IS NOT NULL) AS team_regs
              FROM public.club_event_registrations
              WHERE created_at >= $1 AND created_at <= $2`,
@@ -831,14 +833,18 @@ export async function getMarketplaceSection(window: AnalyticsQueryWindow): Promi
     };
 }
 
-export async function getFinanceSection(window: AnalyticsQueryWindow): Promise<DomainAnalyticsPayload> {
+export async function getFinanceSection(window: AnalyticsQueryWindow, client?: PoolClient): Promise<DomainAnalyticsPayload> {
+    // Operational callers use a bounded transaction and surface database errors.
+    const read = client
+        ? (sql: string, values: unknown[]) => client.query(sql, values)
+        : safeQuery;
     const meta = metaFor("finance");
     const keys = buildDateSeriesKeys(window);
     const bucketTrunc = window.granularity === "hour" ? "hour" : "day";
     const bucketFormat = window.granularity === "hour" ? "YYYY-MM-DD HH24:00" : "YYYY-MM-DD";
 
     const [totalsRes, trendRes] = await Promise.all([
-        safeQuery(`
+        read(`
             SELECT
                 (SELECT COALESCE(SUM(price_paise), 0) FROM public.educator_note_purchases WHERE captured_at IS NOT NULL AND captured_at >= $1 AND captured_at <= $2) AS note_gross_cur,
                 (SELECT COALESCE(SUM(price_paise), 0) FROM public.educator_note_purchases WHERE captured_at IS NOT NULL AND captured_at >= $3 AND captured_at < $4) AS note_gross_prev,
@@ -854,7 +860,7 @@ export async function getFinanceSection(window: AnalyticsQueryWindow): Promise<D
                 (SELECT COUNT(*) FROM public.educator_note_purchases WHERE refunded_at IS NOT NULL AND refunded_at >= $1 AND refunded_at <= $2) +
                 (SELECT COUNT(*) FROM public.educator_note_folder_purchases WHERE refunded_at IS NOT NULL AND refunded_at >= $1 AND refunded_at <= $2) AS refund_count_cur
         `, [window.fromIso, window.toIso, window.prevFromIso, window.prevToIso]),
-        safeQuery(
+        read(
             `SELECT to_char(date_trunc('${bucketTrunc}', captured_at AT TIME ZONE $3), '${bucketFormat}') AS bucket,
                     COALESCE(SUM(CASE WHEN item_type = 'note' THEN price_paise ELSE 0 END), 0) AS notes_paise,
                     COALESCE(SUM(CASE WHEN item_type = 'folder' THEN price_paise ELSE 0 END), 0) AS folders_paise

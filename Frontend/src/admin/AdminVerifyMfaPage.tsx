@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, KeySquare, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AdminApiRequestError, verifyAdminMfaCode, verifyAdminRecoveryCode } from "./adminAuthApi";
-import { pathForPendingStep, useAdminAuth } from "./adminAuthState";
+import { adminReturnDestination, pathForPendingStep, useAdminAuth } from "./adminAuthState";
 import { AdminBusySpinner, AdminConsoleShell } from "./AdminConsoleShell";
 
 export default function AdminVerifyMfaPage() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const { applyAuthenticatedSession, applyChallengeStep, resetToUnauthenticated } = useAdminAuth();
 
     const codeInputId = useId();
@@ -58,17 +59,17 @@ export default function AdminVerifyMfaPage() {
                 const res = await verifyAdminMfaCode(code.trim(), controller.signal);
                 setCode("");
                 applyAuthenticatedSession(res.admin, res.session);
-                navigate("/admin", { replace: true });
+                navigate(adminReturnDestination(state), { replace: true, state });
             } else {
                 const res = await verifyAdminRecoveryCode(recoveryCode.trim(), controller.signal);
                 setRecoveryCode("");
                 applyChallengeStep(res.nextStep, res.challengeExpiresAt);
-                navigate(pathForPendingStep(res.nextStep), { replace: true });
+                navigate(pathForPendingStep(res.nextStep), { replace: true, state });
             }
         } catch (err) {
             if (err instanceof AdminApiRequestError && err.status === 401 && (err.code === "CHALLENGE_REQUIRED" || err.code === "CHALLENGE_EXPIRED")) {
                 resetToUnauthenticated();
-                navigate("/admin/signin", { replace: true });
+                navigate("/admin/signin", { replace: true, state });
                 return;
             }
             setError(err instanceof AdminApiRequestError ? err.message : "Verification failed.");
@@ -199,7 +200,7 @@ export default function AdminVerifyMfaPage() {
                         type="button"
                         onClick={() => {
                             resetToUnauthenticated();
-                            navigate("/admin/signin", { replace: true });
+                            navigate("/admin/signin", { replace: true, state });
                         }}
                         className="inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-300 cursor-pointer"
                     >

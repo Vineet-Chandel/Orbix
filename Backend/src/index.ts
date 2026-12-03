@@ -37,6 +37,7 @@ import { clubCredibilityRouter } from './Routes/club/clubCredibilityRoutes.js';
 import projectRouter from './Routes/projects/projectRoutes.js';
 import { workspaceRouter } from './Routes/workspace/workspaceRoutes.js';
 import { emailMonitoringRouter } from './Routes/admin/emailMonitoringRoutes.js';
+import { adminManagementRouter } from './Routes/admin/adminManagementRoutes.js';
 import { adminAuthRouter } from './Routes/admin/adminAuthRoutes.js';
 import {
     adminAnalyticsRouter,
@@ -171,6 +172,7 @@ apiRouter.use('/admin/auth', adminAuthRouter);
 apiRouter.use('/admin/dashboard', adminDashboardRouter);
 apiRouter.use('/admin/live', adminLiveRouter);
 apiRouter.use('/admin/analytics', adminAnalyticsRouter);
+apiRouter.use('/admin/management', adminManagementRouter);
 
 // Fault-Tolerant Email Subsystem Admin & DLQ Monitoring
 apiRouter.use('/admin/email', emailMonitoringRouter);

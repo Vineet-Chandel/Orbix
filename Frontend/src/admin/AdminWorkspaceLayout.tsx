@@ -22,6 +22,7 @@ import { ANALYTICS_SECTIONS, type AdminTimezone, type DateRangePreset } from "..
 import { OrbixLogo } from "../components/OrbixLogo";
 import { useAdminAuth } from "./adminAuthState";
 import { useAdminFilters } from "./adminFilterState";
+import { MANAGEMENT_WORKSPACES } from "./managementWorkspaces";
 import "./adminConsole.css";
 
 const GROUPS: Array<{ id: "product_growth" | "domain_modules" | "technical_ops"; label: string }> = [
@@ -70,7 +71,7 @@ export function AdminWorkspaceLayout() {
             return found ? `Analytics / ${found.label}` : "Analytics";
         }
         if (location.pathname.startsWith("/admin/analytics")) return "Analytics";
-        return "Dashboard";
+        return MANAGEMENT_WORKSPACES.find(({ id }) => location.pathname.split("/")[2] === id)?.label ?? "Dashboard";
     })();
 
     const rootCls = resolvedDark ? "bg-[#09090B] text-zinc-100" : "bg-[#F8FAFC] text-zinc-900";
@@ -231,6 +232,28 @@ export function AdminWorkspaceLayout() {
                         </div>
                     </div>
                 </div>
+                <div>
+                    {!sidebarCollapsed && (
+                        <div className={`px-3 mb-2 text-[10px] font-semibold tracking-[0.14em] uppercase ${mutedCls}`}>
+                            Platform Management
+                        </div>
+                    )}
+                    <div className="space-y-1">
+                        {MANAGEMENT_WORKSPACES.map(({ id, label, icon: Icon }) => (
+                            <NavLink
+                                key={id}
+                                to={`/admin/${id}`}
+                                aria-label={label}
+                                title={sidebarCollapsed ? label : undefined}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={({ isActive }) => navLinkCls(isActive)}
+                            >
+                                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                {!sidebarCollapsed && <span>{label}</span>}
+                            </NavLink>
+                        ))}
+                    </div>
+                </div>
             </nav>
 
             <div className={`border-t ${borderCls} p-3`}>
@@ -271,7 +294,7 @@ export function AdminWorkspaceLayout() {
     return (
         <div className={`min-h-dvh flex ${rootCls} transition-colors`}>
             {/* Desktop Sidebar */}
-            <aside className={`hidden lg:flex flex-col border-r ${sidebarCls} shrink-0 transition-all ${sidebarCollapsed ? "w-16" : "w-64"}`}>
+            <aside className={`hidden lg:sticky lg:top-0 lg:h-dvh lg:flex flex-col border-r ${sidebarCls} shrink-0 transition-all ${sidebarCollapsed ? "w-16" : "w-64"}`}>
                 {sidebarBody}
             </aside>
 

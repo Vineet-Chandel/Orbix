@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AdminApiRequestError, changeAdminInitialPassword } from "./adminAuthApi";
 import { pathForPendingStep, useAdminAuth } from "./adminAuthState";
 import { AdminBusySpinner, AdminConsoleShell } from "./AdminConsoleShell";
@@ -9,6 +9,7 @@ const MIN_ADMIN_PASSWORD_LENGTH = 15;
 
 export default function AdminChangePasswordPage() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const { applyChallengeStep, resetToUnauthenticated } = useAdminAuth();
 
     const newPwdId = useId();
@@ -80,12 +81,12 @@ export default function AdminChangePasswordPage() {
             setNewPassword("");
             setConfirmPassword("");
             applyChallengeStep(result.nextStep, result.challengeExpiresAt);
-            navigate(pathForPendingStep(result.nextStep), { replace: true });
+            navigate(pathForPendingStep(result.nextStep), { replace: true, state });
         } catch (err) {
             if (err instanceof AdminApiRequestError) {
                 if (err.status === 401 && (err.code === "CHALLENGE_REQUIRED" || err.code === "CHALLENGE_EXPIRED")) {
                     resetToUnauthenticated();
-                    navigate("/admin/signin", { replace: true });
+                    navigate("/admin/signin", { replace: true, state });
                     return;
                 }
                 setFormError(err.message);

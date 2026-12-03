@@ -94,6 +94,7 @@ function normalizeIp(ip: string | null | undefined): string | null {
 export async function recordAdminAuditEvent(
     params: RecordAdminAuditParams,
     dbClient?: PoolClient,
+    emitTelemetry = true,
 ): Promise<void> {
     const cleanMeta = sanitizeAuditMetadata(params.metadata);
     const cleanIp = normalizeIp(params.clientIp);
@@ -148,6 +149,8 @@ export async function recordAdminAuditEvent(
         },
         params.outcome === "blocked" ? "warn" : "info",
     );
+
+    if (!emitTelemetry) return;
 
     const streamEventName =
         params.eventType === ADMIN_AUDIT_EVENTS.SESSION_CREATED ? "admin.auth.signin" : "admin.auth.audit";

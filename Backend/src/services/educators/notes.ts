@@ -168,9 +168,13 @@ export async function storeNoteSource(client: PoolClient, owner: string, id: str
     if (usage!.bytes + source.length > storageLimit) {
         throw new EducatorError(409, "NOTE_STORAGE_LIMIT", "Your workspace has reached its 250 MB notes storage limit.");
     }
-    await client.query(`INSERT INTO public.educator_note_sources (note_id, format, byte_size, source_bytes, page_count)
-        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (note_id) DO UPDATE SET format = excluded.format, byte_size = excluded.byte_size,
-        source_bytes = excluded.source_bytes, page_count = excluded.page_count, scanned_at = now()`, [id, format, source.length, source, pageCount]);
+    // The upload handler validates, scans, counts and renders these exact bytes before calling this function.
+    await client.query(`INSERT INTO public.educator_note_sources
+        (note_id, format, byte_size, source_bytes, page_count, review_source_sha256)
+        VALUES ($1, $2, $3, $4, $5, sha256($4::bytea)) ON CONFLICT (note_id) DO UPDATE
+        SET format = excluded.format, byte_size = excluded.byte_size, source_bytes = excluded.source_bytes,
+            page_count = excluded.page_count, review_source_sha256 = excluded.review_source_sha256, scanned_at = now()`,
+    [id, format, source.length, source, pageCount]);
     await replaceNotePreview(client, id, pages);
     // The source trigger may already have advanced the locked note's revision.
     await client.query(`UPDATE public.educator_notes SET status = 'unlisted', verified = false,

@@ -3,6 +3,7 @@
  * Manages the persistent PostgreSQL state machine for all individual recipient email jobs
  * and maintains the audit trail of delivery attempts.
  */
+import type { PoolClient } from "pg";
 import { query } from "../../database/client.js";
 import { calculateNextAttemptDate, getEmailRetryConfig } from "./emailRetryService.js";
 import { classifyEmailError, type ClassifiedEmailError } from "./emailErrorClassifier.js";
@@ -121,13 +122,14 @@ export class EmailDeliveryService {
      * Creates a new delivery job in PostgreSQL.
      * Enforces idempotency via ON CONFLICT (idempotency_key) DO NOTHING.
      */
-    static async createDeliveryJob(params: CreateDeliveryJobParams): Promise<{ job: EmailDeliveryJob; isNew: boolean }> {
+    static async createDeliveryJob(params: CreateDeliveryJobParams, db?: PoolClient): Promise<{ job: EmailDeliveryJob; isNew: boolean }> {
+        const runQuery = db ? db.query.bind(db) : query;
         const config = getEmailRetryConfig();
         const maxAttempts = params.maxAttempts || config.maxAttempts;
         const priority = params.priority || "NORMAL";
         const metadataJson = JSON.stringify(params.metadata || {});
 
-        const insertRes = await query(
+        const insertRes = await runQuery(
             `INSERT INTO public.email_delivery_jobs (
                 campaign_id,
                 event_id,
@@ -191,7 +193,7 @@ export class EmailDeliveryService {
         }
 
         // Job already exists for this idempotency key — fetch and return it safely
-        const existing = await query(
+        const existing = await runQuery(
             `SELECT * FROM public.email_delivery_jobs WHERE idempotency_key = $1 LIMIT 1;`,
             [params.idempotencyKey]
         );

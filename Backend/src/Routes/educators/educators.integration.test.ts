@@ -180,6 +180,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await pool.query(await readFile(new URL("../../database/migrations/102_educator_note_deletion.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/103_educator_note_folder_commerce.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/104_educator_note_folder_key.sql", import.meta.url), "utf8"));
+    if (!(await pool.query(`SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'educator_note_sources' AND column_name = 'review_source_sha256'`)).rowCount) {
+        await pool.query(await readFile(new URL("../../database/migrations/109_admin_marketplace_scan_receipts.sql", import.meta.url), "utf8"));
+    }
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
     const { authenticate, requireClubAccount } = await import("../../middlewares/auth.middleware.js");
@@ -425,7 +429,50 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await review(requested.revision)).data.note.revision, requested.revision);
         await api(statusPath, { action: "publish", rights: true, revision: requested.revision }, educator, 409);
         assert.equal((await approve(uploaded.revision)).rowCount, 0);
-        assert.equal((await approve(requested.revision)).rowCount, 1);
+        const { marketplaceDomain, readMarketplaceReviewPreview } = await import("../../services/platformManagement/marketplace.js");
+        const marketplaceRecordId = `note:${id}`;
+        const reviewClient = await pool.connect();
+        try {
+            const detail = await marketplaceDomain.detail(reviewClient, marketplaceRecordId);
+            assert.ok(detail);
+            const approval = detail.actions.find(action => action.id === "approve-version");
+            assert.ok(approval?.checklist);
+            const version = detail.version;
+            assert.equal(version, `${requested.revision}.${createHash("sha256").update(document).digest("hex")}`);
+            assert.equal(detail.preview?.pages, 3);
+            assert.deepEqual(
+                (await readMarketplaceReviewPreview(reviewClient, marketplaceRecordId, version, 1))?.subarray(0, 3),
+                Buffer.from("ffd8ff", "hex"),
+            );
+            assert.equal(await readMarketplaceReviewPreview(reviewClient, marketplaceRecordId, version, 4), null);
+            assert.equal(await readMarketplaceReviewPreview(reviewClient, marketplaceRecordId, String(uploaded.revision), 1), null);
+
+            const command = (checkedVersion: string, checklist = approval.checklist!) =>
+                marketplaceDomain.act!(reviewClient, marketplaceRecordId, "approve-version", {
+                    version: checkedVersion, checklist, reason: "Isolated review fixture", adminId: randomUUID(),
+                });
+            await reviewClient.query("BEGIN");
+            const { rows: [removed] } = await reviewClient.query(
+                "DELETE FROM public.educator_note_preview_pages WHERE note_id = $1 AND page_number = 1 RETURNING jpeg_bytes", [id],
+            );
+            await assert.rejects(command(version), { status: 409 });
+            await reviewClient.query(
+                "INSERT INTO public.educator_note_preview_pages (note_id, page_number, jpeg_bytes) VALUES ($1, 1, $2)", [id, removed.jpeg_bytes],
+            );
+            await reviewClient.query("UPDATE public.educator_note_sources SET review_source_sha256 = NULL WHERE note_id = $1", [id]);
+            await assert.rejects(command(String(requested.revision)), { status: 409 });
+            await reviewClient.query(`UPDATE public.educator_note_sources
+                SET review_source_sha256 = sha256(source_bytes) WHERE note_id = $1`, [id]);
+            await assert.rejects(command(String(uploaded.revision)), { status: 409 });
+            await assert.rejects(command(version, []), { status: 400 });
+            await command(version);
+            await assert.rejects(command(version), { status: 409 });
+            await reviewClient.query("COMMIT");
+            assert.equal(await readMarketplaceReviewPreview(reviewClient, marketplaceRecordId, version, 1), null);
+        } finally {
+            await reviewClient.query("ROLLBACK");
+            reviewClient.release();
+        }
         await api(`${notes}/${id}`, undefined, second, 404);
         const { data: { note: approved } } = await api(`${notes}/${id}`, undefined, educator);
         assert.equal(approved.status, "unlisted");
@@ -615,6 +662,15 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(replacedWhilePending.verificationRequestedAt, null);
         assert.equal((await approve(replacementRequest.revision)).rowCount, 0);
         const { data: { note: latestRequest } } = await review(replacedWhilePending.revision);
+        const replacementReviewClient = await pool.connect();
+        try {
+            const replacementDetail = await marketplaceDomain.detail(replacementReviewClient, marketplaceRecordId);
+            assert.ok(replacementDetail?.actions.every(action => action.id !== "approve-version"));
+            assert.equal(replacementDetail?.actions.some(action => action.id === "reject-version"), true);
+            assert.equal((await api(reader, undefined, buyerCookie)).data.pageCount, 6);
+        } finally {
+            replacementReviewClient.release();
+        }
         const reject = (revision: number) => pool.query(`UPDATE public.educator_notes
             SET status = 'unlisted', verification_requested_at = NULL, verification_rejected_at = now()
             WHERE id = $1 AND revision = $2 AND verification_requested_at IS NOT NULL AND NOT verified`, [id, revision]);
