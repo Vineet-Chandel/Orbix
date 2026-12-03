@@ -16,11 +16,11 @@ ARG SITE_URL=https://theorbix.world
 ARG SEO_INDEXING_ENABLED=true
 ARG SEO_OFFICIAL_PROFILES=
 ARG VITE_API_BASE_URL=/api
-# Firebase's browser API key is public configuration, not a server credential.
-# Keep the public build arg distinct from Vite's API_KEY name so BuildKit's
-# name-based secret check stays enabled for every ARG and ENV in this file.
+# Firebase's browser API key and login hostname are public, not credentials.
+# Use explicit public build arg names so BuildKit's name-based secret check
+# stays enabled for all ARG and ENV instructions.
 ARG ORBIX_PUBLIC_FIREBASE_WEB_CONFIG=
-ARG VITE_FIREBASE_AUTH_DOMAIN=
+ARG ORBIX_PUBLIC_FIREBASE_LOGIN_HOST=
 ARG VITE_FIREBASE_PROJECT_ID=
 ARG VITE_FIREBASE_STORAGE_BUCKET=
 ARG VITE_FIREBASE_MESSAGING_SENDER_ID=
@@ -31,7 +31,6 @@ ENV SITE_URL=${SITE_URL} \
     SEO_INDEXING_ENABLED=${SEO_INDEXING_ENABLED} \
     SEO_OFFICIAL_PROFILES=${SEO_OFFICIAL_PROFILES} \
     VITE_API_BASE_URL=${VITE_API_BASE_URL} \
-    VITE_FIREBASE_AUTH_DOMAIN=${VITE_FIREBASE_AUTH_DOMAIN} \
     VITE_FIREBASE_PROJECT_ID=${VITE_FIREBASE_PROJECT_ID} \
     VITE_FIREBASE_STORAGE_BUCKET=${VITE_FIREBASE_STORAGE_BUCKET} \
     VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID} \
@@ -42,6 +41,7 @@ ENV SITE_URL=${SITE_URL} \
 COPY shared ./shared
 COPY Frontend ./Frontend
 RUN export VITE_FIREBASE_API_KEY="$ORBIX_PUBLIC_FIREBASE_WEB_CONFIG" \
+           VITE_FIREBASE_AUTH_DOMAIN="$ORBIX_PUBLIC_FIREBASE_LOGIN_HOST" \
     && bash Frontend/scripts/validate-release-config.sh \
     && npm run build --prefix Frontend
 
