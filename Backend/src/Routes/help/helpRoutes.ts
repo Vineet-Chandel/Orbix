@@ -411,6 +411,10 @@ helpRouter.post("/tickets", authenticateHelpAccount, async (req: Request, res: R
         };
 
         const ticketNumber = generateTicketNumber();
+        const slaSnapshot = await resolveSlaTargetForTicket(chosenPriority, category, pool);
+        const now = new Date();
+        const firstRespDue = addSlaMinutes(now, slaSnapshot.firstResponseMinutes, slaSnapshot.clockMode, slaSnapshot.timezone);
+        const resolutionDue = addSlaMinutes(now, slaSnapshot.resolutionMinutes, slaSnapshot.clockMode, slaSnapshot.timezone);
 
         const client = await pool.connect();
         let newTicket;
@@ -440,11 +444,6 @@ helpRouter.post("/tickets", authenticateHelpAccount, async (req: Request, res: R
                 });
             }
 
-            const now = new Date();
-            const slaSnapshot = await resolveSlaTargetForTicket(chosenPriority, category, client);
-            const firstRespDue = addSlaMinutes(now, slaSnapshot.firstResponseMinutes, slaSnapshot.clockMode, slaSnapshot.timezone);
-            const resolutionDue = addSlaMinutes(now, slaSnapshot.resolutionMinutes, slaSnapshot.clockMode, slaSnapshot.timezone);
-
             ({ rows: [newTicket] } = await client.query(
                 `WITH ticket AS (
                     INSERT INTO help_tickets (
@@ -470,12 +469,18 @@ helpRouter.post("/tickets", authenticateHelpAccount, async (req: Request, res: R
                     account.userId, account.username || account.name,
                 ]
             ));
-            await client.query(
-                `INSERT INTO orbix_support.ticket_transitions
-                    (ticket_id, actor_type, actor_id, from_status, to_status, to_priority, reason)
-                 VALUES ($1, 'user', $2, NULL, 'open', $3, 'Ticket created')`,
-                [newTicket.id, account.userId, chosenPriority],
-            ).catch(() => {});
+            await client.query("SAVEPOINT sp_ticket_transition");
+            try {
+                await client.query(
+                    `INSERT INTO orbix_support.ticket_transitions
+                        (ticket_id, actor_type, actor_id, from_status, to_status, to_priority, reason)
+                     VALUES ($1, 'user', $2, NULL, 'open', $3, 'Ticket created')`,
+                    [newTicket.id, account.userId, chosenPriority],
+                );
+                await client.query("RELEASE SAVEPOINT sp_ticket_transition");
+            } catch {
+                await client.query("ROLLBACK TO SAVEPOINT sp_ticket_transition");
+            }
             await client.query("COMMIT");
         } catch (error) {
             await client.query("ROLLBACK");

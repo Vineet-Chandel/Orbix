@@ -155,7 +155,9 @@ jobs:
         with:
           node-version: "22.23.5"
           cache: "npm"
-          cache-dependency-path: Backend/package-lock.json
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
 
       - name: Download built Frontend dist + dist-server
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -163,8 +165,10 @@ jobs:
           name: frontend-dist-${{ github.sha }}
           path: Frontend
 
-      - name: Install Backend dependencies deterministically
-        run: npm ci --prefix Backend --no-audit --no-fund
+      - name: Install Backend and Frontend dependencies deterministically
+        run: |
+          npm ci --prefix Backend --no-audit --no-fund
+          npm ci --prefix Frontend --no-audit --no-fund
 
       - name: Run Admin auth & RBAC security tests
         run: npm run test:admin --prefix Backend

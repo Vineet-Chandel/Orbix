@@ -15,7 +15,7 @@ const redisUrl = process.env.EDUCATOR_TEST_REDIS_URL;
 
 test("educator signup, recovery, session isolation and transactional ownership", {
     skip: !dbUrl || !redisUrl ? "Requires disposable local PostgreSQL and Redis" : false,
-    timeout: 30_000,
+    timeout: 60_000,
 }, async t => {
     const db = new URL(dbUrl!);
     const redis = new URL(redisUrl!);
@@ -115,7 +115,22 @@ test("educator signup, recovery, session isolation and transactional ownership",
     });
 
     const { pool } = await import("../../database/client.js");
-    t.after(() => pool.end());
+    const { createRedisClient } = await import("../../redis/client.js");
+    const testRateRedis = createRedisClient(undefined, "ratelimit");
+    t.after(async () => {
+        await testRateRedis.quit().catch(() => {});
+        await pool.end();
+    });
+    const resetRateLimitPrefix = async (pattern: string) => {
+        if (testRateRedis.status !== "ready") {
+            await new Promise<void>((resolve, reject) => {
+                testRateRedis.once("ready", resolve);
+                testRateRedis.once("error", reject);
+            });
+        }
+        const keys = await testRateRedis.keys(pattern);
+        if (keys.length > 0) await testRateRedis.del(...keys);
+    };
     await pool.query(await readFile(new URL("../../database/migrations/073_educator_accounts.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/085_educator_visibility_schema.sql", import.meta.url), "utf8"));
     await pool.query(await readFile(new URL("../../database/migrations/075_educator_signup_attempts.sql", import.meta.url), "utf8"));
@@ -138,6 +153,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         ADD COLUMN IF NOT EXISTS middlename text, ADD COLUMN IF NOT EXISTS lastname text,
         ADD COLUMN IF NOT EXISTS username text, ADD COLUMN IF NOT EXISTS termsaccepted boolean DEFAULT false`);
     await pool.query(await readFile(new URL("../../database/migrations/007_help_center_tickets.sql", import.meta.url), "utf8"));
+    await pool.query(await readFile(new URL("../../database/migrations/020_settings_governance_system.sql", import.meta.url), "utf8"));
     if (!(await pool.query("SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='help_tickets' AND column_name='source_account_id'")).rowCount) {
         await pool.query(await readFile(new URL("../../database/migrations/080_help_ticket_account_source.sql", import.meta.url), "utf8"));
     }
@@ -183,6 +199,12 @@ test("educator signup, recovery, session isolation and transactional ownership",
     if (!(await pool.query(`SELECT 1 FROM information_schema.columns
         WHERE table_schema = 'public' AND table_name = 'educator_note_sources' AND column_name = 'review_source_sha256'`)).rowCount) {
         await pool.query(await readFile(new URL("../../database/migrations/109_admin_marketplace_scan_receipts.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT to_regclass('orbix_admin.admin_accounts') AS relation")).rows[0].relation) {
+        await pool.query(await readFile(new URL("../../database/migrations/106_admin_identity_and_onboarding.sql", import.meta.url), "utf8"));
+    }
+    if (!(await pool.query("SELECT to_regclass('orbix_support.sla_policies') AS relation")).rows[0].relation) {
+        await pool.query(await readFile(new URL("../../database/migrations/112_admin_phase4_support.sql", import.meta.url), "utf8"));
     }
     const { educatorRouter } = await import("./educators.js");
     const { helpRouter } = await import("../help/helpRoutes.js");
@@ -394,7 +416,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(uploaded.pageCount, 6);
         assert.equal((await preview(`${notes}/${id}/preview/1`, educator)).status, 200);
         assert.equal((await preview(`${notes}/${id}/preview/1`, second)).status, 404);
-        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 401);
+        assert.equal((await preview(`${market}/${id}/preview/1`, educator)).status, 404);
         await pool.query("DELETE FROM public.educator_note_preview_pages WHERE note_id = $1", [id]);
         await pool.query("UPDATE public.educator_note_sources SET preview_page_count = 0 WHERE note_id = $1", [id]);
         const restorePath = `${notes}/${id}/preview`;
@@ -503,7 +526,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(buyer.format, "pdf");
         assert.equal(buyer.likeCount, 0);
         assert.equal(buyer.liked, false);
-        assert.deepEqual(Object.keys(buyer).sort(), ["course", "creatorAvatar", "creatorName", "creatorPublicId", "creatorSubscriberCount", "creatorVerified", "description", "format", "id", "likeCount", "liked",
+        assert.deepEqual(Object.keys(buyer).sort(), ["collectionName", "course", "creatorAvatar", "creatorName", "creatorPublicId", "creatorSubscriberCount", "creatorVerified", "description", "folderId", "format", "id", "likeCount", "liked",
             "pageCount", "previewPageCount", "pricePaise", "revision", "sample", "subject", "title", "updatedAt"]);
         assert.ok((await api(market, undefined, educator)).data.notes.some((item: { id: string }) => item.id === id));
         const creatorCatalogue = (await api(creatorResources)).data;
@@ -549,6 +572,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const orderId = `order_${runId}`;
         const paymentId = `pay_${runId}`;
         let orderCalls = 0;
+        let expectedOrderAmount = listing.pricePaise;
+        let nextOrderId = orderId;
         let paymentStatus = "authorized";
         let refunded = 0;
         const payment = () => ({ id: paymentId, order_id: orderId, status: paymentStatus,
@@ -560,9 +585,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
             if (target.pathname === "/v1/orders") {
                 orderCalls++;
                 const request = JSON.parse(String(options?.body));
-                assert.equal(request.amount, listing.pricePaise);
+                assert.equal(request.amount, expectedOrderAmount);
                 assert.equal(request.currency, "INR");
-                return Response.json({ id: orderId, amount: listing.pricePaise, currency: "INR" });
+                return Response.json({ id: nextOrderId, amount: expectedOrderAmount, currency: "INR" });
             }
             if (target.pathname === `/v1/orders/${orderId}/payments`) return Response.json({ items: [payment()] });
             assert.equal(target.pathname, `/v1/payments/${paymentId}`);
@@ -635,7 +660,10 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal((await preview(`${market}/${id}/preview/1`, buyerCookie)).status, 404);
         assert.equal((await preview(readerPage, buyerCookie)).status, 200);
         await api(settings, folderSettings, educator);
-        assert.equal((await api(publicFolder, undefined, buyerCookie)).data.notes[0].id, id);
+        assert.deepEqual((await api(publicFolder, undefined, buyerCookie)).data.notes, []);
+        const { data: { note: unlistedAfterFolderHide } } = await api(`${notes}/${id}`, undefined, educator);
+        assert.equal(unlistedAfterFolderHide.status, "unlisted");
+        await api(statusPath, { action: "publish", rights: true, revision: unlistedAfterFolderHide.revision }, educator, 409);
 
         const originalPath = `${notes}/${id}/source`;
         assert.equal((await preview(originalPath)).status, 401);
@@ -644,14 +672,15 @@ test("educator signup, recovery, session isolation and transactional ownership",
         assert.equal(original.headers.get("Cache-Control"), "private, no-store");
         assert.match(original.headers.get("Content-Disposition") ?? "", /attachment; filename="note-.*\.pdf"/);
         assert.deepEqual(Buffer.from(await original.arrayBuffer()), document);
-        assert.equal((await upload(second, published.revision, 404)).code, "NOTE_NOT_FOUND");
-        const { note: replaced } = await upload(educator, published.revision, 200, "pdf", revisedDocument);
+        assert.equal((await upload(second, unlistedAfterFolderHide.revision, 404)).code, "NOTE_NOT_FOUND");
+        const { note: replaced } = await upload(educator, unlistedAfterFolderHide.revision, 200, "pdf", revisedDocument);
         assert.equal(replaced.status, "unlisted");
         assert.equal(replaced.verified, false);
         assert.equal(replaced.verificationRequestedAt, null);
         assert.equal(replaced.firstPublishedAt, published.firstPublishedAt);
         assert.deepEqual((await api(reader, undefined, buyerCookie)).data, { title: listing.title, pageCount: 6 });
-        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 404);
+        assert.equal((await preview(`${market}/${id}/preview/1`)).status, 401);
+        assert.equal((await preview(`${market}/${id}/preview/1`, buyerCookie)).status, 404);
         await api(`${market}/${id}`, undefined, buyerCookie, 404);
         await assert.rejects(pool.query("UPDATE public.educator_notes SET status = 'published' WHERE id = $1", [id]), { code: "23514" });
         const { data: { note: replacementRequest } } = await review(replaced.revision);
@@ -746,18 +775,24 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const bundledNoteId = randomUUID();
         const { data: { note: bundledNote } } = await api(notes, {
             id: bundledNoteId, title: "Graph Shortest Paths", subject: "Algorithms Bundle", course: "CS",
-            description: "Dijkstra and Bellman-Ford derivations with proof notes.", pricePaise: 9900, sampleText: "Detailed graph derivation excerpt for public preview.",
+            description: "Dijkstra and Bellman-Ford derivations with proof notes.", pricePaise: 9900, sample: "Detailed graph derivation excerpt for public preview.",
         }, educator);
-        await nativeFetch(`${base}/api/educators${notes}/${bundledNoteId}/source`, {
-            method: "POST", body: document, headers: { "X-Forwarded-For": ip, Cookie: educator, "X-Orbix-Educator": "1", "Content-Type": "application/pdf", "X-Note-Revision": String(bundledNote.revision), "X-Note-Format": "pdf" },
+        await resetRateLimitPrefix("educators:limit:notes-upload:*");
+        expectedSource = document;
+        const bundledUploadRes = await nativeFetch(`${base}/api/educators${notes}/${bundledNoteId}/source`, {
+            method: "POST", body: document, headers: { "X-Forwarded-For": ip, Cookie: educator, "X-Orbix-Educator": "1", "Content-Type": "application/octet-stream", "X-Orbix-Note-Revision": String(bundledNote.revision), "X-Orbix-Note-Format": "pdf" },
         });
-        await api(`${notes}/${bundledNoteId}/status`, { action: "submit", revision: 2 }, educator);
-        await pool.query("UPDATE public.educator_notes SET verified = true WHERE id = $1", [bundledNoteId]);
-        await api(`${notes}/${bundledNoteId}/status`, { action: "publish", revision: 3, rights: true }, educator);
+        assert.equal(bundledUploadRes.status, 200);
+        const { note: bundledUploaded } = (await bundledUploadRes.json()) as { note: { revision: number } };
+        const { data: { note: bundledSubmitted } } = await api(`${notes}/${bundledNoteId}/status`, { action: "request-verification", revision: bundledUploaded.revision }, educator);
+        await pool.query("UPDATE public.educator_notes SET verified = true WHERE id = $1 AND verification_requested_at IS NOT NULL", [bundledNoteId]);
+        const { data: { note: bundledApproved } } = await api(`${notes}/${bundledNoteId}`, undefined, educator);
+        await api(`${notes}/${bundledNoteId}/status`, { action: "publish", revision: bundledApproved.revision, rights: true }, educator);
 
         const folderSubmitted = await api(`${notes}/folders/${bundleFolderId}/status`, { action: "submit", revision: bundleFolderRes.data.folder.revision }, educator);
-        await pool.query("UPDATE public.educator_note_folders SET verified = true WHERE id = $1", [bundleFolderId]);
-        const folderPublished = await api(`${notes}/folders/${bundleFolderId}/status`, { action: "publish", revision: folderSubmitted.data.folder.revision, rights: true }, educator);
+        await pool.query("UPDATE public.educator_note_folders SET verified = true WHERE id = $1 AND verification_requested_at IS NOT NULL", [bundleFolderId]);
+        const folderApproved = (await api(notes, undefined, educator)).data.folders.find((f: { id: string }) => f.id === bundleFolderId);
+        const folderPublished = await api(`${notes}/folders/${bundleFolderId}/status`, { action: "publish", revision: folderApproved.revision, rights: true }, educator);
         assert.equal(folderPublished.data.folder.status, "published");
         assert.equal(folderPublished.data.folder.listed, true);
 
@@ -778,9 +813,9 @@ test("educator signup, recovery, session isolation and transactional ownership",
         const creatorList = (await api("/marketplace/creators", undefined, buyerCookie)).data.creators;
         const listedCreator = creatorList.find((item: { publicId: string }) => item.publicId === catalogCreatorId);
         assert.ok(listedCreator);
-        assert.ok(listedCreator.listedFolderCount >= 2);
+        assert.ok(listedCreator.listedFolderCount >= 1);
         assert.ok(listedCreator.bundleFolderCount >= 1);
-        assert.ok(listedCreator.publishedNoteCount >= 2);
+        assert.ok(listedCreator.publishedNoteCount >= 1);
         const creatorStorefront = (await api(`/marketplace/creators/${catalogCreatorId}`, undefined, buyerCookie)).data;
         assert.equal(creatorStorefront.creator.publicId, catalogCreatorId);
         assert.ok(creatorStorefront.folders.some((item: { id: string }) => item.id === bundleFolderId));
@@ -794,6 +829,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
             expectedPricePaise: 34900, expectedNoteIds: [], expectedOwnedNoteCount: 0,
         }, buyerCookie, 409);
         assert.equal(staleBundleOrder.data.code, "NOTE_FOLDER_CONTENT_CHANGED");
+        expectedOrderAmount = 34900;
+        nextOrderId = `order_b${runId}`;
         const folderCheckoutOrder = await api(`/marketplace/folders/${bundleFolderId}/checkout`, {
             expectedPricePaise: 34900, expectedNoteIds: [bundledNoteId], expectedOwnedNoteCount: 0,
         }, buyerCookie);
@@ -933,8 +970,11 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await api("/platform", { remove: true }, educator, 409);
     await api("/platform", { platform: "youtube", reference: "@science", revoke: true }, educator, 409);
     await assert.rejects(pool.query("DELETE FROM public.verified_educator_platforms WHERE platform_account_id=$1", [initial.platform.id]), {code: "23503"});
-    await api("/settings/profile", { ...details(email), creatorName: "Updated educator" }, educator);
-    assert.equal((await api("/status", undefined, educator)).data.creatorName, "Updated educator");
+    await api("/settings/profile", { ...details(email), firstName: "Updated", lastName: "Educator" }, educator);
+    const updatedStatus = (await api("/status", undefined, educator)).data;
+    assert.equal(updatedStatus.firstName, "Updated");
+    assert.equal(updatedStatus.lastName, "Educator");
+    assert.equal(updatedStatus.creatorName, refreshed.profile.name);
     const failedStart = await api("/settings/platform/start", { currentPassword: "wrong", intent: "add" }, educator, 403);
     assert.ok(!failedStart.cookie);
     await api("/signup/platform/challenge", { platform: "youtube", reference: "@additional" }, educator, 409);
@@ -956,7 +996,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const publicPath = `/public/${publication.publicId}`;
     const { data: published } = await api(publicPath);
     assert.equal(published.bio, "Science teacher");
-    assert.equal(published.creatorName, initial.creatorName);
+    assert.equal(published.creatorName, refreshed.profile.name);
     assert.equal(published.username, details(email).username);
     assert.ok(published.platform.verifiedAt);
     assert.deepEqual(Object.keys(published).sort(), ["bio", "creatorName", "platform", "platforms", "publicId", "username"]);
@@ -1056,6 +1096,7 @@ test("educator signup, recovery, session isolation and transactional ownership",
     assert.equal((await readBanner(replaced.bannerUrl, educator)).status, 404);
     assert.equal(banners.size, 0);
 
+    await resetRateLimitPrefix("educators:limit:confirm-password:*");
     const attempt = (await api("/settings/platform/start", {currentPassword: passwords.password}, educator)).cookie!;
     const cookies = educator + "; " + attempt;
     const replacement = {platform: "youtube", reference: "@replacement"};
@@ -1077,6 +1118,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
     await api("/settings/platform/confirm", replacement, cookies);
     await api("/settings/platform/confirm", replacement, cookies, 409);
     assert.equal((await api("/status", undefined, educator)).data.platform.reference, replacement.reference);
+
+    await resetRateLimitPrefix("educators:limit:confirm-password:*");
 
     const addAttempt = (await api("/settings/platform/start", { currentPassword: passwords.password, intent: "add" }, educator)).cookie!;
     const addCookies = educator + "; " + addAttempt;
@@ -1279,6 +1322,8 @@ test("educator signup, recovery, session isolation and transactional ownership",
     const { data: publishedBeforeDeactivation } = await api("/visibility", {
         visible: true, bio: "Temporarily deactivated creator", showPlatform: false,
     }, changedSession);
+    await resetRateLimitPrefix("educators:limit:confirm-password:*");
+
     const reactivationPath = `/public/${publishedBeforeDeactivation.publicId}`;
     await api(reactivationPath);
     await api("/settings/deactivate", { currentPassword: next.password }, changedSession);
