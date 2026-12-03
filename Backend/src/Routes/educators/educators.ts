@@ -1662,7 +1662,7 @@ endpoint("post", "/marketplace/notes/:id/like", async (req, res) => {
 });
 
 endpoint("post", "/marketplace/razorpay/webhook", async (req, res) => {
-    await applyNotePaymentWebhook(req.body, req.get("X-Razorpay-Signature"));
+    await applyNotePaymentWebhook(req.body, req.get("X-Razorpay-Signature"), req.get("X-Razorpay-Event-Id"));
     res.json({ accepted: true });
 });
 

@@ -6,6 +6,7 @@ import OrbixErrorBoundary from "../../components/ui/error/OrbixErrorBoundary";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { useEducatorStatusQuery } from "../../store/educatorApi";
 import { cardClass, PrimaryButton } from "../../LandingPages/Auth-Pages/Educator/EducatorFields";
+import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
 
 const surface =
     "rounded-2xl border-2 border-black bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] shadow-[4px_4px_0px_#000]";
@@ -49,6 +50,7 @@ export default function EducatorWorkspace() {
                 tabIndex={-1}
                 className={`${surface} mb-[var(--mobile-dock-clearance)] min-h-0 min-w-0 flex-1 overflow-y-auto focus:outline-none lg:mb-0`}
             >
+                <OfficialAnnouncementsHost audience="educator" />
                 <div className={`mx-auto flex min-h-full w-full flex-col ${settingsHasContent ? "" : "gap-5 p-4 sm:p-6"} ${isSettings || isNotes ? "" : "max-w-6xl"}`}>
                     {!isSettings && (!isNotes || !status.data) && <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
                         {isNotes ? "Notes Catalog" : section.label}

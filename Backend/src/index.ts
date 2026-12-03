@@ -44,12 +44,21 @@ import {
     adminDashboardRouter,
     adminLiveRouter,
 } from './Routes/admin/adminPhase2Routes.js';
+import {
+    createAdminAnnouncementsRouter,
+    createAdminFinanceRouter,
+    createAdminReportsRouter,
+    createAdminSupportRouter,
+} from './Routes/admin/adminBusinessRoutes.js';
+import { officialAnnouncementsRouter } from './Routes/announcements/officialAnnouncementsRoutes.js';
 import { publicTelemetryRouter } from './Routes/telemetry/publicTelemetryRoutes.js';
 import { apiTelemetryObserver } from './middlewares/apiTelemetryObserver.js';
 import { requireAdminAuthentication } from './middlewares/adminAuth.middleware.js';
 import { validateAdminProductionConfig } from './services/adminAuth/adminConfig.js';
 import { startAdminSessionCleanupWorker, stopAdminSessionCleanupWorker } from './services/adminAuth/adminSessionCleanupWorker.js';
 import { startAdminAnalyticsWorker, stopAdminAnalyticsWorker } from './services/adminAnalytics/rollupWorker.js';
+import { startOfficialAnnouncementWorker, stopOfficialAnnouncementWorker } from './workers/officialAnnouncementWorker.js';
+import { startReportGenerationWorker, stopReportGenerationWorker } from './workers/reportGenerationWorker.js';
 import { activeDbConfig, testDatabaseConnection, pool } from './database/client.js';
 import { runMigrations } from './database/run_migration.js';
 import { sanitizeDatabaseError } from './database/config.js';
@@ -61,6 +70,7 @@ import { EmailQueueService } from './services/email/emailQueueService.js';
 import redis from './redis/client.js';
 import { apiPerformance } from './middlewares/apiPerformance.middleware.js';
 import { createCorsMiddleware } from './middlewares/cors.middleware.js';
+import { renderPrometheusMetrics } from './services/observability/prometheusMetrics.js';
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -161,8 +171,9 @@ apiRouter.use('/account/sessions', sessionRouter);
 apiRouter.use('/account', sessionRouter);
 apiRouter.use('/account', manageAccountsRouter);
 
-// Support, Public Telemetry & Help Desk
+// Support, Public Official Announcements, Public Telemetry & Help Desk
 apiRouter.use('/help', helpRouter);
+apiRouter.use('/announcements/official', officialAnnouncementsRouter);
 apiRouter.use('/telemetry', publicTelemetryRouter);
 
 // Isolated Phase 1 Administrator Authentication & Session Console
@@ -173,6 +184,12 @@ apiRouter.use('/admin/dashboard', adminDashboardRouter);
 apiRouter.use('/admin/live', adminLiveRouter);
 apiRouter.use('/admin/analytics', adminAnalyticsRouter);
 apiRouter.use('/admin/management', adminManagementRouter);
+
+// Isolated Phase 4 Business Management & Operational Intelligence
+apiRouter.use('/admin/finance', createAdminFinanceRouter());
+apiRouter.use('/admin/support', createAdminSupportRouter());
+apiRouter.use('/admin/announcements', createAdminAnnouncementsRouter());
+apiRouter.use('/admin/reports', createAdminReportsRouter());
 
 // Fault-Tolerant Email Subsystem Admin & DLQ Monitoring
 apiRouter.use('/admin/email', emailMonitoringRouter);
@@ -209,6 +226,19 @@ app.get('/health', (req: Request, res: Response) => {
         status: "healthy",
         timestamp: new Date().toISOString()
     });
+});
+
+// Internal Prometheus/OpenTelemetry scrape endpoint (must NOT be exposed by Nginx)
+app.get('/internal/metrics', async (req: Request, res: Response) => {
+    const token = process.env.METRICS_BEARER_TOKEN?.trim();
+    if (token && req.get('authorization') !== `Bearer ${token}`) {
+        res.status(401).json({ success: false, message: 'Unauthorized' });
+        return;
+    }
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/plain; version=0.0.4; charset=utf-8');
+    res.send(await renderPrometheusMetrics({ service: 'orbix-backend', includeDbProbes: true }));
 });
 
 // Legacy root fallback aliases for backwards compatibility
@@ -280,6 +310,8 @@ const startServer = async () => {
         }
 
         startAnnouncementWorker();
+        startOfficialAnnouncementWorker();
+        startReportGenerationWorker();
 
         // Initialize production fault-tolerant email infrastructure & workers
         try {
@@ -303,6 +335,8 @@ const gracefulShutdown = async (signal: string) => {
         await stopAdminAnalyticsWorker();
         stopEmailOutboxDispatcher();
         stopAnnouncementWorker();
+        stopOfficialAnnouncementWorker();
+        stopReportGenerationWorker();
         stopAccountPurgeWorker();
         await Promise.allSettled([
             stopEmailWorkers(),

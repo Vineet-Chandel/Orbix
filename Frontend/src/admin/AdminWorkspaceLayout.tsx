@@ -6,8 +6,11 @@ import {
     ChevronDown,
     ChevronRight,
     Clock,
+    FileSpreadsheet,
+    Headphones,
     LayoutDashboard,
     LogOut,
+    Megaphone,
     Menu,
     Moon,
     PanelLeftClose,
@@ -16,14 +19,23 @@ import {
     ShieldCheck,
     Sun,
     Monitor,
+    Wallet,
     X,
 } from "lucide-react";
 import { ANALYTICS_SECTIONS, type AdminTimezone, type DateRangePreset } from "../../../shared/adminAnalytics/contracts";
+import { BUSINESS_WORKSPACES } from "../../../shared/adminBusiness/contracts";
 import { OrbixLogo } from "../components/OrbixLogo";
 import { useAdminAuth } from "./adminAuthState";
 import { useAdminFilters } from "./adminFilterState";
 import { MANAGEMENT_WORKSPACES } from "./managementWorkspaces";
 import "./adminConsole.css";
+
+const BUSINESS_ICONS = {
+    finance: Wallet,
+    support: Headphones,
+    announcements: Megaphone,
+    reports: FileSpreadsheet,
+} as const;
 
 const GROUPS: Array<{ id: "product_growth" | "domain_modules" | "technical_ops"; label: string }> = [
     { id: "product_growth", label: "Product & Growth" },
@@ -71,6 +83,8 @@ export function AdminWorkspaceLayout() {
             return found ? `Analytics / ${found.label}` : "Analytics";
         }
         if (location.pathname.startsWith("/admin/analytics")) return "Analytics";
+        const bizFound = BUSINESS_WORKSPACES.find((b) => location.pathname.startsWith(b.route));
+        if (bizFound) return bizFound.label;
         return MANAGEMENT_WORKSPACES.find(({ id }) => location.pathname.split("/")[2] === id)?.label ?? "Dashboard";
     })();
 
@@ -98,7 +112,7 @@ export function AdminWorkspaceLayout() {
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
         }`;
 
-    const envLabel = typeof window !== "undefined" && window.location.hostname === "orbix.world"
+    const envLabel = typeof window !== "undefined" && ["theorbix.world", "www.theorbix.world", "admin.theorbix.world", "orbix.world"].includes(window.location.hostname)
         ? "PRODUCTION"
         : import.meta.env.DEV
             ? "DEV"
@@ -252,6 +266,39 @@ export function AdminWorkspaceLayout() {
                                 {!sidebarCollapsed && <span>{label}</span>}
                             </NavLink>
                         ))}
+                    </div>
+                </div>
+                <div>
+                    {!sidebarCollapsed && (
+                        <div className={`px-3 mb-2 flex items-center justify-between text-[10px] font-semibold tracking-[0.14em] uppercase ${mutedCls}`}>
+                            <span>BUSINESS</span>
+                            <span className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${resolvedDark ? "bg-zinc-800 text-zinc-300" : "bg-zinc-100 text-zinc-600"}`}>
+                                Phase 4
+                            </span>
+                        </div>
+                    )}
+                    <div className="space-y-1">
+                        {BUSINESS_WORKSPACES.map(({ id, label, route }) => {
+                            const Icon = BUSINESS_ICONS[id];
+                            return (
+                                <NavLink
+                                    key={id}
+                                    to={route}
+                                    aria-label={label}
+                                    title={sidebarCollapsed ? label : undefined}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={({ isActive }) => navLinkCls(isActive)}
+                                >
+                                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    {!sidebarCollapsed && (
+                                        <span className="flex-1 flex items-center justify-between gap-2">
+                                            <span>{label}</span>
+                                            <ChevronRight className="h-3.5 w-3.5 opacity-45" aria-hidden="true" />
+                                        </span>
+                                    )}
+                                </NavLink>
+                            );
+                        })}
                     </div>
                 </div>
             </nav>

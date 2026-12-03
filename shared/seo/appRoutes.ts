@@ -130,5 +130,14 @@ export const APP_ROUTE_PATTERNS = [
   "/admin/live-activity",
   "/admin/analytics",
   "/admin/analytics/:section",
+  "/admin/finance",
+  "/admin/finance/transactions/:transactionId",
+  "/admin/finance/*",
+  "/admin/support",
+  "/admin/support/*",
+  "/admin/announcements",
+  "/admin/announcements/*",
+  "/admin/reports",
+  "/admin/reports/*",
   "*"
 ] as const;

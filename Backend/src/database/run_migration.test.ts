@@ -51,3 +51,30 @@ test("startup reports the repository and legacy inventory while applying and rec
     assert.equal(executed.length, 1);
     assert.equal(log.mock.calls.length, 1);
 });
+
+test("production target requires explicit confirm and non-production rejects shared Supabase project identifier", async () => {
+    await assert.rejects(
+        () =>
+            runMigrations({
+                startup: true,
+                target: "production",
+                confirm: false,
+                env: {
+                    DATABASE_URL: "postgresql://postgres:pass@aws-0-eu-north-1.pooler.supabase.com:6543/postgres",
+                },
+            }),
+        /Production migration execution requires explicit --confirm/,
+    );
+
+    await assert.rejects(
+        () =>
+            runMigrations({
+                startup: true,
+                target: "development",
+                env: {
+                    DATABASE_URL: "postgresql://postgres.bhixamqnpcbstfwvmmog:pass@aws-0-eu-north-1.pooler.supabase.com:6543/postgres",
+                },
+            }),
+        /strictly forbidden outside explicit --target=production/,
+    );
+});

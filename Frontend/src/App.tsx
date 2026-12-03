@@ -88,8 +88,12 @@ const AdminSetupMfaPage = lazyWithRetry(() => import("./admin/AdminSetupMfaPage"
 const AdminVerifyMfaPage = lazyWithRetry(() => import("./admin/AdminVerifyMfaPage"));
 const AdminDashboardPage = lazyWithRetry(() => import("./admin/AdminDashboardPage"));
 const AdminLiveActivityPage = lazyWithRetry(() => import("./admin/AdminLiveActivityPage"));
-const AdminManagementPage = lazyWithRetry(() => import("./admin/AdminManagementPage"));
 const AdminAnalyticsPage = lazyWithRetry(() => import("./admin/AdminAnalyticsPage"));
+const AdminFinancePage = lazyWithRetry(() => import("./admin/business/AdminFinancePage"));
+const AdminSupportPage = lazyWithRetry(() => import("./admin/business/AdminSupportPage"));
+const AdminAnnouncementsPage = lazyWithRetry(() => import("./admin/business/AdminAnnouncementsPage"));
+const AdminReportsPage = lazyWithRetry(() => import("./admin/business/AdminReportsPage"));
+const AdminManagementPage = lazyWithRetry(() => import("./admin/AdminManagementPage"));
 
 const LegacyProfileRedirect = () => {
   const { username } = useParams<{ username: string }>();
@@ -351,6 +355,15 @@ const App = () => {
                       <Route path="/admin/live-activity" element={<AdminLiveActivityPage />} />
                       <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
                       <Route path="/admin/analytics/:section" element={<AdminAnalyticsPage />} />
+                      <Route path="/admin/finance" element={<AdminFinancePage />} />
+                      <Route path="/admin/finance/transactions/:transactionId" element={<AdminFinancePage />} />
+                      <Route path="/admin/finance/*" element={<AdminFinancePage />} />
+                      <Route path="/admin/support" element={<AdminSupportPage />} />
+                      <Route path="/admin/support/*" element={<AdminSupportPage />} />
+                      <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
+                      <Route path="/admin/announcements/*" element={<AdminAnnouncementsPage />} />
+                      <Route path="/admin/reports" element={<AdminReportsPage />} />
+                      <Route path="/admin/reports/*" element={<AdminReportsPage />} />
                       {MANAGEMENT_WORKSPACES.map((workspace) => (
                         <Route
                           key={workspace.id}

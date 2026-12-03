@@ -1,0 +1,107 @@
+# Grafana Alloy Lightweight Collector Configuration for Orbix
+# Collects Host OS metrics (CPU, memory, swap, disk, network), Cgroup container resources/OOM/restarts,
+# Nginx metrics, and Orbix Backend/Web Prometheus metrics and ships them to Grafana Cloud.
+# Zero Docker socket mount required. Zero PII/cookie/token logging.
+
+prometheus.exporter.unix "host" {
+  procfs_path = "/host/proc"
+  sysfs_path  = "/host/sys"
+  rootfs_path = "/rootfs"
+  set_collectors = [
+    "cpu",
+    "cpufreq",
+    "diskstats",
+    "filesystem",
+    "loadavg",
+    "meminfo",
+    "netdev",
+    "netstat",
+    "stat",
+    "textfile",
+    "uname",
+    "vmstat",
+  ]
+  textfile {
+    directory = "/var/lib/alloy/textfile"
+  }
+  filesystem {
+    mount_points_exclude = "^/(dev|proc|sys|var/lib/docker/.+|run/docker/.+)($|/)"
+  }
+}
+
+prometheus.scrape "host_metrics" {
+  targets         = prometheus.exporter.unix.host.targets
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.exporter.nginx "nginx" {
+  scrape_uri = "http://host.docker.internal:8080/nginx_status"
+}
+
+prometheus.scrape "nginx_metrics" {
+  targets         = prometheus.exporter.nginx.nginx.targets
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.scrape "orbix_backend" {
+  targets = [
+    { "__address__" = "backend:3000", "service" = "orbix-backend", "env" = env("ORBIX_ENV") },
+  ]
+  metrics_path    = "/internal/metrics"
+  scrape_interval = "15s"
+  bearer_token    = env("METRICS_BEARER_TOKEN")
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.scrape "orbix_web" {
+  targets = [
+    { "__address__" = "web:4173", "service" = "orbix-web", "env" = env("ORBIX_ENV") },
+  ]
+  metrics_path    = "/internal/metrics"
+  scrape_interval = "30s"
+  bearer_token    = env("METRICS_BEARER_TOKEN")
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+# Optional OTLP receiver if OpenTelemetry SDK traces/metrics are emitted internally
+otelcol.receiver.otlp "internal" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    metrics = [otelcol.exporter.otlphttp.grafana_cloud.input]
+    traces  = [otelcol.exporter.otlphttp.grafana_cloud.input]
+  }
+}
+
+otelcol.auth.basic "grafana_otlp" {
+  username = env("GRAFANA_CLOUD_INSTANCE_ID")
+  password = env("GRAFANA_CLOUD_API_TOKEN")
+}
+
+otelcol.exporter.otlphttp "grafana_cloud" {
+  client {
+    endpoint = env("GRAFANA_CLOUD_OTLP_ENDPOINT")
+    auth     = otelcol.auth.basic.grafana_otlp.handler
+  }
+}
+
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = env("GRAFANA_CLOUD_PROM_URL")
+    basic_auth {
+      username = env("GRAFANA_CLOUD_PROM_USER")
+      password = env("GRAFANA_CLOUD_API_TOKEN")
+    }
+    queue_config {
+      max_samples_per_send = 1000
+      batch_send_deadline  = "10s"
+      max_shards           = 2
+    }
+  }
+}

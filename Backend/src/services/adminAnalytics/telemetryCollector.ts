@@ -54,6 +54,8 @@ const globalMinuteTraffic = new Map<
 >();
 const dbQueryMinuteDurations = new Map<string, { count: number; sumMs: number; durations: number[] }>();
 const recentObservations: Array<{ ts: number; durationMs: number; statusCode: number; namespace: string }> = [];
+const httpCounterTotals = new Map<string, number>();
+let dbSlowQueriesTotal = 0;
 
 function percentile(sortedAsc: number[], p: number): number {
     if (sortedAsc.length === 0) return 0;
@@ -126,6 +128,13 @@ export function recordHttpObservation(obs: HttpObservation): void {
     agg.requestCount += 1;
     if (obs.statusCode >= 500) agg.error5xxCount += 1;
     else if (obs.statusCode >= 400) agg.error4xxCount += 1;
+    const statusClass = obs.statusCode >= 500 ? "5xx" : obs.statusCode >= 400 ? "4xx" : obs.statusCode >= 300 ? "3xx" : "2xx";
+    const counterKey = `${method}|${namespace}|${statusClass}`;
+    httpCounterTotals.set(counterKey, (httpCounterTotals.get(counterKey) ?? 0) + 1);
+    if (httpCounterTotals.size > 500) {
+        const firstKey = httpCounterTotals.keys().next().value;
+        if (firstKey !== undefined) httpCounterTotals.delete(firstKey);
+    }
     agg.durationSumMs += durationMs;
     if (durationMs > agg.durationMaxMs) agg.durationMaxMs = durationMs;
     agg.dbDurationSumMs += databaseMs;
@@ -159,6 +168,9 @@ export function recordHttpObservation(obs: HttpObservation): void {
 
 export function recordDbQueryTimingSample(durationMs: number, occurredAtMs = Date.now()): void {
     const cleanDuration = Math.max(0, Number.isFinite(durationMs) ? durationMs : 0);
+    if (cleanDuration >= 500) {
+        dbSlowQueriesTotal += 1;
+    }
     const minuteIso = toMinuteIso(occurredAtMs);
     let bucket = dbQueryMinuteDurations.get(minuteIso);
     if (!bucket) {
@@ -348,9 +360,22 @@ export function getRuntimeInfrastructureSnapshot(): {
     };
 }
 
+export function getPrometheusHttpCounters(): Array<{ method: string; namespace: string; statusClass: string; count: number }> {
+    return [...httpCounterTotals.entries()].map(([key, count]) => {
+        const [method = "GET", namespace = "root", statusClass = "2xx"] = key.split("|");
+        return { method, namespace, statusClass, count };
+    });
+}
+
+export function getDbSlowQueriesTotal(): number {
+    return dbSlowQueriesTotal;
+}
+
 export function __resetTelemetryCollectorForTests(): void {
     routeBuckets.clear();
     globalMinuteTraffic.clear();
     dbQueryMinuteDurations.clear();
     recentObservations.splice(0, recentObservations.length);
+    httpCounterTotals.clear();
+    dbSlowQueriesTotal = 0;
 }

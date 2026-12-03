@@ -15,13 +15,26 @@ function helpAccountRequest(path: string, audience: HelpAudience, options: Reque
 }
 
 export type HelpTicketCategory =
+    | "account_auth"
+    | "personal_profile"
+    | "student_verification"
+    | "connected_profiles"
+    | "orbix_score"
+    | "leaderboards"
+    | "clubs"
+    | "events"
+    | "certificates"
+    | "creator_workspace"
+    | "marketplace"
+    | "payments_refunds"
     | "bug_report"
+    | "feature_request"
+    | "security_privacy"
     | "sync_issue"
     | "college_verification"
-    | "feature_request"
     | "general_inquiry";
 
-export type HelpTicketPriority = "low" | "normal" | "high" | "urgent";
+export type HelpTicketPriority = "low" | "normal" | "high" | "critical" | "urgent";
 
 export type HelpTicketStatus =
     | "open"
@@ -29,8 +42,11 @@ export type HelpTicketStatus =
     | "in_progress"
     | "investigating"
     | "waiting_on_user"
+    | "waiting_internal"
+    | "escalated"
     | "resolved"
-    | "closed";
+    | "closed"
+    | "reopened";
 
 export interface HelpCategoryItem {
     id: HelpTicketCategory;
@@ -70,6 +86,12 @@ export interface HelpTicketItem {
     contactEmail: string;
     attachmentUrl?: string | null;
     resolutionNote?: string | null;
+    relatedEntityType?: string | null;
+    relatedEntityId?: string | null;
+    firstResponseDueAt?: string | null;
+    resolutionDueAt?: string | null;
+    reopenCount?: number;
+    csatScore?: number | null;
     createdAt: string;
     updatedAt: string;
     resolvedAt?: string | null;
@@ -85,7 +107,16 @@ export interface HelpTicketMessage {
 
 export interface HelpTicketDetail extends HelpTicketItem {
     systemInfo?: Record<string, any>;
+    csatComment?: string | null;
+    csatSubmittedAt?: string | null;
     messages: HelpTicketMessage[];
+}
+
+export interface LinkableHelpEntity {
+    entityType: string;
+    entityId: string;
+    label: string;
+    detail: string;
 }
 
 export interface CreateTicketPayload {
@@ -93,6 +124,9 @@ export interface CreateTicketPayload {
     subject: string;
     description: string;
     priority?: HelpTicketPriority;
+    userUrgency?: "low" | "normal" | "high" | "critical";
+    relatedEntityType?: string;
+    relatedEntityId?: string;
     contactEmail?: string;
     attachmentUrl?: string;
     systemInfo?: Record<string, any>;
@@ -418,4 +452,47 @@ export async function uploadHelpScreenshot(
         if (onProgress) onProgress(100);
         return { secureUrl: result.secureUrl, publicId: result.publicId };
     }
+}
+
+export async function reopenHelpTicket(
+    ticketId: string,
+    reason?: string,
+    audience: HelpAudience = "default",
+): Promise<{ success: boolean; status: HelpTicketStatus; message: string }> {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/reopen`, audience, {
+        method: "POST",
+        body: JSON.stringify({ reason }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to reopen ticket."));
+    }
+    return data;
+}
+
+export async function submitHelpTicketFeedback(
+    ticketId: string,
+    score: number,
+    comment?: string,
+    audience: HelpAudience = "default",
+): Promise<{ success: boolean; score: number; message: string }> {
+    const res = await helpAccountRequest(`/tickets/${encodeURIComponent(ticketId)}/feedback`, audience, {
+        method: "POST",
+        body: JSON.stringify({ score, comment }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        throw new Error(publicErrorMessage(data?.message, res.status, data?.code, "Failed to submit satisfaction rating."));
+    }
+    return data;
+}
+
+export async function fetchLinkableHelpEntities(audience: HelpAudience = "default"): Promise<{
+    success: boolean;
+    entities: LinkableHelpEntity[];
+}> {
+    const res = await helpAccountRequest(`/linkable-entities`, audience, { method: "GET" });
+    const data = await res.json().catch(() => ({ success: false, entities: [] }));
+    if (!res.ok) return { success: false, entities: [] };
+    return data;
 }

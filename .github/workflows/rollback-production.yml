@@ -1,0 +1,103 @@
+name: Rollback Production (Restricted SSH)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Optional short commit SHA from /var/log/orbix/release-history.log (leave blank for immediate previous release)
+        required: false
+        type: string
+        default: ""
+      reason:
+        description: Reason for rollback (letters, numbers, dots, dashes only)
+        required: true
+        type: string
+      confirm_rollback:
+        description: Type ROLLBACK-PRODUCTION to confirm
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback-production:
+    name: Approved Rollback -> Production EC2
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Validate trusted branch and confirmation token
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "ERROR: Rollback workflow must be triggered from 'main'." >&2
+            exit 1
+          fi
+          if [ "${{ inputs.confirm_rollback }}" != "ROLLBACK-PRODUCTION" ]; then
+            echo "ERROR: Expected confirm_rollback=ROLLBACK-PRODUCTION." >&2
+            exit 1
+          fi
+
+      - name: Connect Tailscale mesh VPN (when configured)
+        if: vars.PROD_SSH_DEPLOY_ENABLED == 'true' && secrets.TAILSCALE_OAUTH_CLIENT_ID != ''
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci-deployer
+
+      - name: Execute forced-command SSH rollback
+        env:
+          ENABLED: ${{ vars.PROD_SSH_DEPLOY_ENABLED }}
+          HOST: ${{ secrets.PROD_EC2_HOST }}
+          USER: ${{ vars.PROD_SSH_USER || 'orbix-deploy' }}
+          PORT: ${{ vars.PROD_SSH_PORT || '22' }}
+          KNOWN_HOSTS: ${{ secrets.PROD_EC2_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.PROD_DEPLOY_SSH_KEY }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          set +x
+          SAFE_SHA="${TARGET_SHA:-latest-previous}"
+          if [ "$SAFE_SHA" != "latest-previous" ] && ! echo "$SAFE_SHA" | grep -qE '^[a-fA-F0-9]{7,40}$'; then
+            echo "ERROR: Invalid target_sha format." >&2
+            exit 1
+          fi
+          SAFE_REASON="$(echo "$REASON" | tr -cd '[:alnum:]._:-')"
+          SAFE_REASON="${SAFE_REASON:-manual-rollback}"
+
+          if [ "$ENABLED" != "true" ]; then
+            echo "PROD_SSH_DEPLOY_ENABLED != true. Run manually from an authorized SSH session:"
+            echo "  ssh orbix-deploy@<EC2_IP> \"rollback production ${SAFE_SHA} ${SAFE_REASON}\""
+            exit 1
+          fi
+
+          : "${HOST:?PROD_EC2_HOST required}"
+          : "${KNOWN_HOSTS:?PROD_EC2_KNOWN_HOSTS required}"
+          : "${SSH_KEY:?PROD_DEPLOY_SSH_KEY required}"
+
+          SSH_DIR="$(mktemp -d)"
+          chmod 0700 "$SSH_DIR"
+          trap 'rm -rf "$SSH_DIR"' EXIT
+
+          printf '%s\n' "$SSH_KEY" > "${SSH_DIR}/id_ed25519"
+          printf '%s\n' "$KNOWN_HOSTS" > "${SSH_DIR}/known_hosts"
+          chmod 0600 "${SSH_DIR}/id_ed25519" "${SSH_DIR}/known_hosts"
+
+          ssh-keygen -F "$HOST" -f "${SSH_DIR}/known_hosts" >/dev/null || \
+            ssh-keygen -F "[${HOST}]:${PORT}" -f "${SSH_DIR}/known_hosts" >/dev/null
+
+          ssh \
+            -i "${SSH_DIR}/id_ed25519" \
+            -o UserKnownHostsFile="${SSH_DIR}/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes \
+            -o ConnectTimeout=15 \
+            -p "$PORT" \
+            "${USER}@${HOST}" \
+            "rollback production ${SAFE_SHA} ${SAFE_REASON}"

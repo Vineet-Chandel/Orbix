@@ -1,0 +1,153 @@
+name: orbix-dev
+
+services:
+  postgres:
+    image: postgres:16.16-alpine
+    container_name: orbix-dev-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DEV_POSTGRES_USER:-orbix}
+      POSTGRES_PASSWORD: ${DEV_POSTGRES_PASSWORD:-orbix_dev_only}
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-orbix_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - orbix_dev_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DEV_POSTGRES_USER:-orbix} -d ${DEV_POSTGRES_DB:-orbix_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - orbix-dev
+
+  redis-cache:
+    image: redis:7.4.12-alpine
+    container_name: orbix-dev-redis-cache
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - orbix-dev
+
+  redis-durable:
+    image: redis:7.4.12-alpine
+    container_name: orbix-dev-redis-durable
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - orbix_dev_redis_durable:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - orbix-dev
+
+  clamav:
+    image: clamav/clamav:1.4.7-debian13-slim
+    container_name: orbix-dev-clamav
+    profiles: ["scanner"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - orbix_dev_clamav_sigs:/var/lib/clamav
+      - ./infrastructure/clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping=1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+    networks:
+      - orbix-dev
+
+  backend:
+    image: node:22.23.5-bookworm-slim
+    container_name: orbix-dev-backend
+    working_dir: /app/Backend
+    restart: unless-stopped
+    env_file:
+      - path: ./Backend/.env
+        required: false
+    environment:
+      NODE_ENV: development
+      TARGET_ENV: development
+      PORT: "3000"
+      DATABASE_URL: ${DEV_DATABASE_URL:-postgresql://orbix:orbix_dev_only@postgres:5432/orbix_dev}
+      SUPABASE_DB_URL: ${DEV_DATABASE_URL:-postgresql://orbix:orbix_dev_only@postgres:5432/orbix_dev}
+      REDIS_CACHE_URL: redis://redis-cache:6379
+      REDIS_QUEUE_URL: redis://redis-durable:6379
+      REDIS_RATELIMIT_URL: redis://redis-durable:6379
+      REDIS_URL: redis://redis-durable:6379
+      NOTES_CLAMD_HOST: ${DEV_CLAMD_HOST:-clamav}
+      NOTES_CLAMD_PORT: "3310"
+      FRONTEND_URL: http://localhost:5173
+      APP_BASE_URL: http://localhost:5173
+      BACKEND_URL: http://localhost:3000
+      ADMIN_ALLOWED_ORIGIN: http://localhost:5173,http://127.0.0.1:5173
+      JWT_SECRET: ${DEV_JWT_SECRET:-dev_only_local_jwt_signing_key_not_for_production_12345}
+      ADMIN_MFA_ENCRYPTION_KEY: ${DEV_ADMIN_MFA_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      DB_MIGRATE_ON_STARTUP: "true"
+      SERVE_FRONTEND: "false"
+    volumes:
+      - .:/app
+      - orbix_dev_backend_nm:/app/Backend/node_modules
+    command: >
+      sh -c "npm ci --prefix /app/Backend && npx --prefix /app/Backend tsx watch src/index.ts"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-durable:
+        condition: service_healthy
+    networks:
+      - orbix-dev
+
+  frontend:
+    image: node:22.23.5-bookworm-slim
+    container_name: orbix-dev-frontend
+    working_dir: /app/Frontend
+    restart: unless-stopped
+    env_file:
+      - path: ./Frontend/.env
+        required: false
+    environment:
+      VITE_API_BASE_URL: /api
+      SITE_URL: http://localhost:5173
+      SEO_INDEXING_ENABLED: "false"
+    volumes:
+      - .:/app
+      - orbix_dev_frontend_nm:/app/Frontend/node_modules
+    command: >
+      sh -c "npm ci --prefix /app/Frontend && npm run dev --prefix /app/Frontend -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - orbix-dev
+
+volumes:
+  orbix_dev_pg_data:
+  orbix_dev_redis_durable:
+  orbix_dev_clamav_sigs:
+  orbix_dev_backend_nm:
+  orbix_dev_frontend_nm:
+
+networks:
+  orbix-dev:
+    driver: bridge

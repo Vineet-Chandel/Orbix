@@ -1,0 +1,50 @@
+# Version control & editor junk
+.git
+.github
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+
+# Never include secrets or local environment files in any Docker build context
+.env
+.env.*
+Backend/.env
+Backend/.env.*
+Frontend/.env
+Frontend/.env.*
+*.pem
+*.key
+*.crt
+*.p12
+
+# Host dependencies and build outputs (always built deterministically inside Docker)
+node_modules
+Backend/node_modules
+Frontend/node_modules
+Frontend/dist
+Frontend/dist-server
+dist
+dist-ssr
+dist-server
+*.tsbuildinfo
+
+# Local runtime uploads, OCR downloads, logs, and datasets
+Backend/uploads
+Backend/*.traineddata
+*.traineddata
+logs
+*.log
+
+# Docs & infrastructure files not required in application images
+docs
+infrastructure
+compose*.yaml
+compose*.yml
+Backend/compose*.yml
+
+# Tests and local developer seed scripts (excluded from production images)
+**/*.test.ts
+**/*.test.tsx
+Backend/data
+Backend/scripts/seed_*

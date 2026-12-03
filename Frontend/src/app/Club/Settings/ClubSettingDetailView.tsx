@@ -32,6 +32,7 @@ import {
     confirmClubEmailVerificationOtp,
 } from "../../../api/clubSettingsApi";
 import { submitFAQFeedback } from "../../../api/helpApi";
+import { HelpCenterView } from "../../Settings/HelpCenterView";
 import { ManageAccountView } from "../../Settings/ManageAccountView";
 import { ClubYourActivityView } from "./ClubYourActivityView";
 import { PasswordSecurityView } from "../../Settings/PasswordSecurityView";
@@ -140,7 +141,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
     // -------------------------------------------------------------------------
     // HELP CENTER STATE & FAQ DATA
     // -------------------------------------------------------------------------
-    const [clubHelpTab, setClubHelpTab] = useState<"new" | "faqs" | "channels">("new");
+    const [clubHelpTab, setClubHelpTab] = useState<"tickets" | "new" | "faqs" | "channels">("tickets");
     const [helpCategory, setHelpCategory] = useState<string>("college_verification");
     const [helpSubject, setHelpSubject] = useState("");
     const [helpDescription, setHelpDescription] = useState("");
@@ -470,7 +471,19 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                 </div>
 
                                 {/* Mode Switcher Tabs */}
-                                <div className="inline-flex p-1 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] shrink-0 self-start sm:self-auto">
+                                <div className="inline-flex flex-wrap p-1 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] shrink-0 self-start sm:self-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => setClubHelpTab("tickets")}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+                                            clubHelpTab === "tickets"
+                                                ? "bg-[#FFE566] text-black shadow-[1.5px_1.5px_0px_#000] border border-black"
+                                                : "text-neutral-700 hover:text-black"
+                                        }`}
+                                    >
+                                        <LifeBuoy className="w-3.5 h-3.5 stroke-[2.5]" />
+                                        <span>Helpdesk & My Tickets</span>
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => setClubHelpTab("new")}
@@ -512,6 +525,9 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
 
                             {/* Body Content */}
                             <div className="p-4 sm:p-6 lg:p-7">
+                                {clubHelpTab === "tickets" && (
+                                    <HelpCenterView user={{ email: resolvedClubEmail }} audience="default" />
+                                )}
                                 {clubHelpTab === "new" && (
                                     <div className="space-y-5">
                                         <div className="space-y-1">
@@ -555,8 +571,9 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                                     triggerClassName="rounded-xl shadow-[2px_2px_0px_#000]"
                                                     options={[
                                                         { value: "college_verification", label: "Collegiate Accreditation & Verification" },
-                                                        { value: "event_scheduling", label: "Event Scheduling & Registrations" },
-                                                        { value: "sync_issue", label: "Team Workspace & Member Roster" },
+                                                        { value: "clubs", label: "Club Workspace & Membership" },
+                                                        { value: "events", label: "Event Scheduling & Registrations" },
+                                                        { value: "certificates", label: "Certificates Issuance & Verification" },
                                                         { value: "bug_report", label: "Platform Bug Report" },
                                                         { value: "general_inquiry", label: "General Inquiry & Sponsor Support" },
                                                     ]}

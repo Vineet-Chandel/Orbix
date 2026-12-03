@@ -31,7 +31,22 @@ export type RazorpayPayment = {
     amount?: unknown;
     currency?: unknown;
     amount_refunded?: unknown;
+    method?: unknown;
+    fee?: unknown;
+    tax?: unknown;
 };
+
+export function razorpayCapabilities() {
+    const config = razorpayConfig();
+    const refundsPolicyApproved = process.env.RAZORPAY_REFUNDS_ENABLED === "true";
+    const routeEnabled = process.env.RAZORPAY_ROUTE_ENABLED === "true";
+    return {
+        configured: Boolean(config),
+        mode: !config ? "unconfigured" as const : config.key.startsWith("rzp_live_") ? "live" as const : "test" as const,
+        refundsEnabled: Boolean(config && refundsPolicyApproved),
+        routeEnabled: Boolean(config && routeEnabled),
+    };
+}
 
 export async function razorpayRequest<T>(path: string, config: NonNullable<ReturnType<typeof razorpayConfig>>, body?: object): Promise<T> {
     try {

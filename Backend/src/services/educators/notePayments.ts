@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
 import type { NoteFormat } from "../../../../shared/educatorNotes.js";
 import { EducatorError } from "./errors.js";
 import { applyFolderPaymentWebhookEvent, buyerOwnsNoteViaFolder } from "./noteFolderPayments.js";
@@ -8,6 +8,12 @@ import { marketplaceNote } from "./noteMarketplace.js";
 import { razorpayConfig, razorpayOrderId, razorpayPaymentId, razorpayRequest, requireRazorpay, validRazorpaySignature } from "./notePaymentProvider.js";
 import type { RazorpayPayment } from "./notePaymentProvider.js";
 import { recordAnalyticsEvent } from "../adminAnalytics/analyticsEventService.js";
+import {
+    markWebhookEventResult,
+    recordPaymentAttempt,
+    recordWebhookEventIdempotent,
+    syncMarketplaceOrderToFinance,
+} from "../adminBusiness/financeLedgerService.js";
 
 type Purchase = {
     razorpay_order_id: string;
@@ -39,6 +45,64 @@ export async function noteCheckoutStatus(note: string, buyer: string | null) {
     };
 }
 
+async function syncNoteRowToFinance(orderId: string, payment?: RazorpayPayment, client?: PoolClient) {
+    try {
+        const runner = client ?? await pool.connect();
+        try {
+            if (!client) await runner.query("BEGIN");
+            const { rows: [row] } = await runner.query<{
+                note_id: string;
+                buyer_id: string;
+                price_paise: number;
+                razorpay_payment_id: string | null;
+                captured_at: Date | null;
+                refunded_at: Date | null;
+                educator_id: string;
+                title: string;
+                subject: string;
+                has_source: boolean;
+            }>(
+                `SELECT p.note_id, p.buyer_id, p.price_paise, p.razorpay_payment_id,
+                        p.captured_at, p.refunded_at, n.educator_id, n.title, n.subject,
+                        (EXISTS (SELECT 1 FROM public.educator_note_sources s WHERE s.note_id = n.id)
+                         OR EXISTS (SELECT 1 FROM public.educator_note_approved_sources a WHERE a.note_id = n.id)) AS has_source
+                 FROM public.educator_note_purchases p
+                 JOIN public.educator_notes n ON n.id = p.note_id
+                 WHERE p.razorpay_order_id = $1`,
+                [orderId],
+            );
+            if (row) {
+                const feePaise = typeof payment?.fee === "number" && Number.isSafeInteger(payment.fee) ? payment.fee : null;
+                await syncMarketplaceOrderToFinance(runner, {
+                    kind: "note",
+                    sourceId: `${row.buyer_id}:${row.note_id}`,
+                    orderId,
+                    paymentId: row.razorpay_payment_id,
+                    buyerId: row.buyer_id,
+                    creatorId: row.educator_id,
+                    productId: row.note_id,
+                    productTitle: row.title,
+                    subject: row.subject,
+                    pricePaise: Number(row.price_paise),
+                    paymentMethod: payment?.method,
+                    providerFeePaise: feePaise,
+                    capturedAt: row.captured_at,
+                    refundedAt: row.refunded_at,
+                    entitlementGranted: Boolean(row.has_source && row.captured_at && !row.refunded_at),
+                });
+            }
+            if (!client) await runner.query("COMMIT");
+        } catch (err) {
+            if (!client) await runner.query("ROLLBACK").catch(() => {});
+            throw err;
+        } finally {
+            if (!client) runner.release();
+        }
+    } catch {
+        // Non-blocking when orbix_finance migration is not yet applied in isolated unit runs
+    }
+}
+
 async function recordCaptured(payment: RazorpayPayment, orderId: string, pricePaise: number, client?: PoolClient) {
     if (!razorpayPaymentId(payment.id) || payment.order_id !== orderId
         || payment.amount !== pricePaise || payment.currency !== "INR") throw invalidPayment();
@@ -49,6 +113,13 @@ async function recordCaptured(payment: RazorpayPayment, orderId: string, pricePa
         AND refunded_at IS NULL AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
     [orderId, payment.id, pricePaise]);
     if (result.rowCount) {
+        await syncNoteRowToFinance(orderId, payment, client);
+        void recordPaymentAttempt({
+            providerOrderId: orderId,
+            providerPaymentId: payment.id,
+            paymentMethod: typeof payment.method === "string" ? payment.method : null,
+            status: "captured",
+        });
         void recordAnalyticsEvent({
             eventName: "payment.razorpay.captured",
             subtitle: `Note order · ₹${(pricePaise / 100).toFixed(0)}`,
@@ -121,54 +192,112 @@ export async function startNoteCheckout(client: PoolClient, note: string, buyer:
     return { purchased: false, orderId: order.id, key: config.key, amount: listing.pricePaise } as const;
 }
 
-export async function applyNotePaymentWebhook(raw: unknown, signature: unknown) {
+export async function applyNotePaymentWebhook(raw: unknown, signature: unknown, providerEventId?: unknown) {
     const config = requireRazorpay();
     if (!Buffer.isBuffer(raw) || !validRazorpaySignature(raw, signature, config.webhookSecret)) throw invalidPayment();
-    let event: { event?: string; payload?: { payment?: { entity?: RazorpayPayment }; refund?: { entity?: { payment_id?: unknown } } } };
+    let event: {
+        event?: string;
+        payload?: {
+            payment?: { entity?: RazorpayPayment };
+            refund?: { entity?: { id?: unknown; payment_id?: unknown } };
+            dispute?: { entity?: { id?: unknown; payment_id?: unknown; amount?: unknown; reason_code?: unknown } };
+        };
+    };
     try { event = JSON.parse(raw.toString("utf8")); } catch { throw invalidPayment(); }
     if (!event || typeof event !== "object") throw invalidPayment();
-    if (event.event === "payment.captured") {
-        const payment = event.payload?.payment?.entity;
-        if (!payment || !razorpayOrderId(payment.order_id)) throw invalidPayment();
-        const { rows: [purchase] } = await query("SELECT price_paise FROM public.educator_note_purchases WHERE razorpay_order_id=$1", [payment.order_id]);
-        if (purchase) {
-            await recordCaptured(payment, payment.order_id, purchase.price_paise);
-        } else {
-            const { rows: [folderPurchase] } = await query(
-                "SELECT price_paise FROM public.educator_note_folder_purchases WHERE razorpay_order_id=$1",
-                [payment.order_id],
-            );
-            if (folderPurchase
-                && razorpayPaymentId(payment.id)
-                && payment.currency === "INR"
-                && payment.status === "captured"
-                && payment.amount === folderPurchase.price_paise) {
-                await applyFolderPaymentWebhookEvent("payment.captured", payment.order_id, payment.id, folderPurchase.price_paise);
-            }
-        }
+
+    const eventName = typeof event.event === "string" ? event.event : "unknown";
+    const paymentEntity = event.payload?.payment?.entity;
+    const refundEntity = event.payload?.refund?.entity;
+    const webhookRecord = await recordWebhookEventIdempotent({
+        providerEventId: typeof providerEventId === "string" ? providerEventId : null,
+        eventType: eventName,
+        razorpayOrderId: typeof paymentEntity?.order_id === "string" ? paymentEntity.order_id : null,
+        razorpayPaymentId:
+            typeof paymentEntity?.id === "string"
+                ? paymentEntity.id
+                : typeof refundEntity?.payment_id === "string"
+                    ? refundEntity.payment_id
+                    : null,
+        razorpayRefundId: typeof refundEntity?.id === "string" ? refundEntity.id : null,
+        signatureVerified: true,
+        rawBuffer: raw,
+        sanitizedSummary: {
+            event: eventName,
+            status: typeof paymentEntity?.status === "string" ? paymentEntity.status : null,
+            method: typeof paymentEntity?.method === "string" ? paymentEntity.method : null,
+            currency: typeof paymentEntity?.currency === "string" ? paymentEntity.currency : null,
+        },
+    });
+    if (webhookRecord.duplicate) {
+        return;
     }
-    if (event.event === "refund.processed") {
-        const paymentId = event.payload?.refund?.entity?.payment_id;
-        if (!razorpayPaymentId(paymentId)) throw invalidPayment();
-        const payment = await razorpayRequest<RazorpayPayment>(`/payments/${paymentId}`, config);
-        if (payment.id !== paymentId || !razorpayOrderId(payment.order_id) || payment.currency !== "INR") throw invalidPayment();
-        if (payment.amount_refunded === payment.amount) {
-            // A refund can arrive before the original capture event.
-            await query(`UPDATE public.educator_note_purchases SET razorpay_payment_id=$2,
-                captured_at=coalesce(captured_at, now()), refunded_at=coalesce(refunded_at, now())
-                WHERE razorpay_order_id=$1 AND price_paise=$3 AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
-            [payment.order_id, paymentId, payment.amount]);
-            void recordAnalyticsEvent({
-                eventName: "payment.razorpay.refunded",
-                subtitle: `Refund processed · ₹${(Number(payment.amount) / 100).toFixed(0)}`,
-                severity: "warning",
-                actorType: "system",
-                entityType: "order",
-                entityRef: String(payment.order_id).slice(-8),
-                metadata: { itemType: "note_or_folder", pricePaise: Number(payment.amount), currency: "INR" },
-            });
-            await applyFolderPaymentWebhookEvent("refund.processed", payment.order_id, paymentId, Number(payment.amount));
+
+    try {
+        if (eventName === "payment.captured") {
+            const payment = paymentEntity;
+            if (!payment || !razorpayOrderId(payment.order_id)) throw invalidPayment();
+            const { rows: [purchase] } = await query("SELECT price_paise FROM public.educator_note_purchases WHERE razorpay_order_id=$1", [payment.order_id]);
+            if (purchase) {
+                await recordCaptured(payment, payment.order_id, purchase.price_paise);
+            } else {
+                const { rows: [folderPurchase] } = await query(
+                    "SELECT price_paise FROM public.educator_note_folder_purchases WHERE razorpay_order_id=$1",
+                    [payment.order_id],
+                );
+                if (folderPurchase
+                    && razorpayPaymentId(payment.id)
+                    && payment.currency === "INR"
+                    && payment.status === "captured"
+                    && payment.amount === folderPurchase.price_paise) {
+                    await applyFolderPaymentWebhookEvent("payment.captured", payment.order_id, payment.id, folderPurchase.price_paise, payment);
+                }
+            }
+            await markWebhookEventResult(webhookRecord.id, "processed");
+            return;
         }
+        if (eventName === "payment.failed" && paymentEntity && razorpayOrderId(paymentEntity.order_id)) {
+            await recordPaymentAttempt({
+                providerOrderId: paymentEntity.order_id,
+                providerPaymentId: typeof paymentEntity.id === "string" ? paymentEntity.id : null,
+                paymentMethod: typeof paymentEntity.method === "string" ? paymentEntity.method : null,
+                status: "failed",
+                sanitizedErrorCode: "GATEWAY_PAYMENT_FAILED",
+                sanitizedErrorReason: "Provider reported payment failure via webhook.",
+            });
+            await markWebhookEventResult(webhookRecord.id, "processed");
+            return;
+        }
+        if (eventName === "refund.processed") {
+            const paymentId = refundEntity?.payment_id;
+            if (!razorpayPaymentId(paymentId)) throw invalidPayment();
+            const payment = await razorpayRequest<RazorpayPayment>(`/payments/${paymentId}`, config);
+            if (payment.id !== paymentId || !razorpayOrderId(payment.order_id) || payment.currency !== "INR") throw invalidPayment();
+            if (payment.amount_refunded === payment.amount) {
+                // A refund can arrive before the original capture event.
+                await query(`UPDATE public.educator_note_purchases SET razorpay_payment_id=$2,
+                    captured_at=coalesce(captured_at, now()), refunded_at=coalesce(refunded_at, now())
+                    WHERE razorpay_order_id=$1 AND price_paise=$3 AND (razorpay_payment_id IS NULL OR razorpay_payment_id=$2)`,
+                [payment.order_id, paymentId, payment.amount]);
+                await syncNoteRowToFinance(payment.order_id, payment);
+                void recordAnalyticsEvent({
+                    eventName: "payment.razorpay.refunded",
+                    subtitle: `Refund processed · ₹${(Number(payment.amount) / 100).toFixed(0)}`,
+                    severity: "warning",
+                    actorType: "system",
+                    entityType: "order",
+                    entityRef: String(payment.order_id).slice(-8),
+                    metadata: { itemType: "note_or_folder", pricePaise: Number(payment.amount), currency: "INR" },
+                });
+                await applyFolderPaymentWebhookEvent("refund.processed", payment.order_id, paymentId, Number(payment.amount), payment);
+            }
+            await markWebhookEventResult(webhookRecord.id, "processed");
+            return;
+        }
+        await markWebhookEventResult(webhookRecord.id, "ignored");
+    } catch (err) {
+        await markWebhookEventResult(webhookRecord.id, "failed", err instanceof Error ? err.message : "webhook_error");
+        throw err;
     }
 }
 

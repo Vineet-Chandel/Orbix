@@ -32,3 +32,7 @@ Thumbs.db
 
 # Server-rendered frontend build artifacts
 dist-server/
+
+# Private generated report artifacts
+storage/private_reports/
+Backend/storage/private_reports/

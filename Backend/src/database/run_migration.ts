@@ -305,6 +305,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
     const isDryRun = options.dryRun || (!options.startup && process.argv.includes("--dry-run"));
     const isAdopt = options.adopt || (!options.startup && process.argv.includes("--adopt"));
     const isConfirm = options.confirm || (!options.startup && process.argv.includes("--confirm"));
+    const isStartupMode = Boolean(options.startup || process.argv.includes("--startup"));
 
     const targetArg = options.targetFile || (!options.startup ? process.argv.find((a) => a.startsWith("--file="))?.split("=")[1] : undefined);
     const targetFile = targetArg ? path.basename(targetArg.trim()) : undefined;
@@ -396,8 +397,14 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
             expectedIdentity,
             env: options.env,
         });
+    } else if (resolvedTarget === "production") {
+        if (!options.poolOverride && !isConfirm && env.CONFIRM_PRODUCTION_MIGRATION !== "true") {
+            throw new Error(
+                "Production migration execution requires explicit --confirm (or CONFIRM_PRODUCTION_MIGRATION=true) with --target=production."
+            );
+        }
     } else if (!options.poolOverride) {
-        // Global check: refuse shared Supabase in all migration executions
+        // Non-production guard: refuse shared Supabase in development/test/unspecified target executions
         const effectiveUrl = options.stagingUrl ?? env.SUPABASE_DB_URL ?? env.DATABASE_URL ?? "";
         if (effectiveUrl) {
             try {
@@ -410,7 +417,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
                         parsed.rawUrl.toLowerCase().includes(forbidden)
                     ) {
                         throw new Error(
-                            `Migration execution rejected: Connecting to the shared Supabase database (${forbidden}) is strictly forbidden for migration execution.`
+                            `Migration execution rejected: Connecting to the shared Supabase database (${forbidden}) is strictly forbidden outside explicit --target=production.`
                         );
                     }
                 }
@@ -433,7 +440,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         const stagingExpId = resolvedTarget === "staging" ? (options.expectedIdentity ?? env.EXPECTED_STAGING_DB_IDENTITY) : undefined;
 
         const dbConfig: ResolvedDatabaseConfig = resolveDatabaseConfig({
-            targetEnv: resolvedTarget === "staging" ? "staging" : undefined,
+            targetEnv: resolvedTarget === "staging" ? "staging" : resolvedTarget === "production" ? "production" : undefined,
             connectionString: stagingConnStr,
             expectedIdentity: stagingExpId,
             env: options.env,
@@ -469,7 +476,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
 
         // Older migrations may already have been run through the legacy bootstrap or release scripts.
         const startupFiles = repositoryFiles.filter((file) => Number(file.split("_", 1)[0]) >= firstStartupMigration);
-        let files = options.startup ? startupFiles : repositoryFiles;
+        let files = isStartupMode ? startupFiles : repositoryFiles;
 
         // 2. Exact --file matching with path traversal prevention
         if (targetFile) {
@@ -494,7 +501,7 @@ export async function runMigrations(options: MigrationOptions = {}): Promise<Mig
         });
         const appliedRes = await activePool.query(`SELECT version FROM public.schema_migrations;`);
         const appliedVersions = new Set(appliedRes.rows.map((r: any) => r.version));
-        if (options.startup) {
+        if (isStartupMode) {
             const managed = new Set(startupFiles);
             const legacyFiles = repositoryFiles.filter(file => !managed.has(file));
             result.startupInventory = {

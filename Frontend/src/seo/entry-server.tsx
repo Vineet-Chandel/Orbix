@@ -1,4 +1,5 @@
 import { personalDataApi } from "../store/personalDataApi";
+import { educatorApi } from "../store/educatorApi";
 import { ToastProvider } from "../context/ToastContext";
 import { StandaloneShowcase } from "./StandaloneShowcase";
 import { store as baseStore } from "../store";
@@ -30,7 +31,7 @@ import { PublicEducatorIdentity } from '../app/Educator/PublicEducatorIdentity';
 /** Anonymous request-local state only. Never hydrate HTML with a logged-in user's Redux state. */
 export function renderPublicPage(path: string, data: PageData = {}): Promise<string> {
     const initial = baseStore.getState();
-    const store = configureStore({ reducer: () => ({ ...initial, user: { ...initial.user, user: null, loading: false, isAuthenticated: false } }), middleware: getDefault => getDefault().concat(personalDataApi.middleware) });
+    const store = configureStore({ reducer: () => ({ ...initial, user: { ...initial.user, user: null, loading: false, isAuthenticated: false } }), middleware: getDefault => getDefault().concat(personalDataApi.middleware, educatorApi.middleware) });
     const tree = <Provider store={store}><ToastProvider><StaticRouter location={path}><Routes>
         <Route path="/" element={<MainLanding />} /><Route path="/clubs" element={<ClubLanding initialData={data} />} />
         <Route path="/platform" element={<PlatformPage />} /><Route path="/card" element={<StandaloneShowcase path="/card"><Card /></StandaloneShowcase>} />

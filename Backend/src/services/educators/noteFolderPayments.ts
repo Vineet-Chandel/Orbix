@@ -6,7 +6,8 @@ import {
     type PurchasedLibraryFolder,
     type PurchasedLibraryNote,
 } from "../../../../shared/educatorNotes.js";
-import { query } from "../../database/client.js";
+import { pool, query } from "../../database/client.js";
+import { syncMarketplaceOrderToFinance } from "../adminBusiness/financeLedgerService.js";
 import { EducatorError } from "./errors.js";
 import { educatorDisplayName } from "./identity.js";
 import {
@@ -41,6 +42,73 @@ async function folderOrderPayments(orderId: string, config: NonNullable<ReturnTy
     return Array.isArray(body?.items) ? (body.items as RazorpayPayment[]) : [];
 }
 
+async function syncFolderRowToFinance(orderId: string, payment?: RazorpayPayment, client?: PoolClient) {
+    try {
+        const runner = client ?? await pool.connect();
+        try {
+            if (!client) await runner.query("BEGIN");
+            const { rows: [row] } = await runner.query<{
+                id: string;
+                folder_id: string;
+                buyer_id: string;
+                price_paise: number;
+                razorpay_payment_id: string | null;
+                captured_at: Date | null;
+                refunded_at: Date | null;
+                educator_id: string;
+                folder_name_snapshot: string;
+                item_count: number;
+                source_count: number;
+            }>(
+                `SELECT fp.id, fp.folder_id, fp.buyer_id, fp.price_paise, fp.razorpay_payment_id,
+                        fp.captured_at, fp.refunded_at, f.educator_id, fp.folder_name_snapshot,
+                        COALESCE(items.item_count, 0)::int AS item_count,
+                        COALESCE(items.source_count, 0)::int AS source_count
+                 FROM public.educator_note_folder_purchases fp
+                 JOIN public.educator_note_folders f ON f.id = fp.folder_id
+                 LEFT JOIN LATERAL (
+                    SELECT count(*)::int AS item_count,
+                           count(*) FILTER (WHERE s.note_id IS NOT NULL OR a.note_id IS NOT NULL)::int AS source_count
+                    FROM public.educator_note_folder_purchase_items fpi
+                    LEFT JOIN public.educator_note_sources s ON s.note_id = fpi.note_id
+                    LEFT JOIN public.educator_note_approved_sources a ON a.note_id = fpi.note_id
+                    WHERE fpi.folder_purchase_id = fp.id
+                 ) items ON true
+                 WHERE fp.razorpay_order_id = $1`,
+                [orderId],
+            );
+            if (row) {
+                const feePaise = typeof payment?.fee === "number" && Number.isSafeInteger(payment.fee) ? payment.fee : null;
+                await syncMarketplaceOrderToFinance(runner, {
+                    kind: "folder",
+                    sourceId: row.id,
+                    orderId,
+                    paymentId: row.razorpay_payment_id,
+                    buyerId: row.buyer_id,
+                    creatorId: row.educator_id,
+                    productId: row.folder_id,
+                    productTitle: row.folder_name_snapshot,
+                    subject: "Bundle",
+                    pricePaise: Number(row.price_paise),
+                    paymentMethod: payment?.method,
+                    providerFeePaise: feePaise,
+                    capturedAt: row.captured_at,
+                    refundedAt: row.refunded_at,
+                    entitlementGranted: Boolean(row.captured_at && !row.refunded_at && row.item_count > 0 && row.item_count === row.source_count),
+                });
+            }
+            if (!client) await runner.query("COMMIT");
+        } catch (err) {
+            if (!client) await runner.query("ROLLBACK").catch(() => {});
+            throw err;
+        } finally {
+            if (!client) runner.release();
+        }
+    } catch {
+        // Non-blocking when orbix_finance migration is not yet applied
+    }
+}
+
 async function recordFolderCaptured(payment: RazorpayPayment, orderId: string, pricePaise: number, client?: PoolClient) {
     if (!razorpayPaymentId(payment.id) || payment.status !== "captured" || payment.currency !== "INR" || payment.amount !== pricePaise) {
         return false;
@@ -58,6 +126,9 @@ async function recordFolderCaptured(payment: RazorpayPayment, orderId: string, p
            AND refunded_at IS NULL`,
         [orderId, payment.id, pricePaise],
     );
+    if ((rowCount ?? 0) > 0) {
+        await syncFolderRowToFinance(orderId, payment, client);
+    }
     return (rowCount ?? 0) > 0;
 }
 
@@ -402,6 +473,7 @@ export async function applyFolderPaymentWebhookEvent(
     orderId: string,
     paymentId: string,
     amount: number,
+    payment?: RazorpayPayment,
 ): Promise<boolean> {
     if (event === "payment.captured") {
         const { rowCount } = await query(
@@ -414,6 +486,7 @@ export async function applyFolderPaymentWebhookEvent(
                AND refunded_at IS NULL`,
             [orderId, amount, paymentId],
         );
+        if ((rowCount ?? 0) > 0) await syncFolderRowToFinance(orderId, payment);
         return (rowCount ?? 0) > 0;
     }
 
@@ -428,6 +501,7 @@ export async function applyFolderPaymentWebhookEvent(
                AND (razorpay_payment_id IS NULL OR razorpay_payment_id = $2)`,
             [orderId, paymentId, amount],
         );
+        if ((rowCount ?? 0) > 0) await syncFolderRowToFinance(orderId, payment);
         return (rowCount ?? 0) > 0;
     }
 
