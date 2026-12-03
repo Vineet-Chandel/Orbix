@@ -36,7 +36,7 @@
     "admin:disable": "node --import tsx src/scripts/admin/adminDisable.ts",
     "admin:enable": "node --import tsx src/scripts/admin/adminEnable.ts",
     "admin:revoke-sessions": "node --import tsx src/scripts/admin/adminRevokeSessions.ts",
-    "test:admin": "node --import tsx --test --test-force-exit src/services/adminAuth/*.test.ts src/Routes/admin/adminAuthSecurity.test.ts"
+    "test:admin": "node --import tsx --test --test-force-exit src/services/adminAuth/*.test.ts src/Routes/admin/adminAuthSecurity.test.ts src/Routes/admin/adminBusinessSecurity.test.ts src/services/adminBusiness/*.test.ts"
   },
   "keywords": [],
   "author": "",

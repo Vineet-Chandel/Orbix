@@ -2,8 +2,16 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import * as XLSX from "xlsx";
+import * as _pdfLib from "pdf-lib";
+const { PDFDocument, StandardFonts, rgb } =
+    (_pdfLib as unknown as { default?: typeof _pdfLib }).default?.PDFDocument
+        ? (_pdfLib as unknown as { default: typeof _pdfLib }).default
+        : _pdfLib;
+import * as _xlsx from "xlsx";
+const XLSX =
+    (_xlsx as unknown as { default?: typeof _xlsx }).default?.utils
+        ? (_xlsx as unknown as { default: typeof _xlsx }).default
+        : _xlsx;
 import type { PoolClient } from "pg";
 import {
     formatPaiseToInr,
