@@ -128,7 +128,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
 
-      - name: Build & push orbix-backend (immutable sha-<short> tag, never latest)
+      - name: Build orbix-backend locally before scan (never pushed pre-scan)
         id: build-backend
         if: steps.reuse-check.outputs.need_backend == 'true'
         uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
@@ -136,7 +136,8 @@ jobs:
           context: .
           file: Backend/Dockerfile
           platforms: linux/amd64
-          push: true
+          push: false
+          load: true
           provenance: false
           tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}
           build-args: |
@@ -146,18 +147,31 @@ jobs:
           cache-from: type=gha,scope=orbix-backend
           cache-to: type=gha,scope=orbix-backend,mode=max
 
-      - name: Trivy vulnerability scan (orbix-backend)
+      - name: Trivy vulnerability scan BEFORE publication (orbix-backend)
         if: steps.reuse-check.outputs.need_backend == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}@${{ steps.build-backend.outputs.digest }}
+          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL
 
-      - name: Build & push orbix-web (immutable sha-<short> tag, never latest)
+      - name: Publish scanned orbix-backend image to GHCR & capture digest
+        id: push-backend
+        if: steps.reuse-check.outputs.need_backend == 'true'
+        run: |
+          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-backend:sha-${{ steps.meta.outputs.short_sha }}"
+          docker push "$IMAGE"
+          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" | awk -F@ '{print $2}')"
+          if [ -z "$DIGEST" ]; then
+            echo "ERROR: Failed to capture immutable digest for ${IMAGE}." >&2
+            exit 1
+          fi
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+      - name: Build orbix-web locally before scan (never pushed pre-scan)
         id: build-web
         if: steps.reuse-check.outputs.need_web == 'true'
         uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
@@ -165,7 +179,8 @@ jobs:
           context: .
           file: Frontend/Dockerfile
           platforms: linux/amd64
-          push: true
+          push: false
+          load: true
           provenance: false
           tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}
           build-args: |
@@ -178,27 +193,40 @@ jobs:
           cache-from: type=gha,scope=orbix-web
           cache-to: type=gha,scope=orbix-web,mode=max
 
-      - name: Trivy vulnerability scan (orbix-web)
+      - name: Trivy vulnerability scan BEFORE publication (orbix-web)
         if: steps.reuse-check.outputs.need_web == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}@${{ steps.build-web.outputs.digest }}
+          image-ref: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL
 
+      - name: Publish scanned orbix-web image to GHCR & capture digest
+        id: push-web
+        if: steps.reuse-check.outputs.need_web == 'true'
+        run: |
+          IMAGE="ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/orbix-web:sha-${{ steps.meta.outputs.short_sha }}"
+          docker push "$IMAGE"
+          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" | awk -F@ '{print $2}')"
+          if [ -z "$DIGEST" ]; then
+            echo "ERROR: Failed to capture immutable digest for ${IMAGE}." >&2
+            exit 1
+          fi
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
       - name: Generate immutable release manifest
         id: resolve-refs
         run: |
           if [ "${{ steps.reuse-check.outputs.need_backend }}" = "true" ]; then
-            BACKEND_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.build-backend.outputs.digest }}"
+            BACKEND_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.push-backend.outputs.digest }}"
           else
             BACKEND_REF="${{ steps.reuse-check.outputs.existing_backend_ref }}"
           fi
           if [ "${{ steps.reuse-check.outputs.need_web }}" = "true" ]; then
-            WEB_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.build-web.outputs.digest }}"
+            WEB_REF="sha-${{ steps.meta.outputs.short_sha }}@${{ steps.push-web.outputs.digest }}"
           else
             WEB_REF="${{ steps.reuse-check.outputs.existing_web_ref }}"
           fi

@@ -8,7 +8,7 @@ import {
     OFFICIAL_ANNOUNCEMENT_TYPES,
     PUBLIC_SUPPORT_CATEGORIES,
     REPORT_CATALOG,
-} from "../../shared/adminBusiness/contracts";
+} from "../../../shared/adminBusiness/contracts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ADMIN_DIR = __dirname;

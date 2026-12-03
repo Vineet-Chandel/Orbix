@@ -63,6 +63,7 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ARG BUILD_DATE=unknown
 ARG VCS_REF=unknown
 ARG VERSION=dev
+ARG NPM_VERSION=11.21.3
 
 LABEL org.opencontainers.image.title="Orbix Web & SSR Server" \
       org.opencontainers.image.description="Orbix static frontend assets, admin UI bundle, SEO metadata, and React 19 SSR server" \
@@ -80,7 +81,9 @@ ENV NODE_ENV=production \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tini \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g "npm@${NPM_VERSION}" --no-audit --no-fund \
+    && npm cache clean --force
 
 RUN groupadd --gid 10001 orbix \
     && useradd --uid 10001 --gid 10001 --home-dir /tmp --shell /usr/sbin/nologin orbix
