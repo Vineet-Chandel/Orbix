@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
 import fs from "node:fs";
 import path from "node:path";
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -32,7 +34,16 @@ function startTestApp() {
 test("Phase 4 Route Boundary Security: all admin business & public endpoints fail closed without authentication", async () => {
     const app = startTestApp();
     const server = app.listen(0, "127.0.0.1");
-    const port = (server.address() as { port: number }).port;
+    await new Promise<void>((resolve, reject) => {
+        server.once("error", reject);
+        server.once("listening", () => {
+            server.off("error", reject);
+            resolve();
+        });
+    });
+    const address = server.address() as AddressInfo | null;
+    assert.ok(address && typeof address.port === "number", "Test server must bind cleanly to an ephemeral port");
+    const port = address.port;
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
@@ -91,7 +102,10 @@ test("Phase 4 Route Boundary Security: all admin business & public endpoints fai
         assert.equal(catJson.success, true);
         assert.equal(catJson.categories.length, 15);
     } finally {
-        await new Promise<void>((resolve) => server.close(() => resolve()));
+        server.closeAllConnections?.();
+        await new Promise<void>((resolve, reject) => {
+            server.close((err) => (err ? reject(err) : resolve()));
+        });
     }
 });
 

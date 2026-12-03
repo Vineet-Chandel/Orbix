@@ -42,13 +42,16 @@ test("Phase 4 Pricing Math: BigInt half-to-even rounding prevents penny drift an
     };
 
     const snap = computeMonetarySnapshot(14900, policy);
-    assert.equal(snap.grossAmountPaise, 14900);
+    assert.equal(snap.originalPricePaise, 14900);
+    assert.equal(snap.listingPricePaise, 14900);
+    assert.equal(snap.netSalesPaise, 14900);
     assert.equal(snap.commissionPaise, 745);
     assert.equal(snap.processingFeePaise, 298);
     assert.equal(snap.taxPaise, 134);
+    assert.equal(snap.creatorEarningsPaise, 13723);
     assert.equal(
         snap.commissionPaise + snap.processingFeePaise + snap.taxPaise + snap.creatorEarningsPaise,
-        snap.grossAmountPaise,
+        snap.netSalesPaise,
     );
 
     // Banker's rounding (half-to-even) edge cases: 1.5 -> 2, 2.5 -> 2

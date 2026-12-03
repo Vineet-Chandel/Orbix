@@ -1,4 +1,4 @@
-import { query as defaultQuery } from "../database/client.js";
+import type { QueryResult } from "pg";
 
 /**
  * ============================================================================
@@ -421,7 +421,10 @@ export async function checkHandleAvailabilityAcrossPlatform(
     options: PlatformAvailabilityOptions = {}
 ): Promise<HandleAvailabilityResult> {
     const { entityType = "user", currentUserId, currentClubId, client } = options;
-    const executeQuery = client ? client.query.bind(client) : defaultQuery;
+    const executeQuery = client
+        ? client.query.bind(client)
+        : async (sql: string, params?: unknown[]): Promise<QueryResult> =>
+              (await import("../database/client.js")).query(sql, params as any);
 
     // 1. Static validation (Format + Demo Profile + Demo Club + System Reserved)
     const staticCheck = checkStaticHandleAvailability(handle, entityType);

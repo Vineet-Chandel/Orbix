@@ -1,12 +1,16 @@
 import crypto from "node:crypto";
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as _pdfLib from "pdf-lib";
-const { PDFDocument, StandardFonts, rgb } =
+const { PDFDocument, rgb } =
     (_pdfLib as unknown as { default?: typeof _pdfLib }).default?.PDFDocument
         ? (_pdfLib as unknown as { default: typeof _pdfLib }).default
         : _pdfLib;
+import * as _fontkit from "@pdf-lib/fontkit";
+const fontkit =
+    (_fontkit as unknown as { default?: typeof _fontkit }).default ?? _fontkit;
 import * as _xlsx from "xlsx";
 const XLSX =
     (_xlsx as unknown as { default?: typeof _xlsx }).default?.utils
@@ -38,6 +42,58 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PRIVATE_REPORTS_DIR = path.resolve(__dirname, "../../../storage/private_reports");
+
+type PdfFontBytesPair = {
+    regular: Uint8Array;
+    bold: Uint8Array;
+};
+
+let cachedPdfFonts: PdfFontBytesPair | null = null;
+
+function resolveReportFontBytes(fileName: string): Uint8Array {
+    const candidates = [
+        path.resolve(__dirname, "../../assets/fonts", fileName),
+        path.resolve(__dirname, "../../../src/assets/fonts", fileName),
+        path.posix.join("/usr/share/fonts/truetype/dejavu", fileName),
+    ];
+    for (const candidate of candidates) {
+        try {
+            return new Uint8Array(readFileSync(candidate));
+        } catch {
+            // Try next packaged or system font path
+        }
+    }
+    throw new Error(`Required Unicode PDF font asset missing: ${fileName}`);
+}
+
+function getPdfFontBytes(): PdfFontBytesPair {
+    if (!cachedPdfFonts) {
+        cachedPdfFonts = {
+            regular: resolveReportFontBytes("DejaVuSans.ttf"),
+            bold: resolveReportFontBytes("DejaVuSans-Bold.ttf"),
+        };
+    }
+    return cachedPdfFonts;
+}
+
+function safePdfText(raw: string, font: { encodeText: (value: string) => unknown }): string {
+    const normalized = raw.replace(/\r?\n/g, " ");
+    try {
+        font.encodeText(normalized);
+        return normalized;
+    } catch {
+        let out = "";
+        for (const ch of normalized) {
+            try {
+                font.encodeText(ch);
+                out += ch;
+            } catch {
+                out += "?";
+            }
+        }
+        return out;
+    }
+}
 
 const CATALOG_MAP = new Map<string, (typeof REPORT_CATALOG)[number]>(REPORT_CATALOG.map((r) => [r.id, r]));
 const VALID_SECTIONS = new Set<string>(REPORT_BUILDER_SECTIONS.map((s) => s.id));
@@ -787,18 +843,20 @@ export async function renderReportArtifactBuffer(
         };
     }
 
-    // Multi-page branded PDF using pdf-lib with executive cover, KPI breakdown, vector bar chart, and methodology appendix
+    // Multi-page branded PDF using pdf-lib with embedded Unicode TTF fonts supporting ₹ (U+20B9) and UTF-8 user text
     const pdf = await PDFDocument.create();
-    const fontRegular = await pdf.embedFont(StandardFonts.Helvetica);
-    const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    pdf.registerFontkit(fontkit as unknown as Parameters<typeof pdf.registerFontkit>[0]);
+    const fontBytes = getPdfFontBytes();
+    const fontRegular = await pdf.embedFont(fontBytes.regular, { subset: true });
+    const fontBold = await pdf.embedFont(fontBytes.bold, { subset: true });
     const pageWidth = 595.28;
     const pageHeight = 841.89;
 
     const cover = pdf.addPage([pageWidth, pageHeight]);
     cover.drawRectangle({ x: 0, y: pageHeight - 135, width: pageWidth, height: 135, color: rgb(0.06, 0.09, 0.16) });
     cover.drawText("ORBIX ADMINISTRATION CONSOLE", { x: 44, y: pageHeight - 46, size: 10, font: fontBold, color: rgb(0.38, 0.65, 0.98) });
-    cover.drawText(snapshot.name.slice(0, 54), { x: 44, y: pageHeight - 78, size: 20, font: fontBold, color: rgb(0.98, 0.99, 1) });
-    cover.drawText(`Ref: ${snapshot.reportRef}   |   Period: ${snapshot.periodFrom.slice(0, 10)} to ${snapshot.periodTo.slice(0, 10)} (${snapshot.timezone})`, {
+    cover.drawText(safePdfText(snapshot.name.slice(0, 54), fontBold), { x: 44, y: pageHeight - 78, size: 20, font: fontBold, color: rgb(0.98, 0.99, 1) });
+    cover.drawText(safePdfText(`Ref: ${snapshot.reportRef}   |   Period: ${snapshot.periodFrom.slice(0, 10)} to ${snapshot.periodTo.slice(0, 10)} (${snapshot.timezone})`, fontRegular), {
         x: 44,
         y: pageHeight - 106,
         size: 9.5,
@@ -821,7 +879,7 @@ export async function renderReportArtifactBuffer(
     if (snapshot.narrativeNotes) {
         cover.drawText("Executive Notes:", { x: 44, y: cursorY, size: 11, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
         cursorY -= 16;
-        cover.drawText(snapshot.narrativeNotes.slice(0, 160), { x: 44, y: cursorY, size: 9.5, font: fontRegular, color: rgb(0.25, 0.3, 0.38) });
+        cover.drawText(safePdfText(snapshot.narrativeNotes.slice(0, 160), fontRegular), { x: 44, y: cursorY, size: 9.5, font: fontRegular, color: rgb(0.25, 0.3, 0.38) });
         cursorY -= 26;
     }
 
@@ -833,9 +891,9 @@ export async function renderReportArtifactBuffer(
         const maxVal = Math.max(1, ...chartPoints.map((c) => Math.abs(c.rawNumeric ?? 0)));
         for (const pt of chartPoints) {
             const barWidth = Math.max(8, Math.round(((pt.rawNumeric ?? 0) / maxVal) * 240));
-            cover.drawText(pt.label.slice(0, 26), { x: 44, y: cursorY - 9, size: 8.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
+            cover.drawText(safePdfText(pt.label.slice(0, 26), fontRegular), { x: 44, y: cursorY - 9, size: 8.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
             cover.drawRectangle({ x: 205, y: cursorY - 11, width: barWidth, height: 10, color: rgb(0.23, 0.51, 0.96) });
-            cover.drawText(pt.value, { x: 455, y: cursorY - 9, size: 8.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+            cover.drawText(safePdfText(pt.value, fontBold), { x: 455, y: cursorY - 9, size: 8.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
             cursorY -= 19;
         }
         cursorY -= 14;
@@ -852,13 +910,13 @@ export async function renderReportArtifactBuffer(
     for (const sec of snapshot.sections) {
         ensureSpace(58);
         currentPage.drawRectangle({ x: 44, y: cursorY - 18, width: pageWidth - 88, height: 22, color: rgb(0.95, 0.96, 0.98) });
-        currentPage.drawText(sec.title.toUpperCase(), { x: 52, y: cursorY - 11, size: 10, font: fontBold, color: rgb(0.12, 0.16, 0.25) });
+        currentPage.drawText(safePdfText(sec.title.toUpperCase(), fontBold), { x: 52, y: cursorY - 11, size: 10, font: fontBold, color: rgb(0.12, 0.16, 0.25) });
         cursorY -= 32;
 
         for (const m of sec.metrics) {
             ensureSpace(22);
-            currentPage.drawText(m.label.slice(0, 48), { x: 52, y: cursorY, size: 9.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
-            currentPage.drawText(m.value.slice(0, 36), { x: 370, y: cursorY, size: 9.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+            currentPage.drawText(safePdfText(m.label.slice(0, 48), fontRegular), { x: 52, y: cursorY, size: 9.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
+            currentPage.drawText(safePdfText(m.value.slice(0, 36), fontBold), { x: 370, y: cursorY, size: 9.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
             currentPage.drawLine({
                 start: { x: 52, y: cursorY - 5 },
                 end: { x: pageWidth - 52, y: cursorY - 5 },
@@ -873,7 +931,7 @@ export async function renderReportArtifactBuffer(
     // Methodology Appendix
     const appendix = pdf.addPage([pageWidth, pageHeight]);
     appendix.drawText("Methodology & Data Completeness Appendix", { x: 44, y: pageHeight - 56, size: 14, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
-    appendix.drawText(`Watermark Timestamp: ${snapshot.watermarkAt}   |   Metric Dictionary: ${snapshot.metricDictionaryVersion}`, {
+    appendix.drawText(safePdfText(`Watermark Timestamp: ${snapshot.watermarkAt}   |   Metric Dictionary: ${snapshot.metricDictionaryVersion}`, fontRegular), {
         x: 44,
         y: pageHeight - 78,
         size: 9,
@@ -882,13 +940,13 @@ export async function renderReportArtifactBuffer(
     });
     let ay = pageHeight - 108;
     for (const cav of snapshot.completeness.caveats) {
-        appendix.drawText(`- ${cav.slice(0, 95)}`, { x: 44, y: ay, size: 9.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
+        appendix.drawText(safePdfText(`- ${cav.slice(0, 95)}`, fontRegular), { x: 44, y: ay, size: 9.5, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
         ay -= 18;
     }
 
     const totalPages = pdf.getPageCount();
     pdf.getPages().forEach((pg, idx) => {
-        pg.drawText(`Orbix Confidential · ${snapshot.reportRef} · Page ${idx + 1} of ${totalPages}`, {
+        pg.drawText(safePdfText(`Orbix Confidential · ${snapshot.reportRef} · Page ${idx + 1} of ${totalPages}`, fontRegular), {
             x: 44,
             y: 28,
             size: 8,
