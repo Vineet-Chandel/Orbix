@@ -35,14 +35,14 @@ function extractCandidateTokens(req: Request): string[] {
  * separation between 'personal'/'admin' accounts and 'club' accounts.
  */
 export async function resolveAuthenticatedUser(req: Request): Promise<ResolvedAuthOutcome> {
-    if (!JWT_SECRET) {
-        console.error("FATAL: JWT_SECRET is not configured");
-        return { ok: false, status: 500, message: "Internal server error" };
-    }
-
     const tokens = extractCandidateTokens(req);
     if (tokens.length === 0) {
         return { ok: false, status: 401, message: "Authentication required" };
+    }
+
+    if (!JWT_SECRET) {
+        console.error("FATAL: JWT_SECRET is not configured");
+        return { ok: false, status: 500, message: "Internal server error" };
     }
 
     let decoded: any = null;

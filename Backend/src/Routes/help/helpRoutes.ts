@@ -39,7 +39,8 @@ interface HelpAccount {
 const authenticateHelpAccount: RequestHandler = (req, res, next) => {
     res.setHeader("Cache-Control", "private, no-store");
     if (req.get("X-Orbix-Educator") !== "1") {
-        return authenticate(req, res, () => {
+        return authenticate(req, res, (err?: unknown) => {
+            if (err) return next(err);
             const user = req.user;
             if (!user?.id) return res.sendStatus(401);
             res.locals.helpAccount = {
