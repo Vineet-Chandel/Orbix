@@ -41,6 +41,7 @@ const ClubAnnouncementsSection = lazyWithRetry(() => import("./ClubAnnouncements
 const ClubInboxModal = lazyWithRetry(() => import("./ClubInboxModal"));
 const ClubEventModal = lazyWithRetry(() => import("./ClubEventModal").then((m) => ({ default: m.ClubEventModal })));
 const ClubEventAnalyticsSection = lazyWithRetry(() => import("./ClubEventAnalyticsSection").then((m) => ({ default: m.ClubEventAnalyticsSection })));
+const ClubDashboardIntelligence = lazyWithRetry(() => import("./ClubDashboardIntelligence").then((m) => ({ default: m.ClubDashboardIntelligence })));
 const ClubTeamWorkspace = lazyWithRetry(() => import("./Team/ClubTeamWorkspace").then((m) => ({ default: m.ClubTeamWorkspace })));
 const WorkspaceShell = lazyWithRetry(() => import("./TeamWorkspace/WorkspaceShell").then((m) => ({ default: m.WorkspaceShell })));
 import type { TeamStats } from "./Team/types";
@@ -180,12 +181,18 @@ export default function ClubDashboardPage() {
         }
     }, [searchParams, navigate, eventId, location.pathname]);
 
-    // Deep link support for /club/inbox
+    // Deep link support for /club/inbox and /club/events?filter=...
     useEffect(() => {
         if (location.pathname === "/club/inbox") {
             setIsInboxModalOpen(true);
         }
-    }, [location.pathname]);
+        if (location.pathname === "/club/events") {
+            const filterParam = searchParams.get("filter") as ClubEventFilter | null;
+            if (filterParam && ["all", "published", "completed", "draft", "cancelled"].includes(filterParam)) {
+                setEventFilter(filterParam);
+            }
+        }
+    }, [location.pathname, searchParams]);
 
     // Switch tab by navigating to the full route
     const handleTabChange = (tab: ClubTab) => {
@@ -846,6 +853,9 @@ export default function ClubDashboardPage() {
                                     </button>
                                 </div>
 
+                                {/* Club Intelligence Overview (KPIs, Trends, Event Performance, Alerts, Activity) */}
+                                <ClubDashboardIntelligence clubId={club.id} />
+
                                 {/* Club Credibility & Accountability Standing (Full Width) */}
                                     <ClubCredibilityWorkspace clubId={club.id} />
 
@@ -1053,9 +1063,10 @@ export default function ClubDashboardPage() {
                             )
                         )}
 
-                        {/* TAB: TRENDS & ANALYTICS */}
+                        {/* TAB: EVENT TRACKING & ANALYTICS */}
                         {activeTab === "analytics" && (
                             <ClubEventAnalyticsSection
+                                clubId={club.id}
                                 events={events}
                                 currentFilter={eventFilter}
                                 onSelectFilter={(filter) => {

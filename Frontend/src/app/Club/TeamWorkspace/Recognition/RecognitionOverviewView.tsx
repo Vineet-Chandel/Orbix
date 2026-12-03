@@ -12,6 +12,7 @@ import {
     Trophy,
     Award,
     Quote,
+    AlertTriangle,
 } from "lucide-react";
 import { workspaceApi } from "../../../../api/workspaceApi";
 import type {
@@ -69,6 +70,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
     const [historyEntries, setHistoryEntries] = useState<WorkspaceRecognitionLedgerEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     // Modal state
     const [isAwardModalOpen, setIsAwardModalOpen] = useState(false);
@@ -77,6 +79,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
         try {
             if (isManualRefresh) setRefreshing(true);
             else setLoading(true);
+            setError(null);
 
             const [summaryRes, policyRes, catRes, historyRes] = await Promise.all([
                 workspaceApi.getRecognitionSummary(undefined, clubId),
@@ -95,8 +98,9 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
                 const budgetRes = await workspaceApi.getRecognitionBudgets(undefined, clubId);
                 if (budgetRes.success) setBudgets(budgetRes.budgets);
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("[RecognitionOverviewView] Failed to load data:", err);
+            setError(err?.message || "Failed to load workspace recognition data.");
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -115,6 +119,22 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
             <div className="p-16 text-center flex flex-col items-center justify-center gap-3 text-xs font-bold text-neutral-500">
                 <OrbixLoader size="md" />
                 <span>Loading Orbix Recognition system...</span>
+            </div>
+        );
+    }
+
+    if (error && !summary) {
+        return (
+            <div className="p-8 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-8 space-y-3">
+                <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
+                <h3 className="text-base font-black text-black">Unable to load recognition data</h3>
+                <p className="text-xs font-semibold text-neutral-600">{error}</p>
+                <button
+                    onClick={() => loadAllRecognitionData()}
+                    className="px-4 py-2 text-xs font-black bg-[#FFE566] border-2 border-black rounded-xl shadow-neo-xs"
+                >
+                    Retry
+                </button>
             </div>
         );
     }
@@ -267,35 +287,19 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
 
             {/* TAB 1: OVERVIEW */}
             {subTab === "overview" && (
-                <div className="space-y-6">
-                    {/* Hero Card */}
-                    <div className="p-6 bg-gradient-to-r from-[#FAF6EE] to-amber-50 border-2 border-black rounded-3xl shadow-[6px_6px_0px_#000] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                        <div className="space-y-2 max-w-xl">
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFE566] border-2 border-black rounded-full text-xs font-black shadow-[2px_2px_0px_#000]">
-                                <Sparkles className="w-3.5 h-3.5 fill-black" />
-                                <span>ORBIX RECOGNITION</span>
+                <div className="space-y-5">
+                    {/* Concise Recognition Header Strip */}
+                    <div className="p-4 bg-[#FAF6EE] border-2 border-black rounded-2xl shadow-neo-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                            <div className="flex items-center gap-2">
+                                <Sparkles className="w-4 h-4 fill-[#FFE566] text-black shrink-0" />
+                                <h2 className="text-base font-black text-black">
+                                    Orbits Recognition Ledger
+                                </h2>
                             </div>
-                            <h2 className="text-xl sm:text-2xl font-black text-black">
-                                Peer Appreciation & Permanent Contribution Ledger
-                            </h2>
-                            <p className="text-xs font-bold text-neutral-700 leading-relaxed">
-                                Earn non-monetary Orbits points through verified teamwork, technical breakthroughs,
-                                reliability, and campus leadership. Built on an immutable append-only ledger.
+                            <p className="text-xs font-medium text-neutral-600">
+                                Track contribution Orbits, appreciation spotlights, and team standings.
                             </p>
-                        </div>
-
-                        {/* Balance Card */}
-                        <div className="p-4 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] min-w-[200px] text-center shrink-0">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-neutral-500">
-                                Your Total Orbits
-                            </span>
-                            <div className="text-3xl font-black text-black my-1 flex items-center justify-center gap-1">
-                                <Sparkles className="w-5 h-5 text-amber-500 fill-amber-400" />
-                                <span>{summary?.currentBalance ?? 0}</span>
-                            </div>
-                            <span className="text-[10px] font-bold text-neutral-600 block">
-                                {summary?.awardsReceivedCount ?? 0} awards received
-                            </span>
                         </div>
                     </div>
 

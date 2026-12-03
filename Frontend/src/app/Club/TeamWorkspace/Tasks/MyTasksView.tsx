@@ -64,23 +64,33 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
     departments,
 }) => {
     const toast = useToast();
+    const requestSeqRef = React.useRef(0);
     const [activeTab, setActiveTab] = useState<MyTasksTab>("assigned_to_me");
     const [tasks, setTasks] = useState<WorkspaceTask[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
     const loadTabTasks = useCallback(async () => {
+        const reqSeq = ++requestSeqRef.current;
         try {
             setLoading(true);
+            setError(null);
             const res = await workspaceApi.getMyTasks(activeTab, clubId);
+            if (reqSeq !== requestSeqRef.current) return;
             if (res.success) {
                 setTasks(res.tasks || []);
             }
         } catch (err: any) {
+            if (reqSeq !== requestSeqRef.current) return;
             console.error("Failed to load my tasks:", err);
-            toast.error("Failed to load your tasks.");
+            const msg = err?.message || "Failed to load your tasks.";
+            setError(msg);
+            toast.error(msg);
         } finally {
-            setLoading(false);
+            if (reqSeq === requestSeqRef.current) {
+                setLoading(false);
+            }
         }
     }, [activeTab, clubId]);
 
@@ -160,6 +170,18 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
                     <div className="p-12 flex flex-col items-center justify-center text-neutral-500 gap-3">
                         <OrbixLoader size="md" />
                         <span className="text-sm font-bold">Loading tasks...</span>
+                    </div>
+                ) : error && tasks.length === 0 ? (
+                    <div className="p-10 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-12 space-y-3">
+                        <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
+                        <h3 className="text-sm font-black text-black">Unable to load tasks</h3>
+                        <p className="text-xs font-semibold text-neutral-600">{error}</p>
+                        <button
+                            onClick={() => loadTabTasks()}
+                            className="px-4 py-2 text-xs font-black bg-[#FFE566] border-2 border-black rounded-xl shadow-neo-xs"
+                        >
+                            Retry
+                        </button>
                     </div>
                 ) : tasks.length === 0 ? (
                     <div className="p-12 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-12 space-y-2">

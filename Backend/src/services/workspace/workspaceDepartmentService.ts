@@ -6,6 +6,7 @@ import { WorkspaceService } from "./workspaceService.js";
 import { WorkspaceNotificationService } from "./workspaceNotificationService.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
 import { workspaceEventBus } from "./workspaceChannelService.js";
+import { canManageDepartmentAction } from "./workspacePermissionUtils.js";
 import type {
     WorkspaceDepartment,
     WorkspaceDepartmentMember,
@@ -77,7 +78,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceDepartment[]> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.isWorkspaceManager && !ctx.permissions.includes("departments:create"))) {
+        if (!ctx || !canManageDepartmentAction(ctx, "create")) {
             throw new Error("Unauthorized to seed default departments.");
         }
 
@@ -132,7 +133,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceDepartment> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.permissions.includes("departments:create"))) {
+        if (!ctx || !canManageDepartmentAction(ctx, "create")) {
             throw new Error("Unauthorized to create departments in this workspace.");
         }
 
@@ -235,9 +236,16 @@ export class WorkspaceDepartmentService {
             throw new Error("Department not found.");
         }
 
-        // Check authorization: Admin or explicit department lead
-        const isDeptLead = dept.leadUserId === actorUserId;
-        if (!ctx || (!ctx.isAdmin && !isDeptLead && !ctx.permissions.includes("departments:manage"))) {
+        // Check authorization: Admin, authorized Workspace Manager, or department lead/co-lead
+        if (
+            !ctx ||
+            !canManageDepartmentAction(ctx, "manage", {
+                departmentId,
+                departmentLeadUserId: dept.leadUserId,
+                departmentCoLeadUserIds: dept.coLeadUserIds,
+                actorUserId,
+            })
+        ) {
             throw new Error("Unauthorized to edit this department.");
         }
 
@@ -305,7 +313,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceDepartment> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.permissions.includes("departments:delete"))) {
+        if (!ctx || !canManageDepartmentAction(ctx, "delete")) {
             throw new Error("Unauthorized to archive departments.");
         }
 
@@ -351,7 +359,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<WorkspaceDepartment> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.permissions.includes("departments:manage"))) {
+        if (!ctx || !canManageDepartmentAction(ctx, "manage")) {
             throw new Error("Unauthorized to restore departments.");
         }
 
@@ -397,10 +405,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<boolean> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        const isMgr = ctx?.isWorkspaceManager;
-        const canManage = ctx?.isAdmin || isMgr || ctx?.permissions.includes("departments:manage");
-
-        if (!ctx || !canManage) {
+        if (!ctx || !canManageDepartmentAction(ctx, "manage")) {
             throw new Error("Unauthorized to reorder departments.");
         }
 
@@ -438,11 +443,15 @@ export class WorkspaceDepartmentService {
         const dept = await WorkspaceRepository.findDepartmentById(workspaceId, departmentId);
         if (!dept) throw new Error("Department not found.");
 
-        const isLead =
-            dept.leadUserId === actorUserId ||
-            dept.coLeadUserIds?.includes(actorUserId) ||
-            ctx?.leadDepartmentIds?.includes(departmentId);
-        if (!ctx || (!ctx.isAdmin && !isLead && !ctx.permissions.includes("departments:manage"))) {
+        if (
+            !ctx ||
+            !canManageDepartmentAction(ctx, "manage_members", {
+                departmentId,
+                departmentLeadUserId: dept.leadUserId,
+                departmentCoLeadUserIds: dept.coLeadUserIds,
+                actorUserId,
+            })
+        ) {
             throw new Error("Unauthorized to manage members of this department.");
         }
 
@@ -535,11 +544,15 @@ export class WorkspaceDepartmentService {
         const dept = await WorkspaceRepository.findDepartmentById(workspaceId, departmentId);
         if (!dept) throw new Error("Department not found.");
 
-        const isLead =
-            dept.leadUserId === actorUserId ||
-            dept.coLeadUserIds?.includes(actorUserId) ||
-            ctx?.leadDepartmentIds?.includes(departmentId);
-        if (!ctx || (!ctx.isAdmin && !isLead && !ctx.permissions.includes("departments:manage"))) {
+        if (
+            !ctx ||
+            !canManageDepartmentAction(ctx, "manage_members", {
+                departmentId,
+                departmentLeadUserId: dept.leadUserId,
+                departmentCoLeadUserIds: dept.coLeadUserIds,
+                actorUserId,
+            })
+        ) {
             throw new Error("Unauthorized to manage members of this department.");
         }
 
@@ -620,11 +633,15 @@ export class WorkspaceDepartmentService {
         const dept = await WorkspaceRepository.findDepartmentById(workspaceId, departmentId);
         if (!dept) throw new Error("Department not found.");
 
-        const isLead =
-            dept.leadUserId === actorUserId ||
-            dept.coLeadUserIds?.includes(actorUserId) ||
-            ctx?.leadDepartmentIds?.includes(departmentId);
-        if (!ctx || (!ctx.isAdmin && !isLead && !ctx.permissions.includes("departments:manage"))) {
+        if (
+            !ctx ||
+            !canManageDepartmentAction(ctx, "manage_members", {
+                departmentId,
+                departmentLeadUserId: dept.leadUserId,
+                departmentCoLeadUserIds: dept.coLeadUserIds,
+                actorUserId,
+            })
+        ) {
             throw new Error("Unauthorized to manage members of this department.");
         }
 
@@ -670,7 +687,7 @@ export class WorkspaceDepartmentService {
         reqMeta: { ipAddress?: string; userAgent?: string } = {}
     ): Promise<boolean> {
         const ctx = await WorkspaceService.resolveContext(workspaceId, actorUserId);
-        if (!ctx || (!ctx.isAdmin && !ctx.permissions.includes("departments:manage"))) {
+        if (!ctx || !canManageDepartmentAction(ctx, "manage")) {
             throw new Error("Unauthorized to transfer members across departments.");
         }
 

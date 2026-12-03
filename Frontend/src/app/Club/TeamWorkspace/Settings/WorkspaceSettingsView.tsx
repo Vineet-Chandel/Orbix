@@ -8,6 +8,7 @@ import {
     ShieldCheck,
     Building2,
     Sliders,
+    AlertTriangle,
 } from "lucide-react";
 import { workspaceApi } from "../../../../api/workspaceApi";
 import { useToast } from "../../../../context/ToastContext";
@@ -50,6 +51,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
     const [settingsData, setSettingsData] = useState<WorkspaceSettingsData | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     // Form fields
     const [name, setName] = useState("");
@@ -69,6 +71,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
     const fetchSettings = async () => {
         try {
             setLoading(true);
+            setError(null);
             const res = await workspaceApi.getSettings(clubId);
             if (res.success && res.settings) {
                 setSettingsData(res.settings);
@@ -81,7 +84,9 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
                 setRestrictTaskCreationToLeads(custom.restrictTaskCreationToLeads ?? false);
             }
         } catch (err: any) {
-            toast.error(err.message || "Failed to load workspace settings.");
+            const msg = err.message || "Failed to load workspace settings.";
+            setError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }
@@ -95,6 +100,10 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
         e.preventDefault();
         if (!canManage) {
             toast.error("You lack permission to modify workspace settings.");
+            return;
+        }
+        if (!name.trim()) {
+            toast.error("Workspace name is required.");
             return;
         }
 
@@ -136,23 +145,34 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
         );
     }
 
+    if (error && !settingsData) {
+        return (
+            <div className="p-8 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-8 space-y-3">
+                <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
+                <h3 className="text-base font-black text-black">Unable to load workspace settings</h3>
+                <p className="text-xs font-semibold text-neutral-600">{error}</p>
+                <button
+                    onClick={fetchSettings}
+                    className="px-4 py-2 text-xs font-black bg-[#FFE566] hover:bg-[#fbd83a] border-2 border-black rounded-xl shadow-neo-xs"
+                >
+                    Retry
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6">
             {/* Header Card */}
-            <div className="bg-[#FAF6EE] border-4 border-black rounded-2xl p-5 sm:p-6 shadow-neo flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 bg-[#FFE566] border-2 border-black rounded-2xl flex items-center justify-center shadow-neo-sm">
-                        <Settings className="w-6 h-6 text-black" />
+            <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl p-5 shadow-neo-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#FFE566] border-2 border-black rounded-xl flex items-center justify-center shadow-neo-xs">
+                        <Settings className="w-5 h-5 text-black" />
                     </div>
                     <div>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-xl font-black text-black">Workspace Settings & Governance</h1>
-                            <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-[#A6FF70] border border-black rounded-lg">
-                                Delegated Admin
-                            </span>
-                        </div>
-                        <p className="text-xs font-bold text-neutral-600 mt-0.5">
-                            Manage workspace identity, governance delegation, and operational policies.
+                        <h1 className="text-lg font-black text-black">Workspace Settings</h1>
+                        <p className="text-xs font-medium text-neutral-600">
+                            Identity, manager delegation, and operational defaults.
                         </p>
                     </div>
                 </div>

@@ -118,7 +118,7 @@ export const ClubSidebar = ({
                 },
                 {
                     id: "analytics",
-                    label: "Trends & Analytics",
+                    label: "Event Tracking",
                     icon: <TrendingUp className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />,
                     path: "/club/analytics",
                 },

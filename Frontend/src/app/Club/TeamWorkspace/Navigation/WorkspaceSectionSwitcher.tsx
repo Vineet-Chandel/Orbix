@@ -9,6 +9,7 @@ export interface WorkspaceSectionNavItem {
     count?: number;
     icon: React.ReactNode;
     accentDotClass?: string;
+    groupDividerBefore?: boolean;
 }
 
 interface WorkspaceSectionSwitcherProps {
@@ -105,61 +106,68 @@ export const WorkspaceSectionSwitcher: React.FC<WorkspaceSectionSwitcherProps> =
                     {items.map((item) => {
                         const isActive = activeSection === item.id;
                         return (
-                            <motion.button
-                                key={item.id}
-                                ref={(node) => {
-                                    buttonRefs.current[item.id] = node;
-                                }}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => onSelect(item.id)}
-                                whileTap={{ scale: 0.97 }}
-                                className={`relative shrink-0 px-4 py-2.5 rounded-xl text-xs font-black tracking-tight flex items-center gap-2 whitespace-nowrap select-none cursor-pointer transition-colors duration-150 focus:outline-none ${
-                                    isActive
-                                        ? "text-black"
-                                        : "text-neutral-300 hover:text-white hover:bg-white/10"
-                                }`}
-                            >
-                                {isActive && (
-                                    <motion.div
-                                        layoutId="workspace-active-section-pill"
-                                        transition={{
-                                            type: "spring",
-                                            stiffness: 420,
-                                            damping: 32,
-                                            mass: 0.72,
-                                        }}
-                                        className="absolute inset-0 bg-white rounded-xl border-2 border-black shadow-[2px_2px_0px_#A6FF70] z-0"
+                            <React.Fragment key={item.id}>
+                                {item.groupDividerBefore && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="w-[1px] h-5 bg-white/15 mx-0.5 shrink-0"
                                     />
                                 )}
-
-                                <motion.span
-                                    animate={{ scale: isActive ? 1.08 : 1 }}
-                                    transition={{
-                                        type: "spring",
-                                        stiffness: 500,
-                                        damping: 26,
+                                <motion.button
+                                    ref={(node) => {
+                                        buttonRefs.current[item.id] = node;
                                     }}
-                                    className="relative z-10 flex items-center justify-center"
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    onClick={() => onSelect(item.id)}
+                                    whileTap={{ scale: 0.97 }}
+                                    className={`relative shrink-0 px-3 py-2 rounded-xl text-xs font-black tracking-tight flex items-center gap-1.5 whitespace-nowrap select-none cursor-pointer transition-colors duration-150 focus:outline-none ${
+                                        isActive
+                                            ? "text-black"
+                                            : "text-neutral-300 hover:text-white hover:bg-white/10"
+                                    }`}
                                 >
-                                    {item.icon}
-                                </motion.span>
+                                    {isActive && (
+                                        <motion.div
+                                            layoutId="workspace-active-section-pill"
+                                            transition={{
+                                                type: "spring",
+                                                stiffness: 420,
+                                                damping: 32,
+                                                mass: 0.72,
+                                            }}
+                                            className="absolute inset-0 bg-white rounded-xl border-2 border-black shadow-[2px_2px_0px_#A6FF70] z-0"
+                                        />
+                                    )}
 
-                                <span className="relative z-10">{item.label}</span>
-
-                                {typeof item.count === "number" && (
-                                    <span
-                                        className={`relative z-10 px-1.5 py-0.5 text-[10px] font-black rounded-md border transition-colors ${
-                                            isActive
-                                                ? "bg-[#A6FF70] text-black border-black"
-                                                : "bg-neutral-800 text-neutral-300 border-white/20"
-                                        }`}
+                                    <motion.span
+                                        animate={{ scale: isActive ? 1.08 : 1 }}
+                                        transition={{
+                                            type: "spring",
+                                            stiffness: 500,
+                                            damping: 26,
+                                        }}
+                                        className="relative z-10 flex items-center justify-center"
                                     >
-                                        {item.count}
-                                    </span>
-                                )}
-                            </motion.button>
+                                        {item.icon}
+                                    </motion.span>
+
+                                    <span className="relative z-10">{item.label}</span>
+
+                                    {typeof item.count === "number" && (
+                                        <span
+                                            className={`relative z-10 px-1.5 py-0.5 text-[10px] font-black rounded-md border transition-colors ${
+                                                isActive
+                                                    ? "bg-[#A6FF70] text-black border-black"
+                                                    : "bg-neutral-800 text-neutral-300 border-white/20"
+                                            }`}
+                                        >
+                                            {item.count}
+                                        </span>
+                                    )}
+                                </motion.button>
+                            </React.Fragment>
                         );
                     })}
                 </div>
