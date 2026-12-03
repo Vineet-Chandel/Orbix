@@ -93,7 +93,12 @@ COMPOSE_CMD=(
 "${COMPOSE_CMD[@]}" config -q
 "${COMPOSE_CMD[@]}" pull backend web redis-cache redis-durable clamav
 
-echo "=== Step 3/6: Starting Redis & ClamAV foundations + running DB migration ==="
+echo "=== Step 3/6: Seeding ClamAV signatures (if empty), starting Redis & ClamAV + DB migration ==="
+if ! docker run --rm --entrypoint sh -v orbix-production_orbix_clamav_signatures:/var/lib/clamav clamav/clamav:1.4.7-debian13-slim -c 'test -s /var/lib/clamav/main.cvd'; then
+  echo "Downloading initial ClamAV malware signature database into persistent volume..."
+  docker run --rm -v orbix-production_orbix_clamav_signatures:/var/lib/clamav clamav/clamav:1.4.7-debian13-slim freshclam || \
+    echo "WARN: Initial freshclam download failed; retry before enabling educator uploads."
+fi
 "${COMPOSE_CMD[@]}" up -d redis-cache redis-durable clamav
 
 if [ "$SKIP_MIGRATE" = false ]; then

@@ -25,6 +25,8 @@ services:
     cap_drop:
       - ALL
     cap_add:
+      - CHOWN
+      - FOWNER
       - SETUID
       - SETGID
       - DAC_OVERRIDE
@@ -67,6 +69,8 @@ services:
     cap_drop:
       - ALL
     cap_add:
+      - CHOWN
+      - FOWNER
       - SETUID
       - SETGID
       - DAC_OVERRIDE
@@ -102,6 +106,7 @@ services:
       - ALL
     cap_add:
       - CHOWN
+      - FOWNER
       - SETUID
       - SETGID
       - DAC_OVERRIDE
