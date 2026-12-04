@@ -1,6 +1,8 @@
 // Backend/src/Routes/platform/platformRoutes.ts
 import express, { type Request, type Response } from "express";
 
+import { query } from "../../database/client.js";
+
 export const platformRouter = express.Router();
 
 export interface ReleaseHistoryItem {
@@ -109,4 +111,45 @@ platformRouter.get("/about", (_req: Request, res: Response) => {
             },
         },
     });
+});
+
+// Intentionally public, aggregate-only community figures for the administrator
+// welcome screen. Never expose identities, revenue, sessions or internal telemetry.
+type CommunityCounts = { personalAccounts: number; verifiedClubs: number; creatorAccounts: number; publishedEvents: number };
+let communitySnapshot: CommunityCounts | null = null;
+let communityExpiresAt = 0;
+let communityRefresh: Promise<CommunityCounts | null> | null = null;
+
+platformRouter.get("/community-counts", async (_req: Request, res: Response) => {
+    if (Date.now() >= communityExpiresAt) {
+        communityRefresh ??= (async () => {
+            try {
+                const result = await query(`SELECT
+                    (SELECT COUNT(*) FROM public.users WHERE account_type = 'personal') AS "personalAccounts",
+                    (SELECT COUNT(*) FROM public.verified_clubs WHERE is_active = true) AS "verifiedClubs",
+                    (SELECT COUNT(*) FROM public.educator_accounts) AS "creatorAccounts",
+                    (SELECT COUNT(*) FROM public.club_events WHERE status IN ('published', 'completed')) AS "publishedEvents"`);
+                const row = result.rows[0];
+                const counts = {
+                    personalAccounts: Number(row.personalAccounts),
+                    verifiedClubs: Number(row.verifiedClubs),
+                    creatorAccounts: Number(row.creatorAccounts),
+                    publishedEvents: Number(row.publishedEvents),
+                };
+                if (!Object.values(counts).every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error("Invalid community counts");
+                communitySnapshot = counts;
+                communityExpiresAt = Date.now() + 300_000;
+            } catch {
+                communitySnapshot = null;
+                communityExpiresAt = Date.now() + 30_000;
+            }
+            return communitySnapshot;
+        })().finally(() => { communityRefresh = null; });
+        await communityRefresh;
+    }
+    if (!communitySnapshot) {
+        res.set("Cache-Control", "no-store").status(503).json({ success: false });
+        return;
+    }
+    res.set("Cache-Control", "public, max-age=60").json({ success: true, counts: communitySnapshot });
 });

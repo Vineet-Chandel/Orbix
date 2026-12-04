@@ -34,6 +34,13 @@ test("Admin sign-in page includes required branding and excludes public signup, 
     assert.match(html, /autocomplete="current-password"/i);
     assert.match(html, /Sign in securely/);
     assert.match(html, /Authorized personnel only/);
+    assert.match(html, /Orbix community overview/);
+    assert.match(html, /Limitless connections/);
+    assert.match(html, /<canvas/);
+    assert.match(html, /Drag or use arrow keys to rotate/);
+    assert.doesNotMatch(html, /Orbix ecosystem/i);
+    assert.match(html, /Connecting developers, campus communities and independent creators/);
+    assert.doesNotMatch(html, /400K|50M|Kindle3D|Join Now|Sign in with Apple/i);
 
     // Prohibited elements on administrator sign-in UI
     assert.doesNotMatch(html, /Create Account/i);

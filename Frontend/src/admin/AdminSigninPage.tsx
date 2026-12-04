@@ -167,7 +167,7 @@ export default function AdminSigninPage() {
                             aria-invalid={touched.identifier && Boolean(fieldErrors.identifier)}
                             aria-describedby={touched.identifier && fieldErrors.identifier ? identifierErrorId : undefined}
                             placeholder="Enter your credentials"
-                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
+                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-3.5 py-3.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
                         />
                     </div>
                     {touched.identifier && fieldErrors.identifier && (
@@ -220,7 +220,7 @@ export default function AdminSigninPage() {
                             aria-invalid={touched.password && Boolean(fieldErrors.password)}
                             aria-describedby={touched.password && fieldErrors.password ? passwordErrorId : undefined}
                             placeholder="Enter your password"
-                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-11 py-2.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
+                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-11 py-3.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
                         />
                         <button
                             type="button"
@@ -249,7 +249,7 @@ export default function AdminSigninPage() {
                     type="submit"
                     disabled={submitting}
                     aria-busy={submitting}
-                    className="mt-2 w-full rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="mt-2 w-full rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {submitting ? <AdminBusySpinner label="Verifying credentials..." /> : "Sign in securely"}
                 </button>

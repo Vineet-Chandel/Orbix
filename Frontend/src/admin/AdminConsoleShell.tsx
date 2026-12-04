@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
+import { AdminOrbitalPanel } from "./AdminOrbitalPanel";
 import { OrbixLogo } from "../components/OrbixLogo";
 
 interface AdminConsoleShellProps {
@@ -40,40 +41,41 @@ export function AdminConsoleShell({
     maxWidthClass = "max-w-[440px]",
 }: AdminConsoleShellProps) {
     return (
-        <div className="min-h-dvh bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center px-4 py-8 sm:px-6 selection:bg-white selection:text-black">
-            <main className={`w-full ${maxWidthClass} rounded-2xl border border-zinc-800/90 bg-[#111114] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-6 sm:p-8`}>
-                {/* Authoritative Orbix Administration Console Brand Header */}
-                <header className="flex flex-col items-center text-center mb-7">
-                    <OrbixLogo className="w-9 h-9 text-white mb-3" color="#FFFFFF" strokeColor="#FFFFFF" />
-                    <div className="text-[19px] font-semibold tracking-[0.26em] text-white uppercase leading-none">
-                        ORBIX
+        <div className="min-h-dvh bg-[#09090B] text-zinc-100 grid lg:grid-cols-[1fr_1fr] selection:bg-white selection:text-black">
+            <section className="min-w-0 flex flex-col min-h-dvh px-6 sm:px-10 lg:px-14 py-8">
+                <header className="flex items-center gap-3">
+                    <OrbixLogo className="w-9 h-9 text-white" color="#FFFFFF" strokeColor="#FFFFFF" />
+                    <div>
+                        <div className="text-xl font-semibold tracking-[0.2em] text-white leading-none">ORBIX</div>
+                        <p className="mt-2 text-[10px] font-medium tracking-[0.16em] text-zinc-400">ADMINISTRATION CONSOLE</p>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
-                        ADMINISTRATION CONSOLE
-                    </p>
                 </header>
+                <div className="flex flex-1 items-center justify-center py-12 sm:py-16">
+                    <main className={`w-full ${maxWidthClass}`}>
+                        <div className="mb-9">
+                            <h1 className="text-3xl sm:text-[36px] font-semibold tracking-tight text-white leading-tight">
+                                {heading}
+                            </h1>
+                            <p className="mt-1.5 text-sm text-zinc-400 leading-relaxed">
+                                {subtitle}
+                            </p>
+                        </div>
 
-                <div className="mb-6">
-                    <h1 className="text-[22px] font-semibold tracking-tight text-white leading-snug">
-                        {heading}
-                    </h1>
-                    <p className="mt-1.5 text-sm text-zinc-400 leading-relaxed">
-                        {subtitle}
-                    </p>
+                        {children}
+
+                        <footer className="mt-7 pt-5 border-t border-zinc-800/80 flex flex-col items-center gap-2 text-center">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                                <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5 text-zinc-400" />
+                                <span>{footerNote}</span>
+                            </div>
+                            <p className="text-xs text-zinc-500">
+                                © {new Date().getFullYear()} Orbix · Internal Systems
+                            </p>
+                        </footer>
+                    </main>
                 </div>
-
-                {children}
-
-                <footer className="mt-7 pt-5 border-t border-zinc-800/80 flex flex-col items-center gap-2 text-center">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-                        <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5 text-zinc-400" />
-                        <span>{footerNote}</span>
-                    </div>
-                    <p className="text-xs text-zinc-500">
-                        © {new Date().getFullYear()} Orbix · Internal Systems
-                    </p>
-                </footer>
-            </main>
+            </section>
+            <AdminOrbitalPanel />
         </div>
     );
 }
