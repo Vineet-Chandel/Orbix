@@ -223,7 +223,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                             <UserPlus className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Invite Member to Club
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">

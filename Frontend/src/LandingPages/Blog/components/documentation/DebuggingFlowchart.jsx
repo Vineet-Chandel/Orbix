@@ -19,7 +19,7 @@ export function DebuggingFlowchart() {
           <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-black bg-[#fde047] px-2 py-0.5 border border-black inline-block mb-1">
             DIAGNOSTIC WORKFLOW
           </span>
-          <h3 className="text-base sm:text-xl font-black text-black dark:text-white tracking-tight">
+          <h3 className="text-base sm:text-xl font-semibold text-black dark:text-white tracking-tight">
             Two-Branch Diagnostic Flowchart
           </h3>
         </div>

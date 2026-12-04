@@ -150,7 +150,7 @@ export default function MessageClubModal({
                                 <AlertCircle className="w-6 h-6" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="font-black text-base text-black">Sign in required</h3>
+                                <h3 className="font-semibold text-base text-black">Sign in required</h3>
                                 <p className="text-xs font-medium text-neutral-600 max-w-xs mx-auto">
                                     You must be logged into an Orbix account to message verified collegiate clubs.
                                 </p>
@@ -168,7 +168,7 @@ export default function MessageClubModal({
                                 <CheckCircle2 className="w-8 h-8" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="font-black text-lg text-black">Message Dispatched!</h3>
+                                <h3 className="font-semibold text-lg text-black">Message Dispatched!</h3>
                                 <p className="text-xs font-medium text-neutral-600 max-w-xs mx-auto">
                                     Your message has been delivered to the leadership team of <span className="font-bold text-black">{clubName}</span>.
                                     Replies will arrive in your Orbix notifications.

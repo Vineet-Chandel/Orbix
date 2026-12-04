@@ -88,7 +88,7 @@ export class OrbixErrorBoundary extends Component<
                         <AlertOctagon className="w-5 h-5 stroke-[2.5]" />
                     </div>
                     <div className="space-y-1">
-                        <h4 className="text-sm font-black text-black">
+                        <h4 className="text-sm font-semibold text-black">
                             {isChunkError ? "Content Load Interrupted" : "Section Display Error"}
                         </h4>
                         <p className="text-xs font-medium text-neutral-600 max-w-sm mx-auto">
@@ -119,7 +119,7 @@ export class OrbixErrorBoundary extends Component<
                 description={isChunkError
                     ? "This page could not load. Check your connection and try again, or reload the page."
                     : "An unexpected error occurred while loading this view. Please try again."}
-                onRetry={this.handleReset} onReload={this.handleHardReload}
+                onRetry={isChunkError ? this.handleHardReload : this.handleReset} onReload={this.handleHardReload}
             />;
         }
 
@@ -148,7 +148,7 @@ export class OrbixErrorBoundary extends Component<
                         <span className="inline-block px-3 py-0.5 rounded-full bg-black text-white text-[10px] font-black uppercase tracking-widest">
                             System Protection
                         </span>
-                        <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight leading-tight">
+                        <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight leading-tight">
                             Application Recovery
                         </h1>
                         <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed max-w-md mx-auto">
@@ -202,7 +202,7 @@ export function OrbixRouteErrorCard({ label, title, description, onRetry, onRelo
                     <span className="inline-block px-3 py-0.5 rounded-full bg-black text-white text-[10px] font-black uppercase tracking-widest">
                         {label}
                     </span>
-                    <h2 className="text-xl font-black text-black tracking-tight leading-snug">
+                    <h2 className="text-xl font-semibold text-black tracking-tight leading-snug">
                         {title}
                     </h2>
                     <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">

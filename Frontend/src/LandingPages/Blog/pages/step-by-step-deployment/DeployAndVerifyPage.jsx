@@ -224,7 +224,7 @@ export function DeployAndVerifyPage({ onNavigate = () => {} }) {
             <PartyPopper className="w-7 h-7 stroke-[2.5]" />
           </div>
 
-          <h2 className="text-2xl sm:text-4xl font-black text-black dark:text-zinc-100 tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-semibold text-black dark:text-zinc-100 tracking-tight">
             Your Website Is Live
           </h2>
 

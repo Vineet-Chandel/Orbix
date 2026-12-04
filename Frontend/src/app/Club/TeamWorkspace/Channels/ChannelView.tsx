@@ -595,7 +595,7 @@ export const ChannelView: React.FC<ChannelViewProps> = ({
                         ) : (
                             <Hash className="w-5 h-5 text-black shrink-0" />
                         )}
-                        <h2 className="text-base font-black text-black truncate">
+                        <h2 className="text-base font-semibold text-black truncate">
                             {channel.name}
                         </h2>
                         {channel.isPrivate && (
@@ -757,7 +757,7 @@ export const ChannelView: React.FC<ChannelViewProps> = ({
                     <div className="w-12 h-12 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-black mb-3">
                         <Hash className="w-6 h-6 text-black" />
                     </div>
-                    <h3 className="text-xl font-black text-black">Welcome to #{channel.name}!</h3>
+                    <h3 className="text-xl font-semibold text-black">Welcome to #{channel.name}!</h3>
                     <p className="text-xs font-semibold text-neutral-600 mt-1">
                         {channel.topic || "This is the start of the #" + channel.name + " channel."}
                     </p>
@@ -1270,7 +1270,7 @@ export const ChannelView: React.FC<ChannelViewProps> = ({
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
                     <div className="bg-white border-2 border-black rounded-2xl w-full max-w-md shadow-neo p-6 space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b-2 border-black">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <MessageCircle className="w-4 h-4 text-black" />
                                 Start a Thread
                             </h3>

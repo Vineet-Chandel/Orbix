@@ -116,7 +116,7 @@ export const DepartmentOverviewView: React.FC<DepartmentOverviewViewProps> = ({
             {/* Top Toolbar */}
             <div className="bg-white border-2 border-black rounded-xl p-5 shadow-neo flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h3 className="text-lg font-black text-black">Workspace Departments</h3>
+                    <h3 className="text-lg font-semibold text-black">Workspace Departments</h3>
                     <p className="text-xs text-neutral-600">
                         Organize your chapter into functional departments with primary leads and cross-department collaboration.
                     </p>
@@ -150,7 +150,7 @@ export const DepartmentOverviewView: React.FC<DepartmentOverviewViewProps> = ({
                     <div className="w-14 h-14 bg-amber-100 border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-neo-xs">
                         <Sparkles className="w-7 h-7 text-amber-600" />
                     </div>
-                    <h4 className="text-xl font-black text-black">No Departments Configured</h4>
+                    <h4 className="text-xl font-semibold text-black">No Departments Configured</h4>
                     <p className="text-xs text-neutral-600 mt-2 max-w-md mx-auto leading-relaxed">
                         Start structuring your club with our 5 recommended department templates (Technical, Design,
                         Communications, Operations, Media) or build custom sub-teams from scratch.
@@ -229,7 +229,7 @@ export const DepartmentOverviewView: React.FC<DepartmentOverviewViewProps> = ({
                                     </div>
                                 </div>
 
-                                <h4 className="text-base font-black text-black group-hover:text-blue-600 transition-colors">
+                                <h4 className="text-base font-semibold text-black group-hover:text-blue-600 transition-colors">
                                     {dept.name}
                                 </h4>
                                 <p className="text-xs text-neutral-600 mt-1 line-clamp-2 leading-relaxed">

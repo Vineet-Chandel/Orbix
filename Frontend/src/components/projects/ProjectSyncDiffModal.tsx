@@ -192,7 +192,7 @@ export const ProjectSyncDiffModal: React.FC<ProjectSyncDiffModalProps> = ({
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                     Repository Sync & Merge Review
                                 </h2>
                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#a2ff86] text-black border border-black shadow-[1px_1px_0px_#000]">
@@ -252,7 +252,7 @@ export const ProjectSyncDiffModal: React.FC<ProjectSyncDiffModalProps> = ({
                                 <CheckCircle2 className="w-10 h-10 text-emerald-800" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="text-lg font-black text-black">Showcase is 100% In Sync!</h3>
+                                <h3 className="text-lg font-semibold text-black">Showcase is 100% In Sync!</h3>
                                 <p className="text-xs text-neutral-600 font-bold max-w-md mx-auto">
                                     No upstream changes detected on GitHub. All extracted repository intelligence and manual edits match.
                                 </p>
@@ -286,7 +286,7 @@ export const ProjectSyncDiffModal: React.FC<ProjectSyncDiffModalProps> = ({
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="flex items-center gap-2">
                                         <Shield className="w-5 h-5 text-indigo-700" />
-                                        <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                                        <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                                             Provenance Engine Summary
                                         </h3>
                                     </div>
@@ -345,7 +345,7 @@ export const ProjectSyncDiffModal: React.FC<ProjectSyncDiffModalProps> = ({
 
                             {/* Field Diff Breakdown */}
                             <div className="space-y-4">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
                                     Detected Differences ({changedDiffEntries.length})
                                 </h4>
 

@@ -217,7 +217,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                 </div>
                             </div>
                             <div className="mt-4">
-                                <h2 className="text-5xl font-black text-white tracking-tight flex items-center justify-center gap-3.5">
+                                <h2 className="text-5xl font-semibold text-white tracking-tight flex items-center justify-center gap-3.5">
                                     <span>{displayName}</span>
                                     {/* Verified Badge Icon - only for personal users verified via email OTP */}
                                     {Boolean(user?.isEmailVerified || user?.is_email_verified || user?.isVerifiedCoder || user?.isVerified) && (
@@ -334,7 +334,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                                 {getPortalIcon(contest.id, "w-full h-full object-contain")}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <h4 className="text-2xl font-black text-white truncate">{contest.name}</h4>
+                                                                <h4 className="text-2xl font-semibold text-white truncate">{contest.name}</h4>
                                                                 <span className="text-lg font-mono text-neutral-400 block mt-0.5 truncate">
                                                                     @{contest.username}
                                                                 </span>
@@ -451,7 +451,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                                 </div>
                                                                 <div className="min-w-0">
                                                                     <div className="flex items-center gap-2.5">
-                                                                        <h4 className="text-2xl font-black text-white truncate">
+                                                                        <h4 className="text-2xl font-semibold text-white truncate">
                                                                             {plat.name || "GitHub"}
                                                                         </h4>
                                                                         <span className="text-xs font-black uppercase px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 leading-none">
@@ -567,7 +567,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                                 </div>
                                                                 <div className="min-w-0">
                                                                     <div className="flex items-center gap-2.5">
-                                                                        <h4 className="text-2xl font-black text-white truncate">
+                                                                        <h4 className="text-2xl font-semibold text-white truncate">
                                                                             {plat.name || "GitHub"}
                                                                         </h4>
                                                                         <span className="text-xs font-black uppercase px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 leading-none">
@@ -624,7 +624,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                                 {getPortalIcon(plat.id, "w-full h-full object-contain")}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <h4 className="text-2xl font-black text-white truncate">{plat.name}</h4>
+                                                                <h4 className="text-2xl font-semibold text-white truncate">{plat.name}</h4>
                                                                 <span className="text-lg font-mono text-neutral-400 block mt-0.5 truncate">
                                                                     @{plat.username}
                                                                 </span>
@@ -785,7 +785,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                 <OrbixCardQR value={publicProfileUrl} size={340} showLogo={true} />
                             </div>
                             <div className="text-center mt-1">
-                                <h3 className="text-3xl font-black text-white tracking-tight uppercase">
+                                <h3 className="text-3xl font-semibold text-white tracking-tight uppercase">
                                     {displayName}
                                 </h3>
                                 <p className="text-lg text-neutral-300 mt-1 font-medium">

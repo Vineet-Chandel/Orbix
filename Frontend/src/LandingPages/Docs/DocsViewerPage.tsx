@@ -132,7 +132,7 @@ export const DocsViewerPage: React.FC = () => {
                                     {doc.readTime}
                                 </span>
                             </div>
-                            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-black">
+                            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-black">
                                 {doc.title}
                             </h1>
                             <p className="text-base sm:text-lg font-bold text-neutral-700">
@@ -147,7 +147,7 @@ export const DocsViewerPage: React.FC = () => {
                         <div className="space-y-4 text-neutral-800 text-sm sm:text-base leading-relaxed font-medium">
                             <p>{doc.summary}</p>
                             <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-2">
-                                <h3 className="font-black text-black">Key Topics Covered:</h3>
+                                <h3 className="font-semibold text-black">Key Topics Covered:</h3>
                                 <ul className="space-y-1.5">
                                     {doc.tags.map((tag, idx) => (
                                         <li key={idx} className="flex items-center gap-2">
@@ -162,7 +162,7 @@ export const DocsViewerPage: React.FC = () => {
                 ) : (
                     <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-10 text-center shadow-[4px_4px_0px_#000] space-y-4">
                         <FileText className="w-12 h-12 mx-auto text-neutral-400 stroke-[1.5]" />
-                        <h2 className="text-2xl font-black text-black">Document Not Found</h2>
+                        <h2 className="text-2xl font-semibold text-black">Document Not Found</h2>
                         <p className="text-sm text-neutral-600 font-bold max-w-md mx-auto">
                             The requested document "{activeSlug}" could not be located.
                         </p>
@@ -182,7 +182,7 @@ export const DocsViewerPage: React.FC = () => {
                 <section className="pt-16 border-t-2 border-black/15 space-y-8">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="text-xl font-black text-black">Explore Related Documents</h3>
+                            <h3 className="text-xl font-semibold text-black">Explore Related Documents</h3>
                             <p className="text-xs font-bold text-neutral-600">More architecture specifications and engineering workbooks</p>
                         </div>
                         <Link
@@ -205,7 +205,7 @@ export const DocsViewerPage: React.FC = () => {
                                     <span className="inline-block text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-neutral-100 text-neutral-700">
                                         {item.folderName}
                                     </span>
-                                    <h4 className="font-black text-sm sm:text-base text-black line-clamp-2 leading-snug">
+                                    <h4 className="font-semibold text-sm sm:text-base text-black line-clamp-2 leading-snug">
                                         {item.title}
                                     </h4>
                                     <p className="text-xs text-neutral-600 font-medium line-clamp-2 leading-relaxed">

@@ -73,7 +73,7 @@ export function NoteDeleteDialog({
                         <span className="inline-block rounded-full border border-black/20 bg-white px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#B41439]">
                             Permanent Creator Action
                         </span>
-                        <h3 id={titleId} className="mt-1 text-lg font-black tracking-tight text-neutral-950">
+                        <h3 id={titleId} className="mt-1 text-lg font-semibold tracking-tight text-neutral-950">
                             {isFolder ? "Delete this folder permanently?" : "Delete this note permanently?"}
                         </h3>
                         <p className="mt-0.5 truncate text-xs font-bold text-neutral-700" title={title}>

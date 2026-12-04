@@ -98,7 +98,7 @@ export function CollegeChangeWarningModal({
                         <div className="min-w-0">
                             <h3
                                 id="collegeModalTitle"
-                                className="text-base sm:text-lg font-black tracking-tight text-black truncate"
+                                className="text-base sm:text-lg font-semibold tracking-tight text-black truncate"
                             >
                                 {isLocked ? "College Identity Locked" : "Change College Identity?"}
                             </h3>
@@ -145,7 +145,7 @@ export function CollegeChangeWarningModal({
                                     <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
                                         Current Affiliation
                                     </span>
-                                    <h4 className="text-xs font-black text-black truncate">
+                                    <h4 className="text-xs font-semibold text-black truncate">
                                         {currentCollegeName}
                                     </h4>
                                 </div>
@@ -190,7 +190,7 @@ export function CollegeChangeWarningModal({
                                     <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
                                         Currently Linked
                                     </span>
-                                    <h4 className="text-xs font-black text-black truncate">
+                                    <h4 className="text-xs font-semibold text-black truncate">
                                         {currentCollegeName}
                                     </h4>
                                 </div>

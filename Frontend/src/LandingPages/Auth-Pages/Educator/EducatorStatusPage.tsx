@@ -72,7 +72,7 @@ export default function EducatorStatusPage({ showAccount = true }: { showAccount
     return (
         <div className="flex flex-col gap-4">
             {showAccount && <section className={`${cardClass} space-y-2`}>
-                <h2 className="break-words text-lg font-black">{account.creatorName}</h2>
+                <h2 className="break-words text-lg font-semibold">{account.creatorName}</h2>
                 <p>
                     {account.firstName} {account.lastName} · {account.email}
                 </p>
@@ -82,7 +82,7 @@ export default function EducatorStatusPage({ showAccount = true }: { showAccount
             </section>}
             <section className={`${cardClass} space-y-3`}>
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-black">Connected platforms</h2>
+                    <h2 className="text-lg font-semibold">Connected platforms</h2>
                     {platform?.verifiedAt && <button type="button" onClick={() => openAction({ kind: "add" })}
                         className="inline-flex min-h-10 items-center gap-2 rounded-xl border-2 border-black bg-[#a2ff86] px-3 text-sm font-bold">
                         <Plus size={17} aria-hidden="true" /> Add platform
@@ -153,7 +153,7 @@ export default function EducatorStatusPage({ showAccount = true }: { showAccount
                             });
                         }}
                     >
-                        <h2 id="platform-dialog-title" className="flex items-center gap-2 text-lg font-black">
+                        <h2 id="platform-dialog-title" className="flex items-center gap-2 text-lg font-semibold">
                             <LockKeyhole size={19} aria-hidden="true" /> {primaryTarget ? "Make this platform primary" : "Confirm your password"}
                         </h2>
                         <p id="platform-password-description" className="break-words text-sm text-neutral-700">

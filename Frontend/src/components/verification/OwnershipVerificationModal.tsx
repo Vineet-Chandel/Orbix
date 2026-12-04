@@ -316,7 +316,7 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                         <div className="min-w-0">
                             <h3
                                 id="ownershipVerificationTitle"
-                                className="text-base sm:text-lg font-black tracking-tight text-black leading-snug break-words"
+                                className="text-base sm:text-lg font-semibold tracking-tight text-black leading-snug break-words"
                             >
                                 Verify {config?.name || portalId} Ownership
                             </h3>
@@ -344,7 +344,7 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                             <ShieldCheck className="w-9 h-9 text-black stroke-[2.5]" />
                         </div>
                         <div className="space-y-1">
-                            <h4 className="text-lg font-black text-black">Ownership Verified!</h4>
+                            <h4 className="text-lg font-semibold text-black">Ownership Verified!</h4>
                             <p className="text-xs font-bold text-neutral-700">
                                 Your ownership of @{username} on {config?.name} has been cryptographically confirmed.
                             </p>
@@ -681,7 +681,7 @@ export const OwnershipVerificationModal: React.FC<OwnershipVerificationModalProp
                             <AlertTriangle className="w-6 h-6 text-rose-600 stroke-[2.5]" />
                         </div>
                         <div className="space-y-1">
-                            <h4 className="text-sm font-black text-black">Could Not Initiate Challenge</h4>
+                            <h4 className="text-sm font-semibold text-black">Could Not Initiate Challenge</h4>
                             <p className="text-xs font-bold text-neutral-600 max-w-sm mx-auto">
                                 {hookError || "Unable to contact verification service. Please try again later."}
                             </p>

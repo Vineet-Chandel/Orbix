@@ -179,7 +179,7 @@ export const GetTheCardModal: React.FC<GetTheCardModalProps> = ({
                 {/* Modal Header */}
                 <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-neutral-100 bg-neutral-50/50 flex-shrink-0">
                     <div>
-                        <h3 className="text-base sm:text-lg font-black text-neutral-900 tracking-tight flex items-center gap-2">
+                        <h3 className="text-base sm:text-lg font-semibold text-neutral-900 tracking-tight flex items-center gap-2">
                             <span>Get Developer Card</span>
                             <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-neutral-900 text-white">
                                 {format === "linkedin" ? "LinkedIn" : "Story"}

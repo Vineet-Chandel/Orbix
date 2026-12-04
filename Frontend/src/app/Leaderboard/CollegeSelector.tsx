@@ -119,7 +119,7 @@ export const CollegeSelector: React.FC<CollegeSelectorProps> = ({
                                 <span>Colleges Represented · {String(collegesRepresentedCount).padStart(2, "0")}</span>
                             </button>
                         </div>
-                        <h2 className="text-base sm:text-lg font-black text-black tracking-tight mt-0.5">
+                        <h2 className="text-base sm:text-lg font-semibold text-black tracking-tight mt-0.5">
                             {selectedCollege ? selectedCollege.officialName : "Select an Institution to View League"}
                         </h2>
                         {selectedCollege ? (

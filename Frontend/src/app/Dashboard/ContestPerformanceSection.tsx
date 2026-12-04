@@ -475,7 +475,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                 <ChartIcon className="w-5 h-5 text-black" />
                             </div>
                             <div>
-                                <h3 className="text-base sm:text-lg font-black text-black tracking-tight flex items-center gap-2">
+                                <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight flex items-center gap-2">
                                     <span>Contest rating</span>
                                     {isLoading && (
                                         <RefreshCw className="w-3.5 h-3.5 text-neutral-500 animate-spin" />
@@ -690,7 +690,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                     <Sparkles className="w-6 h-6" />
                                 </div>
                                 <div className="space-y-1 max-w-sm">
-                                    <h4 className="text-sm font-extrabold text-neutral-900">
+                                    <h4 className="text-sm font-semibold text-neutral-900">
                                         {activePlatform?.status === "history_unavailable"
                                             ? "Rating history unavailable"
                                             : "No contest history yet"}
@@ -719,7 +719,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                             <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6 space-y-3 rounded-2xl bg-black/[0.02] border border-black/10">
                                 <RefreshCw className="w-8 h-8 text-neutral-800 animate-spin" />
                                 <div className="space-y-1">
-                                    <h4 className="text-sm font-extrabold text-neutral-900">Preparing contest data</h4>
+                                    <h4 className="text-sm font-semibold text-neutral-900">Preparing contest data</h4>
                                     <p className="text-xs text-neutral-500">
                                         Synchronizing latest contest standings from {activePlatform?.portalName}...
                                     </p>
@@ -732,7 +732,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                             <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6 space-y-3 rounded-2xl bg-black/[0.02] border border-black/10">
                                 <AlertCircle className="w-8 h-8 text-neutral-700" />
                                 <div className="space-y-1 max-w-sm">
-                                    <h4 className="text-sm font-extrabold text-neutral-900">Unable to refresh contest data</h4>
+                                    <h4 className="text-sm font-semibold text-neutral-900">Unable to refresh contest data</h4>
                                     <p className="text-xs text-neutral-500">
                                         {activePlatform?.statusMessage || "Could not retrieve contest history at this moment."}
                                     </p>
@@ -755,7 +755,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                     {getPortalIcon(activePlatform.portal, "w-6 h-6")}
                                 </div>
                                 <div className="space-y-1 max-w-sm">
-                                    <h4 className="text-sm font-extrabold text-neutral-900">
+                                    <h4 className="text-sm font-semibold text-neutral-900">
                                         Connect {activePlatform.portalName}
                                     </h4>
                                     <p className="text-xs text-neutral-500">
@@ -812,7 +812,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                                 textAnchor="end"
                                                 fill="#9ca3af"
                                                 fontSize="10"
-                                                fontFamily="sans-serif"
+                                                fontFamily="var(--font-ui)"
                                                 fontWeight="600"
                                             >
                                                 {grid.ratingVal}
@@ -846,7 +846,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                             textAnchor="middle"
                                             fill="#9ca3af"
                                             fontSize="10"
-                                            fontFamily="sans-serif"
+                                            fontFamily="var(--font-ui)"
                                             fontWeight="600"
                                         >
                                             {tick.label}
@@ -934,7 +934,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                             <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                                 <Trophy className="w-5 h-5 text-black" />
                             </div>
-                            <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                            <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                 Contests
                             </h3>
                         </div>
@@ -1058,7 +1058,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                             <Award className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                            <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                 Platform ranks
                             </h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold">
@@ -1303,7 +1303,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                 {getPortalIcon(activePlatform.portal, "w-5 h-5")}
                             </div>
                             <div>
-                                <h3 id="tier-modal-title" className="text-lg font-black text-neutral-900">
+                                <h3 id="tier-modal-title" className="text-lg font-semibold text-neutral-900">
                                     {activePlatform.portalName} Rating System
                                 </h3>
                                 <p className="text-xs text-neutral-500">

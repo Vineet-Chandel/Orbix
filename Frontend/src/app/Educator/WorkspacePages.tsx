@@ -24,7 +24,7 @@ function ContentLinks() {
         {educatorContentDestinations.map(({ key, to, label, icon: Icon }) => <Link key={key} to={to}
             className={`${cardClass} flex min-w-0 flex-col gap-2 hover:bg-[#FFF8DB] focus-visible:outline focus-visible:outline-offset-4`}>
             <Icon className="size-5" aria-hidden="true" />
-            <h3 className="font-black">{label}</h3>
+            <h3 className="font-semibold">{label}</h3>
             <p className="flex-1 text-sm text-neutral-700">{descriptions[key]}</p>
             <span className="flex items-center justify-between gap-1 text-xs font-black">{key === "notes" ? "Manage notes" : "Coming soon"} <ArrowRight size={14} aria-hidden="true" /></span>
         </Link>)}
@@ -37,23 +37,23 @@ export function EducatorOverview() {
     const metric = useEducatorAnalyticsQuery(30);
     return <>
         <section className={`${cardClass} space-y-2`}>
-            <h2 className="break-words text-xl font-black">Welcome, {account.creatorName}</h2>
+            <h2 className="break-words text-xl font-semibold">Welcome, {account.creatorName}</h2>
             <p className="text-sm">Email verified · {account.platform?.verifiedAt ? "Platform ownership verified" : account.platform ? "Platform ownership unverified" : "No platform linked"}</p>
             <Link to="/educator/status" className={`${linkClass} inline-block text-sm`}>Manage profile</Link>
         </section>
         <div className="grid gap-3 sm:grid-cols-2">
             <section className={cardClass}>
-                <h2 className="font-black">Discoverability</h2>
+                <h2 className="font-semibold">Discoverability</h2>
                 <p className="mb-2 text-sm">{visibility.error ? <button className={linkClass} onClick={() => void visibility.refetch()}>Retry visibility check</button> : visibility.data ? visibility.data.visible ? "Public profile enabled" : "Profile is private" : visibility.isLoading ? "Checking visibility…" : "Visibility unavailable"}</p>
                 <Link to="/educator/status" className={`${linkClass} text-sm`}>Manage public profile</Link>
             </section>
             <section className={cardClass}>
-                <h2 className="font-black">Recorded profile visits</h2>
+                <h2 className="font-semibold">Recorded profile visits</h2>
                 <p className="mb-2 text-sm">{metric.error ? <button className={linkClass} onClick={() => void metric.refetch()}>Retry visit count</button> : metric.currentData ? `${metric.currentData.profileVisits.toLocaleString()} in the last 30 days` : metric.isLoading ? "Loading visits…" : "Visits unavailable"}</p>
                 <Link to="/educator/analytics" className={`${linkClass} text-sm`}>View analytics</Link>
             </section>
         </div>
-        <section className="space-y-3"><h2 className="text-lg font-black">Content</h2><ContentLinks /></section>
+        <section className="space-y-3"><h2 className="text-lg font-semibold">Content</h2><ContentLinks /></section>
     </>;
 }
 
@@ -86,7 +86,7 @@ export function EducatorAnalyticsPage() {
     return <>
         <section className={`${cardClass} space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-black">Recorded public profile visits</h2>
+                <h2 className="text-xl font-semibold">Recorded public profile visits</h2>
                 <NeoSelect label="Date range" value={range} onChange={value => setRange(Number(value) as EducatorAnalyticsRange)}
                     options={educatorAnalyticsRanges.map(days => ({ value: days, label: `Last ${days} days` }))} />
             </div>
@@ -113,7 +113,7 @@ export function EducatorAnalyticsPage() {
                 </div>}
         </section>
         <section className={`${cardClass} space-y-2`}>
-            <h2 className="flex items-center gap-2 text-lg font-black"><BookOpen size={18} aria-hidden="true" />Content analytics</h2>
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><BookOpen size={18} aria-hidden="true" />Content analytics</h2>
             <p className="text-sm">Content analytics will be available when learners can access published listings.</p>
         </section>
     </>;

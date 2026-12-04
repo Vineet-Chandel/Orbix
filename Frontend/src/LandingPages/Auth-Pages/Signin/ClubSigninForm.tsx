@@ -646,7 +646,7 @@ export default function ClubSigninForm({ initialIdentifier = "", onForgotPasswor
                         <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                             <span>Club Verification Portal</span>
                         </h4>
                         <p className="mt-1 text-xs text-neutral-600 leading-relaxed">

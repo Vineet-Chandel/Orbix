@@ -729,7 +729,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                 <div className="w-16 h-16 rounded-2xl bg-rose-100 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center mx-auto text-rose-700">
                     <ShieldAlert className="w-9 h-9 stroke-[2.2]" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-black">
+                <h2 className="text-xl sm:text-2xl font-semibold text-black">
                     Access Restricted
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-600 font-bold leading-relaxed">
@@ -903,7 +903,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                 <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black text-[#FFE566]">
                                     Official Campus Session
                                 </span>
-                                <h3 className="text-lg font-black text-black">{hostClubName}</h3>
+                                <h3 className="text-lg font-semibold text-black">{hostClubName}</h3>
                             </div>
                             <Calendar className="w-12 h-12 text-black/40 stroke-[2]" />
                         </div>
@@ -948,7 +948,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
 
                         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                             <div className="space-y-2 flex-1 min-w-0">
-                                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black tracking-tight leading-tight">
+                                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-black tracking-tight leading-tight">
                                     {event.title}
                                 </h1>
 
@@ -1403,7 +1403,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
                                     <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
-                                    <h3 className="text-base font-black text-black">Department & Branch Distribution</h3>
+                                    <h3 className="text-base font-semibold text-black">Department & Branch Distribution</h3>
                                 </div>
 
                                 {analytics.deptBreakdown.length === 0 ? (
@@ -1436,7 +1436,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
                                     <GraduationCap className="w-5 h-5 text-black stroke-[2.5]" />
-                                    <h3 className="text-base font-black text-black">Academic Cohort Distribution</h3>
+                                    <h3 className="text-base font-semibold text-black">Academic Cohort Distribution</h3>
                                 </div>
 
                                 {analytics.yearBreakdown.length === 0 ? (
@@ -1469,7 +1469,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
                                     <Globe2 className="w-5 h-5 text-black stroke-[2.5]" />
-                                    <h3 className="text-base font-black text-black">Participating Institutions ({analytics.collegeBreakdown.length})</h3>
+                                    <h3 className="text-base font-semibold text-black">Participating Institutions ({analytics.collegeBreakdown.length})</h3>
                                 </div>
 
                                 {analytics.collegeBreakdown.length === 0 ? (
@@ -1502,7 +1502,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
                                     <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
-                                    <h3 className="text-base font-black text-black">Geographic State Reach ({analytics.stateBreakdown.length})</h3>
+                                    <h3 className="text-base font-semibold text-black">Geographic State Reach ({analytics.stateBreakdown.length})</h3>
                                 </div>
 
                                 {analytics.stateBreakdown.length === 0 ? (
@@ -1539,7 +1539,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                     <div className="space-y-4">
                         <div className="p-6 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000]">
                             <div className="mb-4">
-                                <h3 className="text-lg font-black text-black">Shareable Event Invitation Pass</h3>
+                                <h3 className="text-lg font-semibold text-black">Shareable Event Invitation Pass</h3>
                                 <p className="text-xs text-neutral-600 font-bold">
                                     Students can scan the QR code to open the registration form and confirm campus verification.
                                 </p>
@@ -1578,7 +1578,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black text-[#FFE566] tracking-wider">
                                         Event Operations
                                     </span>
-                                    <h3 className="text-lg sm:text-xl font-black text-black mt-1">
+                                    <h3 className="text-lg sm:text-xl font-semibold text-black mt-1">
                                         Event Actions & Controls
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-bold">
@@ -1610,7 +1610,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <div className="space-y-1 max-w-xl">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-black"></span>
-                                            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-neutral-900">
+                                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-900">
                                                 Event Information & Poster
                                             </h4>
                                         </div>
@@ -1637,7 +1637,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <div className="space-y-1 max-w-xl">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-sky-500 border border-black"></span>
-                                            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-950">
+                                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-sky-950">
                                                 {event.status === "published"
                                                     ? "Conclude Event Session"
                                                     : event.status === "completed"
@@ -1712,7 +1712,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <div className="space-y-1 max-w-xl">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-black"></span>
-                                            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-neutral-900">
+                                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-900">
                                                 Campus Directory Visibility
                                             </h4>
                                         </div>
@@ -1777,7 +1777,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <div className="space-y-1 max-w-xl">
                                         <div className="flex items-center gap-2">
                                             <Award className="w-4 h-4 text-black stroke-[2.5]" />
-                                            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-neutral-900">
+                                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-900">
                                                 Participation & Merit Certificates
                                             </h4>
                                         </div>
@@ -1803,7 +1803,7 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                                     <div className="space-y-1 max-w-xl">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-rose-500 border border-black"></span>
-                                            <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-950">
+                                            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-rose-950">
                                                 Danger Zone — Permanent Removal
                                             </h4>
                                         </div>

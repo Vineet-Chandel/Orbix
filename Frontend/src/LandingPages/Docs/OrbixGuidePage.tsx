@@ -240,7 +240,7 @@ function GuideHero() {
                 </div>
 
                 <div className="max-w-3xl space-y-4">
-                    <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl">
+                    <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-6xl">
                         Welcome to Orbix
                     </h1>
                     <p className="text-base font-medium leading-7 text-neutral-200 sm:text-lg">
@@ -434,7 +434,7 @@ function TopicSection({ topic, account }: { topic: GuideTopic; account?: Exclude
                 ) : null}
             </div>
 
-            <h3 className="mt-2.5 text-xl font-black tracking-tight text-black sm:text-2xl">
+            <h3 className="mt-2.5 text-xl font-semibold tracking-tight text-black sm:text-2xl">
                 {topic.title}
             </h3>
             <p className="mt-2.5 max-w-3xl text-sm font-medium leading-7 text-neutral-700 sm:text-base">
@@ -558,7 +558,7 @@ export default function OrbixGuidePage() {
                                 </span>
                             </div>
 
-                            <h2 className="mt-3 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                                 Choose your account
                             </h2>
                             <p className="mt-2 max-w-3xl text-sm font-medium leading-7 text-neutral-700 sm:text-base">
@@ -617,7 +617,7 @@ export default function OrbixGuidePage() {
                                                 <span className="inline-block rounded-full border border-black bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
                                                     {chapter.badge}
                                                 </span>
-                                                <h2 className="mt-1 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                                                <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                                                     {chapter.title}
                                                 </h2>
                                             </div>

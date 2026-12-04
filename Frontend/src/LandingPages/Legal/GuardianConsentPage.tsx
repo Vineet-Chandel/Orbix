@@ -148,7 +148,7 @@ export const GuardianConsentPage: React.FC = () => {
           <div className="w-12 h-12 rounded-full bg-[#FF6B6B]/20 border-2 border-black flex items-center justify-center mx-auto text-[#FF6B6B]">
             <ShieldAlert className="w-6 h-6 text-black" />
           </div>
-          <h1 className="text-xl font-black uppercase text-black">Verification Unavailable</h1>
+          <h1 className="text-xl font-semibold uppercase text-black">Verification Unavailable</h1>
           <p className="text-sm text-zinc-600 font-medium">
             {errorMsg || "The verification token has expired or is invalid. Please request a new verification link from the student attendee."}
           </p>
@@ -178,7 +178,7 @@ export const GuardianConsentPage: React.FC = () => {
               <span className="text-zinc-300">•</span>
               <span className="text-xs font-bold text-zinc-500">MINOR PROTECTION</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-black">
+            <h1 className="text-2xl sm:text-3xl font-semibold uppercase tracking-tight text-black">
               Parental / Guardian Consent
             </h1>
           </div>
@@ -216,7 +216,7 @@ export const GuardianConsentPage: React.FC = () => {
         <div className="bg-[#FAF6EE] border-2 border-black rounded-lg p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b-2 border-black/10">
             <User className="w-4 h-4 text-black" />
-            <h2 className="font-black text-xs uppercase tracking-wider text-black">Student & Event Overview</h2>
+            <h2 className="font-semibold text-xs uppercase tracking-wider text-black">Student & Event Overview</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium">

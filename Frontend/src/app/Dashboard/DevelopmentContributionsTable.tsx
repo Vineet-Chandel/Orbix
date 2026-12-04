@@ -181,7 +181,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                             <Sparkles className="w-3.5 h-3.5 text-black" />
                             <span>Development Field</span>
                         </div>
-                        <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                        <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             GitHub Profile Not Connected
                         </h3>
                         <p className="text-sm text-neutral-600 leading-relaxed max-w-md font-medium">
@@ -219,7 +219,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                     </div>
                     <div>
                         <div className="flex items-center gap-2.5 flex-wrap">
-                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                                 Development Activity
                             </h3>
                             <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF6EE] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">

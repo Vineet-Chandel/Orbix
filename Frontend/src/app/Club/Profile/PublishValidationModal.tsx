@@ -51,7 +51,7 @@ export const PublishValidationModal: React.FC<PublishValidationModalProps> = ({
                 <div className="p-4 sm:p-5 bg-[#FFE566] border-b-2 border-black flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <ShieldAlert className="w-5 h-5 text-black" />
-                        <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                        <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                             Profile Incomplete for Publishing
                         </h3>
                     </div>

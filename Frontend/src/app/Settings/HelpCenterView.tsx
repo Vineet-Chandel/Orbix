@@ -604,7 +604,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
                     </div>
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                            <h1 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                 Help Center
                             </h1>
                             <span className="px-2 py-0.5 text-[10px] font-black uppercase font-mono bg-black text-[#a2ff86] rounded-md border border-black">
@@ -685,7 +685,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
                                 <span className="inline-block px-3 py-1 rounded-full text-xs font-black uppercase font-mono bg-black text-[#a2ff86]">
                                     Confirmation Email Sent
                                 </span>
-                                <h3 className="text-xl sm:text-2xl font-black text-black">
+                                <h3 className="text-xl sm:text-2xl font-semibold text-black">
                                     Ticket #{submittedTicket.ticketNumber} Filed Successfully
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
@@ -1138,7 +1138,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
                                         <span className="text-[10px] font-black uppercase font-mono tracking-wider text-neutral-500 block">
                                             Live Resolution Pipeline
                                         </span>
-                                        <h3 className="text-base sm:text-lg font-black text-black">
+                                        <h3 className="text-base sm:text-lg font-semibold text-black">
                                             Current Status: Stage {getStageStep(selectedTicket.status)} of 5 (
                                             {RESOLUTION_STAGES[getStageStep(selectedTicket.status) - 1].title})
                                         </h3>
@@ -1242,7 +1242,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
                             {/* Ticket Subject & Initial Description */}
                             <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-3">
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <h3 className="text-base sm:text-lg font-black text-black">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black">
                                         {selectedTicket.subject}
                                     </h3>
                                     <span className="text-[11px] font-mono text-neutral-500">
@@ -1273,7 +1273,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
 
                             {/* Discussion Thread */}
                             <div className="space-y-4 pt-1">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                     <MessageSquare className="w-4 h-4" />
                                     <span>Discussion & Activity Thread</span>
                                 </h4>
@@ -1445,7 +1445,7 @@ export const HelpCenterView: React.FC<HelpCenterViewProps> = ({ user, onBack, au
                                         <Clock className="w-7 h-7" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h4 className="text-base font-black text-black">
+                                        <h4 className="text-base font-semibold text-black">
                                             No Tickets Filed Yet
                                         </h4>
                                         <p className="text-xs text-neutral-500 font-medium max-w-sm mx-auto">

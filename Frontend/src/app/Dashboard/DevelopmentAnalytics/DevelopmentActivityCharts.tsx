@@ -206,7 +206,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] flex-shrink-0">
                             <Calendar className="w-4.5 h-4.5 text-black" />
                         </div>
-                        <h4 className="text-base sm:text-xl font-black text-black tracking-tight">
+                        <h4 className="text-base sm:text-xl font-semibold text-black tracking-tight">
                             Contributions by month
                         </h4>
                     </div>
@@ -262,7 +262,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                             <Flame className="w-4.5 h-4.5 text-black" />
                         </div>
                         <div className="flex items-baseline gap-2 flex-wrap">
-                            <h4 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                            <h4 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                 Your coding days
                             </h4>
                             <span className="text-xs sm:text-sm font-bold text-neutral-600">

@@ -137,7 +137,7 @@ export const StudentApplicationsView: React.FC<StudentApplicationsViewProps> = (
                                 Entry Management
                             </span>
                         </div>
-                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-black tracking-tight">
+                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight">
                             My Applications & Event Passes
                         </h1>
                         <p className="text-xs sm:text-sm font-medium text-neutral-600">
@@ -311,7 +311,7 @@ export const StudentApplicationsView: React.FC<StudentApplicationsViewProps> = (
                 ) : filteredApplications.length === 0 ? (
                     <div className="p-12 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] text-center space-y-3">
                         <Ticket className="w-10 h-10 text-neutral-400 mx-auto" />
-                        <h3 className="font-black text-base text-neutral-900">No applications found</h3>
+                        <h3 className="font-semibold text-base text-neutral-900">No applications found</h3>
                         <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto">
                             {statusFilter !== "all"
                                 ? `You have no applications with status "${statusFilter}".`
@@ -386,7 +386,7 @@ export const StudentApplicationsView: React.FC<StudentApplicationsViewProps> = (
 
                                     {/* Title & Timing */}
                                     <div>
-                                        <h3 className="text-base sm:text-lg font-black text-neutral-900 line-clamp-1">
+                                        <h3 className="text-base sm:text-lg font-semibold text-neutral-900 line-clamp-1">
                                             {app.eventTitle}
                                         </h3>
                                         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 font-medium">

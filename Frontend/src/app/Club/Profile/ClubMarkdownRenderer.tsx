@@ -439,7 +439,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
             h6: createHeading(Math.min(6, 6 + headingOffset), idCounterMap, headingAnchors),
 
             p: ({ children, ...props }: any) => (
-                <div className="my-3 text-sm leading-relaxed text-neutral-800" {...props}>
+                <div className="my-3 text-sm leading-[1.7] text-neutral-800" {...props}>
                     {children}
                 </div>
             ),
@@ -637,7 +637,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
                             className="mt-8 pt-4 border-t-2 border-black/15 text-xs text-neutral-600 space-y-2"
                             {...props}
                         >
-                            <h4 className="font-mono text-[11px] font-black uppercase tracking-wider text-black">
+                            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-black">
                                 Footnotes
                             </h4>
                             {children}
@@ -670,7 +670,7 @@ export const ClubMarkdownRenderer: React.FC<ClubMarkdownRendererProps> = ({
 
     return (
         <MarkdownErrorBoundary fallbackContent={content}>
-            <div className={`club-markdown-preview prose prose-neutral max-w-none text-neutral-900 ${className}`}>
+            <div className={`club-markdown-preview font-editorial prose prose-neutral max-w-none text-neutral-900 ${className}`}>
                 <ReactMarkdown
                     remarkPlugins={[remarkGfm, remarkMath, remarkEmoji]}
                     rehypePlugins={[...(allowRawHtml ? [rehypeRaw] : []), [rehypeKatex, { throwOnError: false, strict: false, errorColor: "#cc0000" }]]}

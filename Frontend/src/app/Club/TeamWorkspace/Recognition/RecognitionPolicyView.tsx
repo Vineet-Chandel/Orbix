@@ -111,7 +111,7 @@ export const RecognitionPolicyView: React.FC<RecognitionPolicyViewProps> = ({
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
                         <Shield className="w-5 h-5 text-blue-600" />
-                        <h3 className="text-base font-black text-black">Recognition Policy & Category Controls</h3>
+                        <h3 className="text-base font-semibold text-black">Recognition Policy & Category Controls</h3>
                     </div>
                     <p className="text-xs font-bold text-neutral-600">
                         Protected administration: Controls scoring rules, thresholds, and category toggles
@@ -139,7 +139,7 @@ export const RecognitionPolicyView: React.FC<RecognitionPolicyViewProps> = ({
             {/* Policy Parameters Form */}
             <form onSubmit={handleSavePolicy} className="p-5 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-5">
                 <div className="flex items-center justify-between border-b-2 border-black pb-3">
-                    <h4 className="text-sm font-black text-black">Award Limits & Verification Rules</h4>
+                    <h4 className="text-sm font-semibold text-black">Award Limits & Verification Rules</h4>
                     <button
                         type="submit"
                         disabled={saving}
@@ -303,7 +303,7 @@ export const RecognitionPolicyView: React.FC<RecognitionPolicyViewProps> = ({
                 {/* Department Performance Index (DPI) Formula Weights */}
                 <div className="mt-6 pt-5 border-t-2 border-black space-y-3">
                     <div>
-                        <h4 className="text-xs font-black text-black uppercase tracking-wider">
+                        <h4 className="text-xs font-semibold text-black uppercase tracking-wider">
                             Department Performance Index (DPI) Formula Weights
                         </h4>
                         <p className="text-[11px] text-neutral-600 font-medium">
@@ -388,7 +388,7 @@ export const RecognitionPolicyView: React.FC<RecognitionPolicyViewProps> = ({
             <div className="p-5 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-4">
                 <div className="flex items-center justify-between border-b-2 border-black pb-3">
                     <div>
-                        <h4 className="text-sm font-black text-black">Active Appreciation Categories</h4>
+                        <h4 className="text-sm font-semibold text-black">Active Appreciation Categories</h4>
                         <p className="text-xs font-bold text-neutral-600">
                             Enable or disable specific categories for your workspace
                         </p>

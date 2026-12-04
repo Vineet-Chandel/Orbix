@@ -28,7 +28,7 @@ export const StepPeopleContact: React.FC<StepPeopleContactProps> = ({
         <div className="space-y-8">
             {/* Header */}
             <div className="border-b border-black/10 pb-4">
-                <h2 className="text-lg font-black text-black tracking-tight">People & Contact</h2>
+                <h2 className="text-lg font-semibold text-black tracking-tight">People & Contact</h2>
                 <p className="text-xs text-neutral-600 font-medium mt-1">
                     Manage publicly displayed club student coordinators and your chapter's official contact channels.
                 </p>
@@ -47,7 +47,7 @@ export const StepPeopleContact: React.FC<StepPeopleContactProps> = ({
             {/* B. Official Club Contact Details */}
             <div className="space-y-4 pt-6 border-t-2 border-black/10">
                 <div>
-                    <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                         Official Chapter Contact
                     </h3>
                     <p className="text-xs text-neutral-600 font-medium mt-0.5">

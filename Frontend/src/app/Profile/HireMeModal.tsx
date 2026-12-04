@@ -130,7 +130,7 @@ export function HireMeModal({
                 {/* Header Strip */}
                 <div className="flex items-start justify-between gap-4">
                     <div>
-                        <h3 className="text-lg font-black text-white tracking-tight leading-snug">
+                        <h3 className="text-lg font-semibold text-white tracking-tight leading-snug">
                             Message {upperName}
                         </h3>
                         <p className="text-xs text-neutral-400 mt-1 leading-relaxed">

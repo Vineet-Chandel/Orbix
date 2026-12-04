@@ -152,7 +152,7 @@ export const EditTeamModal: React.FC<EditTeamModalProps> = ({
                             <Edit3 className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Edit {team.name}
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">

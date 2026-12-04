@@ -254,7 +254,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
                                 <ArrowUpCircle className="w-5 h-5 text-black" />
                             )}
                         </div>
-                        <h3 className="text-lg font-black text-black">
+                        <h3 className="text-lg font-semibold text-black">
                             {mode === "invite"
                                 ? "Invite Member to Workspace"
                                 : "Promote / Reassign Member Role"}

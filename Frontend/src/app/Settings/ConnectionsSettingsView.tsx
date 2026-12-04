@@ -167,7 +167,7 @@ export const ConnectionsSettingsView: React.FC<ConnectionsSettingsViewProps> = (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black/10">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-black text-black">Developer Connections</h3>
+                        <h3 className="text-xl font-semibold text-black">Developer Connections</h3>
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#FFE566] border border-black text-black">
                             {totalCount}
                         </span>
@@ -211,7 +211,7 @@ export const ConnectionsSettingsView: React.FC<ConnectionsSettingsViewProps> = (
                         <Users className="w-7 h-7 stroke-[2.5]" />
                     </div>
                     <div className="space-y-1 max-w-sm">
-                        <h4 className="text-base font-black text-black">
+                        <h4 className="text-base font-semibold text-black">
                             {searchQuery ? "No matching connections" : "No connections yet"}
                         </h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
@@ -376,7 +376,7 @@ export const ConnectionsSettingsView: React.FC<ConnectionsSettingsViewProps> = (
                                     <Bell className="w-4 h-4 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-black text-black">Notify {activeTarget.displayName}</h4>
+                                    <h4 className="text-sm font-semibold text-black">Notify {activeTarget.displayName}</h4>
                                     <p className="text-[11px] font-mono font-bold text-neutral-500">@{activeTarget.username}</p>
                                 </div>
                             </div>

@@ -517,7 +517,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             <div className="orbix-page-heading-icon p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
                                 <Compass className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                 Explore
                             </h1>
                             {!isOnline && (
@@ -636,7 +636,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                     <div className="space-y-8">
                         <section aria-labelledby="explore-developers" className="space-y-6">
                             <div className="relative flex items-center justify-between gap-3">
-                                <h2 id="explore-developers" className="min-w-0 text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                <h2 id="explore-developers" className="min-w-0 text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                     Developers,
                                 </h2>
                                 <details
@@ -693,7 +693,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                         <WifiOff className="w-7 h-7 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="space-y-1.5 max-w-md mx-auto">
-                                        <h3 className="text-lg font-black text-black">
+                                        <h3 className="text-lg font-semibold text-black">
                                             {!isOnline ? "No Internet Connection" : "Unable to Connect to Server"}
                                         </h3>
                                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
@@ -720,7 +720,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                                         <Users className="w-6 h-6 text-neutral-400 stroke-[2.5]" />
                                     </div>
-                                    <h3 className="text-base font-black text-black">No Developers Available</h3>
+                                    <h3 className="text-base font-semibold text-black">No Developers Available</h3>
                                     <p className="text-xs font-bold text-neutral-600 max-w-sm mx-auto">
                                         {searchQuery || selectedCollege !== "all"
                                             ? "Try clearing some filters or searching for another university or handle."
@@ -766,7 +766,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-1.5">
-                                                                    <h3 className="font-black text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
+                                                                    <h3 className="font-semibold text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
                                                                         {candidate.displayName}
                                                                     </h3>
                                                                     {Boolean(candidate.isVerifiedCoder) && (

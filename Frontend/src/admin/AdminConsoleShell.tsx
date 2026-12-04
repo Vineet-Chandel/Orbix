@@ -11,23 +11,27 @@ interface AdminConsoleShellProps {
     maxWidthClass?: string;
 }
 
-export function AdminConsoleLoader({ label = "Verifying administrative session..." }: { label?: string }) {
+export function AdminConsoleLoader({
+    label = "Verifying administrative session...",
+    scope = "screen",
+    dark = true,
+}: { label?: string; scope?: "screen" | "content"; dark?: boolean }) {
     return (
         <div
-            className="min-h-dvh bg-[#09090B] text-zinc-100 flex items-center justify-center px-4"
+            className={`flex items-center justify-center px-4 ${scope === "screen" ? "min-h-dvh bg-[#09090B] text-zinc-100" : "flex-1 min-h-48 w-full"}`}
             role="status"
             aria-live="polite"
             aria-busy="true"
         >
             <div className="flex flex-col items-center gap-4 text-center">
-                <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-[#111114]">
-                    <OrbixLogo className="w-6 h-6 text-white" color="#FFFFFF" strokeColor="#FFFFFF" />
+                <div className={`relative flex h-12 w-12 items-center justify-center rounded-2xl border ${dark ? "border-zinc-800 bg-[#111114]" : "border-zinc-200 bg-white"}`}>
+                    <OrbixLogo className="w-6 h-6" color={dark ? "#FFFFFF" : "#18181B"} strokeColor={dark ? "#FFFFFF" : "#18181B"} />
                     <span
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-2xl border border-white/25 motion-safe:animate-pulse motion-reduce:animate-none"
+                        className={`absolute inset-0 rounded-2xl border ${dark ? "border-white/25" : "border-zinc-400/50"} motion-safe:animate-pulse motion-reduce:animate-none`}
                     />
                 </div>
-                <p className="text-sm font-medium text-zinc-400 tracking-tight">{label}</p>
+                <p className={`text-sm font-medium tracking-tight ${dark ? "text-zinc-400" : "text-zinc-600"}`}>{label}</p>
             </div>
         </div>
     );
@@ -38,32 +42,32 @@ export function AdminConsoleShell({
     subtitle,
     children,
     footerNote = "Authorized personnel only",
-    maxWidthClass = "max-w-[440px]",
+    maxWidthClass = "max-w-[460px]",
 }: AdminConsoleShellProps) {
     return (
-        <div className="min-h-dvh bg-[#09090B] text-zinc-100 grid lg:grid-cols-[1fr_1fr] selection:bg-white selection:text-black">
-            <section className="min-w-0 flex flex-col min-h-dvh px-6 sm:px-10 lg:px-14 py-8">
-                <header className="flex items-center gap-3">
-                    <OrbixLogo className="w-9 h-9 text-white" color="#FFFFFF" strokeColor="#FFFFFF" />
+        <div className="admin-auth-shell selection:bg-white selection:text-black">
+            <section className="admin-auth-left">
+                <header className="admin-auth-brand">
+                    <OrbixLogo className="admin-auth-brand-logo text-white" color="#FFFFFF" strokeColor="#FFFFFF" />
                     <div>
-                        <div className="text-xl font-semibold tracking-[0.2em] text-white leading-none">ORBIX</div>
-                        <p className="mt-2 text-[10px] font-medium tracking-[0.16em] text-zinc-400">ADMINISTRATION CONSOLE</p>
+                        <div className="admin-auth-wordmark">ORBIX</div>
+                        <p className="admin-auth-brand-caption">ADMINISTRATION CONSOLE</p>
                     </div>
                 </header>
-                <div className="flex flex-1 items-center justify-center py-12 sm:py-16">
-                    <main className={`w-full ${maxWidthClass}`}>
-                        <div className="mb-9">
-                            <h1 className="text-3xl sm:text-[36px] font-semibold tracking-tight text-white leading-tight">
+                <div className="admin-auth-body">
+                    <main className={`admin-auth-main w-full ${maxWidthClass}`}>
+                        <div className="admin-auth-intro">
+                            <h1 className="admin-auth-heading">
                                 {heading}
                             </h1>
-                            <p className="mt-1.5 text-sm text-zinc-400 leading-relaxed">
+                            <p className="admin-auth-subtitle">
                                 {subtitle}
                             </p>
                         </div>
 
                         {children}
 
-                        <footer className="mt-7 pt-5 border-t border-zinc-800/80 flex flex-col items-center gap-2 text-center">
+                        <footer className="admin-auth-footer">
                             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                                 <ShieldCheck aria-hidden="true" className="w-3.5 h-3.5 text-zinc-400" />
                                 <span>{footerNote}</span>

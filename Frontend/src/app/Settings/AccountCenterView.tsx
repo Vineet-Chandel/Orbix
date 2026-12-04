@@ -91,7 +91,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
                     <span className="text-[11px] font-black uppercase tracking-wider text-neutral-500">
                         Settings
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Account Center
                     </h2>
                 </div>
@@ -110,7 +110,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
                     />
                     <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-lg font-black text-black leading-tight">
+                            <h3 className="text-lg font-semibold text-black leading-tight">
                                 {displayName}
                             </h3>
                             <span className="text-xs font-mono font-bold text-neutral-600">
@@ -133,7 +133,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
 
             {/* Account Center Options List */}
             <div className="space-y-3">
-                <h3 className="text-xs font-black uppercase tracking-wider text-neutral-600 pl-1">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-600 pl-1">
                     Account Controls & Security
                 </h3>
 
@@ -153,7 +153,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
                                 </div>
                                 <div className="space-y-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h4 className="text-sm sm:text-base font-black text-black group-hover:text-black">
+                                        <h4 className="text-sm sm:text-base font-semibold text-black group-hover:text-black">
                                             {item.title}
                                         </h4>
                                         {item.badge && (

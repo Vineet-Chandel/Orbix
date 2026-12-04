@@ -126,7 +126,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <Award className="w-5 h-5 text-black" />
                         </div>
-                        <h3 id="badges-section-title" className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                        <h3 id="badges-section-title" className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                             Badges
                         </h3>
                     </div>
@@ -193,7 +193,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                             <div className="w-14 h-14 rounded-2xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center mx-auto text-black shadow-[2px_2px_0px_#000]">
                                 <Award className="w-7 h-7 text-black" />
                             </div>
-                            <h4 className="text-base font-black text-black">No badges earned yet</h4>
+                            <h4 className="text-base font-semibold text-black">No badges earned yet</h4>
                             <p className="text-sm text-neutral-600 font-bold leading-relaxed">
                                 Your platform achievements, daily challenges, and contest medals will appear here as you earn them.
                             </p>

@@ -72,7 +72,7 @@ export const DynamicLinksManager: React.FC<DynamicLinksManagerProps> = ({ links,
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                         Online Presence & Social Links
                     </h3>
                     <p className="text-[11px] text-neutral-500 font-medium mt-0.5">

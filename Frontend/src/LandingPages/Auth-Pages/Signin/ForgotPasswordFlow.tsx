@@ -308,7 +308,7 @@ export default function ForgotPasswordFlow({
                     </div>
 
                     <div className="space-y-1.5">
-                        <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                             Password Reset Complete!
                         </h3>
                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -351,7 +351,7 @@ export default function ForgotPasswordFlow({
                         <KeyRound className="w-5 h-5 text-black stroke-[2.5]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                             Create New Password
                         </h4>
                         <p className="text-[11px] text-neutral-600 font-medium">
@@ -479,7 +479,7 @@ export default function ForgotPasswordFlow({
                             <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                 {accountType === "club" ? "Club Account Identified" : "Account Identified"}
                             </span>
-                            <h4 className="text-sm font-black text-black truncate">
+                            <h4 className="text-sm font-semibold text-black truncate">
                                 {userPreview?.displayName || userPreview?.username || identifier}
                             </h4>
                             {userPreview?.username && (

@@ -227,7 +227,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-base sm:text-lg font-black text-black">
+                                <h3 className="text-base sm:text-lg font-semibold text-black">
                                     Data Archive & Portability
                                 </h3>
                                 <span className="px-2 py-0.5 rounded-full bg-[#FFE566] border border-black text-[10px] font-black uppercase shadow-[1px_1px_0px_#000]">
@@ -277,7 +277,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                             <div key={key} className="p-3.5 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] space-y-1">
                                 <div className="flex items-center gap-2">
                                     <Icon className="w-4 h-4 text-black stroke-[2.5]" />
-                                    <h4 className="text-xs font-black text-black">{title}</h4>
+                                    <h4 className="text-xs font-semibold text-black">{title}</h4>
                                 </div>
                                 <p className="text-[11px] text-neutral-600 font-medium leading-relaxed">{description}</p>
                             </div>
@@ -294,7 +294,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                                     <FileCheck className="w-4 h-4 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h4 className="text-xs font-black text-black">
+                                    <h4 className="text-xs font-semibold text-black">
                                         Last Generated Archive Snapshot
                                     </h4>
                                     <p className="text-[11px] text-neutral-600 font-medium">
@@ -377,7 +377,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                                     <Database className="w-5 h-5 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black leading-tight">
+                                    <h3 className="text-lg font-semibold text-black leading-tight">
                                         {generatedResult ? "Archive Sealed & Ready" : title}
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-bold mt-0.5">
@@ -586,7 +586,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                                     <div className="w-12 h-12 rounded-full bg-[#a2ff86] border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                                         <CheckCircle2 className="w-6 h-6 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-base font-black text-black">
+                                    <h4 className="text-base font-semibold text-black">
                                         Data Archive Successfully Generated & Sealed
                                     </h4>
                                     <p className="text-xs text-neutral-700 font-medium max-w-sm mx-auto">
@@ -671,7 +671,7 @@ export function DataArchiveSection({ email, api = personalApi, domains = persona
                             <div className="flex items-center gap-2.5">
                                 <Code2 className="w-5 h-5 text-black stroke-[2.5]" />
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Inspect Data Archive JSON
                                     </h3>
                                     <p className="text-[11px] text-neutral-600 font-medium">

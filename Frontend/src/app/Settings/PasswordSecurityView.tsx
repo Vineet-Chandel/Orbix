@@ -393,7 +393,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
             <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                        <h3 className="text-lg font-black text-black">
+                        <h3 className="text-lg font-semibold text-black">
                             {accountType === "club" ? "Change Organization Password" : "Change Password"}
                         </h3>
                         <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -465,7 +465,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                                         <KeyRound className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Current Password</h4>
+                                        <h4 className="text-sm font-semibold text-black">Current Password</h4>
                                         <p className="text-[11px] font-medium text-neutral-600">
                                             Update with your known credentials
                                         </p>
@@ -610,7 +610,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                                         <Mail className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Reset with Email OTP</h4>
+                                        <h4 className="text-sm font-semibold text-black">Reset with Email OTP</h4>
                                         <p className="text-[11px] font-medium text-neutral-600">
                                             Verify identity via registered email
                                         </p>
@@ -835,7 +835,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                                     <div className="w-10 h-10 rounded-full bg-[#a2ff86] border-2 border-black mx-auto flex items-center justify-center">
                                         <CheckCircle2 className="w-6 h-6 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Password Reset Successfully!</h4>
+                                    <h4 className="text-sm font-semibold text-black">Password Reset Successfully!</h4>
                                     <p className="text-xs text-neutral-600 font-medium">
                                         Your account password was renewed. You can now use your new password.
                                     </p>
@@ -863,7 +863,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-black stroke-[2.5]" />
-                        <h3 className="text-base font-black text-black">Two-Factor Authentication (2FA)</h3>
+                        <h3 className="text-base font-semibold text-black">Two-Factor Authentication (2FA)</h3>
                         {twoFactorEnabled && (
                             <span className="px-2 py-0.5 rounded-full bg-[#a2ff86] text-black text-[10px] font-black border border-black uppercase tracking-wider">
                                 Active
@@ -895,7 +895,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                             <Laptop className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-base font-black text-black">Where You're Logged In</h3>
+                            <h3 className="text-base font-semibold text-black">Where You're Logged In</h3>
                             <p className="text-xs text-neutral-600 font-medium">
                                 Active device sessions, login locations, and remote termination
                             </p>
@@ -939,7 +939,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h4 className="text-sm font-black text-black">
+                                                <h4 className="text-sm font-semibold text-black">
                                                     {overview.currentSession.deviceName || "Desktop / Browser"}
                                                 </h4>
                                                 <span className="px-2 py-0.5 rounded-full bg-[#a2ff86] text-black text-[10px] font-black border border-black uppercase tracking-wider flex items-center gap-1">
@@ -972,7 +972,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                             <div className="p-4 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center gap-3">
                                 <Laptop className="w-5 h-5 text-black" />
                                 <div>
-                                    <h4 className="text-xs font-black text-black">Current Device Active</h4>
+                                    <h4 className="text-xs font-semibold text-black">Current Device Active</h4>
                                     <p className="text-[11px] text-neutral-600">Logged in via authenticated HTTPS token session</p>
                                 </div>
                             </div>
@@ -982,7 +982,7 @@ export const PasswordSecurityView: React.FC<PasswordSecurityViewProps> = ({
                         {otherSessions.length > 0 ? (
                             <div className="space-y-3 pt-2">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
                                         Other Logged In Devices ({otherSessions.length})
                                     </h4>
                                     <button

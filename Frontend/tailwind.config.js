@@ -8,27 +8,12 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Poppins", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        poppins: ["Poppins", "sans-serif"],
-        serif: [
-          'Lora',
-          'Newsreader',
-          'Georgia',
-          'Cambria',
-          '"Times New Roman"',
-          'Times',
-          'serif',
-        ],
-        mono: [
-          '"SF Mono"',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          '"Liberation Mono"',
-          '"Courier New"',
-          'monospace',
-        ],
-        MyCustomFont3: ["MyCustomFont3", "sans-serif"],
+        sans: ['var(--font-ui)'],
+        display: ['var(--font-display)'],
+        heading: ['var(--font-heading)'],
+        editorial: ['var(--font-editorial)'],
+        serif: ['Georgia', 'Cambria', 'serif'],
+        mono: ['var(--font-mono)'],
       },
       colors: {
         neo: {

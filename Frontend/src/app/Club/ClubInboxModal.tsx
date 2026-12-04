@@ -483,7 +483,7 @@ export default function ClubInboxModal({
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-base font-black text-black tracking-tight">{clubName} Inbox</h2>
+                                <h2 className="text-base font-semibold text-black tracking-tight">{clubName} Inbox</h2>
                                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10px] font-black uppercase tracking-wider">
                                     Direct Inquiries
                                 </span>
@@ -798,7 +798,7 @@ export default function ClubInboxModal({
                                     <Mail className="w-7 h-7 text-black" />
                                 </div>
                                 <div className="space-y-1">
-                                    <h3 className="font-black text-sm text-black">Select an Inquiry</h3>
+                                    <h3 className="font-semibold text-sm text-black">Select an Inquiry</h3>
                                     <p className="text-xs font-medium text-neutral-500 max-w-xs mx-auto">
                                         Choose an inquiry on the left to read messages, send replies, or manage sender permissions.
                                     </p>
@@ -1053,7 +1053,7 @@ export default function ClubInboxModal({
                         </div>
 
                         <div>
-                            <h3 className="font-black text-base text-black">
+                            <h3 className="font-semibold text-base text-black">
                                 Block @{blockConfirmUser.username} from this club?
                             </h3>
                             <p className="text-xs font-medium text-neutral-600 mt-1 leading-relaxed">

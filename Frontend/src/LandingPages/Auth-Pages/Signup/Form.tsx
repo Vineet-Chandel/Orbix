@@ -547,7 +547,7 @@ export default function SignupForm() {
                                     <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
                                         Selected Institution
                                     </span>
-                                    <h4 className="text-xs font-black text-black truncate">
+                                    <h4 className="text-xs font-semibold text-black truncate">
                                         {selectedCollege.officialName}
                                     </h4>
                                 </div>
@@ -677,7 +677,7 @@ export default function SignupForm() {
                                     <Mail className="w-5 h-5 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 id="otp-dialog-title" className="text-lg font-black text-black leading-tight">
+                                    <h3 id="otp-dialog-title" className="text-lg font-semibold text-black leading-tight">
                                         Verify Your Email
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-bold mt-0.5">

@@ -24,7 +24,7 @@ export const DevelopmentHighlightsCard: React.FC<DevelopmentHighlightsCardProps>
                         <GitBranch className="w-5 h-5 text-black" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-black text-black tracking-tight leading-none">
+                        <h3 className="text-lg font-semibold text-black tracking-tight leading-none">
                             Top Repositories
                         </h3>
                         <p className="text-xs text-neutral-600 font-medium mt-0.5">

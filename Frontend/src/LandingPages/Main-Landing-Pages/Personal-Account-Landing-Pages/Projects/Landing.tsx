@@ -114,7 +114,7 @@ export const ProjectsShowcase: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     {/* Left Column: Bold Headline & Redirections */}
                     <div className="lg:col-span-6 space-y-6">
-                        <h2 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
+                        <h2 className="text-4xl sm:text-6xl md:text-7xl font-semibold text-black tracking-tight leading-[1.08]">
                             Project showcase &
                             <br />
                             <span className="inline-block mt-3 bg-[#FFE566] text-black px-5 sm:px-8 py-1.5 sm:py-2.5 rounded-2xl font-black -rotate-1 border-2 border-black shadow-[4px_4px_0px_#000]">
@@ -161,7 +161,7 @@ export const ProjectsShowcase: React.FC = () => {
                                     <Zap className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Automated AST Intelligence
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -178,7 +178,7 @@ export const ProjectsShowcase: React.FC = () => {
                                     <FolderKanban className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         4 Curated Flagship Slots
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -195,7 +195,7 @@ export const ProjectsShowcase: React.FC = () => {
                                     <BookOpen className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Deep Systems Architecture
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -226,7 +226,7 @@ export const ProjectsShowcase: React.FC = () => {
                             </span>
                             <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                                    <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                         Orbix Project Studio Pipeline
                                     </h3>
                                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000]">
@@ -293,7 +293,7 @@ export const ProjectsShowcase: React.FC = () => {
                                             Step {idx + 1}
                                         </span>
                                     </div>
-                                    <h4 className="text-xs sm:text-sm font-black text-black tracking-tight truncate">
+                                    <h4 className="text-xs sm:text-sm font-semibold text-black tracking-tight truncate">
                                         {stage.shortLabel}
                                     </h4>
                                 </button>
@@ -326,7 +326,7 @@ export const ProjectsShowcase: React.FC = () => {
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2">
                                             <Sparkles className="w-4 h-4 text-black" />
-                                            <h4 className="text-sm sm:text-base font-black text-black">
+                                            <h4 className="text-sm sm:text-base font-semibold text-black">
                                                 INTELLIGENT GITHUB EXTRACTION
                                             </h4>
                                         </div>
@@ -591,7 +591,7 @@ export const ProjectsShowcase: React.FC = () => {
                                                     <span>Pinned Top</span>
                                                 </span>
                                             </div>
-                                            <h4 className="text-base sm:text-lg font-black text-black">
+                                            <h4 className="text-base sm:text-lg font-semibold text-black">
                                                 Hyperion Telemetry Mesh
                                             </h4>
                                             <p className="text-xs text-neutral-600 font-medium">
@@ -758,7 +758,7 @@ export const ProjectsShowcase: React.FC = () => {
                                 <Sparkles className="w-3.5 h-3.5 text-black" />
                                 <span>Showcase Onboarding Guide</span>
                             </div>
-                            <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                            <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                 How to Add Your Flagship Projects
                             </h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold max-w-2xl leading-relaxed">
@@ -787,7 +787,7 @@ export const ProjectsShowcase: React.FC = () => {
                                         <GithubIcon className="w-4 h-4 text-black" />
                                     </span>
                                 </div>
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Connect or Create
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -812,7 +812,7 @@ export const ProjectsShowcase: React.FC = () => {
                                         <Zap className="w-4 h-4 text-black" />
                                     </span>
                                 </div>
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Automated Scorecard
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -837,7 +837,7 @@ export const ProjectsShowcase: React.FC = () => {
                                         <BookOpen className="w-4 h-4 text-black" />
                                     </span>
                                 </div>
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Curate Architecture
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -862,7 +862,7 @@ export const ProjectsShowcase: React.FC = () => {
                                         <Rocket className="w-4 h-4 text-black" />
                                     </span>
                                 </div>
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Publish to Profile
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-bold leading-relaxed">

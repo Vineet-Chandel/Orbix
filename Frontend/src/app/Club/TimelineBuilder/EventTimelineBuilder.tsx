@@ -278,7 +278,7 @@ export const EventTimelineBuilder: React.FC<EventTimelineBuilderProps> = ({
             {/* Header Ribbon & Quick Actions */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
                 <div>
-                    <h3 className="font-black text-base sm:text-lg text-black flex items-center gap-2">
+                    <h3 className="font-semibold text-base sm:text-lg text-black flex items-center gap-2">
                         <Layers className="w-5 h-5 text-indigo-600" />
                         <span>Interactive Event Timeline & Rounds Engine</span>
                     </h3>
@@ -440,7 +440,7 @@ export const EventTimelineBuilder: React.FC<EventTimelineBuilderProps> = ({
                                                 {stage.stageOrder}
                                             </span>
                                             <div className="min-w-0">
-                                                <h4 className="font-black text-sm text-black truncate leading-tight">
+                                                <h4 className="font-semibold text-sm text-black truncate leading-tight">
                                                     {stage.name}
                                                 </h4>
                                                 <span className="text-[10px] font-black uppercase px-1.5 py-0.2 rounded bg-neutral-200 text-neutral-700">
@@ -510,7 +510,7 @@ export const EventTimelineBuilder: React.FC<EventTimelineBuilderProps> = ({
                                     <span className="px-2 py-0.5 rounded-md bg-[#FFE566] text-black border border-black text-xs font-black">
                                         Round {activeStage.stageOrder}
                                     </span>
-                                    <h4 className="text-base font-black text-black">Stage Configuration</h4>
+                                    <h4 className="text-base font-semibold text-black">Stage Configuration</h4>
                                 </div>
 
                                 <div className="flex items-center gap-2">

@@ -213,7 +213,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
                         />
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                                <h3 className="text-base font-black text-black truncate">
+                                <h3 className="text-base font-semibold text-black truncate">
                                     {member.displayName}
                                 </h3>
                                 {member.isVerifiedCoder && (

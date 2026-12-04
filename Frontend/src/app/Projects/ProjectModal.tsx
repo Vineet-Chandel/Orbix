@@ -1075,7 +1075,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 </span>
                             )}
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                             {isEditMode ? `Edit "${title || initialProject?.title}"` : "Add Project to Showcase"}
                         </h2>
                     </div>
@@ -1226,7 +1226,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000]">
                                 <div className="flex items-center gap-2 mb-2">
                                     <Sparkles className="w-5 h-5 text-black" />
-                                    <h3 className="text-base font-black uppercase tracking-wide text-black">
+                                    <h3 className="text-base font-semibold uppercase tracking-wide text-black">
                                         Intelligent GitHub Extraction
                                     </h3>
                                 </div>
@@ -1312,7 +1312,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             </div>
 
                             <div>
-                                <h3 className="text-xl font-black text-black">
+                                <h3 className="text-xl font-semibold text-black">
                                     Analyzing Repository Intelligence...
                                 </h3>
                                 <p className="text-xs font-mono text-neutral-600 mt-1">
@@ -1363,7 +1363,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         <span className="text-[10px] font-black uppercase tracking-wider bg-black text-amber-300 px-2 py-0.5">
                                             Private / Restricted Access
                                         </span>
-                                        <h3 className="text-lg font-black text-black">
+                                        <h3 className="text-lg font-semibold text-black">
                                             We couldn't access the complete repository information.
                                         </h3>
                                         <p className="text-xs font-semibold text-neutral-700 leading-relaxed">
@@ -1379,7 +1379,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         <span className="text-xs font-black uppercase tracking-wider text-black bg-[#FAF6EE] px-2 py-0.5 border border-black">
                                             Option A (Recommended)
                                         </span>
-                                        <h4 className="text-base font-black text-black mt-2">
+                                        <h4 className="text-base font-semibold text-black mt-2">
                                             Connect GitHub App
                                         </h4>
                                         <p className="text-xs font-medium text-neutral-600 mt-1 leading-relaxed">
@@ -1409,7 +1409,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         <span className="text-xs font-black uppercase tracking-wider text-black bg-[#FAF6EE] px-2 py-0.5 border border-black">
                                             Option B
                                         </span>
-                                        <h4 className="text-base font-black text-black mt-2">
+                                        <h4 className="text-base font-semibold text-black mt-2">
                                             Add Information Manually
                                         </h4>
                                         <p className="text-xs font-medium text-neutral-600 mt-1 leading-relaxed">
@@ -1471,7 +1471,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Layout className="w-4 h-4" />
                                                 Section A — Project Identity
                                             </h3>
@@ -1645,7 +1645,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <BookOpen className="w-4 h-4" />
                                                 Section B — Project Story & Motivation
                                             </h3>
@@ -1759,7 +1759,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <CheckCircle2 className="w-4 h-4" />
                                                 Section C — Key Features ({features.length})
                                             </h3>
@@ -1894,7 +1894,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <LinkIcon className="w-4 h-4" />
                                                 Section E — Project Links
                                             </h3>
@@ -2092,7 +2092,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Users className="w-4 h-4" />
                                                 Section G — Contributor Information
                                             </h3>
@@ -2231,7 +2231,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 <div className="space-y-4">
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Zap className="w-4 h-4" />
                                                 Section H — Additional Project Details
                                             </h3>
@@ -2460,7 +2460,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                     {/* Phase 3.2: Privacy Inspector */}
                                     <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Shield className="w-4 h-4 text-black" />
                                                 Public Visibility & Privacy Inspector
                                             </h3>

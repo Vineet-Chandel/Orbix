@@ -199,7 +199,7 @@ export const ClubYourActivityView: React.FC<ClubYourActivityViewProps> = ({ club
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                            <h3 className="text-xl sm:text-2xl font-black text-black">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-black">
                                 Team Access & Activity Audit Log
                             </h3>
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#a2ff86] text-black text-xs font-black border border-black shadow-[1.5px_1.5px_0px_#000]">

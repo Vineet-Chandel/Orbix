@@ -90,7 +90,7 @@ export const CreateDepartmentModal: React.FC<CreateDepartmentModalProps> = ({
                         <div className="p-2 bg-[#A6FF70] border-2 border-black rounded-lg">
                             <Folder className="w-5 h-5 text-black" />
                         </div>
-                        <h3 className="text-lg font-black text-black">Create Department</h3>
+                        <h3 className="text-lg font-semibold text-black">Create Department</h3>
                     </div>
                     <button
                         onClick={onClose}

@@ -209,7 +209,7 @@ export const EventApplicationsModal: React.FC<EventApplicationsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <h2 className="text-base sm:text-lg font-black text-black truncate">
+                                <h2 className="text-base sm:text-lg font-semibold text-black truncate">
                                     {data?.event?.title || eventTitle || "Event Registrations"}
                                 </h2>
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-black shadow-[1px_1px_0px_#000]">
@@ -351,7 +351,7 @@ export const EventApplicationsModal: React.FC<EventApplicationsModalProps> = ({
                     ) : filteredApplications.length === 0 ? (
                         <div className="p-16 text-center space-y-2">
                             <Users className="w-10 h-10 text-neutral-400 mx-auto" />
-                            <h4 className="text-sm font-black text-black">No applicants found</h4>
+                            <h4 className="text-sm font-semibold text-black">No applicants found</h4>
                             <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                                 {searchQuery
                                     ? "No applicants match the current search filter."

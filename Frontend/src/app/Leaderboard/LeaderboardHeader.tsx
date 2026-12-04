@@ -60,7 +60,7 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
                     )}
                     <div className="space-y-1">
                         <div className="flex items-center gap-3 flex-wrap">
-                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-black">
+                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
                                 {activeTab === "global" ? "Global Ranking" : "College League"}
                             </h1>
                         </div>

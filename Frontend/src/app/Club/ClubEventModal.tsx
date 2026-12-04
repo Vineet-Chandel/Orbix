@@ -733,7 +733,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
 
                     <div className="truncate">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-black tracking-tight truncate">
+                            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-black tracking-tight truncate">
                                 {editingEvent ? "Edit Club Event" : "Create New Club Event"}
                             </h2>
                             <span
@@ -872,7 +872,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-500">
                                 Step 1 of 5
                             </span>
-                            <h3 className="text-lg sm:text-xl md:text-2xl font-black text-black">Event Information & Schedule</h3>
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-black">Event Information & Schedule</h3>
                         </div>
                         <span className="text-[13px] font-bold text-neutral-500">
                             * Required Fields
@@ -982,7 +982,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-3.5">
                                 <div className="flex items-center gap-2 pb-2 border-b border-black/10">
                                     <Calendar className="w-4 h-4 text-neutral-700" />
-                                    <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                         Schedule & Timings
                                     </h4>
                                 </div>
@@ -1039,7 +1039,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-3.5">
                                 <div className="flex items-center gap-2 pb-2 border-b border-black/10">
                                     <MapPin className="w-4 h-4 text-neutral-700" />
-                                    <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                         Location & Venue
                                     </h4>
                                 </div>
@@ -1092,7 +1092,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                                 <div className="flex items-center justify-between pb-2 border-b border-black/10">
                                     <div className="flex items-center gap-2">
                                         <Users className="w-4 h-4 text-neutral-800" />
-                                        <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                                        <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                             Registration Format
                                         </h4>
                                     </div>
@@ -1431,7 +1431,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-500">
                                 Step 2 of 5
                             </span>
-                            <h3 className="text-lg sm:text-xl md:text-2xl font-black text-black">Event Timeline & Stage Architecture</h3>
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-black">Event Timeline & Stage Architecture</h3>
                             <p className="text-xs text-neutral-600 font-medium mt-0.5">
                                 Structure rounds, deadlines, participant eligibility, and submission requirements.
                             </p>
@@ -1540,7 +1540,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-500">
                                 Step 4 of 5
                             </span>
-                            <h3 className="text-lg sm:text-xl md:text-2xl font-black text-black">Event Banner Studio & Live Preview</h3>
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-black">Event Banner Studio & Live Preview</h3>
                             <p className="text-xs text-neutral-600 font-medium mt-0.5">
                                 Select from 5 high-vibe developer SVG banners, or upload a custom flyer for this event.
                             </p>
@@ -1557,7 +1557,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             {/* 1. Custom Flyer Dropzone Space (At the upper side) */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                         Upload Custom Event Flyer
                                     </h4>
                                     <span className="text-[10px] font-bold text-neutral-500">
@@ -1584,7 +1584,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <div className="pt-4 border-t-2 border-black/10 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                                        <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                             Or Choose from 5 Curated Developer Banners
                                         </h4>
                                         <p className="text-[11px] text-neutral-600 font-medium">
@@ -1662,7 +1662,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
 
                         {/* 5 Columns: Live Catalog Card Preview */}
                         <div className="lg:col-span-5 space-y-3">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                 <Sparkles className="w-4 h-4 text-amber-500" />
                                 <span>Real-Time Catalog Preview</span>
                             </h4>
@@ -1737,7 +1737,7 @@ export const ClubEventModal: React.FC<ClubEventModalProps> = ({
                             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-500">
                                 Step 6 of 6
                             </span>
-                            <h3 className="text-lg sm:text-xl md:text-2xl font-black text-black">Pre-Flight Review & Launch Checklist</h3>
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-black">Pre-Flight Review & Launch Checklist</h3>
                             <p className="text-xs text-neutral-600 font-medium mt-0.5">
                                 Verify all event configurations, schedule milestones, and communication channels before publishing.
                             </p>

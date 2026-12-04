@@ -47,7 +47,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                     <Sparkles className="w-8 h-8 text-black animate-spin" />
                 </div>
                 <div className="space-y-2 max-w-md mx-auto">
-                    <h3 className="text-xl font-black text-black">Evaluating Resume Intelligence</h3>
+                    <h3 className="text-xl font-semibold text-black">Evaluating Resume Intelligence</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                         Running 7-dimension weighted scoring, ATS parseability audit, and structured fact extraction...
                     </p>
@@ -168,7 +168,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                                     </span>
                                 )}
                             </div>
-                            <h2 className="text-xl sm:text-2xl font-black text-black truncate">
+                            <h2 className="text-xl sm:text-2xl font-semibold text-black truncate">
                                 {roleName}
                             </h2>
                             <p className="text-xs sm:text-sm font-semibold text-neutral-600 flex items-center gap-2 flex-wrap">
@@ -230,7 +230,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                                 <FileCheck2 className="w-5 h-5 text-black" />
                             </div>
                             <div>
-                                <h4 className="text-xs sm:text-sm font-black text-black">
+                                <h4 className="text-xs sm:text-sm font-semibold text-black">
                                     Sync Resume Facts to Orbix Profile
                                 </h4>
                                 <p className="text-[11px] text-neutral-700">
@@ -255,7 +255,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                 {/* ========================================================================= */}
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                             <Layers className="w-4 h-4 text-black" />
                             <span>7-Dimension Authoritative Scoring Model (v3.0.0)</span>
                         </h4>
@@ -329,7 +329,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                 {/* Navigation Segmented Controller */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black/10">
                     <div>
-                        <h3 className="text-lg sm:text-xl font-black text-black">
+                        <h3 className="text-lg sm:text-xl font-semibold text-black">
                             Actionable Resume Diagnostics
                         </h3>
                         <p className="text-xs text-neutral-600 font-medium">
@@ -432,7 +432,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                                         className="p-4 sm:p-5 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-3"
                                     >
                                         <div className="flex items-start justify-between gap-3">
-                                            <h4 className="text-sm font-black text-black">
+                                            <h4 className="text-sm font-semibold text-black">
                                                 {imp.title}
                                             </h4>
                                             <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#FFE566] text-black border border-black shrink-0">
@@ -496,7 +496,7 @@ export const ResumeAnalyzerView: React.FC<ResumeAnalyzerViewProps> = ({
                             <div className="p-4 rounded-xl bg-rose-50 border-2 border-rose-400 space-y-2">
                                 <div className="flex items-center gap-2">
                                     <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-rose-950">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-950">
                                         High-Demand Recruiter Keywords Missing for {roleName}
                                     </h4>
                                 </div>

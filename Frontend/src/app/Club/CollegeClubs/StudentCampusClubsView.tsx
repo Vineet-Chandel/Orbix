@@ -161,7 +161,7 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                             <div className="orbix-page-heading-icon p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
                                 <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                 Campus Clubs & Chapters
                             </h1>
                         </div>
@@ -213,7 +213,7 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h2 className="text-base sm:text-lg font-black text-black tracking-tight truncate">
+                                    <h2 className="text-base sm:text-lg font-semibold text-black tracking-tight truncate">
                                         {displayCollegeName}
                                     </h2>
                                     {collegeData.collegeAisheCode && (
@@ -256,7 +256,7 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                                 <GraduationCap className="w-6 h-6 text-black stroke-[2.5]" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="text-lg font-black text-black">
+                                <h3 className="text-lg font-semibold text-black">
                                     Link Your College to Discover Campus Clubs
                                 </h3>
                                 <p className="text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed max-w-2xl">
@@ -409,7 +409,7 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                                     <Rocket className="w-3.5 h-3.5 stroke-[2.5]" />
                                     <span>Pioneer Campus</span>
                                 </div>
-                                <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                     No Student Organizations on Campus Yet!
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
@@ -445,7 +445,7 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                         <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center mx-auto text-neutral-500">
                             <Search className="w-5 h-5 stroke-[2.5]" />
                         </div>
-                        <h4 className="text-base font-black text-black">No clubs match your filters</h4>
+                        <h4 className="text-base font-semibold text-black">No clubs match your filters</h4>
                         <p className="text-xs text-neutral-600 font-medium max-w-sm mx-auto">
                             We couldn't find any student organizations matching "{searchQuery}". Try searching with different keywords or clear the category filters.
                         </p>

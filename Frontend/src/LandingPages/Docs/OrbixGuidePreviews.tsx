@@ -199,7 +199,7 @@ export function GuideEcosystemTopology() {
                     <p className="text-[11px] font-black uppercase tracking-wider text-neutral-600">
                         Platform Architecture · 4 Interconnected Workspaces
                     </p>
-                    <h2 className="mt-1 text-xl font-black tracking-tight text-black sm:text-2xl">
+                    <h2 className="mt-1 text-xl font-semibold tracking-tight text-black sm:text-2xl">
                         How Every Orbix Account Type Connects
                     </h2>
                 </div>
@@ -232,7 +232,7 @@ export function GuideEcosystemTopology() {
                                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                                 </a>
                             </div>
-                            <h3 className="mt-3 text-lg font-black text-black">{node.title}</h3>
+                            <h3 className="mt-3 text-lg font-semibold text-black">{node.title}</h3>
                             <p className="mt-1.5 text-sm font-medium leading-6 text-neutral-700">{node.summary}</p>
                         </div>
 
@@ -315,7 +315,7 @@ function PersonalPlatformsPreview() {
                         </span>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="text-base font-black text-black">{selectedMeta.name}</h3>
+                                <h3 className="text-base font-semibold text-black">{selectedMeta.name}</h3>
                                 <span className="rounded-full border border-black bg-[#DDF8CB] px-2 py-0.5 text-[10px] font-black text-black">
                                     {selectedMeta.group}
                                 </span>
@@ -437,7 +437,7 @@ function PersonalProfileAndProjectsPreview() {
                                 />
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h3 className="text-lg font-black text-black sm:text-xl">
+                                        <h3 className="text-lg font-semibold text-black sm:text-xl">
                                             {demoPublicProfile.displayName}
                                         </h3>
                                         <span className="rounded-full border border-black bg-[#DDF8CB] px-2.5 py-0.5 text-[10px] font-black text-black">
@@ -838,7 +838,7 @@ function PersonalDiscoveryPreview() {
                                 VALIDATED
                             </span>
                         </div>
-                        <h3 className="mt-3 text-base font-black text-black">AWS Cloud Immersion Day · Winner</h3>
+                        <h3 className="mt-3 text-base font-semibold text-black">AWS Cloud Immersion Day · Winner</h3>
                         <p className="mt-1 text-xs font-bold text-neutral-600">
                             Issued by AWS Student Working Group PSIT · Verified AISHE Club
                         </p>

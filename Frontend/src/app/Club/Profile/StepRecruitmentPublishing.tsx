@@ -146,7 +146,7 @@ export const StepRecruitmentPublishing: React.FC<StepRecruitmentPublishingProps>
         <div className="space-y-8">
             {/* Header */}
             <div className="border-b border-black/10 pb-4">
-                <h2 className="text-lg font-black text-black tracking-tight">Recruitment & Publishing</h2>
+                <h2 className="text-lg font-semibold text-black tracking-tight">Recruitment & Publishing</h2>
                 <p className="text-xs text-neutral-600 font-medium mt-1">
                     Manage your chapter's active recruitment drives and control profile publishing access.
                 </p>
@@ -155,7 +155,7 @@ export const StepRecruitmentPublishing: React.FC<StepRecruitmentPublishingProps>
             {/* A. RECRUITMENT STATUS */}
             <div className="space-y-4">
                 <div>
-                    <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                         Member Recruitment Drive
                     </h3>
                     <p className="text-xs text-neutral-600 font-medium mt-0.5">
@@ -209,7 +209,7 @@ export const StepRecruitmentPublishing: React.FC<StepRecruitmentPublishingProps>
                     <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-4 animate-in fade-in duration-150">
                         <div className="flex items-center gap-2">
                             <Sparkles className="w-4 h-4 text-black" />
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 Application Details for Active Recruitment
                             </h4>
                         </div>
@@ -258,7 +258,7 @@ export const StepRecruitmentPublishing: React.FC<StepRecruitmentPublishingProps>
                     <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-4 animate-in fade-in duration-150">
                         <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4 text-black" />
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 Upcoming Auditions Announcement
                             </h4>
                         </div>
@@ -317,7 +317,7 @@ export const StepRecruitmentPublishing: React.FC<StepRecruitmentPublishingProps>
             {/* B. PROFILE PUBLISHING & VISIBILITY */}
             <div className="space-y-4 pt-6 border-t-2 border-black/10">
                 <div>
-                    <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                    <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                         Who Can See This Club Profile?
                     </h3>
                     <p className="text-xs text-neutral-600 font-medium mt-0.5">

@@ -429,7 +429,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                             <FolderArchive className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-black text-black tracking-tight">
+                            <h2 className="text-lg font-semibold text-black tracking-tight">
                                 Files & Resources
                             </h2>
                             <p className="text-xs font-medium text-neutral-600">
@@ -667,7 +667,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
             ) : error && files.length === 0 ? (
                 <div className="bg-white border-2 border-black rounded-2xl p-12 text-center shadow-neo space-y-3">
                     <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
-                    <h3 className="text-base font-black text-black">Unable to load files</h3>
+                    <h3 className="text-base font-semibold text-black">Unable to load files</h3>
                     <p className="text-xs font-semibold text-neutral-600">{error}</p>
                     <button
                         onClick={() => fetchFilesAndQuota()}
@@ -681,7 +681,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                     <div className="w-16 h-16 bg-[#FFE566] border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-neo-sm">
                         <FolderArchive className="w-8 h-8 text-black" />
                     </div>
-                    <h3 className="text-xl font-black text-black">No Resources Found</h3>
+                    <h3 className="text-xl font-semibold text-black">No Resources Found</h3>
                     <p className="text-xs font-bold text-neutral-500 max-w-md mx-auto mt-1 mb-6 leading-relaxed">
                         {searchQuery
                             ? `No files match your query "${searchQuery}". Try adjusting your keywords or category filters.`
@@ -763,7 +763,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                                 <div className="p-3.5 flex-1 flex flex-col justify-between">
                                     <div>
                                         <h4
-                                            className="text-xs font-black text-black truncate mb-1"
+                                            className="text-xs font-semibold text-black truncate mb-1"
                                             title={file.fileName}
                                         >
                                             {file.fileName}
@@ -1003,7 +1003,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                                 <div className="w-8 h-8 rounded-lg bg-[#A6FF70] border-2 border-black flex items-center justify-center shadow-neo-xs">
                                     <UploadCloud className="w-4 h-4 text-black" />
                                 </div>
-                                <h3 className="text-lg font-black text-black">Upload New Asset</h3>
+                                <h3 className="text-lg font-semibold text-black">Upload New Asset</h3>
                             </div>
                             <button
                                 onClick={() => setIsUploadModalOpen(false)}
@@ -1082,7 +1082,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
                     <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl w-full max-w-md p-6 shadow-neo relative">
                         <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <Edit3 className="w-4 h-4 text-black" />
                                 Rename File
                             </h3>
@@ -1140,7 +1140,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
                     <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl w-full max-w-md p-6 shadow-neo relative">
                         <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <RefreshCw className="w-4 h-4 text-black" />
                                 Replace File Content
                             </h3>
@@ -1205,7 +1205,7 @@ export const ResourceLibraryView: React.FC<ResourceLibraryViewProps> = ({
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
                     <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl w-full max-w-md p-6 shadow-neo relative">
                         <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
-                            <h3 className="text-base font-black text-rose-600 flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-rose-600 flex items-center gap-2">
                                 <Trash2 className="w-4 h-4 text-rose-600" />
                                 Delete Asset Permanently
                             </h3>

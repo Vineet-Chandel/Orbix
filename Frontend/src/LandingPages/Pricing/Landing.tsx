@@ -34,7 +34,7 @@ export default function PricingPage() {
                         <span>Transparent & Predictable Pricing</span>
                     </div>
 
-                    <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                    <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-slate-950 leading-[1.12]">
                         Plans designed to scale with your team's velocity
                     </h1>
 
@@ -222,7 +222,7 @@ export default function PricingPage() {
                 {/* Frequently Asked Questions */}
                 <div className="mt-24 sm:mt-32 max-w-3xl mx-auto space-y-8">
                     <div className="text-center">
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight">
                             Frequently Asked Questions
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1">

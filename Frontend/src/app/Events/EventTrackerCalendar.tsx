@@ -191,7 +191,7 @@ export const EventTrackerDayEventsModal: React.FC<EventTrackerDayEventsModalProp
                 {/* Header */}
                 <div className="flex items-center justify-between border-b-2 border-neutral-800 pb-3 flex-shrink-0">
                     <div className="min-w-0 pr-2">
-                        <h3 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
+                        <h3 className="text-base sm:text-xl font-semibold text-white tracking-tight truncate">
                             Contests on {formatDayTitle(data.date)}
                         </h3>
                         <p className="text-xs font-bold text-neutral-400 mt-0.5 flex items-center gap-1.5">
@@ -242,7 +242,7 @@ export const EventTrackerDayEventsModal: React.FC<EventTrackerDayEventsModalProp
                                                 </span>
                                             )}
                                         </div>
-                                        <h4 className="text-xs sm:text-sm font-black text-white truncate max-w-sm sm:max-w-md group-hover/card:text-[#FFE566] transition-colors">
+                                        <h4 className="text-xs sm:text-sm font-semibold text-white truncate max-w-sm sm:max-w-md group-hover/card:text-[#FFE566] transition-colors">
                                             {ev.title}
                                         </h4>
                                         <p className="text-[11px] sm:text-xs text-neutral-400 flex items-center gap-1.5">
@@ -517,7 +517,7 @@ export const EventTrackerCalendar: React.FC<EventTrackerCalendarProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 {/* Month Title & Present Month Pill */}
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                    <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
                         <span>{monthLabel}</span>
                         <span className="text-[#FFE566] font-mono font-bold text-lg sm:text-xl">
                             {viewYear}

@@ -32,7 +32,7 @@ export default function PlatformPage() {
                         <span>The Modern Software Factory</span>
                     </div>
 
-                    <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                    <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-slate-950 leading-[1.12]">
                         Complete intelligence across the entire delivery lifecycle
                     </h1>
 

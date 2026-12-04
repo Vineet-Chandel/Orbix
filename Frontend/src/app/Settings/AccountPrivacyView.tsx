@@ -86,7 +86,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                                 Privacy Controls
                             </span>
                         </div>
-                        <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             Account & Privacy
                         </h2>
                     </div>
@@ -112,7 +112,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                     Public Profile Showcase
                                 </h3>
                                 <span
@@ -161,7 +161,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 <div className="space-y-4 pt-2">
                     <div className="flex items-center gap-2">
                         <Shield className="w-4 h-4 text-black stroke-[2.5]" />
-                        <h4 className="text-sm font-black text-black uppercase tracking-wider">
+                        <h4 className="text-sm font-semibold text-black uppercase tracking-wider">
                             Feature & Field Visibility Matrix
                         </h4>
                     </div>
@@ -242,7 +242,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                             <User className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">{creator ? "Creator Identity" : "Developer Identity"}</h3>
+                            <h3 className="text-lg font-semibold text-black">{creator ? "Creator Identity" : "Developer Identity"}</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
                                 Your primary name, username, and bio details.
                             </p>
@@ -279,7 +279,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                             <Layers className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">Platform Integrations</h3>
+                            <h3 className="text-lg font-semibold text-black">Platform Integrations</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
                                 {creator ? "Manage your verified Creator platforms." : "Sync coding platforms & competitive trackers."}
                             </p>
@@ -318,7 +318,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                                 : <GraduationCap className="w-5 h-5 text-black stroke-[2.5]" />}
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">{creator ? "Public Profile Link" : "College Affiliation"}</h3>
+                            <h3 className="text-lg font-semibold text-black">{creator ? "Public Profile Link" : "College Affiliation"}</h3>
                             <p className="text-xs text-neutral-600 font-bold mt-0.5">
                                 {creator ? "Your shareable Orbix Creator profile." : "Verified campus leaderboard directory."}
                             </p>

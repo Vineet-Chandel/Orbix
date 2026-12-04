@@ -14,7 +14,7 @@ export function SettingsHeader({ description = "Manage your account center, priv
                         <Settings className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Settings & Preferences</span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-black tracking-tight pt-1">
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-black tracking-tight pt-1">
                         Settings
                     </h1>
                     <p className="text-xs sm:text-sm text-neutral-600 font-bold">

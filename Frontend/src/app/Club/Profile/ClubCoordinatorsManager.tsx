@@ -202,7 +202,7 @@ export const ClubCoordinatorsManager: React.FC<ClubCoordinatorsManagerProps> = (
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/10">
                 <div>
-                    <h3 className="text-sm font-black text-black">Club Coordinators & Leads</h3>
+                    <h3 className="text-sm font-semibold text-black">Club Coordinators & Leads</h3>
                     <p className="text-xs font-medium text-neutral-600 mt-0.5">
                         Showcase faculty mentors, student conveners, and domain coordinators on your public profile.
                     </p>
@@ -222,7 +222,7 @@ export const ClubCoordinatorsManager: React.FC<ClubCoordinatorsManagerProps> = (
             {coordinators.length === 0 ? (
                 <div className="p-8 rounded-xl bg-[#FAF6EE] border-2 border-dashed border-black/30 text-center space-y-2">
                     <UserCheck className="w-8 h-8 text-neutral-400 mx-auto" />
-                    <h4 className="text-xs font-black text-black">No Coordinators Added</h4>
+                    <h4 className="text-xs font-semibold text-black">No Coordinators Added</h4>
                     <p className="text-[11px] font-medium text-neutral-500 max-w-sm mx-auto">
                         Add key representatives, student presidents, or domain leads so collegiate visitors know who leads this chapter.
                     </p>
@@ -260,7 +260,7 @@ export const ClubCoordinatorsManager: React.FC<ClubCoordinatorsManagerProps> = (
                             {/* Info */}
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                    <h4 className="text-xs font-black text-black truncate">{coord.name}</h4>
+                                    <h4 className="text-xs font-semibold text-black truncate">{coord.name}</h4>
                                     {coord.isPrimary && (
                                         <span className="px-1.5 py-0.5 rounded-md bg-[#a2ff86] border border-black text-[9px] font-black text-black shadow-[1px_1px_0px_#000]">
                                             Lead
@@ -363,7 +363,7 @@ export const ClubCoordinatorsManager: React.FC<ClubCoordinatorsManagerProps> = (
                     >
                         {/* Header */}
                         <div className="p-4 sm:p-5 bg-[#FAF6EE] border-b-2 border-black flex items-center justify-between">
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 {editingCoordinator ? "Edit Coordinator" : "Add New Coordinator"}
                             </h3>
                             <button

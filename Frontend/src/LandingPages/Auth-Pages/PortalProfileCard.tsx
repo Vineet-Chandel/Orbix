@@ -222,7 +222,7 @@ export const PortalProfileCard = ({
                     {/* Info and Stats Pills */}
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="truncate text-sm sm:text-base font-black text-black tracking-tight leading-tight">
+                            <h4 className="truncate text-sm sm:text-base font-semibold text-black tracking-tight leading-tight">
                                 {profile.name}
                             </h4>
                             <span className="text-xs font-mono font-bold text-neutral-600 truncate">

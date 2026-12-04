@@ -135,7 +135,7 @@ export const EventAnalyticsModal: React.FC<EventAnalyticsModalProps> = ({
                             <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-white text-black border border-black/40 inline-block mb-1">
                                 Event Analytics & Performance
                             </span>
-                            <h3 className="text-base sm:text-lg font-black text-black truncate">
+                            <h3 className="text-base sm:text-lg font-semibold text-black truncate">
                                 {eventTitle || data?.event?.title || "Event Analytics"}
                             </h3>
                         </div>
@@ -235,7 +235,7 @@ export const EventAnalyticsModal: React.FC<EventAnalyticsModalProps> = ({
                             <div className="flex items-center justify-between pb-2 border-b border-black/10">
                                 <div className="flex items-center gap-2">
                                     <GraduationCap className="w-4 h-4 text-black stroke-[2.2]" />
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                         Department / Branch Distribution
                                     </h4>
                                 </div>
@@ -275,7 +275,7 @@ export const EventAnalyticsModal: React.FC<EventAnalyticsModalProps> = ({
                             <div className="flex items-center justify-between pb-2 border-b border-black/10">
                                 <div className="flex items-center gap-2">
                                     <Calendar className="w-4 h-4 text-black stroke-[2.2]" />
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                         Year of Study Cohort Breakdown
                                     </h4>
                                 </div>

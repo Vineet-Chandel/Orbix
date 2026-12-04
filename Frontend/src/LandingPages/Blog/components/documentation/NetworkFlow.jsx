@@ -77,7 +77,7 @@ export function NetworkFlow() {
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-black bg-[#a6ff70] px-2 py-0.5 border border-black inline-block mb-1">
               PORT 80 • PUBLIC WEB TRAFFIC
             </span>
-            <h3 id="how-visitors-reach-your-website" className="text-lg sm:text-xl font-black text-black dark:text-white scroll-mt-20">
+            <h3 id="how-visitors-reach-your-website" className="text-lg sm:text-xl font-semibold text-black dark:text-white scroll-mt-20">
               How Visitors Reach Your Website
             </h3>
           </div>
@@ -128,7 +128,7 @@ export function NetworkFlow() {
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-black bg-[#fb923c] px-2 py-0.5 border border-black inline-block mb-1">
               PORT 22 • ADMINISTRATIVE ACCESS
             </span>
-            <h3 id="how-you-connect-to-the-server" className="text-lg sm:text-xl font-black text-black dark:text-white scroll-mt-20">
+            <h3 id="how-you-connect-to-the-server" className="text-lg sm:text-xl font-semibold text-black dark:text-white scroll-mt-20">
               How You Connect to the Server (SSH)
             </h3>
           </div>

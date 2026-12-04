@@ -112,7 +112,7 @@ export function CatalogueTile({
             {artworkAction && <div className="absolute right-2 top-2 z-10">{artworkAction}</div>}
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 px-1 pt-2">
-            <h3 className="col-start-1 row-start-1 truncate text-sm font-black leading-5 text-neutral-950 sm:text-base" title={title}>{title}</h3>
+            <h3 className="col-start-1 row-start-1 truncate text-sm font-semibold leading-5 text-neutral-950 sm:text-base" title={title}>{title}</h3>
             <div className="col-start-2 row-span-2 row-start-1">
                 {to === undefined
                     ? <button type="button" aria-label={actionLabel} className={actionClass} onClick={onAction}>{arrow}</button>

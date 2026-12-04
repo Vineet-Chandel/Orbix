@@ -72,7 +72,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                                 </span>
                             )}
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                             {project.title}
                         </h2>
                         {project.tagline && (
@@ -179,7 +179,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
                     {/* Overview & Architecture Notes */}
                     <div className="space-y-3 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                        <h4 className="text-sm font-black text-black uppercase tracking-wider flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-black uppercase tracking-wider flex items-center gap-2">
                             <Layers className="w-4 h-4 text-neutral-700" />
                             <span>System Architecture & Overview</span>
                         </h4>
@@ -202,7 +202,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     {/* Key Features Checklist */}
                     {project.features && project.features.length > 0 && (
                         <div className="space-y-3 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                            <h4 className="text-sm font-black text-black uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="text-sm font-semibold text-black uppercase tracking-wider flex items-center gap-2">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                                 <span>Core Capabilities & Engineering Highlights</span>
                             </h4>
@@ -234,7 +234,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     {/* Technology Stack */}
                     {project.technologies && project.technologies.length > 0 && (
                         <div className="space-y-3 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                            <h4 className="text-sm font-black text-black uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="text-sm font-semibold text-black uppercase tracking-wider flex items-center gap-2">
                                 <Code2 className="w-4 h-4 text-blue-600" />
                                 <span>Technologies & Infrastructure</span>
                             </h4>
@@ -254,7 +254,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     {/* Problem Context & Target Audience (if provided) */}
                     {(problemText || audienceText) && (
                         <div className="space-y-3 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                            <h4 className="text-sm font-black text-black uppercase tracking-wider">
+                            <h4 className="text-sm font-semibold text-black uppercase tracking-wider">
                                 Project Context & Audience
                             </h4>
                             {problemText && (
@@ -283,7 +283,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     {/* Screenshots & Visual Gallery (if available) */}
                     {project.galleryImages && project.galleryImages.length > 0 && (
                         <div className="space-y-3 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                            <h4 className="text-sm font-black text-black uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="text-sm font-semibold text-black uppercase tracking-wider flex items-center gap-2">
                                 <ImageIcon className="w-4 h-4 text-purple-600" />
                                 <span>Screenshots & Architecture Diagrams ({project.galleryImages.length})</span>
                             </h4>
@@ -319,7 +319,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     {/* External Links */}
                     {project.externalLinks && project.externalLinks.length > 0 && (
                         <div className="space-y-2 rounded-2xl bg-white border-2 border-black p-5 shadow-[3px_3px_0px_#000]">
-                            <h4 className="text-xs font-black text-neutral-800 uppercase tracking-wider">
+                            <h4 className="text-xs font-semibold text-neutral-800 uppercase tracking-wider">
                                 External Resources & References
                             </h4>
                             <div className="flex flex-wrap gap-2">

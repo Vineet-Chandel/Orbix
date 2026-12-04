@@ -252,7 +252,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                 <div className="flex items-center gap-2">
                                     <h2
                                         id="share-modal-title"
-                                        className="text-base sm:text-lg font-black text-black tracking-tight leading-tight truncate"
+                                        className="text-base sm:text-lg font-semibold text-black tracking-tight leading-tight truncate"
                                     >
                                         Share {resource}
                                     </h2>
@@ -333,7 +333,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                     <div className="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center mx-auto text-amber-700">
                                         <Lock className="w-6 h-6 stroke-[2.5]" />
                                     </div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Sign In Required
                                     </h3>
                                     <p className="text-xs font-bold text-neutral-600 leading-relaxed max-w-xs mx-auto">
@@ -526,7 +526,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                         <Share2 className="w-4 h-4 stroke-[2.5]" />
                                     </div>
                                     <div>
-                                        <h3 className="text-xs sm:text-sm font-black text-black">
+                                        <h3 className="text-xs sm:text-sm font-semibold text-black">
                                             Native OS / App Sharing
                                         </h3>
                                         <p className="text-[11px] font-semibold text-neutral-500">
@@ -554,7 +554,7 @@ export const EventShareModal: React.FC<EventShareModalProps> = ({
                                         <Copy className="w-4 h-4 stroke-[2.5]" />
                                     </div>
                                     <div>
-                                        <h3 className="text-xs sm:text-sm font-black text-black">
+                                        <h3 className="text-xs sm:text-sm font-semibold text-black">
                                             Copy {resource} Link
                                         </h3>
                                         <p className="text-[11px] font-semibold text-neutral-500">

@@ -165,7 +165,7 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
 
                         <div className="space-y-2">
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                                <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight leading-tight flex-1">
+                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight leading-tight flex-1">
                                     {event.title}
                                 </h1>
                                 <div className="flex items-center shrink-0 pt-0.5">
@@ -213,7 +213,7 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1.5">
-                                            <h3 className="font-black text-base text-black truncate leading-tight">
+                                            <h3 className="font-semibold text-base text-black truncate leading-tight">
                                                 {event.clubName}
                                             </h3>
                                             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -488,7 +488,7 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
                             <div className="p-5 sm:p-6 rounded-2xl bg-white border-3 border-black shadow-[4px_4px_0px_#000] space-y-4">
                                 <div className="flex items-center gap-2 border-b-2 border-black/10 pb-3">
                                     <BookOpen className="w-5 h-5 text-black" />
-                                    <h2 className="font-black text-base sm:text-lg text-black tracking-tight">
+                                    <h2 className="font-semibold text-base sm:text-lg text-black tracking-tight">
                                         Full Description & Agenda
                                     </h2>
                                 </div>
@@ -520,7 +520,7 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
                             <div className="flex items-center justify-between border-b-2 border-black/10 pb-3">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className="w-5 h-5 text-black" />
-                                    <h2 className="font-black text-base sm:text-lg text-black tracking-tight">
+                                    <h2 className="font-semibold text-base sm:text-lg text-black tracking-tight">
                                         Event Partners & Sponsors
                                     </h2>
                                     <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000]">
@@ -567,7 +567,7 @@ export const CollegeEventDetailModal: React.FC<CollegeEventDetailModalProps> = (
                                             {/* Text block */}
                                             <div className="space-y-1 w-full min-w-0">
                                                 <div className="flex items-center justify-center gap-1">
-                                                    <h4 className="font-black text-xs sm:text-sm text-black truncate leading-tight group-hover:text-indigo-600 transition-colors">
+                                                    <h4 className="font-semibold text-xs sm:text-sm text-black truncate leading-tight group-hover:text-indigo-600 transition-colors">
                                                         {sponsor.name || "Sponsor Partner"}
                                                     </h4>
                                                     {hasLink && (

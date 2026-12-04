@@ -121,7 +121,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
                         )}
                         <div className="min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h3 className="text-xl font-black text-black truncate">
+                                <h3 className="text-xl font-semibold text-black truncate">
                                     {applicant.applicantName}
                                 </h3>
                                 {statusBadge()}
@@ -237,7 +237,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
                 <div className="p-6 overflow-y-auto space-y-6">
                     {/* SECTION 1: Personal & Academic Information */}
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-4">
-                        <h4 className="text-xs font-black uppercase text-neutral-500 tracking-wider flex items-center gap-1.5 border-b-2 border-black/10 pb-2">
+                        <h4 className="text-xs font-semibold uppercase text-neutral-500 tracking-wider flex items-center gap-1.5 border-b-2 border-black/10 pb-2">
                             <User className="w-3.5 h-3.5 text-black" />
                             <span>Student Personal & Academic Profile</span>
                         </h4>
@@ -369,7 +369,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
 
                     {/* SECTION 2: Complete Registration Form Responses */}
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-4">
-                        <h4 className="text-xs font-black uppercase text-neutral-500 tracking-wider flex items-center gap-1.5 border-b-2 border-black/10 pb-2">
+                        <h4 className="text-xs font-semibold uppercase text-neutral-500 tracking-wider flex items-center gap-1.5 border-b-2 border-black/10 pb-2">
                             <span>Complete Registration Form Responses</span>
                         </h4>
 

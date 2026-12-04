@@ -32,7 +32,7 @@ export function ChapterHeader({
       </div>
 
       {/* Main Title - Bold High-Impact Sans */}
-      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-black dark:text-white tracking-tight leading-[1.1] mb-4">
+      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-black dark:text-white tracking-tight leading-[1.1] mb-4">
         {title}
       </h1>
 

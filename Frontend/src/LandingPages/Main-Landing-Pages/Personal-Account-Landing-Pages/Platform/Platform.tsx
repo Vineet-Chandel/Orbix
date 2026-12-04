@@ -772,7 +772,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                         {/* Left Column: Headline, Subtitle & Dual Redirections */}
                         <div className="lg:col-span-6 space-y-5 sm:space-y-6">
-                            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-black tracking-tight leading-[1.08]">
+                            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-black tracking-tight leading-[1.08]">
                                 {title.includes("Zero tab-switching") || title.includes("every platform") ? (
                                     <>
                                         All your platforms.
@@ -825,7 +825,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                         <RefreshCw className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                                        <h3 className="text-sm sm:text-lg font-black text-black tracking-tight">
+                                        <h3 className="text-sm sm:text-lg font-semibold text-black tracking-tight">
                                             Automated Background Sync
                                         </h3>
                                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -842,7 +842,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                         <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                                        <h3 className="text-sm sm:text-lg font-black text-black tracking-tight">
+                                        <h3 className="text-sm sm:text-lg font-semibold text-black tracking-tight">
                                             16 Genuine Platforms
                                         </h3>
                                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -859,7 +859,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                         <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                                        <h3 className="text-sm sm:text-lg font-black text-black tracking-tight">
+                                        <h3 className="text-sm sm:text-lg font-semibold text-black tracking-tight">
                                             Zero Password Sharing
                                         </h3>
                                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -1197,7 +1197,7 @@ export const Platform: React.FC<PlatformShowcaseProps> = ({
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h4 className="text-sm sm:text-base md:text-lg font-black text-black tracking-tight truncate">
+                                        <h4 className="text-sm sm:text-base md:text-lg font-semibold text-black tracking-tight truncate">
                                             {activePlatform.name}
                                         </h4>
                                         <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFE566] border border-black text-black">

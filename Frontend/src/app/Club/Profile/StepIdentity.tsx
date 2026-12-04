@@ -89,7 +89,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
         <div className="space-y-7">
             {/* Header / Intro */}
             <div className="border-b border-black/10 pb-4">
-                <h2 className="text-lg font-black text-black tracking-tight">Club Identity</h2>
+                <h2 className="text-lg font-semibold text-black tracking-tight">Club Identity</h2>
                 <p className="text-xs text-neutral-600 font-medium mt-1">
                     Establish the primary identity and academic affiliation of your club chapter.
                 </p>
@@ -110,7 +110,7 @@ export const StepIdentity: React.FC<StepIdentityProps> = ({
                                 <VerifiedBadge size="xs" title="Verified Collegiate Institution" />
                             )}
                         </div>
-                        <h3 className="text-sm font-black text-black mt-0.5">
+                        <h3 className="text-sm font-semibold text-black mt-0.5">
                             {collegeName || "Institution Unassigned"}
                         </h3>
                         {(collegeCity || collegeState) && (

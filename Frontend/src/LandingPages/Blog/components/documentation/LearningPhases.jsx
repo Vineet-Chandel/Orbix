@@ -45,7 +45,7 @@ export function LearningPhases() {
                 </span>
                 <span className="font-mono text-xs font-bold text-slate-400">0{phase.num}/03</span>
               </div>
-              <h4 className="text-base font-black text-black dark:text-white uppercase tracking-tight mb-2">
+              <h4 className="text-base font-semibold text-black dark:text-white uppercase tracking-tight mb-2">
                 {phase.title}
               </h4>
               <p className="text-xs sm:text-sm font-medium text-slate-700 dark:text-zinc-300 leading-relaxed">

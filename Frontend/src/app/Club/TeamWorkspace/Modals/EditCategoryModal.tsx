@@ -140,7 +140,7 @@ export const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
                             <Folder className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="font-black text-lg text-black">Manage Category</h3>
+                            <h3 className="font-semibold text-lg text-black">Manage Category</h3>
                             <p className="text-xs text-neutral-500 font-semibold">
                                 Edit settings or reorder #{category.name}
                             </p>

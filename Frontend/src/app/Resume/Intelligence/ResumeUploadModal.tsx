@@ -100,7 +100,7 @@ export const ResumeUploadModal: React.FC<ResumeUploadModalProps> = ({
                             <UploadCloud className="w-5 h-5 stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 id="uploadModalTitle" className="text-base font-black tracking-tight uppercase text-black">
+                            <h3 id="uploadModalTitle" className="text-base font-semibold tracking-tight uppercase text-black">
                                 Upload & Analyze Resume
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">

@@ -52,7 +52,7 @@ export default function EducatorWorkspace() {
             >
                 <OfficialAnnouncementsHost audience="educator" />
                 <div className={`mx-auto flex min-h-full w-full flex-col ${settingsHasContent ? "" : "gap-5 p-4 sm:p-6"} ${isSettings || isNotes ? "" : "max-w-6xl"}`}>
-                    {!isSettings && (!isNotes || !status.data) && <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                    {!isSettings && (!isNotes || !status.data) && <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                         {isNotes ? "Notes Catalog" : section.label}
                     </h1>}
                     {status.error && status.data && <div className={isSettings ? "px-4 pt-4 sm:px-6 lg:px-8" : "contents"}>

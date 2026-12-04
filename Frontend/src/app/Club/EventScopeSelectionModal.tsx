@@ -355,7 +355,7 @@ export const EventScopeSelectionModal: React.FC<EventScopeSelectionModalProps> =
                                 <Sparkles className="w-3.5 h-3.5 text-black" />
                                 Event Reach Architecture
                             </div>
-                            <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                 Choose Your Event Reach
                             </h2>
                             <p className="text-xs sm:text-sm font-bold text-neutral-600 mt-1">
@@ -430,7 +430,7 @@ export const EventScopeSelectionModal: React.FC<EventScopeSelectionModalProps> =
                                             <Globe2 className="w-6 h-6 stroke-[2.2]" />
                                         </div>
                                         <div className="min-w-0">
-                                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight truncate">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight truncate">
                                                 PAN INDIA
                                             </h3>
                                             <span className="text-xs font-bold text-neutral-600 block truncate">
@@ -617,7 +617,7 @@ export const EventScopeSelectionModal: React.FC<EventScopeSelectionModalProps> =
                                             <GraduationCap className="w-6 h-6 stroke-[2.2]" />
                                         </div>
                                         <div className="min-w-0">
-                                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight truncate">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight truncate">
                                                 CAMPUS ONLY
                                             </h3>
                                             <span className="text-xs font-bold text-neutral-600 block truncate">

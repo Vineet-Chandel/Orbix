@@ -295,7 +295,7 @@ export const ClubAchievementsManager: React.FC<ClubAchievementsManagerProps> = (
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/10">
                 <div>
-                    <h3 className="text-sm font-black text-black">Achievements & Distinctions</h3>
+                    <h3 className="text-sm font-semibold text-black">Achievements & Distinctions</h3>
                     <p className="text-xs font-medium text-neutral-600 mt-0.5">
                         Add awards, hackathon victories, grants, and notable distinctions earned by your members.
                     </p>
@@ -315,7 +315,7 @@ export const ClubAchievementsManager: React.FC<ClubAchievementsManagerProps> = (
             {achievements.length === 0 ? (
                 <div className="p-8 rounded-2xl bg-[#FAF6EE] border-2 border-dashed border-black/30 text-center space-y-2">
                     <Trophy className="w-8 h-8 text-neutral-400 mx-auto" />
-                    <h4 className="text-xs font-black text-black">No Achievements Listed</h4>
+                    <h4 className="text-xs font-semibold text-black">No Achievements Listed</h4>
                     <p className="text-[11px] font-medium text-neutral-500 max-w-sm mx-auto">
                         Achievements enhance your chapter's credibility for recruiting, sponsorships, and inter-college visibility.
                     </p>
@@ -349,7 +349,7 @@ export const ClubAchievementsManager: React.FC<ClubAchievementsManagerProps> = (
                             {/* Details */}
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h4 className="text-xs font-black text-black">{ach.title}</h4>
+                                    <h4 className="text-xs font-semibold text-black">{ach.title}</h4>
                                     {(ach.type || ach.achievementType) && (
                                         <span className="px-2 py-0.5 rounded-md bg-[#a2ff86] border border-black text-[10px] font-black text-black shadow-[1px_1px_0px_#000]">
                                             {ach.type || ach.achievementType}
@@ -446,7 +446,7 @@ export const ClubAchievementsManager: React.FC<ClubAchievementsManagerProps> = (
                     >
                         {/* Header */}
                         <div className="p-4 sm:p-5 bg-[#FAF6EE] border-b-2 border-black flex items-center justify-between">
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 {editingAchievement ? "Edit Achievement" : "Add New Achievement"}
                             </h3>
                             <button

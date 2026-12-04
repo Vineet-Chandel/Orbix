@@ -115,7 +115,7 @@ export const PracticeTrendsSection: React.FC<PracticeTrendsSectionProps> = ({
                             <TrendingUp className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight truncate">
+                            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate">
                                 Rating history
                             </h2>
                             <p className="text-xs sm:text-sm font-bold text-neutral-600 mt-0.5">
@@ -211,7 +211,7 @@ export const PracticeTrendsSection: React.FC<PracticeTrendsSectionProps> = ({
                             <TrendingUp className="w-8 h-8 stroke-[2.5]" />
                         </div>
                         <div className="max-w-md space-y-1">
-                            <h3 className="text-lg font-black text-black">No Connected Platforms Found</h3>
+                            <h3 className="text-lg font-semibold text-black">No Connected Platforms Found</h3>
                             <p className="text-xs sm:text-sm font-bold text-neutral-600 leading-relaxed">
                                 Connect your competitive coding handles (LeetCode, Codeforces, CodeChef, AtCoder, etc.) to
                                 track dynamic rating histories and contest timelines.

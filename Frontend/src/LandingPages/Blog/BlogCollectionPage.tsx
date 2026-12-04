@@ -52,7 +52,7 @@ export default function BlogCollectionPage() {
             <main className=" mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24 sm:pt-36 sm:pb-32">
                 {/* Header Badge & Title */}
                 <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
-                    <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                    <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                         Featured Cloud Publication
                     </h1>
 
@@ -113,7 +113,7 @@ function CloudLaunchpadWorkbook() {
             </div>
 
             {/* Title & Description */}
-            <h2 className="text-3xl sm:text-5xl font-black text-black tracking-tight leading-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-semibold text-black tracking-tight leading-tight mb-4">
                 Deploy your first website to AWS
             </h2>
 
@@ -145,7 +145,7 @@ function CloudLaunchpadWorkbook() {
             {/* Chapter Directory Grid (Neo-Brutalist Cards) */}
             <div>
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                         <Terminal className="w-4 h-4 stroke-[2.5]" />
                         <span>Workbook Chapters & Modules (5)</span>
                     </h3>
@@ -170,7 +170,7 @@ function CloudLaunchpadWorkbook() {
                                         {ch.badge}
                                     </span>
                                 </div>
-                                <h4 className="text-base font-black text-black group-hover:text-black leading-snug mb-1.5">
+                                <h4 className="text-base font-semibold text-black group-hover:text-black leading-snug mb-1.5">
                                     {ch.title}
                                 </h4>
                                 <p className="text-xs text-neutral-700 font-medium leading-relaxed line-clamp-2">
@@ -188,7 +188,7 @@ function CloudLaunchpadWorkbook() {
             </div>
         </article>
         <section aria-labelledby="all-workbook-lessons" className="mt-12 space-y-5">
-            <h2 id="all-workbook-lessons" className="text-2xl font-black">All AWS Cloud Launchpad lessons</h2>
+            <h2 id="all-workbook-lessons" className="text-2xl font-semibold">All AWS Cloud Launchpad lessons</h2>
             <ol className="grid gap-4 md:grid-cols-2">{ARTICLE_PAGES.map(page => <li key={page.path} className="rounded-xl border-2 border-black p-4 bg-white"><Link to={page.path} className="font-bold underline">{page.title.replace(' | AWS Cloud Launchpad · Orbix','')}</Link><p className="mt-2 text-sm">{page.description}</p></li>)}</ol>
         </section>
     </>;

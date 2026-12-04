@@ -211,7 +211,7 @@ function Section({
     return (
         <section className="space-y-3" aria-labelledby={id}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id={id} className="text-lg font-black tracking-tight text-neutral-950">{title}</h2>
+                <h2 id={id} className="text-lg font-semibold tracking-tight text-neutral-950">{title}</h2>
                 {action}
             </div>
             {children}
@@ -366,7 +366,7 @@ export function NotesCatalogue({
                             />
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-xl font-black text-neutral-950">{opened?.label ?? folderKey}</h2>
+                                    <h2 className="text-xl font-semibold text-neutral-950">{opened?.label ?? folderKey}</h2>
                                     {isUnlistedFolder && (
                                         <span className="rounded-full border border-black bg-[#FFF5CC] px-2.5 py-0.5 text-[11px] font-black">
                                             Unlisted folder
@@ -417,7 +417,7 @@ export function NotesCatalogue({
     if (notes.length === 0 && folders.length === 0) {
         return (
             <div className="rounded-[22px] border-2 border-black bg-white p-10 text-center shadow-[5px_5px_0_#000]">
-                <h2 className="text-xl font-black text-neutral-950">Start your Notes Catalog</h2>
+                <h2 className="text-xl font-semibold text-neutral-950">Start your Notes Catalog</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm font-medium text-neutral-600">
                     Upload individual study notes or group subjects into curated folders to publish and earn on Orbix.
                 </p>

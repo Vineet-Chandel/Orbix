@@ -212,7 +212,7 @@ export function CollegeAutocomplete({
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="text-xs sm:text-sm font-black text-black truncate tracking-tight">
+                                <h4 className="text-xs sm:text-sm font-semibold text-black truncate tracking-tight">
                                     {selectedCollege.officialName}
                                 </h4>
                                 {selectedCollege.verificationStatus === "verified" && (

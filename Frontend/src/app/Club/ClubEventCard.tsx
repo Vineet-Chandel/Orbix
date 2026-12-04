@@ -132,7 +132,7 @@ export const ClubEventCard: React.FC<ClubEventCardProps> = ({
                         </span>
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-neutral-900 line-clamp-1 group-hover:text-black transition-colors">
+                    <h3 className="text-base sm:text-lg font-semibold text-neutral-900 line-clamp-1 group-hover:text-black transition-colors">
                         {ev.title}
                     </h3>
                     <p className="text-xs text-neutral-600 line-clamp-2 mt-1.5 leading-relaxed">

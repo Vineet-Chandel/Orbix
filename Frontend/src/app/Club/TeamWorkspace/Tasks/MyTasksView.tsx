@@ -120,7 +120,7 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
                             <CheckCircle2 className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h1 className="text-xl font-black text-black">My Delegations & Tasks</h1>
+                            <h1 className="text-xl font-semibold text-black">My Delegations & Tasks</h1>
                             <p className="text-xs font-semibold text-neutral-600">
                                 Personal dashboard for active delegations, deadlines, and deliverables
                             </p>
@@ -174,7 +174,7 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
                 ) : error && tasks.length === 0 ? (
                     <div className="p-10 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-12 space-y-3">
                         <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-                        <h3 className="text-sm font-black text-black">Unable to load tasks</h3>
+                        <h3 className="text-sm font-semibold text-black">Unable to load tasks</h3>
                         <p className="text-xs font-semibold text-neutral-600">{error}</p>
                         <button
                             onClick={() => loadTabTasks()}
@@ -188,7 +188,7 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
                         <div className="p-3 bg-neutral-100 rounded-full w-12 h-12 flex items-center justify-center mx-auto border border-neutral-300">
                             <CheckSquare className="w-6 h-6 text-neutral-400" />
                         </div>
-                        <h3 className="text-sm font-black text-black">No tasks found</h3>
+                        <h3 className="text-sm font-semibold text-black">No tasks found</h3>
                         <p className="text-xs text-neutral-600 font-medium">
                             You currently have no tasks in the <b>{activeTab.replace(/_/g, " ")}</b> view.
                         </p>
@@ -247,7 +247,7 @@ export const MyTasksView: React.FC<MyTasksViewProps> = ({
                                         )}
 
                                         {/* Title */}
-                                        <h3 className="text-sm font-black text-black leading-snug line-clamp-2">
+                                        <h3 className="text-sm font-semibold text-black leading-snug line-clamp-2">
                                             {task.title}
                                         </h3>
 

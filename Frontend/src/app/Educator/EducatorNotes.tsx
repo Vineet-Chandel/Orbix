@@ -468,7 +468,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
             {note && step === "Verification" && <section aria-label="Orbix verification" className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <div role="status" className="min-w-0">
-                        <h3 className="font-black">
+                        <h3 className="font-semibold">
                             {note.verified ? "Verified by Orbix" : pending ? "Awaiting Orbix review" : rejected ? "Verification rejected" : "Request verification"}
                             {pending && <span aria-hidden="true" className="inline-flex">
                                 {[0, 1, 2].map(dot => <motion.span key={dot}
@@ -513,7 +513,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                             <span className="inline-block rounded-full border border-black/20 bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#B41439]">
                                 Danger Zone · Note Deletion
                             </span>
-                            <h4 className="text-base font-black text-neutral-950">Remove this note from your catalog</h4>
+                            <h4 className="text-base font-semibold text-neutral-950">Remove this note from your catalog</h4>
                             <ul className="space-y-1.5 text-xs font-medium text-neutral-700">
                                 <li className="flex items-start gap-2">
                                     <Globe size={14} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden="true" />
@@ -564,7 +564,7 @@ function NoteEditor({ note, initialSubject, subjects, onChange, onSync, onDiscar
                     </div>
                 </dl>
                 <div className="rounded-xl border border-black/10 p-4 sm:p-5">
-                    <h3 className="font-black">Pricing breakdown</h3>
+                    <h3 className="font-semibold">Pricing breakdown</h3>
                     <dl className="mt-2 text-sm">
                         <div className="flex items-start justify-between gap-3 border-b border-black/10 py-2.5">
                             <dt className="font-bold">Listing price
@@ -762,7 +762,7 @@ export function EducatorNotes() {
 
     return <section className="space-y-4" aria-labelledby="notes-catalog-title">
         <header className="flex items-center justify-between gap-3">
-            <h1 id="notes-catalog-title" className="text-2xl font-black tracking-tight sm:text-3xl">Notes Catalog</h1>
+            <h1 id="notes-catalog-title" className="type-page-title">Notes Catalog</h1>
             {!inFolder && <OrbixButton variant="lime" aria-haspopup="dialog" icon={<Plus size={16} aria-hidden="true" />}
                 onClick={() => setChoosingCreation(true)} disabled={loading || Boolean(error)}>New</OrbixButton>}
         </header>
@@ -789,7 +789,7 @@ export function EducatorNotes() {
             <div className={`orbix-note-editor-panel flex h-[calc(100dvh-1rem)] w-full max-w-[100rem] flex-col overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_#000] sm:h-[90dvh] sm:w-[90vw] ${showPreview ? "dark:border-neo-darkBorder dark:bg-neo-darkBg dark:text-white" : ""}`}>
                 <header className="z-10 grid shrink-0 grid-cols-[1fr_auto] items-center gap-2 border-b border-black/10 px-4 py-3 dark:border-white/15 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
                     <div className="min-w-0">
-                        <h2 id="note-editor-title" className="text-xl font-black">{folderMode ? editedFolder ? "Edit folder" : "New folder" : active ? "Edit note" : "New note"}</h2>
+                        <h2 id="note-editor-title" className="text-xl font-semibold">{folderMode ? editedFolder ? "Edit folder" : "New folder" : active ? "Edit note" : "New note"}</h2>
                         {editorStatus && <p className={`text-xs font-medium text-neutral-600 ${showPreview ? "dark:text-neutral-300" : ""}`}>{editorStatus}</p>}
                     </div>
                     <div className="col-span-2 row-start-2 inline-flex justify-self-start rounded-xl bg-[#f0efea] p-1 text-black sm:col-span-1 sm:row-start-auto sm:justify-self-center" role="group" aria-label={folderMode ? "Folder editor view" : "Note editor view"}>

@@ -142,7 +142,7 @@ export const ClubSettingsHub: React.FC<ClubSettingsHubProps> = ({
                                 </div>
                                 <div className="space-y-0.5 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base font-black text-black leading-tight">
+                                        <h3 className="text-base font-semibold text-black leading-tight">
                                             {club.name}
                                         </h3>
                                         <span className="text-xs font-mono font-bold text-neutral-600">

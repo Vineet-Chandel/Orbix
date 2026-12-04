@@ -106,7 +106,7 @@ export const CreateCategoryModal: React.FC<CreateCategoryModalProps> = ({
                             <FolderPlus className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">Create Category</h3>
+                            <h3 className="text-lg font-semibold text-black">Create Category</h3>
                             <p className="text-xs font-semibold text-neutral-600">Group related channels together</p>
                         </div>
                     </div>

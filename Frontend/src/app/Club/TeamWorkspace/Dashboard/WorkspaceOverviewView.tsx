@@ -207,7 +207,7 @@ export const WorkspaceOverviewView: React.FC<WorkspaceOverviewViewProps> = ({
         return (
             <div className="bg-white border-2 border-black rounded-2xl p-8 text-center shadow-neo max-w-md mx-auto my-8 space-y-3">
                 <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
-                <h3 className="text-base font-black text-black">Unable to load workspace overview</h3>
+                <h3 className="text-base font-semibold text-black">Unable to load workspace overview</h3>
                 <p className="text-xs font-semibold text-neutral-600">{error}</p>
                 <button
                     onClick={() => loadData(true)}
@@ -224,7 +224,7 @@ export const WorkspaceOverviewView: React.FC<WorkspaceOverviewViewProps> = ({
             {/* Compact Header Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-lg font-black text-black tracking-tight">
+                    <h2 className="text-lg font-semibold text-black tracking-tight">
                         Workspace Overview
                     </h2>
                     <span className="px-2.5 py-0.5 text-[10px] font-black border border-black rounded-full bg-[#FFE566] text-black">
@@ -252,7 +252,7 @@ export const WorkspaceOverviewView: React.FC<WorkspaceOverviewViewProps> = ({
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <Megaphone className="w-4 h-4 text-black shrink-0" />
-                            <h4 className="text-xs font-black uppercase text-black tracking-wide">
+                            <h4 className="text-xs font-semibold uppercase text-black tracking-wide">
                                 Latest Announcement
                             </h4>
                             <span className="text-[10px] font-bold text-neutral-700">
@@ -400,7 +400,7 @@ export const WorkspaceOverviewView: React.FC<WorkspaceOverviewViewProps> = ({
             {/* Department Health Grid */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-black uppercase tracking-wide text-black">
+                    <h3 className="text-sm font-semibold uppercase tracking-wide text-black">
                         Department Health
                     </h3>
                     <button
@@ -499,7 +499,7 @@ export const WorkspaceOverviewView: React.FC<WorkspaceOverviewViewProps> = ({
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Activity className="w-4 h-4 text-black" />
-                        <h3 className="text-sm font-black uppercase tracking-wide text-black">
+                        <h3 className="text-sm font-semibold uppercase tracking-wide text-black">
                             Recent Activity
                         </h3>
                     </div>

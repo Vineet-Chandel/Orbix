@@ -126,7 +126,7 @@ export const JoinClubPage: React.FC = () => {
                         <div className="w-14 h-14 rounded-2xl bg-[#A6FF70] border-2 border-black flex items-center justify-center shadow-[3px_3px_0px_#000] mx-auto">
                             <UserPlus className="w-7 h-7 text-black stroke-[2.5]" />
                         </div>
-                        <h1 className="text-2xl font-black text-black">
+                        <h1 className="text-2xl font-semibold text-black">
                             Join Club Workspace
                         </h1>
                         <p className="text-xs text-neutral-600 font-medium max-w-sm mx-auto">
@@ -190,7 +190,7 @@ export const JoinClubPage: React.FC = () => {
                                         <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                             Official Invitation
                                         </span>
-                                        <h3 className="text-lg font-black text-black leading-tight">
+                                        <h3 className="text-lg font-semibold text-black leading-tight">
                                             {verifiedInvite.clubName || verifiedInvite.workspaceName}
                                         </h3>
                                         {verifiedInvite.collegeName && (

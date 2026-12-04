@@ -84,7 +84,7 @@ export const ClubCredibilityOverviewCard: React.FC<ClubCredibilityOverviewCardPr
                     </div>
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-base sm:text-lg font-black text-black dark:text-white tracking-tight">
+                            <h3 className="text-base sm:text-lg font-semibold text-black dark:text-white tracking-tight">
                                 Club Credibility Engine
                             </h3>
                             {snapshot.isProvisional && (

@@ -63,7 +63,7 @@ export const CollegeRestrictionModal: React.FC<CollegeRestrictionModalProps> = (
                         </div>
                         <h2
                             id="restriction-modal-title"
-                            className="text-lg sm:text-xl font-black text-black tracking-tight"
+                            className="text-lg sm:text-xl font-semibold text-black tracking-tight"
                         >
                             You Can't Register for this College Event
                         </h2>
@@ -86,7 +86,7 @@ export const CollegeRestrictionModal: React.FC<CollegeRestrictionModalProps> = (
                         <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
                             Target Event
                         </span>
-                        <h3 className="text-sm font-black text-black line-clamp-1">
+                        <h3 className="text-sm font-semibold text-black line-clamp-1">
                             {eventTitle}
                         </h3>
                         {hostClubName && (

@@ -14,7 +14,7 @@ import {
     ChevronDown,
     ChevronUp,
 } from 'lucide-react';
-import { useAppSelector } from '../../store';
+import { useAppSelector, useAppDispatch, fetchUserProfile } from '../../store';
 import { NotificationBell } from '../../components/NotificationBell';
 import { OrbixLogo } from '../../components/OrbixLogo';
 import {
@@ -138,7 +138,10 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
 
     const activeTab = externalActiveTab !== undefined ? externalActiveTab : internalActiveTab;
 
-    const { user, loading, isAuthenticated } = useAppSelector((state) => state.user);
+    const { user, loading, isAuthenticated, currentRequestId } = useAppSelector((state) => state.user);
+    const dispatch = useAppDispatch();
+    const [openingWorkspace, setOpeningWorkspace] = useState(false);
+    const openingRef = useRef(false);
 
     // Track online connectivity to prevent treating past cached data as active sessions when offline
     const [isOnline, setIsOnline] = useState<boolean>(
@@ -156,15 +159,32 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         };
     }, []);
 
+    // Revalidate active JWT sessions on returning to the landing page and periodically.
+    useEffect(() => {
+        if (!isAuthenticated || !isOnline) return;
+        const verify = () => {
+            if (!openingRef.current && document.visibilityState === "visible") {
+                void dispatch(fetchUserProfile());
+            }
+        };
+        const timer = window.setInterval(verify, 60_000);
+        window.addEventListener("focus", verify);
+        return () => {
+            window.clearInterval(timer);
+            window.removeEventListener("focus", verify);
+        };
+    }, [dispatch, isAuthenticated, isOnline]);
+
     // Strict account verification: Logged in and workspace redirection ONLY occurs when account is verified by server
-    const isLoggedIn = Boolean(isAuthenticated && user && isOnline);
+    const verifyingSession = loading || Boolean(currentRequestId);
+    const isLoggedIn = Boolean(isAuthenticated && user && isOnline && !verifyingSession);
     const currentUser = isLoggedIn ? user : null;
     const creatorSession = useEducatorStatusQuery(undefined, {
-        skip: !isOnline || isLoggedIn, refetchOnMountOrArgChange: true, refetchOnFocus: true,
+        skip: !isOnline || verifyingSession || isLoggedIn, refetchOnMountOrArgChange: true, refetchOnFocus: true, pollingInterval: 60_000,
     });
-    const creator = isOnline && !isLoggedIn && !creatorSession.isError ? creatorSession.currentData : undefined;
+    const creator = isOnline && !verifyingSession && !isLoggedIn && !creatorSession.isFetching && creatorSession.isSuccess && !creatorSession.isError ? creatorSession.currentData : undefined;
     const hasWorkspace = isLoggedIn || Boolean(creator);
-    const workspaceLoading = loading || (!isLoggedIn && creatorSession.isLoading);
+    const workspaceLoading = openingWorkspace || verifyingSession || (!isLoggedIn && creatorSession.isFetching);
 
 
     // Unread count synchronization for mobile menu badge
@@ -289,25 +309,32 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         || (currentUser as any)?.avatar
         || DEFAULT_AVATAR_URL;
 
-    const handleWorkspaceClick = (e: React.MouseEvent) => {
+    const handleWorkspaceClick = async (e: React.MouseEvent) => {
         e.preventDefault();
-        if (workspaceLoading) return;
-        if (creator) {
-            navigate("/educator");
+        if (workspaceLoading || openingRef.current) return;
+        if (!hasWorkspace) {
+            navigate("/auth/signin");
             return;
         }
-        if (isLoggedIn && currentUser) {
-            if (isClubAccount) {
-                if (currentUser?.clubStatus === "approved" || currentUser?.verifiedClub) {
-                    navigate("/club/dashboard");
-                } else {
-                    navigate("/club/status");
-                }
-            } else {
-                navigate("/dashboard");
+        openingRef.current = true;
+        setOpeningWorkspace(true);
+        try {
+            if (creator) {
+                await creatorSession.refetch().unwrap();
+                // A fresh document also avoids stale lazy chunks after a deployment.
+                window.location.assign("/educator");
+                return;
             }
-        } else {
-            navigate("/auth/signin");
+            const verified = await dispatch(fetchUserProfile({ force: true })).unwrap();
+            const destination = verified.accountType === "club"
+                ? (verified.clubStatus === "approved" || verified.verifiedClub ? "/club/dashboard" : "/club/status")
+                : "/dashboard";
+            window.location.assign(destination);
+        } catch {
+            navigate(creator ? "/auth/signin?tab=educator" : isClubAccount ? "/auth/signin?tab=club" : "/auth/signin");
+        } finally {
+            openingRef.current = false;
+            setOpeningWorkspace(false);
         }
     };
 
@@ -513,7 +540,8 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                         type="button"
                         onClick={handleWorkspaceClick}
                         disabled={workspaceLoading}
-                        title={hasWorkspace ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
+                        aria-busy={workspaceLoading}
+                        title={workspaceLoading ? "Verifying your session" : hasWorkspace ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
                         className={`group relative inline-flex items-center h-[34px] sm:h-[36px] lg:h-[40px] gap-1 sm:gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${hasWorkspace ? "pl-1 sm:pl-1.5 pr-2 sm:pr-2.5 lg:pr-3.5" : "pl-2.5 sm:pl-3 lg:pl-4 pr-2 sm:pr-2.5 lg:pr-3.5"
                             }`}
                     >
@@ -528,7 +556,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                             />
                         )}
 
-                        <span>{hasWorkspace ? "Workspace" : "Sign in"}</span>
+                        <span>{openingWorkspace ? "Opening…" : workspaceLoading ? "Checking…" : hasWorkspace ? "Workspace" : "Sign in"}</span>
 
                         <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0">
                             <svg
@@ -930,7 +958,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                                             </div>
 
                                             {/* Title & Description */}
-                                            <h3 className="text-base sm:text-lg font-black text-black group-hover:underline transition-colors leading-snug mb-1.5">
+                                            <h3 className="text-base sm:text-lg font-semibold text-black group-hover:underline transition-colors leading-snug mb-1.5">
                                                 Deploy your first website to AWS
                                             </h3>
                                             <p className="text-xs text-neutral-700 font-medium line-clamp-2 leading-relaxed mb-3.5">
@@ -1004,7 +1032,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                                                             <span className="text-[10px] font-mono font-black text-[#a2ff86] bg-black border border-black px-1.5 py-0.5 rounded shrink-0">
                                                                 CH {ch.chapter}
                                                             </span>
-                                                            <h4 className="text-xs font-black text-black group-hover:text-black transition-colors truncate">
+                                                            <h4 className="text-xs font-semibold text-black group-hover:text-black transition-colors truncate">
                                                                 {ch.title}
                                                             </h4>
                                                         </div>

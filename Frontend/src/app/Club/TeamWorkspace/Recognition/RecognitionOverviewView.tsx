@@ -127,7 +127,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
         return (
             <div className="p-8 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-8 space-y-3">
                 <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
-                <h3 className="text-base font-black text-black">Unable to load recognition data</h3>
+                <h3 className="text-base font-semibold text-black">Unable to load recognition data</h3>
                 <p className="text-xs font-semibold text-neutral-600">{error}</p>
                 <button
                     onClick={() => loadAllRecognitionData()}
@@ -268,7 +268,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
                     <div className="flex items-center gap-3">
                         <Shield className="w-5 h-5 text-amber-700 flex-shrink-0" />
                         <div>
-                            <h4 className="text-xs font-black text-black">Orbix Recognition Is Currently Paused</h4>
+                            <h4 className="text-xs font-semibold text-black">Orbix Recognition Is Currently Paused</h4>
                             <p className="text-[11px] font-bold text-neutral-700">
                                 Point awarding and active leaderboards are paused by club administration. Normal Team Workspace tasks and channels remain fully operational.
                             </p>
@@ -293,7 +293,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
                         <div className="space-y-0.5">
                             <div className="flex items-center gap-2">
                                 <Sparkles className="w-4 h-4 fill-[#FFE566] text-black shrink-0" />
-                                <h2 className="text-base font-black text-black">
+                                <h2 className="text-base font-semibold text-black">
                                     Orbits Recognition Ledger
                                 </h2>
                             </div>
@@ -449,7 +449,7 @@ export const RecognitionOverviewView: React.FC<RecognitionOverviewViewProps> = (
                     {/* Recent Awards Section */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-sm font-black text-black uppercase tracking-wider">
+                            <h3 className="text-sm font-semibold text-black uppercase tracking-wider">
                                 Recent Workspace Recognition
                             </h3>
                             <button

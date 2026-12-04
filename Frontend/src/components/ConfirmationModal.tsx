@@ -116,7 +116,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         </div>
                         <h3
                             id="confirmModalTitle"
-                            className="text-base sm:text-lg font-black tracking-tight text-black"
+                            className="text-base sm:text-lg font-semibold tracking-tight text-black"
                         >
                             {title}
                         </h3>

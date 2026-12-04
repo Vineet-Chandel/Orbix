@@ -130,7 +130,7 @@ export const WorkspaceHistoryView: React.FC<WorkspaceHistoryViewProps> = ({
                         <div className="w-12 h-12 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center mb-3">
                             <History className="w-6 h-6 text-black" />
                         </div>
-                        <h3 className="text-sm font-black text-black">No history events matched</h3>
+                        <h3 className="text-sm font-semibold text-black">No history events matched</h3>
                         <p className="text-xs font-semibold text-neutral-500 mt-1 max-w-md">
                             Try adjusting your stream, category, date range, or search filters to view earlier workspace activity.
                         </p>

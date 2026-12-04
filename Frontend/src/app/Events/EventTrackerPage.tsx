@@ -490,7 +490,7 @@ export const EventTrackerPage: React.FC = () => {
                                     <div className="orbix-page-heading-icon orbix-page-heading-icon--size-9 w-9 h-9 rounded-xl bg-black text-[#FFE566] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
                                         <CalendarIcon className="w-5 h-5 stroke-[2.5]" />
                                     </div>
-                                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900">
+                                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
                                         Event Tracker
                                     </h1>
                                 </div>
@@ -557,7 +557,7 @@ export const EventTrackerPage: React.FC = () => {
                                     <div className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center flex-shrink-0">
                                         <Sparkles className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-black tracking-tight text-black">
+                                    <h2 className="text-sm sm:text-base font-semibold tracking-tight text-black">
                                         Every round on Codeforces, LeetCode, CodeChef, AtCoder and GfG, with reminders.
                                     </h2>
                                 </div>
@@ -613,7 +613,7 @@ export const EventTrackerPage: React.FC = () => {
                                                     </span>
                                                 )}
                                             </div>
-                                            <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight truncate max-w-2xl">
+                                            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate max-w-2xl">
                                                 {activeUpNext.title}
                                             </h2>
                                             <p className="text-xs sm:text-sm font-bold text-black flex items-center gap-2">
@@ -1116,7 +1116,7 @@ export const EventTrackerPage: React.FC = () => {
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-neutral-800 pb-3">
                                     <div className="flex items-center gap-2">
                                         <Trophy className="w-4 h-4 text-[#FFE566]" />
-                                        <h3 className="text-base sm:text-lg font-black text-white">
+                                        <h3 className="text-base sm:text-lg font-semibold text-white">
                                             Your contest history
                                         </h3>
                                     </div>

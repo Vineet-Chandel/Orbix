@@ -45,7 +45,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                 <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black mx-auto shadow-[2px_2px_0px_#000]">
                     <Award className="w-6 h-6 stroke-[2.5]" />
                 </div>
-                <h3 className="text-base font-black text-black uppercase tracking-wide">
+                <h3 className="text-base font-semibold text-black uppercase tracking-wide">
                     {scope === "college"
                         ? `No Coders from ${selectedCollegeName || "this College"} Yet`
                         : "No Coders on the Leaderboard Yet"}

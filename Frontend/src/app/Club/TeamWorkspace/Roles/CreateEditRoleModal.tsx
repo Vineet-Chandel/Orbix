@@ -266,7 +266,7 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
                             <Shield className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-black text-black">
+                            <h2 className="text-lg font-semibold text-black">
                                 {isEditing ? `Edit Custom Role: ${roleToEdit?.name}` : "Create Custom Role"}
                             </h2>
                             <p className="text-xs font-bold text-neutral-600">
@@ -375,7 +375,7 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="text-xs font-black uppercase text-black">Granular Module Permissions</h3>
+                                <h3 className="text-xs font-semibold uppercase text-black">Granular Module Permissions</h3>
                                 <p className="text-[11px] font-bold text-neutral-600">
                                     Selected permissions ({selectedPermissions.length} active) will be granted to any member assigned this role.
                                 </p>
@@ -400,7 +400,7 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
                                     >
                                         <div className="flex items-center justify-between border-b-2 border-neutral-100 pb-2 mb-2.5">
                                             <div>
-                                                <h4 className="text-xs font-black text-black">{group.name}</h4>
+                                                <h4 className="text-xs font-semibold text-black">{group.name}</h4>
                                                 <p className="text-[10px] font-medium text-neutral-500">{group.description}</p>
                                             </div>
                                             {availableInGroup.length > 0 && (

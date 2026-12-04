@@ -170,7 +170,7 @@ export const InviteCampusLeadsModal: React.FC<InviteCampusLeadsModalProps> = ({
                             <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>Campus Outreach</span>
                         </div>
-                        <h2 id="invite-leads-title" className="text-xl sm:text-2xl font-black text-black tracking-tight truncate">
+                        <h2 id="invite-leads-title" className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate">
                             Invite Campus Club Leads
                         </h2>
                     </div>

@@ -325,7 +325,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                     </div>
                                 ) : (
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-base sm:text-lg font-black text-black truncate">
+                                        <h3 className="text-base sm:text-lg font-semibold text-black truncate">
                                             {team?.name || "Loading Team..."}
                                         </h3>
                                         {isLeader && !isLocked && (
@@ -477,7 +477,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <UserPlus className="w-4 h-4 text-black" />
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                                 Invite Teammate by Username
                                             </h4>
                                         </div>
@@ -595,7 +595,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                             {/* Member Roster List */}
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                         <span>Current Roster</span>
                                         <span className="px-2 py-0.5 rounded-full bg-white border border-black text-[10px] font-black shadow-[1px_1px_0px_#000]">
                                             {team.members.length}
@@ -688,7 +688,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                             {pendingInvites.length > 0 && (
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                             <Clock className="w-3.5 h-3.5 text-amber-600" />
                                             <span>Pending Invitations</span>
                                             <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-600 text-amber-900 text-[10px] font-black shadow-[1px_1px_0px_#000]">
@@ -823,7 +823,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                 <Crown className="w-5 h-5 stroke-[2.5]" />
                             </div>
                             <div>
-                                <h4 className="text-sm sm:text-base font-black text-black">Transfer Team Leadership?</h4>
+                                <h4 className="text-sm sm:text-base font-semibold text-black">Transfer Team Leadership?</h4>
                                 <p className="text-xs text-neutral-600 font-bold">Standard Squad Promotion</p>
                             </div>
                         </div>
@@ -864,7 +864,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                 <UserMinus className="w-5 h-5 stroke-[2.5]" />
                             </div>
                             <div>
-                                <h4 className="text-sm sm:text-base font-black text-black">Remove Team Member?</h4>
+                                <h4 className="text-sm sm:text-base font-semibold text-black">Remove Team Member?</h4>
                                 <p className="text-xs text-neutral-600 font-bold">This action cannot be undone.</p>
                             </div>
                         </div>
@@ -905,7 +905,7 @@ export const EventTeamManagementModal: React.FC<EventTeamManagementModalProps> =
                                 <AlertTriangle className="w-6 h-6 stroke-[2.5]" />
                             </div>
                             <div>
-                                <h4 className="text-sm sm:text-base font-black text-black">Leave Team Confirmation</h4>
+                                <h4 className="text-sm sm:text-base font-semibold text-black">Leave Team Confirmation</h4>
                                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
                                     Important Participation Notice
                                 </span>

@@ -57,7 +57,7 @@ function EmailForm({ account }: { account: EducatorStatus }) {
                 });
             }}
         >
-            <h2 className="text-lg font-black">Change sign-in email</h2>
+            <h2 className="text-lg font-semibold">Change sign-in email</h2>
             <fieldset key={revision} disabled={busy} className="space-y-3">
                 {revision ? (
                     <>
@@ -120,7 +120,7 @@ function AccountStanding({ account }: { account: EducatorStatus }) {
         <section className={`${cardClass} space-y-4`}>
             <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-black/10 pb-4">
                 <div className="space-y-1">
-                    <h3 className="flex flex-wrap items-center gap-2 text-xl font-black">
+                    <h3 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
                         Account Standing
                         <span className={`rounded-full border-2 border-black px-3 py-1 text-xs ${active ? "bg-[#a2ff86]" : "bg-[#FFE566]"}`}>
                             {active ? "Good Standing" : "Verification Required"}
@@ -132,21 +132,21 @@ function AccountStanding({ account }: { account: EducatorStatus }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1 rounded-xl border-2 border-black bg-[#FAF6EE] p-4">
-                    <h4 className="flex items-center gap-2 text-sm font-black"><BadgeCheck size={16} /> Email verification</h4>
+                    <h4 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck size={16} /> Email verification</h4>
                     <p className="text-sm">{account.emailVerifiedAt ? "Verified" : "Verification required"}</p>
                 </div>
                 <div className="space-y-1 rounded-xl border-2 border-black bg-[#FAF6EE] p-4">
-                    <h4 className="text-sm font-black">Primary platform</h4>
+                    <h4 className="text-sm font-semibold">Primary platform</h4>
                     <p className="text-sm">{verified ? "Ownership verified" : "Verification required"}</p>
                 </div>
                 <div className="space-y-1 rounded-xl border-2 border-black bg-[#FAF6EE] p-4">
-                    <h4 className="flex items-center gap-2 text-sm font-black"><ShieldCheck size={16} /> Account security</h4>
+                    <h4 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} /> Account security</h4>
                     <p className="text-sm">{account.loginOtp ? "Two-step sign-in enabled" : "Password sign-in"}</p>
                 </div>
             </div>
         </section>
         <section className={`${cardClass} space-y-3`}>
-            <h3 className="text-lg font-black">Platform Capabilities &amp; Quotas</h3>
+            <h3 className="text-lg font-semibold">Platform Capabilities &amp; Quotas</h3>
             <p className="text-sm">
                 {platforms.data ? `${platforms.data.platforms.length} of ${EDUCATOR_PLATFORM_LIMIT} linked platforms`
                     : platforms.isError ? "Couldn’t load the linked platform count." : "Loading linked platforms…"}

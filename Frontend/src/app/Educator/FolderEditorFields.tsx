@@ -277,7 +277,7 @@ export function FolderEditorFields({
                 <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-black bg-[#FCFBF7] p-4">
                         <div>
-                            <h3 className="text-sm font-black text-neutral-950">Upload & organize folder notes</h3>
+                            <h3 className="text-sm font-semibold text-neutral-950">Upload & organize folder notes</h3>
                             <p className="mt-0.5 text-xs font-medium text-neutral-700">
                                 A folder bundle requires at least one uploaded and Orbix-verified note before folder verification.
                             </p>
@@ -355,7 +355,7 @@ export function FolderEditorFields({
                                     ) : (
                                         <Clock className="h-5 w-5 text-neutral-800" />
                                     )}
-                                    <h3 className="text-base font-black text-neutral-950">
+                                    <h3 className="text-base font-semibold text-neutral-950">
                                         {folder?.verified
                                             ? "Folder verified by Orbix"
                                             : folder?.verificationRequestedAt
@@ -410,7 +410,7 @@ export function FolderEditorFields({
                                     <span className="inline-block rounded-full border border-black/20 bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#B41439]">
                                         Danger Zone · Folder Deletion
                                     </span>
-                                    <h4 className="text-base font-black text-neutral-950">
+                                    <h4 className="text-base font-semibold text-neutral-950">
                                         Delete this folder permanently
                                     </h4>
                                     <ul className="space-y-1.5 text-xs font-medium text-neutral-700">

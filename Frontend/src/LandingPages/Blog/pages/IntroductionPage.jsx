@@ -44,7 +44,7 @@ export function IntroductionPage({ onNavigate = () => {} }) {
         </div>
 
         {/* Main Heading */}
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-black dark:text-white tracking-tight leading-[1.1] mb-3">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-black dark:text-white tracking-tight leading-[1.1] mb-3">
           Deploy your first website to AWS
         </h1>
 

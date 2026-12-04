@@ -141,7 +141,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center mx-auto text-amber-900">
                     <Layers className="w-8 h-8 stroke-[2.2]" />
                 </div>
-                <h3 className="text-lg font-black text-black">No Multi-Stage Timeline Configured</h3>
+                <h3 className="text-lg font-semibold text-black">No Multi-Stage Timeline Configured</h3>
                 <p className="text-xs text-neutral-600 font-bold max-w-md mx-auto">
                     This event is currently set up as a single-session event. You can add stages (registration, ideation, dev round, presentation, winner declaration) anytime.
                 </p>
@@ -167,7 +167,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                     <div>
                         <div className="flex items-center gap-2">
                             <Layers className="w-5 h-5 text-black" />
-                            <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                            <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                 Event Stage Pipeline & Execution Engine
                             </h3>
                         </div>
@@ -235,7 +235,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                                     </span>
                                 </div>
 
-                                <h4 className="text-xs font-black text-black truncate">{stage.name}</h4>
+                                <h4 className="text-xs font-semibold text-black truncate">{stage.name}</h4>
                                 <p className="text-[10px] text-neutral-600 font-bold truncate mt-0.5">
                                     {sDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })} –{" "}
                                     {eDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
@@ -256,7 +256,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                                 <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                     Round Controls
                                 </span>
-                                <h3 className="text-base font-black text-black">{activeStage.name}</h3>
+                                <h3 className="text-base font-semibold text-black">{activeStage.name}</h3>
                                 <p className="text-xs text-neutral-600 font-medium mt-0.5">
                                     {activeStage.description || "No specific instructions provided."}
                                 </p>
@@ -532,7 +532,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                             {activeSubTab === "advancements" && (
                                 <div className="p-6 text-center bg-[#FAF6EE] rounded-2xl border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                     <Sparkles className="w-7 h-7 mx-auto text-amber-500" />
-                                    <h4 className="text-sm font-black text-black">Shortlisting & Stage Advancement</h4>
+                                    <h4 className="text-sm font-semibold text-black">Shortlisting & Stage Advancement</h4>
                                     <p className="text-xs text-neutral-600 font-bold max-w-md mx-auto">
                                         Select and advance top scorers directly into subsequent rounds without duplicating user records or altering their admission passes.
                                     </p>
@@ -552,7 +552,7 @@ export const ClubEventStagesConsole: React.FC<ClubEventStagesConsoleProps> = ({
                                 <span className="text-[10px] font-black uppercase text-neutral-500">
                                     Stage Lifecycle Action
                                 </span>
-                                <h3 className="text-base font-black text-black capitalize">
+                                <h3 className="text-base font-semibold text-black capitalize">
                                     {overrideAction} Stage
                                 </h3>
                             </div>

@@ -44,7 +44,7 @@ export const ExplainScoreModal: React.FC<ExplainScoreModalProps> = ({
                             <Calculator className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-xl font-black text-black">
+                            <h2 className="text-lg sm:text-xl font-semibold text-black">
                                 Transparent Scoring Algorithm
                             </h2>
                             <p className="text-xs text-neutral-800 font-medium">
@@ -119,7 +119,7 @@ export const ExplainScoreModal: React.FC<ExplainScoreModalProps> = ({
 
                     {/* 7 Dimensions Breakdown Table */}
                     <div className="space-y-3">
-                        <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                             <Layers className="w-4 h-4 text-black" />
                             <span>Dimension Weights & Subcriteria</span>
                         </h3>

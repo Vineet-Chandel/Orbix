@@ -623,7 +623,7 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-black">
+                            <h2 className="text-lg font-semibold text-black">
                                 Live Event Entry &amp; QR Scanner Terminal
                             </h2>
                             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-black text-[#a2ff86] animate-pulse">
@@ -854,7 +854,7 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                         <QrCode className="w-6 h-6" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h4 className="text-sm font-black text-white">Camera is Inactive</h4>
+                                        <h4 className="text-sm font-semibold text-white">Camera is Inactive</h4>
                                         <p className="text-xs text-neutral-300 leading-relaxed">
                                             {cameraError ||
                                                 "Click 'Enable Camera' to activate live video barcode scanning, or snap a photo of the entry pass."}
@@ -1021,7 +1021,7 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                 <User className="w-8 h-8 text-neutral-400 stroke-[2]" />
                             </div>
                             <div className="space-y-1 max-w-sm mx-auto">
-                                <h3 className="font-black text-base text-black">No Attendee Verified Yet</h3>
+                                <h3 className="font-semibold text-base text-black">No Attendee Verified Yet</h3>
                                 <p className="text-xs font-bold text-neutral-600 leading-relaxed">
                                     Aim the camera at the attendee's entry pass QR code, upload their ticket image, or paste their pass ticket code on the left to verify their complete identity.
                                 </p>
@@ -1062,7 +1062,7 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                                 ? "Application Pending"
                                                 : "Verification Warning"}
                                         </span>
-                                        <h4 className="text-xs sm:text-sm font-black leading-tight">
+                                        <h4 className="text-xs sm:text-sm font-semibold leading-tight">
                                             {verifiedResult?.message}
                                         </h4>
                                     </div>
@@ -1142,7 +1142,7 @@ export const ClubEventCheckinTerminal: React.FC<ClubEventCheckinTerminalProps> =
                                         {/* Profile details */}
                                         <div className="space-y-1 min-w-0 flex-1">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h3 className="text-base sm:text-lg font-black text-black truncate leading-tight">
+                                                <h3 className="text-base sm:text-lg font-semibold text-black truncate leading-tight">
                                                     {attendee.firstName} {attendee.middleName ? `${attendee.middleName} ` : ""}{attendee.lastName}
                                                 </h3>
                                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white border border-black shadow-[1px_1px_0px_#000]">

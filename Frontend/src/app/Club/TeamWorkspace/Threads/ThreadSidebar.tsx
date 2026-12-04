@@ -200,7 +200,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                         <MessageCircle className="w-4 h-4 text-black" />
                     </div>
                     <div className="min-w-0">
-                        <h4 className="text-sm font-black text-black truncate">
+                        <h4 className="text-sm font-semibold text-black truncate">
                             {thread.name}
                         </h4>
                         <div className="flex items-center gap-2 text-[11px] font-bold text-neutral-600">

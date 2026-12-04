@@ -192,7 +192,7 @@ export const JoinClubModal: React.FC<JoinClubModalProps> = ({
                             <UserPlus className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Join Club Workspace
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">
@@ -315,7 +315,7 @@ export const JoinClubModal: React.FC<JoinClubModalProps> = ({
                                             <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                                 Invited to Join
                                             </span>
-                                            <h4 className="text-base font-black text-black">
+                                            <h4 className="text-base font-semibold text-black">
                                                 {verifiedInvite.clubName || verifiedInvite.workspaceName || "Club Workspace"}
                                             </h4>
                                             {verifiedInvite.collegeName && (
@@ -397,7 +397,7 @@ export const JoinClubModal: React.FC<JoinClubModalProps> = ({
                         ) : pendingInvitations.length === 0 ? (
                             <div className="p-6 bg-neutral-50 border-2 border-dashed border-black/30 rounded-xl text-center space-y-2">
                                 <Shield className="w-8 h-8 text-neutral-400 mx-auto" />
-                                <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                     No Pending Invitations
                                 </h4>
                                 <p className="text-xs text-neutral-500 font-medium max-w-sm mx-auto">
@@ -432,7 +432,7 @@ export const JoinClubModal: React.FC<JoinClubModalProps> = ({
                                                 </div>
                                             )}
                                             <div>
-                                                <h4 className="text-xs font-black text-black">
+                                                <h4 className="text-xs font-semibold text-black">
                                                     {inv.clubName}
                                                 </h4>
                                                 <p className="text-[11px] text-neutral-600 font-bold">

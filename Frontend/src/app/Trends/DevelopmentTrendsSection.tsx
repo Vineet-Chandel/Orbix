@@ -81,7 +81,7 @@ export const DevelopmentTrendsSection: React.FC<DevelopmentTrendsSectionProps> =
                         <Rocket className="w-5 h-5 text-black stroke-[2.5]" />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight truncate">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate">
                             Development & Engineering Trends
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600 mt-0.5">
@@ -186,7 +186,7 @@ export const DevelopmentTrendsSection: React.FC<DevelopmentTrendsSectionProps> =
                                 </span>
                             </div>
                             <div>
-                                <h4 className="text-base font-black text-black tracking-tight">{data.mostStarred.name}</h4>
+                                <h4 className="text-base font-semibold text-black tracking-tight">{data.mostStarred.name}</h4>
                             </div>
                             <a
                                 href={data.mostStarred.url}
@@ -212,7 +212,7 @@ export const DevelopmentTrendsSection: React.FC<DevelopmentTrendsSectionProps> =
                                 </span>
                             </div>
                             <div>
-                                <h4 className="text-base font-black text-black tracking-tight">{data.latestWork.name}</h4>
+                                <h4 className="text-base font-semibold text-black tracking-tight">{data.latestWork.name}</h4>
                             </div>
                             <a
                                 href={data.latestWork.url}
@@ -236,7 +236,7 @@ export const DevelopmentTrendsSection: React.FC<DevelopmentTrendsSectionProps> =
                             <div className="p-1.5 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] shrink-0">
                                 <Code2 className="w-4 h-4 text-black stroke-[2.5]" />
                             </div>
-                            <h3 className="text-base sm:text-lg font-black text-black tracking-tight truncate">
+                            <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight truncate">
                                 Language Distribution & Codebase Breakdown
                             </h3>
                         </div>
@@ -288,7 +288,7 @@ export const DevelopmentTrendsSection: React.FC<DevelopmentTrendsSectionProps> =
             {repos.length > 0 && (
                 <div className="space-y-4 w-full min-w-0">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                        <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                             Key Open-Source Repositories
                         </h3>
                         <span className="text-xs font-mono font-black bg-[#FAF6EE] px-2.5 py-1 rounded-md border border-black shadow-[1px_1px_0px_#000] shrink-0">

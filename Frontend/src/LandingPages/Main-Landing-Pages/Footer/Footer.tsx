@@ -36,7 +36,7 @@ export const Footer: React.FC = () => {
 
                     {/* Headline, Subtitle and Pill Button */}
                     <div className="relative z-10 max-w-2xl mx-auto space-y-4 sm:space-y-5 px-2">
-                        <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-black tracking-tight leading-[1.08]">
+                        <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-black tracking-tight leading-[1.08]">
                             Ready to connect
                             <br />
                             your coding world?
@@ -133,7 +133,7 @@ export const Footer: React.FC = () => {
                     <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-6 lg:gap-8 items-start">
                         {/* Nav Links Column 1: Product */}
                         <div className="space-y-3">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black bg-[#FFE566] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black bg-[#FFE566] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
                                 Product
                             </h4>
                             <ul className="space-y-2 text-xs sm:text-sm font-bold text-neutral-700">
@@ -167,7 +167,7 @@ export const Footer: React.FC = () => {
 
                         {/* Nav Links Column 2: Documentation */}
                         <div className="space-y-3">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black bg-[#a2ff86] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black bg-[#a2ff86] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
                                 Documentation
                             </h4>
                             <ul className="space-y-2 text-xs sm:text-sm font-bold text-neutral-700">
@@ -216,7 +216,7 @@ export const Footer: React.FC = () => {
 
                         {/* Nav Links Column 3: Company */}
                         <div className="space-y-3">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black bg-[#c4b5fd] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black bg-[#c4b5fd] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
                                 Company
                             </h4>
                             <ul className="space-y-2 text-xs sm:text-sm font-bold text-neutral-700">
@@ -245,7 +245,7 @@ export const Footer: React.FC = () => {
 
                         {/* Nav Links Column 4: Trust & Security */}
                         <div className="space-y-3">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black bg-white px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black bg-white px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
                                 Trust & Security
                             </h4>
                             <ul className="space-y-2 text-xs sm:text-sm font-bold text-neutral-700">

@@ -60,7 +60,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                         <span className="px-2 py-0.5 rounded-full bg-[#FFE566] border border-black text-[10px] font-black uppercase text-black">
                             Draft Preview
                         </span>
-                        <h3 className="text-xs sm:text-sm font-black text-black truncate">
+                        <h3 className="text-xs sm:text-sm font-semibold text-black truncate">
                             Previewing: {club.name || "Untitled Club"}
                         </h3>
                     </div>
@@ -147,7 +147,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                                         )}
                                         <div className="space-y-1 pt-2 sm:pt-4">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h1 className="text-xl sm:text-2xl font-black text-black flex items-center gap-1.5">
+                                                <h1 className="text-xl sm:text-2xl font-semibold text-black flex items-center gap-1.5">
                                                     <span>{club.name || "Club Official Name"}</span>
                                                     <VerifiedBadge size="md" title="Verified on Orbix" />
                                                 </h1>
@@ -268,7 +268,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                         {/* TAB 1: ABOUT STORY */}
                         {activeTab === "about" && (
                             <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
-                                <h3 className="text-sm font-black text-black pb-2 border-b border-black/10 mb-3">
+                                <h3 className="text-sm font-semibold text-black pb-2 border-b border-black/10 mb-3">
                                     About {club.name || "the Club"}
                                 </h3>
                                 {club.about ? (
@@ -284,7 +284,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                         {/* TAB 2: COORDINATORS */}
                         {activeTab === "coordinators" && (
                             <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-4">
-                                <h3 className="text-sm font-black text-black">Coordinators & Student Leads</h3>
+                                <h3 className="text-sm font-semibold text-black">Coordinators & Student Leads</h3>
                                 {publicCoordinators.length === 0 ? (
                                     <p className="text-xs text-neutral-500 italic">No public coordinators added yet.</p>
                                 ) : (
@@ -325,7 +325,7 @@ export const ProfilePreviewModal: React.FC<ProfilePreviewModalProps> = ({
                         {/* TAB 3: ACHIEVEMENTS */}
                         {activeTab === "achievements" && (
                             <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-4">
-                                <h3 className="text-sm font-black text-black">Club Achievements & Highlights</h3>
+                                <h3 className="text-sm font-semibold text-black">Club Achievements & Highlights</h3>
                                 {(achievements || []).length === 0 ? (
                                     <p className="text-xs text-neutral-500 italic">No achievements listed yet.</p>
                                 ) : (

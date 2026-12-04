@@ -325,7 +325,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                         </div>
                         <div>
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-black">
+                                <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-black">
                                     Orbix Score Engine
                                 </h1>
                             </div>
@@ -357,7 +357,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                 <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-3">
                     <div className="flex items-center gap-2 text-emerald-800">
                         <ShieldCheck className="w-6 h-6 stroke-[2.5]" />
-                        <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-black">
+                        <h2 className="text-base sm:text-lg font-semibold uppercase tracking-wider text-black">
                             Universal Developer Identity
                         </h2>
                     </div>
@@ -378,7 +378,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                         <Globe2 className="w-5 h-5 stroke-[2.5]" />
                     </div>
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-black">
+                        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-black">
                             College vs. Global Leaderboards
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -398,7 +398,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                                 </span>
                                 <span className="text-xs font-mono font-bold text-neutral-500">Tier: Worldwide</span>
                             </div>
-                            <h3 className="text-xl font-black text-black">Unified International Talent Index</h3>
+                            <h3 className="text-xl font-semibold text-black">Unified International Talent Index</h3>
                             <p className="text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed">
                                 Unites competitive coders, open-source maintainers, and engineers across 120+ countries on a single authoritative scale from 0 to 10,000 points.
                             </p>
@@ -433,7 +433,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                                 </span>
                                 <span className="text-xs font-mono font-bold text-neutral-500">Tier: Campus Cohort</span>
                             </div>
-                            <h3 className="text-xl font-black text-black">Departmental & Batch-Wise Ranking</h3>
+                            <h3 className="text-xl font-semibold text-black">Departmental & Batch-Wise Ranking</h3>
                             <p className="text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed">
                                 Tailored for university placement cells, coding clubs, and engineering batches to run intra-college seasons and transparent placement benchmarks.
                             </p>
@@ -466,7 +466,7 @@ export const AlgorithmDocumentary: React.FC = () => {
             <section className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b-2 border-black/15">
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-black">
+                        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-black">
                             The 6 Canonical Scoring Pillars
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -491,7 +491,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                                             {pillar.icon}
                                         </div>
                                         <div>
-                                            <h3 className="font-black text-base sm:text-lg text-black">{pillar.title}</h3>
+                                            <h3 className="font-semibold text-base sm:text-lg text-black">{pillar.title}</h3>
                                             <span className="text-xs font-mono font-bold text-neutral-500">Max: {pillar.maxPts}</span>
                                         </div>
                                     </div>
@@ -545,7 +545,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                             <Sliders className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-xl sm:text-2xl font-black text-black">Interactive Algorithm Simulator</h2>
+                            <h2 className="text-xl sm:text-2xl font-semibold text-black">Interactive Algorithm Simulator</h2>
                             <p className="text-xs font-bold text-neutral-600">
                                 Adjust developer metrics below to see real-time diminishing returns and total score calculations out of 10,000 points.
                             </p>
@@ -871,7 +871,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <Sparkles className="w-5 h-5 text-black" />
-                            <h3 className="text-base sm:text-lg font-black text-black">
+                            <h3 className="text-base sm:text-lg font-semibold text-black">
                                 Live Component Snapshot: Candidate Leaderboard Card
                             </h3>
                         </div>
@@ -888,7 +888,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                                 </div>
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h4 className="text-lg sm:text-xl font-black text-black">Aarav Sharma</h4>
+                                        <h4 className="text-lg sm:text-xl font-semibold text-black">Aarav Sharma</h4>
                                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase border border-black shadow-[1px_1px_0px_#000] ${
                                             simResults.total >= 7500 ? "bg-[#a2ff86] text-black" : simResults.total >= 5000 ? "bg-[#FFE566] text-black" : "bg-white text-black"
                                         }`}>
@@ -936,7 +936,7 @@ export const AlgorithmDocumentary: React.FC = () => {
                 <div className="space-y-4 pt-4 border-t-2 border-black/15">
                     <div className="flex items-center gap-2">
                         <TrendingUp className="w-5 h-5 text-black" />
-                        <h3 className="text-base sm:text-lg font-black text-black">
+                        <h3 className="text-base sm:text-lg font-semibold text-black">
                             Mathematical Saturation Curve Visualizer (P1 Concave Decay)
                         </h3>
                     </div>
@@ -1001,7 +1001,7 @@ export const AlgorithmDocumentary: React.FC = () => {
             <section className="space-y-6">
                 <div className="flex items-center justify-between pb-2 border-b-2 border-black/15">
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-black">
+                        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-black">
                             Supported Platform Registry
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -1052,28 +1052,28 @@ export const AlgorithmDocumentary: React.FC = () => {
             <section className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-8 shadow-[6px_6px_0px_#000] space-y-6">
                 <div className="flex items-center gap-2.5 text-black">
                     <AlertCircle className="w-6 h-6 stroke-[2.5]" />
-                    <h2 className="text-xl sm:text-2xl font-black">
+                    <h2 className="text-xl sm:text-2xl font-semibold">
                         Why Concave Saturation Beats Linear Sums
                     </h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm">
                     <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-black text-base">The Problem with Simple Counts</h4>
+                        <h4 className="font-semibold text-black text-base">The Problem with Simple Counts</h4>
                         <p className="text-neutral-700 font-medium leading-relaxed">
                             Linear scoring rewards brute-force spam: solving 1,000 trivial Two Sum duplicates should never outweigh someone who solves 200 Hard DP & Graph challenges or performs well in live Div 1 Codeforces contests.
                         </p>
                     </div>
 
                     <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-black text-base">Logarithmic Diminishing Returns</h4>
+                        <h4 className="font-semibold text-black text-base">Logarithmic Diminishing Returns</h4>
                         <p className="text-neutral-700 font-medium leading-relaxed">
                             Orbix applies the concave exponential formula <code>100 × (1 - e^(-x/k))</code>. Each additional easy problem yields proportionally less marginal gain, strictly incentivizing engineers to tackle higher difficulties.
                         </p>
                     </div>
 
                     <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-black text-base">Anti-Smurf & Repository Caps</h4>
+                        <h4 className="font-semibold text-black text-base">Anti-Smurf & Repository Caps</h4>
                         <p className="text-neutral-700 font-medium leading-relaxed">
                             Repositories are bounded at 15 to prevent mass auto-generated forks. GitHub stars scale on a base-10 logarithm, rewarding authentic community adoption without letting one viral meme repo distort rankings.
                         </p>
@@ -1082,7 +1082,7 @@ export const AlgorithmDocumentary: React.FC = () => {
 
                 <div className="p-5 rounded-2xl bg-black text-white border-2 border-black flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="space-y-1">
-                        <h4 className="font-black text-base text-[#a2ff86]">Ready to verify your score?</h4>
+                        <h4 className="font-semibold text-base text-[#a2ff86]">Ready to verify your score?</h4>
                         <p className="text-xs text-neutral-300 font-medium">
                             Connect your LeetCode, Codeforces, GitHub, and college credentials to generate your official Orbix Universal Identity.
                         </p>

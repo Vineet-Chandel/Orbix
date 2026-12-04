@@ -213,7 +213,7 @@ curl -I http://YOUR_PUBLIC_IP`;
       <section id="deployment-verification-checklist" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
               Deployment Verification Checklist
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1">
@@ -350,7 +350,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 2: Verification Commands */}
       <section id="verification-commands" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Verification Commands
         </h2>
         <p className="text-sm text-slate-600 dark:text-zinc-400 mb-4">
@@ -432,7 +432,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 3: What Does HTTP 200 OK Mean? */}
       <section id="what-does-http-200-ok-mean" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-black text-black dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-zinc-100 tracking-tight mb-2">
           What Does HTTP 200 OK Mean?
         </h2>
         <p className="text-sm text-slate-700 dark:text-zinc-300 mb-4 font-sans">
@@ -493,7 +493,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 4: What Does a Successful Deployment Look Like? */}
       <section id="what-does-a-successful-deployment-look-like" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           What Does a Successful Deployment Look Like?
         </h2>
         <p className="text-sm text-slate-600 dark:text-zinc-400 mb-4">

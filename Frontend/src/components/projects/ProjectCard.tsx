@@ -140,7 +140,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
                 {/* Project Title & Tagline */}
                 <div className="space-y-1.5">
-                    <h3 className="text-lg sm:text-xl font-black text-neutral-900 tracking-tight leading-snug">
+                    <h3 className="text-lg sm:text-xl font-semibold text-neutral-900 tracking-tight leading-snug">
                         {project.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-medium line-clamp-2 leading-relaxed">

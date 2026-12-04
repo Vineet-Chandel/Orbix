@@ -166,7 +166,7 @@ export function DocumentRenderer({ content }) {
       h6: createHeading(6, idCounterMap),
 
       p: ({ children, ...props }) => (
-        <p className="my-4 text-base leading-relaxed text-zinc-700 dark:text-zinc-300" {...props}>
+        <p className="my-4 text-base leading-[1.75] text-zinc-700 dark:text-zinc-300" {...props}>
           {children}
         </p>
       ),
@@ -315,7 +315,7 @@ export function DocumentRenderer({ content }) {
   }, [idCounterMap]);
 
   return (
-    <article className="document-article max-w-[820px] mx-auto px-4 sm:px-8 py-8 lg:py-12">
+    <article className="document-article type-editorial max-w-[72ch] mx-auto px-4 sm:px-8 py-8 lg:py-12">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {content}
       </ReactMarkdown>

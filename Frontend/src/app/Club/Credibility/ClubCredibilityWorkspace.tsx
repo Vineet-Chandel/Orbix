@@ -131,7 +131,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                     </span>
                 </div>
 
-                <h4 className="text-sm sm:text-base font-black text-black dark:text-white break-words [overflow-wrap:anywhere] first-letter:uppercase">
+                <h4 className="text-sm sm:text-base font-semibold text-black dark:text-white break-words [overflow-wrap:anywhere] first-letter:uppercase">
                     {entry.eventTitle ? `Event: ${entry.eventTitle}` : formatLedgerLabel(entry.reasonCode || entry.sourceAction)}
                 </h4>
 
@@ -225,7 +225,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                             </span>
                         )}
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black dark:text-white tracking-tight mt-1.5">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black dark:text-white tracking-tight mt-1.5">
                         Club Credibility & Accountability Standing
                     </h2>
                     <p className="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1 max-w-3xl">
@@ -300,7 +300,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                 <div className="lg:col-span-8 p-6 rounded-3xl bg-white dark:bg-[#141414] border-3 border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between space-y-4">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between border-b-2 border-black/10 dark:border-white/10 pb-3">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black dark:text-white flex items-center gap-2">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black dark:text-white flex items-center gap-2">
                                 <Sliders className="w-4 h-4 stroke-[2.5]" />
                                 <span>Dimensional Reliability Rubric</span>
                             </h4>
@@ -441,7 +441,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                         <div className="flex items-center gap-2.5 flex-wrap">
                             <div className="flex items-center gap-2 min-w-0">
                                 <FileText className="w-5 h-5 stroke-[2.5] shrink-0 text-black dark:text-white" />
-                                <h3 className="text-base sm:text-lg font-black text-black dark:text-white tracking-tight">
+                                <h3 className="text-base sm:text-lg font-semibold text-black dark:text-white tracking-tight">
                                     Credibility History Ledger
                                 </h3>
                             </div>
@@ -458,7 +458,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                 {history.length === 0 ? (
                     <div className="p-12 text-center rounded-2xl border-2 border-dashed border-black/20 space-y-2">
                         <CheckCircle2 className="w-10 h-10 text-neutral-400 mx-auto" />
-                        <h4 className="text-sm font-black text-black dark:text-white">No Ledger Entries Yet</h4>
+                        <h4 className="text-sm font-semibold text-black dark:text-white">No Ledger Entries Yet</h4>
                         <p className="text-xs font-bold text-neutral-500 max-w-sm mx-auto">
                             Publish and complete your club's upcoming events to start recording verified credibility evidence.
                         </p>
@@ -514,7 +514,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base sm:text-xl font-black text-black dark:text-white tracking-tight">
+                                        <h3 className="text-base sm:text-xl font-semibold text-black dark:text-white tracking-tight">
                                             Credibility History Ledger
                                         </h3>
                                         <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000] shrink-0 whitespace-nowrap">
@@ -555,7 +555,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                             ) : modalEntries.length === 0 ? (
                                 <div className="p-12 text-center rounded-2xl border-2 border-dashed border-black/20 space-y-2">
                                     <CheckCircle2 className="w-10 h-10 text-neutral-400 mx-auto" />
-                                    <h4 className="text-sm font-black text-black dark:text-white">No Ledger Entries</h4>
+                                    <h4 className="text-sm font-semibold text-black dark:text-white">No Ledger Entries</h4>
                                 </div>
                             ) : (
                                 modalEntries.map((entry) => renderLedgerCard(entry))
@@ -611,7 +611,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                         className="w-full max-w-lg bg-[#FAF6EE] dark:bg-[#141414] rounded-3xl border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-4"
                     >
                         <div className="flex items-center justify-between pb-3 border-b-2 border-black/10 dark:border-white/10">
-                            <h3 className="text-base font-black text-black dark:text-white">
+                            <h3 className="text-base font-semibold text-black dark:text-white">
                                 Submit Credibility Appeal
                             </h3>
                             <button

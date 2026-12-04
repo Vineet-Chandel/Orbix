@@ -108,7 +108,7 @@ export function PartnerRegistrationModal({ kind, onContinue, onCancel }: Partner
                         <span className={`grid size-10 shrink-0 place-items-center rounded-xl border-2 border-black shadow-[2px_2px_0_#000] ${theme.accent}`}>
                             <theme.Icon size={22} aria-hidden="true" />
                         </span>
-                        <h2 ref={heading} tabIndex={-1} id={headingId} className="text-xl font-black leading-tight tracking-tight outline-none sm:text-2xl">
+                        <h2 ref={heading} tabIndex={-1} id={headingId} className="text-xl font-semibold leading-tight tracking-tight outline-none sm:text-2xl">
                             {theme.title}
                         </h2>
                     </div>

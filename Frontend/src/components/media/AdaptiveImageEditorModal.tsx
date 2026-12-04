@@ -206,7 +206,7 @@ export const AdaptiveImageEditorModal: React.FC<AdaptiveImageEditorModalProps> =
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-sm sm:text-base font-black text-white tracking-tight truncate">
+                                <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight truncate">
                                     {config.title}
                                 </h3>
                                 <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-neutral-900 border border-neutral-700 text-[10px] font-bold text-neutral-300">

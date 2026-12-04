@@ -15,7 +15,7 @@ export function PrimaryEmailVerificationCard({ email, verified, onManageEmail }:
                         <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Account Email Security</span>
                     </div>
-                    <h3 className="text-xl font-black text-black">
+                    <h3 className="text-xl font-semibold text-black">
                         Primary Email Verification & Management
                     </h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">

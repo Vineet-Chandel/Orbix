@@ -76,7 +76,7 @@ export function ProjectTwoPage({ onNavigate = () => {} }) {
 
       {/* SECTION 1: Repository Link */}
       <section id="repository-link" className="scroll-mt-24 mb-12">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
           Repository link
         </h2>
 
@@ -113,7 +113,7 @@ export function ProjectTwoPage({ onNavigate = () => {} }) {
 
       {/* SECTION 2: Expected Source Structure */}
       <section id="expected-source-structure" className="scroll-mt-24 mb-12">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
           Expected source structure
         </h2>
 
@@ -149,7 +149,7 @@ export function ProjectTwoPage({ onNavigate = () => {} }) {
 
       {/* SECTION 3: Expected Outcome */}
       <section id="expected-outcome" className="scroll-mt-24 mb-12">
-        <h2 className="text-xl sm:text-2xl font-black text-black dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-zinc-100 tracking-tight mb-2">
           Expected outcome
         </h2>
         <p className="text-sm text-slate-700 dark:text-zinc-300 mb-5 font-sans">
@@ -175,7 +175,7 @@ export function ProjectTwoPage({ onNavigate = () => {} }) {
                       <Icon className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
-                  <h3 className="text-base font-black text-black dark:text-zinc-100 mb-1.5 tracking-tight">
+                  <h3 className="text-base font-semibold text-black dark:text-zinc-100 mb-1.5 tracking-tight">
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed font-sans">

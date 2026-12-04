@@ -154,7 +154,7 @@ export const EventRegistrantsTable: React.FC<EventRegistrantsTableProps> = ({
         >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black/10">
                 <div>
-                    <h3 className="text-base font-black text-black">Registrant Details</h3>
+                    <h3 className="text-base font-semibold text-black">Registrant Details</h3>
                     <p className="text-xs font-medium text-neutral-600">
                         Authorized participant roster showing registration, check-in, and form submission status.
                     </p>
@@ -262,7 +262,7 @@ export const EventRegistrantsTable: React.FC<EventRegistrantsTableProps> = ({
             ) : rows.length === 0 ? (
                 <div className="p-10 rounded-xl border-2 border-dashed border-neutral-300 text-center space-y-2">
                     <Users className="w-8 h-8 text-neutral-400 mx-auto" />
-                    <h4 className="text-sm font-black text-black">No matching registrants</h4>
+                    <h4 className="text-sm font-semibold text-black">No matching registrants</h4>
                     <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto">
                         {debouncedSearch || statusFilter !== "all" || attendanceFilter !== "all"
                             ? "Try adjusting your search query or filters to view participants."

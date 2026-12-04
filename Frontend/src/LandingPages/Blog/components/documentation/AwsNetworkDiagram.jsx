@@ -49,7 +49,7 @@ export function AwsNetworkDiagram() {
                 </span>
                 <Globe className="w-4 h-4 text-black dark:text-white stroke-[2.5]" />
               </div>
-              <h4 className="text-sm font-black text-black dark:text-white mb-1">
+              <h4 className="text-sm font-semibold text-black dark:text-white mb-1">
                 Website Visitors
               </h4>
               <p className="text-xs text-slate-700 dark:text-zinc-300 leading-snug">
@@ -144,7 +144,7 @@ export function AwsNetworkDiagram() {
                 </span>
                 <KeyRound className="w-4 h-4 text-black dark:text-white stroke-[2.5]" />
               </div>
-              <h4 className="text-sm font-black text-black dark:text-white mb-1">
+              <h4 className="text-sm font-semibold text-black dark:text-white mb-1">
                 Access &amp; Permissions
               </h4>
               <p className="text-xs text-slate-700 dark:text-zinc-300 leading-snug">

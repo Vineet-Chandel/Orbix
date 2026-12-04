@@ -149,7 +149,7 @@ export function EducatorPlatformDisplayCard({ account, profile, raised, actions,
         <div className="flex min-w-0 items-center gap-3">
             <WorkspaceAvatar key={profile?.avatar} src={profile?.avatar} />
             <div className="min-w-0">
-                <h3 className="break-words text-base font-black">{name}</h3>
+                <h3 className="break-words text-base font-semibold">{name}</h3>
                 {handle && <p className="break-words text-sm">{handle}</p>}
             </div>
         </div>

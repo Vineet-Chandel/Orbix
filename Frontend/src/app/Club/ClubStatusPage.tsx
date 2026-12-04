@@ -676,7 +676,7 @@ export default function ClubStatusPage() {
                         <div className="w-12 h-12 rounded-2xl bg-rose-100 border-2 border-black shadow-[2px_2px_0px_#000] text-rose-600 flex items-center justify-center mx-auto">
                             <AlertCircle className="w-6 h-6 stroke-[2.5]" />
                         </div>
-                        <h3 className="text-base font-black text-black">Unable to load database record</h3>
+                        <h3 className="text-base font-semibold text-black">Unable to load database record</h3>
                         <p className="text-xs text-neutral-700 font-medium leading-relaxed">{error}</p>
                         <button
                             type="button"
@@ -696,7 +696,7 @@ export default function ClubStatusPage() {
                             <Building2 className="w-7 h-7" />
                         </div>
                         <div className="space-y-1.5">
-                            <h2 className="text-xl font-black text-black">No Club Application Found</h2>
+                            <h2 className="text-xl font-semibold text-black">No Club Application Found</h2>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 We could not find an active club verification application associated with this account. If you just registered, click refresh below.
                             </p>
@@ -732,7 +732,7 @@ export default function ClubStatusPage() {
                                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
                                     <div className="space-y-1.5 min-w-0">
                                         <div className="flex items-center gap-2.5 flex-wrap">
-                                            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-black tracking-tight break-words">
+                                            <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-black tracking-tight break-words">
                                                 {verifiedClub?.name || application?.club_name}
                                             </h2>
                                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black text-[#a2ff86] text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-[1.5px_1.5px_0px_#000] shrink-0">
@@ -789,7 +789,7 @@ export default function ClubStatusPage() {
                                         )}
                                     </div>
 
-                                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-black tracking-tight pt-1 break-words">
+                                    <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold text-black tracking-tight pt-1 break-words">
                                         {application?.club_name || verifiedClub?.name}
                                     </h1>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-bold break-words">
@@ -839,7 +839,7 @@ export default function ClubStatusPage() {
                         <div className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] space-y-4 sm:space-y-6">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 border-b-2 border-black/10">
                                 <div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                    <h3 className="text-sm font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                         <Mail className="w-4 h-4 text-black stroke-[2.5]" />
                                         <span>Email & Identity Verification Hub</span>
                                     </h3>
@@ -1016,7 +1016,7 @@ export default function ClubStatusPage() {
                                             </span>
                                         )}
                                     </div>
-                                    <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                    <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                         Club Verification Timeline
                                     </h2>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -1169,7 +1169,7 @@ export default function ClubStatusPage() {
                                                     </div>
                                                 </div>
 
-                                                <h3 className="text-sm sm:text-base font-black text-black break-words">
+                                                <h3 className="text-sm sm:text-base font-semibold text-black break-words">
                                                     {stage.title}
                                                 </h3>
                                                 <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed mt-1 break-words">
@@ -1307,7 +1307,7 @@ export default function ClubStatusPage() {
                         {/* --------------------------------------------------------- */}
                         <div className="p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                             <div className="space-y-1">
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Need to review the full submitted application record or institutional guidelines?
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-medium">
@@ -1358,7 +1358,7 @@ export default function ClubStatusPage() {
                                         <FileText className="w-3 h-3 text-black" />
                                         <span>Application Context & Guidelines</span>
                                     </div>
-                                    <h3 className="text-base sm:text-lg font-black text-black">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black">
                                         Submitted Club Verification Record
                                     </h3>
                                 </div>
@@ -1377,7 +1377,7 @@ export default function ClubStatusPage() {
                             <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
                                 {/* Section A: Organization & Institution Record */}
                                 <div className="space-y-3">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <Building2 className="w-3.5 h-3.5" />
                                         <span>Institution & Campus Details</span>
                                     </h4>
@@ -1421,7 +1421,7 @@ export default function ClubStatusPage() {
 
                                 {/* Section B: Representative & Contact Coordinates */}
                                 <div className="space-y-3">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <User className="w-3.5 h-3.5" />
                                         <span>Leadership Representative & References</span>
                                     </h4>
@@ -1481,7 +1481,7 @@ export default function ClubStatusPage() {
 
                                 {/* Section C: The 6 Investigation Guidelines Detailed */}
                                 <div className="space-y-3">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <ShieldCheck className="w-3.5 h-3.5" />
                                         <span>Orbix Investigation Protocol & Operational Guidelines</span>
                                     </h4>

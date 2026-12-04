@@ -182,7 +182,7 @@ export const CredibilityImpactModal: React.FC<CredibilityImpactModalProps> = ({
                             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black text-[#FFE566] border border-black shadow-[1px_1px_0px_#000] inline-block mb-1">
                                 Potential Credibility Impact
                             </span>
-                            <h3 className="text-base sm:text-lg font-black text-black dark:text-white tracking-tight line-clamp-1">
+                            <h3 className="text-base sm:text-lg font-semibold text-black dark:text-white tracking-tight line-clamp-1">
                                 {getTitle()}
                             </h3>
                         </div>

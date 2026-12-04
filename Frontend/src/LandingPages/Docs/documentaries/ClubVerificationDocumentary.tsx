@@ -184,7 +184,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                     Institutional Club Verification: Architecture & Reviewer Evaluation Standard
                 </h1>
 
@@ -210,7 +210,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         01
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Why Club Verification Matters
                     </h2>
                 </div>
@@ -227,7 +227,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                 <div className="p-6 rounded-2xl bg-[#FFE566]/20 border border-black/15 space-y-2.5">
                     <div className="flex items-center gap-2">
                         <Lock className="w-5 h-5 text-black stroke-[2.5]" />
-                        <h3 className="text-sm sm:text-base font-black text-black">
+                        <h3 className="text-sm sm:text-base font-semibold text-black">
                             Security Principle: Strict Personal & Club Account Isolation
                         </h3>
                     </div>
@@ -245,7 +245,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         02
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         The 5-Stage Verification Standard
                     </h2>
                 </div>
@@ -265,7 +265,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     Done
                                 </span>
                             </div>
-                            <h3 className="text-xs sm:text-sm font-black text-black leading-snug">
+                            <h3 className="text-xs sm:text-sm font-semibold text-black leading-snug">
                                 Application Submitted
                             </h3>
                             <p className="text-[11px] text-neutral-600 font-medium leading-relaxed mt-1">
@@ -286,7 +286,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     Intake Check
                                 </span>
                             </div>
-                            <h3 className="text-xs sm:text-sm font-black text-black leading-snug">
+                            <h3 className="text-xs sm:text-sm font-semibold text-black leading-snug">
                                 Initial Review
                             </h3>
                             <p className="text-[11px] text-neutral-600 font-medium leading-relaxed mt-1">
@@ -307,7 +307,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     Audit Loop
                                 </span>
                             </div>
-                            <h3 className="text-xs sm:text-sm font-black text-black leading-snug">
+                            <h3 className="text-xs sm:text-sm font-semibold text-black leading-snug">
                                 College Verification
                             </h3>
                             <p className="text-[11px] text-neutral-700 font-medium leading-relaxed mt-1">
@@ -328,7 +328,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     Decision
                                 </span>
                             </div>
-                            <h3 className="text-xs sm:text-sm font-black text-black leading-snug">
+                            <h3 className="text-xs sm:text-sm font-semibold text-black leading-snug">
                                 Verification Decision
                             </h3>
                             <p className="text-[11px] text-neutral-600 font-medium leading-relaxed mt-1">
@@ -349,7 +349,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     Activated
                                 </span>
                             </div>
-                            <h3 className="text-xs sm:text-sm font-black text-black leading-snug">
+                            <h3 className="text-xs sm:text-sm font-semibold text-black leading-snug">
                                 Club Access Activated
                             </h3>
                             <p className="text-[11px] text-neutral-700 font-medium leading-relaxed mt-1">
@@ -371,7 +371,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         03
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Reviewer Analysis & The 4-Pillar Checklist
                     </h2>
                 </div>
@@ -392,7 +392,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <span className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-black text-sm">
                                 1
                             </span>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Club Existence Confirmation
                             </h3>
                         </div>
@@ -410,7 +410,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <span className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-black text-sm">
                                 2
                             </span>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 College Association & Recognition
                             </h3>
                         </div>
@@ -428,7 +428,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <span className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-black text-sm">
                                 3
                             </span>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Representative Authority Confirmation
                             </h3>
                         </div>
@@ -446,7 +446,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <span className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-black text-sm">
                                 4
                             </span>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Direct Institution Outreach Status
                             </h3>
                         </div>
@@ -470,7 +470,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <Sliders className="w-3.5 h-3.5" />
                             <span>Interactive Reviewer Simulator</span>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-black text-black">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-black">
                             Experience the Staff Verification Inspector
                         </h3>
                         <p className="text-xs sm:text-sm font-medium text-neutral-600">
@@ -525,7 +525,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                                     <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
                                         Submitted Club Application
                                     </span>
-                                    <h4 className="text-lg font-black text-black flex items-center gap-2 flex-wrap">
+                                    <h4 className="text-lg font-semibold text-black flex items-center gap-2 flex-wrap">
                                         <span>{activeApp.clubName}</span>
                                         <span className={`text-[10px] px-2 py-0.5 rounded-full border ${activeApp.riskColor} font-bold`}>
                                             {activeApp.riskLevel}
@@ -608,7 +608,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <div className="lg:col-span-5 space-y-4">
                         <div className="p-6 rounded-2xl bg-[#FAF6EE] border border-black/15 space-y-5">
                             <div className="flex items-center justify-between border-b border-black/10 pb-2.5">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
                                     <span>Verification Checklist</span>
                                 </h4>
@@ -725,7 +725,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         04
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Verified Club Capabilities vs. Unverified State
                     </h2>
                 </div>
@@ -829,7 +829,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         05
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Checklist for Prospective Applicants
                     </h2>
                 </div>
@@ -844,7 +844,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <FileCheck className="w-4 h-4 text-[#FFE566]" />
                         </div>
                         <div>
-                            <h4 className="text-xs sm:text-sm font-black text-black">Official Institutional Email</h4>
+                            <h4 className="text-xs sm:text-sm font-semibold text-black">Official Institutional Email</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-0.5">
                                 Ensure the club contact or faculty advisor provides a valid <code className="font-mono text-black font-bold">.edu</code> or <code className="font-mono text-black font-bold">.ac.in</code> address.
                             </p>
@@ -856,7 +856,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <Globe className="w-4 h-4 text-[#FFE566]" />
                         </div>
                         <div>
-                            <h4 className="text-xs sm:text-sm font-black text-black">Web or Directory Footprint</h4>
+                            <h4 className="text-xs sm:text-sm font-semibold text-black">Web or Directory Footprint</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-0.5">
                                 Provide an active link to the club&apos;s campus website, student council registry listing, or departmental landing page.
                             </p>
@@ -868,7 +868,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <Users className="w-4 h-4 text-[#FFE566]" />
                         </div>
                         <div>
-                            <h4 className="text-xs sm:text-sm font-black text-black">Active Technical Community</h4>
+                            <h4 className="text-xs sm:text-sm font-semibold text-black">Active Technical Community</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-0.5">
                                 Submit links to active competitive coding rosters (LeetCode / Codeforces), GitHub student organizations, or workshop schedules.
                             </p>
@@ -880,7 +880,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <Phone className="w-4 h-4 text-[#FFE566]" />
                         </div>
                         <div>
-                            <h4 className="text-xs sm:text-sm font-black text-black">Responsive Phone & OTP Contact</h4>
+                            <h4 className="text-xs sm:text-sm font-semibold text-black">Responsive Phone & OTP Contact</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-0.5">
                                 Keep the registered phone number available for Firebase / SMS two-factor verification and staff outreach confirmation.
                             </p>
@@ -891,7 +891,7 @@ export const ClubVerificationDocumentary: React.FC = () => {
                 {/* Call to action */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-8 sm:p-10 rounded-3xl bg-[#FFE566] border-2 border-black shadow-[4px_4px_0px_#000] mt-8">
                     <div className="space-y-1 text-center sm:text-left">
-                        <h4 className="text-base sm:text-lg font-black text-black">Ready to verify your university club?</h4>
+                        <h4 className="text-base sm:text-lg font-semibold text-black">Ready to verify your university club?</h4>
                         <p className="text-xs sm:text-sm font-medium text-neutral-800">
                             Submit your campus credentials to launch your intra-college coding leaderboard.
                         </p>

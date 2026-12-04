@@ -108,7 +108,7 @@ export const DocsHubPage: React.FC = () => {
                 {/* HEADER HERO SECTION                                                      */}
                 {/* ========================================================================= */}
                 <header className="text-center max-w-4xl mx-auto space-y-4">
-                    <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                    <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                         Orbix Docs Explorer
                     </h1>
 
@@ -139,7 +139,7 @@ export const DocsHubPage: React.FC = () => {
                     <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#A2FF86] text-black sm:size-12"><OrbixLogo className="size-6" /></span>
                         <div className="space-y-1">
-                            <h2 className="text-xl font-black tracking-tight sm:text-3xl">Welcome to Orbix</h2>
+                            <h2 className="text-xl font-semibold tracking-tight sm:text-3xl">Welcome to Orbix</h2>
                             <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">Start with the Orbix guide. Compare account types, follow onboarding, and see how the workspaces and marketplace fit together.</p>
                         </div>
                     </div>
@@ -244,7 +244,7 @@ export const DocsHubPage: React.FC = () => {
                     {filteredFolders.length === 0 ? (
                         <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-12 text-center shadow-[4px_4px_0px_#000] space-y-3">
                             <Folder className="w-12 h-12 mx-auto text-neutral-400 stroke-[1.5]" />
-                            <h3 className="text-xl font-black text-black">No matching documentation files</h3>
+                            <h3 className="text-xl font-semibold text-black">No matching documentation files</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold max-w-md mx-auto">
                                 No documentation or guide matches your search query "{searchQuery}". Try searching for "algorithm", "leaderboard", "platforms", or reset filters.
                             </p>
@@ -284,7 +284,7 @@ export const DocsHubPage: React.FC = () => {
                                             </div>
                                             <div className="flex-1 min-w-0 space-y-1">
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <h2 className="text-lg sm:text-xl font-black text-black tracking-tight leading-snug">
+                                                    <h2 className="text-lg sm:text-xl font-semibold text-black tracking-tight leading-snug">
                                                         {folder.name}
                                                     </h2>
                                                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black text-white border border-black shadow-[1px_1px_0px_#000] shrink-0">
@@ -332,7 +332,7 @@ export const DocsHubPage: React.FC = () => {
                                                                 <span className="truncate">{file.author}</span>
                                                             </div>
 
-                                                            <h3 className="text-base sm:text-lg font-black text-black tracking-tight leading-snug group-hover:text-[#008f39] transition-colors line-clamp-2">
+                                                            <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight leading-snug group-hover:text-[#008f39] transition-colors line-clamp-2">
                                                                 <Link to={`/docs/${file.slug}`}>
                                                                     {file.title}
                                                                 </Link>

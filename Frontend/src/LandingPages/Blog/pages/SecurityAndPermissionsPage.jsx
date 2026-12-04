@@ -150,7 +150,7 @@ export function SecurityAndPermissionsPage({ onNavigate = () => {} }) {
       {/* SECTION 1: Six Essential Security Habits */}
       <section id="six-essential-security-habits" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
             Six essential security habits
           </h2>
           <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">

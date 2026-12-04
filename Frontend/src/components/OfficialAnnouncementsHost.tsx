@@ -339,7 +339,7 @@ export function OfficialAnnouncementsHost({ audience }: { audience: OfficialView
                                 </button>
                             )}
                         </div>
-                        <h3 className="text-lg font-black text-black">{activeModal.title}</h3>
+                        <h3 className="text-lg font-semibold text-black">{activeModal.title}</h3>
                         <SafeOfficialBody html={activeModal.bodyHtml} />
                         <div className="flex justify-end gap-2 pt-2">
                             {activeModal.ctaLabel && activeModal.ctaUrl && (

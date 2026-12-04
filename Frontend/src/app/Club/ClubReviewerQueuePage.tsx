@@ -297,7 +297,7 @@ export default function ClubReviewerQueuePage() {
                         <div className="w-14 h-14 rounded-2xl bg-rose-100 border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                             <Lock className="w-7 h-7 text-rose-600" />
                         </div>
-                        <h2 className="text-2xl font-black text-black">
+                        <h2 className="text-2xl font-semibold text-black">
                             Reviewer Access Forbidden
                         </h2>
                         <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed font-medium">
@@ -412,7 +412,7 @@ export default function ClubReviewerQueuePage() {
                                             >
                                                 <div className="flex items-start justify-between gap-3 mb-2">
                                                     <div>
-                                                        <h3 className="font-black text-black text-sm sm:text-base">
+                                                        <h3 className="font-semibold text-black text-sm sm:text-base">
                                                             {req.club_name}
                                                         </h3>
                                                         <p className="text-xs font-bold text-neutral-600 flex items-center gap-1 mt-0.5">
@@ -464,7 +464,7 @@ export default function ClubReviewerQueuePage() {
                                                 <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
                                                     Reviewing Application
                                                 </span>
-                                                <h3 className="font-black text-black text-base">
+                                                <h3 className="font-semibold text-black text-base">
                                                     {selectedRequest.club_name}
                                                 </h3>
                                             </div>
@@ -530,7 +530,7 @@ export default function ClubReviewerQueuePage() {
 
                                         {/* Mandatory Verification Checklist */}
                                         <div className="space-y-3 pt-1">
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                                                 <span>College Verification Checklist</span>
                                             </h4>

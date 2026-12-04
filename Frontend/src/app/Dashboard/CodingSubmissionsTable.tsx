@@ -435,7 +435,7 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                             <Sparkles className="w-3.5 h-3.5 text-black" />
                             <span>Practice Field</span>
                         </div>
-                        <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                        <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             No Practice Platforms Connected
                         </h3>
                         <p className="text-sm text-neutral-700 leading-relaxed max-w-md font-bold">
@@ -473,7 +473,7 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                     </div>
                     <div>
                         <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                            <h3 className="text-lg sm:text-2xl font-black text-black tracking-tight leading-tight">
+                            <h3 className="text-lg sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                                 Practice Activity
                             </h3>
                             <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFE566] border-2 border-black text-[10px] sm:text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">

@@ -24,7 +24,7 @@ export const StepLinksAchievements: React.FC<StepLinksAchievementsProps> = ({
         <div className="space-y-8">
             {/* Header */}
             <div className="border-b border-black/10 pb-4">
-                <h2 className="text-lg font-black text-black tracking-tight">Links & Achievements</h2>
+                <h2 className="text-lg font-semibold text-black tracking-tight">Links & Achievements</h2>
                 <p className="text-xs text-neutral-600 font-medium mt-1">
                     Connect your external platforms and celebrate the competitions, milestones, and awards your club has won.
                 </p>

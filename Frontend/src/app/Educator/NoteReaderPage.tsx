@@ -56,7 +56,7 @@ function NoteReader({ id }: { id: string }) {
 
                 {details ? (
                     <div className="space-y-4">
-                        <h2 className="break-words text-xl font-black sm:text-3xl">{details.title}</h2>
+                        <h2 className="break-words text-xl font-semibold sm:text-3xl">{details.title}</h2>
                         <section className="min-w-0 rounded-2xl border-2 border-black bg-white p-2.5 shadow-[3px_3px_0px_#000] dark:border-neo-darkBorder dark:bg-neo-darkCard sm:p-4">
                             <NoteDocumentViewer
                                 authenticated

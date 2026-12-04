@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
     Activity,
@@ -25,6 +25,7 @@ import {
 import { ANALYTICS_SECTIONS, type AdminTimezone, type DateRangePreset } from "../../../shared/adminAnalytics/contracts";
 import { BUSINESS_WORKSPACES } from "../../../shared/adminBusiness/contracts";
 import { OrbixLogo } from "../components/OrbixLogo";
+import { AdminConsoleLoader } from "./AdminConsoleShell";
 import { useAdminAuth } from "./adminAuthState";
 import { useAdminFilters } from "./adminFilterState";
 import { MANAGEMENT_WORKSPACES } from "./managementWorkspaces";
@@ -473,8 +474,10 @@ export function AdminWorkspaceLayout() {
                     </div>
                 </header>
 
-                <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
-                    <Outlet />
+                <main className="flex flex-1 flex-col p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+                    <Suspense fallback={<AdminConsoleLoader scope="content" dark={resolvedDark} label="Loading section..." />}>
+                        <Outlet />
+                    </Suspense>
                 </main>
             </div>
         </div>

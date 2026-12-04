@@ -95,7 +95,7 @@ export const TopicStrengthCard: React.FC<TopicStrengthCardProps> = ({ data, isLo
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <Compass className="w-5 h-5 text-black" />
                         </div>
-                        <h3 id="topic-strength-title" className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h3 id="topic-strength-title" className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Topic strength
                         </h3>
                     </div>

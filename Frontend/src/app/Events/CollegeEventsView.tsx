@@ -465,7 +465,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                     </div>
 
                     {/* Title & Summary */}
-                    <h3 className="text-base font-black text-neutral-900 line-clamp-1 group-hover:text-black">
+                    <h3 className="text-base font-semibold text-neutral-900 line-clamp-1 group-hover:text-black">
                         {ev.title}
                     </h3>
                     <p className="text-xs text-neutral-600 line-clamp-2 mt-1 leading-relaxed">
@@ -661,7 +661,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                                 Open to verified college students throughout India
                             </span>
                         </div>
-                        <h2 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h2 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Inter-College Hackathons & Competitions
                         </h2>
                     </div>
@@ -686,7 +686,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                 {filteredPanIndiaEvents.length === 0 ? (
                     <div className="p-8 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-center space-y-2">
                         <Globe2 className="w-8 h-8 text-neutral-400 mx-auto" />
-                        <h4 className="text-sm font-black text-black">No Pan-India Events Match Current Filters</h4>
+                        <h4 className="text-sm font-semibold text-black">No Pan-India Events Match Current Filters</h4>
                         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                             {searchQuery ? "Try refining your search keywords or clear your query." : "No active national arenas match this timeline view."}
                         </p>
@@ -716,7 +716,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                                 Restricted to students of {collegeName}
                             </span>
                         </div>
-                        <h2 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h2 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Campus Club Sessions & Workshops
                         </h2>
                     </div>
@@ -730,7 +730,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                 {filteredCampusEvents.length === 0 ? (
                     <div className="p-8 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-center space-y-2">
                         <GraduationCap className="w-8 h-8 text-neutral-400 mx-auto" />
-                        <h4 className="text-sm font-black text-black">No Campus Sessions Match Current Filters</h4>
+                        <h4 className="text-sm font-semibold text-black">No Campus Sessions Match Current Filters</h4>
                         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                             {searchQuery ? "Try searching with different keywords." : "No club sessions scheduled for this timeline filter."}
                         </p>
@@ -754,7 +754,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                             <Trophy className="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>National Spotlight • Pan-India Arenas Opening Soon</span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Put {collegeName} on the National Tech Map!
                         </h3>
                         <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
@@ -798,7 +798,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                             <span>Campus Wake-Up Call • Zero Active Sessions</span>
                         </div>
 
-                        <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                             Don't Let {collegeName} Stay Inactive on Orbix!
                         </h3>
 
@@ -911,7 +911,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                             <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p5-b2 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                                 <Calendar className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-black tracking-tight truncate">
+                            <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight truncate">
                                 College & National Events Hub
                             </h1>
                         </div>
@@ -954,7 +954,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                                 <GraduationCap className="w-6 h-6 text-black stroke-[2.5]" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="text-lg font-black text-black">
+                                <h3 className="text-lg font-semibold text-black">
                                     Link Your College to Access Campus & National Events
                                 </h3>
                                 <p className="text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed max-w-2xl">
@@ -1090,7 +1090,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                     <div className="space-y-6">
                         <div className="p-12 rounded-2xl bg-white border-3 border-black shadow-[6px_6px_0px_#000] text-center space-y-4">
                             <Trophy className="w-12 h-12 text-[#FF9933] mx-auto stroke-[2.2]" />
-                            <h3 className="font-black text-xl text-black">
+                            <h3 className="font-semibold text-xl text-black">
                                 Events Ecosystem Getting Started at {collegeName}
                             </h3>
                             <p className="text-xs sm:text-sm font-medium text-neutral-600 max-w-lg mx-auto">

@@ -134,7 +134,7 @@ export const TermsConditionsPage: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-black uppercase mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-black uppercase mb-4">
             Orbix Terms & Conditions
           </h1>
 
@@ -175,7 +175,7 @@ export const TermsConditionsPage: React.FC = () => {
             <div className="bg-white border-2 border-black rounded-lg p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-h-[calc(100vh-8rem)] overflow-y-auto">
               <div className="flex items-center gap-2 pb-3 mb-3 border-b-2 border-black">
                 <FileText className="w-4 h-4 text-black" />
-                <h2 className="font-black text-sm uppercase tracking-wider">Table of Contents</h2>
+                <h2 className="font-semibold text-sm uppercase tracking-wider">Table of Contents</h2>
               </div>
               <nav className="space-y-1">
                 {SECTIONS.map((sec) => {
@@ -218,7 +218,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 1</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 1. Acceptance of Terms & Operator Status
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -242,7 +242,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FF6B6B] text-white border border-black text-[10px] font-mono font-bold uppercase rounded">Section 2 • Non-Negotiable</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 2. Eligibility & 18+ Individual Account Restriction
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -261,7 +261,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 3</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 3. Collegiate Chapters, Clubs & Minor Attendees
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -285,7 +285,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 4</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 4. User Accounts, Verification Proofs & Credentials
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -306,7 +306,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#a2ff86] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 5 • Creator Ownership</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 5. User Content & Intellectual Property Ownership
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -331,7 +331,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 6</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 6. Acceptable Use Policy & Prohibited Conduct
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -353,7 +353,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 7</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 7. Orbix Score & Fair Play Algorithms
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -374,7 +374,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 8</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 8. Account Termination & Seven-Day Deletion Protocol
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -395,7 +395,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 9</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 9. Disclaimers & 'As Is' Provision
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -416,7 +416,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 10</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 10. Limitation of Liability
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -434,7 +434,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 11</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 11. Indemnification
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -449,7 +449,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 12</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 12. Governing Law & Dispute Resolution
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -467,7 +467,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 13</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 13. Severability & Modifications
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -485,7 +485,7 @@ export const TermsConditionsPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#a2ff86] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 14</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 14. Official Notices & Contact Information
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">

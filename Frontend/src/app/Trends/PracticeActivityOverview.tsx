@@ -320,7 +320,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                     <div className="p-1.5 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000]">
                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                     </div>
-                    <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                    <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                         {trends.monthSoFar.monthName}
                     </h3>
                 </div>
@@ -488,7 +488,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         <div className="p-1.5 rounded-lg bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000]">
                             <Calendar className="w-4 h-4 text-black stroke-[2.5]" />
                         </div>
-                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Problems solved
                         </h3>
                     </div>

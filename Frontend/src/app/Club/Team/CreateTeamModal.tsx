@@ -139,7 +139,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                             <Plus className="w-5 h-5 text-black stroke-[3]" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Create New Department / Team
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">

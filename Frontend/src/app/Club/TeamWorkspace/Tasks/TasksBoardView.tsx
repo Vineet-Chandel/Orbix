@@ -318,7 +318,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                             <Kanban className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h1 className="text-xl font-black text-black">Workspace Tasks</h1>
+                            <h1 className="text-xl font-semibold text-black">Workspace Tasks</h1>
                             <p className="text-xs font-semibold text-neutral-600">
                                 Delegation tracking, deliverable reviews, and cross-functional progress
                             </p>
@@ -626,7 +626,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
             ) : error && tasks.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-8 gap-3">
                     <AlertCircle className="w-8 h-8 text-rose-600" />
-                    <h3 className="text-base font-black text-black">Unable to load tasks</h3>
+                    <h3 className="text-base font-semibold text-black">Unable to load tasks</h3>
                     <p className="text-xs font-semibold text-neutral-600">{error}</p>
                     <button
                         onClick={() => loadTasks()}
@@ -720,7 +720,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                                                         </div>
 
                                                         {/* Title */}
-                                                        <h4 className="text-xs font-black text-black leading-snug line-clamp-2">
+                                                        <h4 className="text-xs font-semibold text-black leading-snug line-clamp-2">
                                                             {task.title}
                                                         </h4>
 
@@ -786,7 +786,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                                 <div key={grp.key} className="space-y-2">
                                     <div className="flex items-center gap-2 px-1">
                                         <Icon className={`w-4 h-4 ${grp.color}`} />
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                                        <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                             {grp.label} ({grp.items.length})
                                         </h3>
                                     </div>

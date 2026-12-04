@@ -145,7 +145,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 1: Diagnostic Commands */}
       <section id="diagnostic-commands" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Diagnostic Commands
         </h2>
         <p className="text-sm text-slate-600 dark:text-zinc-400 mb-4">
@@ -196,7 +196,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 2: Debug in Layers */}
       <section id="debug-in-layers" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Debug in layers — change one thing at a time
         </h2>
         <p className="text-sm text-slate-600 dark:text-zinc-400 mb-4">
@@ -209,7 +209,7 @@ curl -I http://YOUR_PUBLIC_IP`;
 
       {/* SECTION 3: Instructor Mini-Activity */}
       <section id="instructor-mini-activity" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Instructor mini-activity: find the fault
         </h2>
         <p className="text-sm text-slate-700 dark:text-zinc-300 mb-5 leading-relaxed">
@@ -287,7 +287,7 @@ curl -I http://YOUR_PUBLIC_IP`;
       <section id="before-declaring-fixed" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
               Before declaring the issue fixed
             </h2>
             <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">

@@ -136,7 +136,7 @@ export const EventSecurityConfirmModal: React.FC<EventSecurityConfirmModalProps>
                             >
                                 {actionMeta.badge}
                             </span>
-                            <h3 className="text-base sm:text-lg font-black text-black leading-tight mt-1">
+                            <h3 className="text-base sm:text-lg font-semibold text-black leading-tight mt-1">
                                 {actionMeta.title}
                             </h3>
                         </div>

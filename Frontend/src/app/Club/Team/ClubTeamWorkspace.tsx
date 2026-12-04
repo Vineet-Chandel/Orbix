@@ -213,7 +213,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                             <div className="orbix-page-heading-icon orbix-page-heading-icon--size-8 w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                 <Users className="w-4 h-4 stroke-[2.5]" />
                             </div>
-                            <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                 Team
                             </h2>
                             <span className="px-2 py-0.5 rounded-full bg-[#FFE566] text-black text-[11px] font-black border border-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
@@ -431,7 +431,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                         <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Departments Structure
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-medium">
@@ -451,7 +451,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                                 <div className="p-8 text-center bg-[#FAF6EE] border-2 border-black rounded-xl space-y-3">
                                     <Building2 className="w-8 h-8 text-neutral-400 mx-auto" />
                                     <div>
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             No Departments Created Yet
                                         </h4>
                                         <p className="text-xs text-neutral-600 max-w-md mx-auto mt-1">
@@ -476,7 +476,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                                             className="p-3.5 bg-[#FAF6EE] border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] space-y-2 hover:-translate-y-0.5 transition-transform"
                                         >
                                             <div className="flex items-center justify-between">
-                                                <h4 className="text-sm font-black text-black truncate">
+                                                <h4 className="text-sm font-semibold text-black truncate">
                                                     {team.name}
                                                 </h4>
                                                 <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-white border border-black text-black shadow-[1px_1px_0px_#000]">
@@ -508,7 +508,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                         <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Pending Invitations
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-medium">
@@ -562,7 +562,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
 
                             {/* Recent Members */}
                             <div className="pt-2">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-neutral-500 mb-2">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
                                     Recent Team Members
                                 </h4>
                                 <div className="space-y-2">
@@ -630,7 +630,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                         <div className="p-12 text-center bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-4">
                             <Building2 className="w-12 h-12 text-neutral-400 mx-auto" />
                             <div className="space-y-1">
-                                <h3 className="text-lg font-black text-black">
+                                <h3 className="text-lg font-semibold text-black">
                                     No Teams Found
                                 </h3>
                                 <p className="text-xs text-neutral-600 max-w-md mx-auto">
@@ -660,7 +660,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                                         {/* Team Title & Status Badge */}
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
-                                                <h3 className="text-base font-black text-black truncate">
+                                                <h3 className="text-base font-semibold text-black truncate">
                                                     {team.name}
                                                 </h3>
                                                 <span className="text-[11px] font-mono font-bold text-neutral-500">
@@ -819,7 +819,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                     {filteredMembers.length === 0 ? (
                         <div className="p-12 text-center bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-3">
                             <Users className="w-10 h-10 text-neutral-400 mx-auto" />
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 No Members Found
                             </h3>
                             <p className="text-xs text-neutral-600 max-w-sm mx-auto">
@@ -980,7 +980,7 @@ export const ClubTeamWorkspace: React.FC<ClubTeamWorkspaceProps> = ({
                     {filteredInvitations.length === 0 ? (
                         <div className="p-12 text-center bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-3">
                             <Mail className="w-10 h-10 text-neutral-400 mx-auto" />
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 No Invitations Found
                             </h3>
                             <p className="text-xs text-neutral-600 max-w-sm mx-auto">

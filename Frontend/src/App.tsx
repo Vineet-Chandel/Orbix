@@ -154,7 +154,7 @@ const App = () => {
         return;
       }
       try {
-        if (!localStorage.getItem("orbix_signed_out") && localStorage.getItem("orbix_token")) {
+        if (!localStorage.getItem("orbix_signed_out")) {
           dispatch(fetchUserProfile({ force: true }));
         }
       } catch {

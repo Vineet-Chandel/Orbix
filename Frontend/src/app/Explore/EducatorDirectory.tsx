@@ -29,7 +29,7 @@ export function EducatorDirectory({ isOnline, search, directory, following, onFo
     const hasError = Boolean(directory.error);
     return <section className="space-y-3" aria-labelledby="explore-educators">
         <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="explore-educators" className="text-2xl sm:text-3xl font-black text-black tracking-tight"> Educators,</h2>
+            <h2 id="explore-educators" className="text-2xl sm:text-3xl font-semibold text-black tracking-tight"> Educators,</h2>
             <Link to="/notes" className={action}>Notes Marketplace</Link>
         </div>
         {onFollowingChange && <div role="group" aria-label="Educator directory view" className="inline-flex gap-1 rounded-xl border-2 border-black bg-white p-1">
@@ -55,7 +55,7 @@ export function EducatorDirectory({ isOnline, search, directory, following, onFo
                             <header className="flex min-w-0 items-center gap-2 sm:gap-3">
                                 <GraduationCap className="h-auto w-[clamp(2rem,16%,5rem)] shrink-0 rounded-xl border-2 border-black bg-[#EDE3FF] p-1.5 shadow-[2.5px_2.5px_0px_#000] sm:p-2" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
-                                    <h3 className="truncate text-sm font-black tracking-tight transition-colors group-hover:text-emerald-700 sm:text-base">
+                                    <h3 className="truncate text-sm font-semibold tracking-tight transition-colors group-hover:text-emerald-700 sm:text-base">
                                         <Link to={educatorPublicPath(profile.publicId)} className="block truncate after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
                                             {profile.creatorName}
                                         </Link>

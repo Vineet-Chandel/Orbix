@@ -80,7 +80,7 @@ export const ReverseAwardModal: React.FC<ReverseAwardModalProps> = ({
                             <AlertTriangle className="w-5 h-5 text-red-600" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-black text-black">Reverse Recognition Award</h2>
+                            <h2 className="text-sm font-semibold text-black">Reverse Recognition Award</h2>
                             <p className="text-xs font-bold text-neutral-600">
                                 Issue an audited compensating reversal entry
                             </p>

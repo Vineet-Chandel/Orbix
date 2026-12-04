@@ -131,7 +131,7 @@ export const TechnologyStackEditor: React.FC<TechnologyStackEditorProps> = ({
             <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                             <Layers className="w-4 h-4" />
                             Dynamic Technology Stack ({totalCount})
                         </h4>

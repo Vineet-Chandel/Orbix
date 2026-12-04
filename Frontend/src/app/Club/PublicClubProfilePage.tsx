@@ -370,7 +370,7 @@ export default function PublicClubProfilePage({
                         <ShieldAlert className="w-7 h-7 text-black stroke-[2.3]" />
                     </div>
                     <div className="space-y-1.5">
-                        <h2 className="text-xl font-black text-black">Access Restricted</h2>
+                        <h2 className="text-xl font-semibold text-black">Access Restricted</h2>
                         <p className="text-xs font-bold text-neutral-700 leading-relaxed">
                             You do not have permission to view full details or register for events with this club chapter.
                         </p>
@@ -418,7 +418,7 @@ export default function PublicClubProfilePage({
                         <AlertCircle className="w-7 h-7 text-neutral-600 stroke-[2.3]" />
                     </div>
                     <div className="space-y-1.5">
-                        <h2 className="text-xl font-black text-black">Club Chapter Not Found</h2>
+                        <h2 className="text-xl font-semibold text-black">Club Chapter Not Found</h2>
                         <p className="text-xs font-bold text-neutral-600 leading-relaxed">
                             The requested club handle <span className="font-mono text-black font-black">@{slug}</span> does not exist or has not been published yet.
                         </p>
@@ -611,7 +611,7 @@ export default function PublicClubProfilePage({
 
                                 <div className="min-w-0 space-y-1.5 pt-2 sm:pt-4">
                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                        <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight flex items-start gap-2 min-w-0">
+                                        <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight flex items-start gap-2 min-w-0">
                                             <span className="min-w-0 [overflow-wrap:anywhere]">{club.name}</span>
                                             <VerifiedBadge size="md" title="Verified on Orbix" />
                                         </h1>
@@ -823,7 +823,7 @@ export default function PublicClubProfilePage({
                         <div className="flex items-start gap-3">
                             <Sparkles className="w-6 h-6 text-black shrink-0 mt-0.5" />
                             <div className="space-y-1">
-                                <h3 className="text-sm font-black text-black">Member Recruitment Announcement</h3>
+                                <h3 className="text-sm font-semibold text-black">Member Recruitment Announcement</h3>
                                 <p className="text-xs font-bold text-neutral-800 leading-relaxed">
                                     {club.recruitmentAnnouncement}
                                 </p>
@@ -888,7 +888,7 @@ export default function PublicClubProfilePage({
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 {club.mission && (
                                     <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-emerald-500" />
                                             Our Mission
                                         </h3>
@@ -899,7 +899,7 @@ export default function PublicClubProfilePage({
                                 )}
                                 {club.vision && (
                                     <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-blue-500" />
                                             Our Vision
                                         </h3>
@@ -913,7 +913,7 @@ export default function PublicClubProfilePage({
 
                         {/* Rich Markdown Narrative */}
                         <div className="p-6 sm:p-8 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000]">
-                            <h3 className="text-base font-black text-black pb-3 border-b-2 border-black/10 mb-4">
+                            <h3 className="text-base font-semibold text-black pb-3 border-b-2 border-black/10 mb-4">
                                 About {club.name}
                             </h3>
                             {club.about ? (
@@ -933,7 +933,7 @@ export default function PublicClubProfilePage({
                 {activeSection === "coordinators" && (
                     <div className="p-6 sm:p-8 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-6">
                         <div className="pb-4 border-b border-black/10">
-                            <h3 className="text-base font-black text-black">Coordinators & Chapter Leads</h3>
+                            <h3 className="text-base font-semibold text-black">Coordinators & Chapter Leads</h3>
                             <p className="text-xs font-medium text-neutral-600 mt-0.5">
                                 Meet the student organizers, technical heads, and mentors driving this club.
                             </p>
@@ -942,7 +942,7 @@ export default function PublicClubProfilePage({
                         {coordinators.length === 0 ? (
                             <div className="p-8 rounded-xl bg-[#FAF6EE] border-2 border-dashed border-black/30 text-center space-y-1.5">
                                 <UserCheck className="w-8 h-8 text-neutral-400 mx-auto" />
-                                <h4 className="text-xs font-black text-black">No Coordinators Listed</h4>
+                                <h4 className="text-xs font-semibold text-black">No Coordinators Listed</h4>
                                 <p className="text-xs text-neutral-500">The chapter has not publicly listed coordinators yet.</p>
                             </div>
                         ) : (
@@ -970,7 +970,7 @@ export default function PublicClubProfilePage({
                                             )}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <h4 className="text-xs font-black text-black truncate">{coord.name}</h4>
+                                                    <h4 className="text-xs font-semibold text-black truncate">{coord.name}</h4>
                                                     {coord.isPrimary && (
                                                         <span className="px-1.5 py-0.5 rounded-md bg-[#a2ff86] border border-black text-[9px] font-black text-black shadow-[1px_1px_0px_#000]">
                                                             Lead
@@ -1031,7 +1031,7 @@ export default function PublicClubProfilePage({
                 {activeSection === "achievements" && (
                     <div className="p-6 sm:p-8 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-6">
                         <div className="pb-4 border-b border-black/10">
-                            <h3 className="text-base font-black text-black">Achievements & Distinctions</h3>
+                            <h3 className="text-base font-semibold text-black">Achievements & Distinctions</h3>
                             <p className="text-xs font-medium text-neutral-600 mt-0.5">
                                 Awards, hackathon rankings, and milestones earned by chapter members.
                             </p>
@@ -1040,7 +1040,7 @@ export default function PublicClubProfilePage({
                         {achievements.length === 0 ? (
                             <div className="p-8 rounded-xl bg-[#FAF6EE] border-2 border-dashed border-black/30 text-center space-y-1.5">
                                 <Trophy className="w-8 h-8 text-neutral-400 mx-auto" />
-                                <h4 className="text-xs font-black text-black">No Achievements Listed</h4>
+                                <h4 className="text-xs font-semibold text-black">No Achievements Listed</h4>
                                 <p className="text-xs text-neutral-500">The chapter has not published awards or milestones yet.</p>
                             </div>
                         ) : (
@@ -1059,7 +1059,7 @@ export default function PublicClubProfilePage({
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h4 className="text-xs font-black text-black">{ach.title}</h4>
+                                                <h4 className="text-xs font-semibold text-black">{ach.title}</h4>
                                                 {ach.type && (
                                                     <span className="px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[10px] font-black text-black shadow-[1px_1px_0px_#000]">
                                                         {ach.type}
@@ -1104,7 +1104,7 @@ export default function PublicClubProfilePage({
                 {activeSection === "teams" && (
                     <div className="p-6 sm:p-8 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-6">
                         <div className="pb-4 border-b border-black/10">
-                            <h3 className="text-base font-black text-black">Active Departments & Teams</h3>
+                            <h3 className="text-base font-semibold text-black">Active Departments & Teams</h3>
                             <p className="text-xs font-medium text-neutral-600 mt-0.5">
                                 Organisational teams and specialized wings active within this chapter.
                             </p>
@@ -1113,7 +1113,7 @@ export default function PublicClubProfilePage({
                         {teams.length === 0 ? (
                             <div className="p-8 rounded-xl bg-[#FAF6EE] border-2 border-dashed border-black/30 text-center space-y-1.5">
                                 <Users className="w-8 h-8 text-neutral-400 mx-auto" />
-                                <h4 className="text-xs font-black text-black">No Departments Listed</h4>
+                                <h4 className="text-xs font-semibold text-black">No Departments Listed</h4>
                                 <p className="text-xs text-neutral-500">The chapter structure has not been made public yet.</p>
                             </div>
                         ) : (
@@ -1124,7 +1124,7 @@ export default function PublicClubProfilePage({
                                         className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2.5"
                                     >
                                         <div className="flex items-center justify-between">
-                                            <h4 className="text-xs font-black text-black">{t.name}</h4>
+                                            <h4 className="text-xs font-semibold text-black">{t.name}</h4>
                                             {t.memberCount !== undefined && (
                                                 <span className="px-2 py-0.5 rounded-full bg-white border border-black text-[10px] font-black text-neutral-800 shadow-[1px_1px_0px_#000]">
                                                     {t.memberCount} Members
@@ -1154,7 +1154,7 @@ export default function PublicClubProfilePage({
                         {/* Header & Search */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/10">
                             <div>
-                                <h3 className="text-lg font-black text-black">Events, Hackathons & Workshops</h3>
+                                <h3 className="text-lg font-semibold text-black">Events, Hackathons & Workshops</h3>
                                 <p className="text-xs font-medium text-neutral-600 mt-0.5">
                                     Official chapter schedule of upcoming meetups, hackathons, and archive of verified campus sessions.
                                 </p>
@@ -1216,7 +1216,7 @@ export default function PublicClubProfilePage({
                         {filteredEvents.length === 0 ? (
                             <div className="p-12 text-center rounded-2xl bg-[#FAF6EE] border-2 border-dashed border-black/30 space-y-3">
                                 <Calendar className="w-10 h-10 text-neutral-400 mx-auto" />
-                                <h4 className="text-base font-black text-black">No sessions found</h4>
+                                <h4 className="text-base font-semibold text-black">No sessions found</h4>
                                 <p className="text-xs font-bold text-neutral-500 max-w-sm mx-auto">
                                     {eventSearch.trim()
                                         ? `No events matching "${eventSearch}". Try a different search term.`

@@ -540,7 +540,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                    <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                    <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-black leading-tight">
                         Supported Platform Registry (16 Genuine Platforms)
                     </h1>
                     <p className="text-base sm:text-lg font-bold text-neutral-700">
@@ -563,7 +563,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
 
                 {/* Key Topics Covered Box matching the exact UI */}
                 <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-3 shadow-[3px_3px_0px_#000]">
-                    <h3 className="font-black text-black text-base uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="font-semibold text-black text-base uppercase tracking-wider flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-emerald-600 stroke-[2.5]" />
                         <span>Key Topics Covered:</span>
                     </h3>
@@ -613,7 +613,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <Terminal className="w-6 h-6 stroke-[2.5]" />
                     </div>
                     <div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black">
                             Deterministic Ingestion Pipeline Architecture
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -626,7 +626,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 flex flex-col justify-between">
                         <div>
                             <span className="px-2 py-0.5 rounded bg-black text-white font-mono font-black text-[10px]">STAGE 1</span>
-                            <h4 className="font-black text-black text-sm mt-1">Handle Verification</h4>
+                            <h4 className="font-semibold text-black text-sm mt-1">Handle Verification</h4>
                             <p className="text-neutral-700 font-medium mt-1">
                                 Strict domain parsing removes invalid paths (e.g. <code>/explore</code>, <code>/jobs</code>). Normalizes usernames across canonical URL patterns.
                             </p>
@@ -637,7 +637,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 flex flex-col justify-between">
                         <div>
                             <span className="px-2 py-0.5 rounded bg-black text-white font-mono font-black text-[10px]">STAGE 2</span>
-                            <h4 className="font-black text-black text-sm mt-1">Async Multi-Worker</h4>
+                            <h4 className="font-semibold text-black text-sm mt-1">Async Multi-Worker</h4>
                             <p className="text-neutral-700 font-medium mt-1">
                                 Parallel rate-limited workers dispatch to GraphQL (LeetCode, GitHub), REST (Codeforces, HackerRank), and Headless Scrapers (CodeChef, GFG).
                             </p>
@@ -648,7 +648,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 flex flex-col justify-between">
                         <div>
                             <span className="px-2 py-0.5 rounded bg-black text-white font-mono font-black text-[10px]">STAGE 3</span>
-                            <h4 className="font-black text-black text-sm mt-1">Anti-Spoofing Filter</h4>
+                            <h4 className="font-semibold text-black text-sm mt-1">Anti-Spoofing Filter</h4>
                             <p className="text-neutral-700 font-medium mt-1">
                                 Discards self-merged PRs in empty repos. Clamps spam problem counts and validates contest attendance authenticity against official rounds.
                             </p>
@@ -659,7 +659,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 flex flex-col justify-between">
                         <div>
                             <span className="px-2 py-0.5 rounded bg-black text-white font-mono font-black text-[10px]">STAGE 4</span>
-                            <h4 className="font-black text-black text-sm mt-1">Diminishing Engine</h4>
+                            <h4 className="font-semibold text-black text-sm mt-1">Diminishing Engine</h4>
                             <p className="text-neutral-700 font-medium mt-1">
                                 Maps raw metrics into 6 canonical pillars (P1–P6) using smooth concave saturation curves to prevent single-metric dominance.
                             </p>
@@ -670,7 +670,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-[#a2ff86]/30 border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 flex flex-col justify-between">
                         <div>
                             <span className="px-2 py-0.5 rounded bg-black text-[#a2ff86] font-mono font-black text-[10px]">STAGE 5</span>
-                            <h4 className="font-black text-black text-sm mt-1">Redis L2 Cache</h4>
+                            <h4 className="font-semibold text-black text-sm mt-1">Redis L2 Cache</h4>
                             <p className="text-neutral-800 font-medium mt-1">
                                 Persisted to Redis with 4-Hour TTL. Sub-50ms query latency on Global & College Leaderboards with 30s debounced manual resync.
                             </p>
@@ -686,7 +686,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
             <section className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-black/15">
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-black text-black flex items-center gap-2.5">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-black flex items-center gap-2.5">
                             <Layers className="w-7 h-7 stroke-[2.5]" />
                             <span>16 Genuine Platforms Registry</span>
                         </h2>
@@ -774,7 +774,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                             </div>
                             <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h3 className="text-2xl font-black text-black">{activePlatform.name}</h3>
+                                    <h3 className="text-2xl font-semibold text-black">{activePlatform.name}</h3>
                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-black border-2 border-black ${activePlatform.badgeColor}`}>
                                         {activePlatform.category}
                                     </span>
@@ -800,7 +800,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         {/* What services / data it is providing to Orbix */}
                         <div className="lg:col-span-7 space-y-4">
                             <div>
-                                <h4 className="font-black text-sm uppercase tracking-wider text-black flex items-center gap-2 mb-2">
+                                <h4 className="font-semibold text-sm uppercase tracking-wider text-black flex items-center gap-2 mb-2">
                                     <Database className="w-4 h-4 text-black" />
                                     <span>Services & Extracted Data Provided to Orbix:</span>
                                 </h4>
@@ -902,7 +902,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
             <section className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black/15">
                     <div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black">
                             Exhaustive Capability & Ingestion Matrix
                         </h2>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -969,7 +969,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
             {/* ========================================================================= */}
             <section className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] space-y-6">
                 <div className="pb-3 border-b-2 border-black/15">
-                    <h2 className="text-xl sm:text-2xl font-black text-black">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-black">
                         How the 16 Platforms Feed the 6 Canonical Pillars
                     </h2>
                     <p className="text-xs sm:text-sm font-bold text-neutral-600">
@@ -982,7 +982,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Code2 className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P1: Problem Solving</h4>
+                                <h4 className="font-semibold text-black text-base">P1: Problem Solving</h4>
                             </div>
                             <span className="font-mono font-black text-xs">35% / 3,500 pts</span>
                         </div>
@@ -998,7 +998,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Award className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P2: Contest Rating</h4>
+                                <h4 className="font-semibold text-black text-base">P2: Contest Rating</h4>
                             </div>
                             <span className="font-mono font-black text-xs">20% / 2,000 pts</span>
                         </div>
@@ -1014,7 +1014,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <GitPullRequest className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P3: Open Source</h4>
+                                <h4 className="font-semibold text-black text-base">P3: Open Source</h4>
                             </div>
                             <span className="font-mono font-black text-xs">20% / 2,000 pts</span>
                         </div>
@@ -1030,7 +1030,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Zap className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P4: Project Quality</h4>
+                                <h4 className="font-semibold text-black text-base">P4: Project Quality</h4>
                             </div>
                             <span className="font-mono font-black text-xs">10% / 1,000 pts</span>
                         </div>
@@ -1046,7 +1046,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <RefreshCw className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P5: Consistency</h4>
+                                <h4 className="font-semibold text-black text-base">P5: Consistency</h4>
                             </div>
                             <span className="font-mono font-black text-xs">10% / 1,000 pts</span>
                         </div>
@@ -1062,7 +1062,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <BookOpen className="w-5 h-5 text-black" />
-                                <h4 className="font-black text-black text-base">P6: Technical Writing</h4>
+                                <h4 className="font-semibold text-black text-base">P6: Technical Writing</h4>
                             </div>
                             <span className="font-mono font-black text-xs">5% / 500 pts</span>
                         </div>
@@ -1092,7 +1092,7 @@ export const PlatformRegistryDocumentary: React.FC = () => {
                     <span className="px-3 py-1 rounded-full text-xs font-black bg-[#FFE566] text-black">
                         Universal Developer Identity
                     </span>
-                    <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                         Connect Your Profiles to Compute Your Orbix Score
                     </h3>
                     <p className="text-neutral-400 text-xs sm:text-sm max-w-xl">

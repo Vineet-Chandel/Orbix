@@ -447,7 +447,7 @@ export default function ClubDashboardPage() {
                         <Building2 className="w-7 h-7 text-black stroke-[2.5]" />
                     </div>
                     <div className="space-y-1">
-                        <h2 className="text-lg font-black text-black">Club Session Unavailable</h2>
+                        <h2 className="text-lg font-semibold text-black">Club Session Unavailable</h2>
                         <p className="text-xs text-neutral-600 font-medium">
                             We could not synchronize club credentials for this session. Please refresh or sign in to continue.
                         </p>
@@ -500,7 +500,7 @@ export default function ClubDashboardPage() {
                             <div className="space-y-1">
                                 <div className="flex items-center gap-3">
                                     {activeTab === "overview" && (
-                                        <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                        <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                             Welcome, {club.name}!
                                         </h1>
                                     )}
@@ -510,7 +510,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Users className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Club Team & Organisation
                                             </h1>
                                         </div>
@@ -521,7 +521,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Layers className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Team Workspace
                                             </h1>
                                         </div>
@@ -532,7 +532,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <UserPlus className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Recruitment & Member Drives
                                             </h1>
                                         </div>
@@ -543,7 +543,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#38BDF8] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <CalendarDays className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Events & Workshops
                                             </h1>
                                         </div>
@@ -554,7 +554,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Award className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Certificates & Credentials
                                             </h1>
                                         </div>
@@ -565,7 +565,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <MessageSquareQuote className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Feedback & Surveys
                                             </h1>
                                         </div>
@@ -576,7 +576,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Megaphone className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Announcements
                                             </h1>
                                         </div>
@@ -587,7 +587,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Edit3 className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Manage Club Profile
                                             </h1>
                                         </div>
@@ -599,7 +599,7 @@ export default function ClubDashboardPage() {
                                             <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
                                                 <Settings className="w-4 h-4 stroke-[2.5]" />
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                 Club Settings
                                             </h1>
                                         </div>
@@ -864,7 +864,7 @@ export default function ClubDashboardPage() {
                                     <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
                                         <div className="flex items-center gap-2">
                                             <Calendar className="w-5 h-5 text-black" />
-                                            <h3 className="text-base font-black text-black">Recent & Upcoming Sessions</h3>
+                                            <h3 className="text-base font-semibold text-black">Recent & Upcoming Sessions</h3>
                                         </div>
                                         {events.length > 0 && (
                                             <button
@@ -1029,7 +1029,7 @@ export default function ClubDashboardPage() {
                                 {filteredEvents.length === 0 ? (
                                     <div className="p-12 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] text-center space-y-3">
                                         <Calendar className="w-10 h-10 text-neutral-400 mx-auto" />
-                                        <h3 className="font-black text-base text-neutral-800">
+                                        <h3 className="font-semibold text-base text-neutral-800">
                                             No {eventFilter !== "all" ? eventFilter : ""} events found
                                         </h3>
                                         <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto">
@@ -1093,7 +1093,7 @@ export default function ClubDashboardPage() {
                                     <MessageSquareQuote className="w-7 h-7 stroke-[2.2]" />
                                 </div>
                                 <div className="space-y-1.5 max-w-md mx-auto">
-                                    <h3 className="font-black text-lg sm:text-xl text-black">
+                                    <h3 className="font-semibold text-lg sm:text-xl text-black">
                                         Feedback & Surveys
                                     </h3>
                                     <p className="text-xs sm:text-sm font-medium text-neutral-600">

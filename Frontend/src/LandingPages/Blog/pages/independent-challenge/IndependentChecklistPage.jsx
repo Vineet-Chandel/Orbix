@@ -118,7 +118,7 @@ export function IndependentChecklistPage({ onNavigate = () => {} }) {
       <section id="independent-checklist" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
               Independent Deployment Checklist
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1">
@@ -231,7 +231,7 @@ export function IndependentChecklistPage({ onNavigate = () => {} }) {
 
       {/* SECTION 2: Submission Requirements */}
       <section id="submission-requirements" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Submission requirements
         </h2>
         <p className="text-sm text-slate-600 dark:text-zinc-400 mb-5">
@@ -309,7 +309,7 @@ export function IndependentChecklistPage({ onNavigate = () => {} }) {
       {/* SECTION 3: Mentor Scoring Idea */}
       <section id="mentor-scoring-idea" className="scroll-mt-24 mb-14">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl sm:text-2xl font-black text-black dark:text-zinc-100 tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-zinc-100 tracking-tight">
             Mentor scoring idea
           </h2>
           <span className="text-xs font-mono font-black text-black dark:text-white bg-[#fde047] px-2 py-0.5 border border-black shadow-[1.5px_1.5px_0px_#000] uppercase">

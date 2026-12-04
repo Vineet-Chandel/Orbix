@@ -256,7 +256,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-tight">
+                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-tight">
                         Orbix Likes &amp; Event Sharing
                     </h1>
                     <p className="text-lg sm:text-2xl font-bold text-neutral-700 leading-snug">
@@ -319,7 +319,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                             <Sparkles className="w-4 h-4 text-[#FF70A6]" />
                             <span>Interactive Component Studio</span>
                         </div>
-                        <h2 className="text-2xl sm:text-4xl font-black text-black tracking-tight">
+                        <h2 className="text-2xl sm:text-4xl font-semibold text-black tracking-tight">
                             Live Engagement Workbench
                         </h2>
                     </div>
@@ -345,7 +345,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                             </div>
 
                             <div className="space-y-1">
-                                <h3 className="text-xl font-black text-black">
+                                <h3 className="text-xl font-semibold text-black">
                                     Blog Publication Appreciation
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -477,7 +477,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                             </div>
 
                             <div className="space-y-1">
-                                <h3 className="text-xl font-black text-black">
+                                <h3 className="text-xl font-semibold text-black">
                                     College Event Engagement Bar
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -594,7 +594,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                                 {simulationPublicShareCount} Public Shares
                                             </span>
                                         </div>
-                                        <h3 className="text-lg sm:text-xl font-black text-black">
+                                        <h3 className="text-lg sm:text-xl font-semibold text-black">
                                             National AI Hackathon 2026
                                         </h3>
                                     </div>
@@ -804,7 +804,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#FF70A6] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         01
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Feature Overview
                     </h2>
                 </div>
@@ -823,7 +823,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                     <Heart className="w-5 h-5 text-black fill-black" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black">A. Blog Likes</h3>
+                                    <h3 className="text-lg font-semibold text-black">A. Blog Likes</h3>
                                     <span className="text-xs font-mono font-bold text-neutral-500">
                                         Publication Appreciation
                                     </span>
@@ -869,7 +869,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                     <Share2 className="w-5 h-5 text-black" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black">B. College Event Sharing</h3>
+                                    <h3 className="text-lg font-semibold text-black">B. College Event Sharing</h3>
                                     <span className="text-xs font-mono font-bold text-neutral-500">
                                         Multi-Channel Opportunity Distribution
                                     </span>
@@ -912,7 +912,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         02
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         How Event Sharing Works
                     </h2>
                 </div>
@@ -932,7 +932,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                 </span>
                                 <Users className="w-5 h-5 text-black" />
                             </div>
-                            <h3 className="text-base font-black text-black">Internal Peer Sharing</h3>
+                            <h3 className="text-base font-semibold text-black">Internal Peer Sharing</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 When sharing with Orbix connections:
                             </p>
@@ -956,7 +956,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                 </span>
                                 <Globe className="w-5 h-5 text-black" />
                             </div>
-                            <h3 className="text-base font-black text-black">External Native Sharing</h3>
+                            <h3 className="text-base font-semibold text-black">External Native Sharing</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 To share outside Orbix via native apps:
                             </p>
@@ -979,7 +979,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                 </span>
                                 <Link2 className="w-5 h-5 text-black" />
                             </div>
-                            <h3 className="text-base font-black text-black">Copying Event Link</h3>
+                            <h3 className="text-base font-semibold text-black">Copying Event Link</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Distribute direct links independently:
                             </p>
@@ -1005,7 +1005,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#a2ff86] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         03
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Understanding Event Share Counts
                     </h2>
                 </div>
@@ -1098,7 +1098,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     </div>
 
                     <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-3">
-                        <h3 className="text-base font-black text-black flex items-center gap-2">
+                        <h3 className="text-base font-semibold text-black flex items-center gap-2">
                             <ShieldCheck className="w-5 h-5 text-emerald-600" />
                             <span>Unique Internal Sharing Invariant</span>
                         </h3>
@@ -1125,7 +1125,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#70D6FF] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         04
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Invitation Limits and Cooldown
                     </h2>
                 </div>
@@ -1139,7 +1139,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     {/* Three Invitations Table */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
-                            <h3 className="text-lg font-black text-black">Three Invitations Per Sharing Cycle</h3>
+                            <h3 className="text-lg font-semibold text-black">Three Invitations Per Sharing Cycle</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
                                 Users can successfully send up to three invitations to the same recipient for the same event
                                 within a single sharing cycle:
@@ -1180,7 +1180,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
 
                         {/* Cooldown Explanation */}
                         <div className="space-y-3">
-                            <h3 className="text-lg font-black text-black">Understanding the Cooldown</h3>
+                            <h3 className="text-lg font-semibold text-black">Understanding the Cooldown</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
                                 Once the third successful invitation has been sent, a one-hour cooldown begins automatically:
                             </p>
@@ -1216,7 +1216,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">
                                     Live Interactive Lab
                                 </span>
-                                <h3 className="text-xl font-black text-black">
+                                <h3 className="text-xl font-semibold text-black">
                                     Sharing Allowance &amp; Cooldown Simulator
                                 </h3>
                             </div>
@@ -1371,7 +1371,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#FF70A6] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         05
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Reliable Blog Engagement
                     </h2>
                 </div>
@@ -1384,7 +1384,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-2.5">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <Sparkles className="w-4 h-4 text-amber-500" />
                                 <span>Consistent Like Status</span>
                             </h3>
@@ -1395,7 +1395,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                         </div>
 
                         <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-2.5">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <Flame className="w-4 h-4 text-red-500" />
                                 <span>Responsive Interaction</span>
                             </h3>
@@ -1406,7 +1406,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                         </div>
 
                         <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-2.5">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <TrendingUp className="w-4 h-4 text-emerald-600" />
                                 <span>Updated Engagement Information</span>
                             </h3>
@@ -1417,7 +1417,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                         </div>
 
                         <div className="p-6 rounded-2xl bg-[#FAF6EE] border-2 border-black space-y-2.5">
-                            <h3 className="text-base font-black text-black flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-black flex items-center gap-2">
                                 <ShieldCheck className="w-4 h-4 text-blue-600" />
                                 <span>Resilient Data Retrieval</span>
                             </h3>
@@ -1438,7 +1438,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         06
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Notifications and Event Access
                     </h2>
                 </div>
@@ -1454,7 +1454,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                                 <Bell className="w-5 h-5 text-black" />
                             </div>
                             <div>
-                                <h3 className="text-base font-black text-black">
+                                <h3 className="text-base font-semibold text-black">
                                     Direct Opportunity Context via Notification Center
                                 </h3>
                                 <span className="text-xs font-mono font-bold text-neutral-500">
@@ -1507,7 +1507,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#a2ff86] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         07
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         A Better Engagement Experience
                     </h2>
                 </div>
@@ -1589,7 +1589,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-[#70D6FF] border-2 border-black flex items-center justify-center font-mono font-black text-xs text-black shadow-[1.5px_1.5px_0px_#000]">
                         08
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Getting Started
                     </h2>
                 </div>
@@ -1601,7 +1601,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                             <div className="w-8 h-8 rounded-lg bg-[#FF70A6] border-2 border-black flex items-center justify-center">
                                 <Heart className="w-4 h-4 text-black fill-black" />
                             </div>
-                            <h3 className="text-lg font-black text-black">To Like a Blog Post</h3>
+                            <h3 className="text-lg font-semibold text-black">To Like a Blog Post</h3>
                         </div>
                         <ol className="space-y-2 text-xs sm:text-sm text-neutral-800 font-bold list-decimal list-inside">
                             <li>Open the blog publication in the Orbix Blog Explorer.</li>
@@ -1620,7 +1620,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                             <div className="w-8 h-8 rounded-lg bg-[#a2ff86] border-2 border-black flex items-center justify-center">
                                 <Share2 className="w-4 h-4 text-black" />
                             </div>
-                            <h3 className="text-lg font-black text-black">To Share a College Event</h3>
+                            <h3 className="text-lg font-semibold text-black">To Share a College Event</h3>
                         </div>
                         <ol className="space-y-2 text-xs sm:text-sm text-neutral-800 font-bold list-decimal list-inside">
                             <li>Navigate to the event you want to share.</li>
@@ -1647,7 +1647,7 @@ export const LikesEventSharingDocumentary: React.FC = () => {
                     <Heart className="w-3.5 h-3.5 fill-black stroke-black" />
                     <span>Making Every Interaction Count</span>
                 </div>
-                <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white max-w-2xl mx-auto">
+                <h3 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white max-w-2xl mx-auto">
                     Discover. Engage. Share. Grow with Orbix.
                 </h3>
                 <p className="text-neutral-300 text-xs sm:text-sm max-w-2xl mx-auto font-medium leading-relaxed">

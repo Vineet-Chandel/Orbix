@@ -296,7 +296,7 @@ export const DynamicEventRegistrationModal: React.FC<DynamicEventRegistrationMod
                     <div className="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-black shadow-[2px_2px_0px_#000] mx-auto flex items-center justify-center text-amber-800">
                         <AlertCircle className="w-6 h-6 stroke-[2.5]" />
                     </div>
-                    <h4 className="text-base font-black text-black">Form Unavailable</h4>
+                    <h4 className="text-base font-semibold text-black">Form Unavailable</h4>
                     <p className="text-xs font-semibold text-neutral-600">
                         The registration form for this event is currently not accessible.
                     </p>

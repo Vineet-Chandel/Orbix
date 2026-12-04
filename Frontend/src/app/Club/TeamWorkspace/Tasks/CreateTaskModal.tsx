@@ -182,7 +182,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                             <CheckSquare className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-black">Create Workspace Task</h2>
+                            <h2 className="text-xl font-semibold text-black">Create Workspace Task</h2>
                             <p className="text-xs font-semibold text-neutral-600">
                                 Define goals, assign responsibilities, and set clear milestones
                             </p>
@@ -568,7 +568,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                         <div className="flex items-start gap-2.5">
                             <Lock className="w-4 h-4 text-neutral-800 mt-0.5" />
                             <div>
-                                <h4 className="text-xs font-black text-black">Restricted Department Task</h4>
+                                <h4 className="text-xs font-semibold text-black">Restricted Department Task</h4>
                                 <p className="text-[11px] text-neutral-600 font-medium">
                                     Limit access exclusively to assigned members, department staff, and workspace administrators.
                                 </p>

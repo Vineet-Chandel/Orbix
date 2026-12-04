@@ -198,7 +198,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
                             <Ticket className="w-4 h-4 text-black" />
                         </div>
                         <div>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 {submittedSuccess ? "Your Event Registration Application" : "Register for Campus Event"}
                             </h3>
                             <p className="text-[11px] font-bold text-neutral-500">
@@ -227,7 +227,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
                         </div>
                     )}
                     <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-black text-black truncate">{event.title}</h4>
+                        <h4 className="text-sm font-semibold text-black truncate">{event.title}</h4>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-neutral-600">
                             <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3 text-neutral-500" />
@@ -257,7 +257,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
                             <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 bg-amber-100 px-2.5 py-0.5 rounded-full border border-black shadow-[1px_1px_0px_#000]">
                                 Application Forwarded · Under Review
                             </span>
-                            <h4 className="text-lg font-black text-black pt-1">
+                            <h4 className="text-lg font-semibold text-black pt-1">
                                 Application Sent to {event.clubName}!
                             </h4>
                             <p className="text-xs text-neutral-600 font-medium max-w-sm mx-auto leading-relaxed">
@@ -313,7 +313,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
                             <span className="text-[10px] font-black uppercase tracking-wider text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-full border border-black shadow-[1px_1px_0px_#000]">
                                 Host Campus Exclusive
                             </span>
-                            <h4 className="text-lg font-black text-black pt-1">
+                            <h4 className="text-lg font-semibold text-black pt-1">
                                 You Can't Register for this College Event
                             </h4>
                             <p className="text-xs text-neutral-600 font-medium max-w-sm mx-auto leading-relaxed">
@@ -339,7 +339,7 @@ export const EventRegistrationModal: React.FC<EventRegistrationModalProps> = ({
                                 <div className="flex items-center justify-between pb-2 border-b border-black/10">
                                     <div className="flex items-center gap-2">
                                         <Users className="w-4 h-4 text-black" />
-                                        <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                             Team Registration ({event.minTeamSize || 1} to {event.maxTeamSize || 4} Members)
                                         </h4>
                                     </div>

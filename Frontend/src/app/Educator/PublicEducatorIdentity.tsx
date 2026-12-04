@@ -84,7 +84,7 @@ export function EducatorProfileCard({ profile, preview = false, actions, catalog
         {catalogue}
 
         {profile.bio && <section aria-labelledby="creator-about" className="space-y-3 border-t border-black/10 pt-5">
-            <h2 id="creator-about" className="text-xl font-black tracking-tight sm:text-2xl">About the creator</h2>
+            <h2 id="creator-about" className="text-xl font-semibold tracking-tight sm:text-2xl">About the creator</h2>
             <div className="max-w-prose overflow-x-auto text-sm leading-relaxed text-neutral-800">
                 <ClubMarkdownRenderer content={profile.bio} allowRawHtml={false} headingOffset={2} headingAnchors={false} className="break-words" />
             </div>
@@ -92,7 +92,7 @@ export function EducatorProfileCard({ profile, preview = false, actions, catalog
 
         {Boolean(profile.platforms?.length) && <section aria-labelledby="creator-platforms" className="space-y-4 border-t border-black/10 pt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="creator-platforms" className="text-2xl font-black tracking-tight sm:text-3xl">Find me online</h2>
+                <h2 id="creator-platforms" className="text-2xl font-semibold tracking-tight sm:text-3xl">Find me online</h2>
                 <span className="rounded-full border border-black bg-[#F4F1FA] px-3 py-1 text-xs font-black">
                     {platformCount} connected {platformCount === 1 ? "channel" : "channels"}
                 </span>
@@ -103,7 +103,7 @@ export function EducatorProfileCard({ profile, preview = false, actions, catalog
         </section>}
 
         {!profile.platforms?.length && profile.platform && <section className="space-y-3 border-t border-black/10 pt-5">
-            <h2 className="text-2xl font-black tracking-tight">Find me online</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Find me online</h2>
             <a className="inline-flex min-h-10 items-center gap-2 break-words rounded-xl border-2 border-black bg-white px-3.5 text-sm font-bold hover:bg-[#FFF8DB]" href={profile.platform.url} target="_blank" rel="noopener noreferrer">
                 Visit {educatorPlatforms[profile.platform.name].label} profile <ArrowUpRight size={16} aria-hidden="true" />
             </a>
@@ -142,7 +142,7 @@ export function PublicEducatorIdentity({ profile, subscription, catalogue, onRet
                 <section id="study-resources" aria-labelledby="creator-resources" className="scroll-mt-5 space-y-6">
                     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-black/10 pb-4">
                         <div className="max-w-2xl space-y-1.5">
-                            <h2 id="creator-resources" className="text-2xl font-black tracking-tight sm:text-3xl">Study resources</h2>
+                            <h2 id="creator-resources" className="text-2xl font-semibold tracking-tight sm:text-3xl">Study resources</h2>
                         </div>
                         {hasFolders && hasNotes && resources && (
                             <div className="flex flex-wrap gap-2" role="group" aria-label="Filter study resources">
@@ -167,13 +167,13 @@ export function PublicEducatorIdentity({ profile, subscription, catalogue, onRet
                     {resources && !hasResources && <p className="rounded-xl border border-black/15 bg-[#FAF6EE] p-4 text-sm text-neutral-600">This creator hasn’t published any study resources yet.</p>}
                     {resources && hasFolders && (activeFilter === "all" || activeFilter === "folders") && <section aria-labelledby="creator-folders" className="space-y-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <h3 id="creator-folders" className="text-base font-black sm:text-lg">Collections</h3>
+                            <h3 id="creator-folders" className="text-base font-semibold sm:text-lg">Collections</h3>
                         </div>
                         <MarketplaceFolderCards folders={resources.folders} ownedIds={new Set(resources.ownedFolderIds)} showCreator={false} />
                     </section>}
                     {resources && hasNotes && (activeFilter === "all" || activeFilter === "notes") && <section aria-labelledby="creator-notes" className="space-y-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <h3 id="creator-notes" className="text-base font-black sm:text-lg">Study notes</h3>
+                            <h3 id="creator-notes" className="text-base font-semibold sm:text-lg">Study notes</h3>
                         </div>
                         <MarketplaceNoteCards notes={resources.notes} allowPreview={false} ownedIds={new Set(resources.ownedNoteIds)} showCreator={false} />
                     </section>}

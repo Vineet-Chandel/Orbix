@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createOrbitalMaterial } from "./adminOrbitalMaterial";
 import { OrbixLogo } from "../components/OrbixLogo";
 
-type Vec = readonly [number, number, number];
+import { increment, transform, type Quaternion, type Vec } from "./adminOrbitalMath";
+
 type Projected = { x: number; y: number; z: number; scale: number };
 const TAU = Math.PI * 2;
 const RING_SEGMENTS = 128;
@@ -22,18 +24,33 @@ const rings = [
     { radius: 1.13, pitch: 1.38, yaw: 0.9, roll: -1.05, speed: 0.19, tint: "181,171,218" },
 ] as const;
 
+const orbitGeometry = rings.map(ring => Array.from({ length: RING_SEGMENTS + 1 }, (_, i) => {
+    const angle = i * TAU / RING_SEGMENTS;
+    return rotate([Math.cos(angle) * ring.radius, Math.sin(angle) * ring.radius, 0], ring.pitch, ring.yaw, ring.roll);
+}));
+
 export function AdminOrbitalModel() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const logoRef = useRef<SVGSVGElement>(null);
+    const [desktop, setDesktop] = useState(false);
+    useEffect(() => {
+        const query = window.matchMedia("(min-width: 1024px)");
+        const sync = () => setDesktop(query.matches);
+        sync();
+        query.addEventListener("change", sync);
+        return () => query.removeEventListener("change", sync);
+    }, []);
 
     useEffect(() => {
+        if (!desktop) return;
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext("2d");
         if (!canvas || !ctx) return;
         // Rasterize the authoritative SVG once, together with the wordmark.
         // The decal is sampled in sphere-local coordinates, never positioned as an overlay.
         const texture = document.createElement("canvas");
-        texture.width = texture.height = 384;
+        const tileSize = 384;
+        texture.width = tileSize * 2; texture.height = tileSize;
         const ink = texture.getContext("2d");
         const decal = document.createElement("canvas");
         decal.width = decal.height = 320;
@@ -49,7 +66,7 @@ export function AdminOrbitalModel() {
         const logoSize = 90;
         const gap = 14;
         const lockupWidth = logoSize + gap + wordWidth;
-        const lockupX = (texture.width - lockupWidth) / 2;
+        const lockupX = (tileSize - lockupWidth) / 2;
         const centerY = texture.height / 2;
         ink.save();
         ink.translate(lockupX, centerY - logoSize / 2);
@@ -66,6 +83,29 @@ export function AdminOrbitalModel() {
             ink.fillText(letter, letterX, baseline);
             letterX += ink.measureText(letter).width + spacing;
         }
+        // Opposite hemisphere: a rectangular Indian tricolour, matching the
+        // wordmark's cap height, with its 24-spoke Ashoka Chakra.
+        const flagHeight = bounds.actualBoundingBoxAscent + bounds.actualBoundingBoxDescent;
+        const flagWidth = flagHeight * 1.5;
+        const flagX = tileSize + (tileSize - flagWidth) / 2;
+        const flagY = (tileSize - flagHeight) / 2;
+        ["#FF9933", "#FFFFFF", "#138808"].forEach((color, index) => {
+            ink.fillStyle = color;
+            ink.fillRect(flagX, flagY + index * flagHeight / 3, flagWidth, flagHeight / 3);
+        });
+        const chakraX = flagX + flagWidth / 2, chakraY = flagY + flagHeight / 2;
+        const chakraRadius = flagHeight * .135;
+        ink.strokeStyle = "#000080";
+        ink.lineWidth = Math.max(1, chakraRadius * .13);
+        ink.beginPath(); ink.arc(chakraX, chakraY, chakraRadius, 0, TAU); ink.stroke();
+        ink.lineWidth = Math.max(.6, chakraRadius * .075);
+        for (let spoke = 0; spoke < 24; spoke++) {
+            const angle = spoke * TAU / 24;
+            ink.beginPath(); ink.moveTo(chakraX, chakraY);
+            ink.lineTo(chakraX + Math.cos(angle) * chakraRadius, chakraY + Math.sin(angle) * chakraRadius); ink.stroke();
+        }
+        let material: ReturnType<typeof createOrbitalMaterial> = null;
+        try { material = createOrbitalMaterial(texture, (navigator.hardwareConcurrency || 4) <= 4 ? 384 : 512); } catch { /* Canvas fallback remains usable. */ }
         const texturePixels = ink.getImageData(0, 0, texture.width, texture.height).data;
         const decalFrame = surface.createImageData(decal.width, decal.height);
         // Precompute the visible sphere normals using the same perspective camera.
@@ -90,9 +130,12 @@ export function AdminOrbitalModel() {
         let width = 0, height = 0, dpr = 1, raf = 0, elapsed = 0, last = 0;
         let visible = false;
         let disposed = false;
-        let viewPitch = 0, viewYaw = 0, targetPitch = 0, targetYaw = 0;
+        let orientation: Quaternion = [0,0,0,1];
+        let velocityX = 0, velocityY = 0, pendingX = 0, pendingY = 0;
+        let parallaxX = 0, parallaxY = 0, targetLightX = 0, targetLightY = 0;
+        let lastPointerTime = 0, releaseTime = 0;
         let pointerId: number | null = null, pointerX = 0, pointerY = 0;
-        const clampPitch = (value: number) => Math.max(-Math.PI / 2, Math.min(Math.PI / 2, value));
+
 
         const draw = (t: number) => {
             if (!width || !height) return;
@@ -101,7 +144,7 @@ export function AdminOrbitalModel() {
             const cx = width / 2, cy = height / 2;
             const unit = Math.min(width / 3.9, height / 3.6);
             const project = (point: Vec): Projected => {
-                const [x, y, z] = rotate(point, viewPitch, viewYaw, 0);
+                const [x, y, z] = transform(point, orientation);
                 const scale = 5 / (5 - z);
                 return { x: cx + x * unit * scale, y: cy + y * unit * scale, z, scale };
             };
@@ -128,32 +171,32 @@ export function AdminOrbitalModel() {
             const satellites: { p: Projected; tint: string; radius: number }[] = [];
             rings.forEach((ring, index) => {
                 const angle = t * ring.speed + index * 2.1;
-                const pitch = ring.pitch + Math.sin(t * .25 + index) * .16;
-                const yaw = ring.yaw + t * .08;
+                const pitch = ring.pitch;
+                const yaw = ring.yaw;
                 const point = (a: number) => project(rotate([Math.cos(a) * ring.radius, Math.sin(a) * ring.radius, 0], pitch, yaw, ring.roll));
-                let previous = point(0);
+                let previous = project(orbitGeometry[index][0]);
                 for (let i = 1; i <= RING_SEGMENTS; i++) {
                     const a = i * TAU / RING_SEGMENTS;
-                    const next = point(a);
+                    const next = project(orbitGeometry[index][i]);
                     const distance = ((Math.sign(ring.speed) * (angle - a)) % TAU + TAU) % TAU;
                     const glow = distance < 0.7 ? Math.pow(1 - distance / .7, 2) : 0;
                     segments.push({ a: previous, b: next, tint: ring.tint, glow, z: (previous.z + next.z) / 2 });
                     previous = next;
                 }
-                satellites.push({ p: point(angle), tint: ring.tint, radius: index === 0 ? 4.5 : 3 });
+                satellites.push({ p: point(angle), tint: ring.tint, radius: index === 0 ? 3 : 2.3 });
             });
 
             const drawOrbitLayer = (front: boolean) => {
                 for (const s of segments) {
                     if ((s.z >= 0) !== front) continue;
                     const alpha = (front ? .48 : .18) + s.glow * .43;
-                    line(s.a, s.b, `rgba(${s.tint},${alpha})`, .8 + s.glow * 1.5);
+                    line(s.a, s.b, `rgba(${s.tint},${alpha})`, .8 + s.glow * .7);
                 }
                 for (const { p, tint, radius } of satellites) {
                     if ((p.z >= 0) !== front) continue;
                     const r = radius * p.scale;
                     const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4);
-                    glow.addColorStop(0, `rgba(${tint},.65)`);
+                    glow.addColorStop(0, `rgba(${tint},.38)`);
                     glow.addColorStop(1, `rgba(${tint},0)`);
                     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, TAU); ctx.fill();
                     ctx.fillStyle = `rgb(${tint})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
@@ -163,66 +206,83 @@ export function AdminOrbitalModel() {
 
             // A solid illuminated sphere occludes the far-side orbit geometry.
             const radius = unit * silhouette;
-            const body = ctx.createRadialGradient(cx - radius * .36, cy - radius * .48, radius * .04, cx, cy, radius * 1.12);
-            body.addColorStop(0, "#85849f");
-            body.addColorStop(.23, "#49495f");
-            body.addColorStop(.55, "#242638");
-            body.addColorStop(.85, "#11121d");
-            body.addColorStop(1, "#34354c");
-            ctx.beginPath(); ctx.arc(cx, cy, radius, 0, TAU); ctx.fillStyle = body; ctx.fill();
-            ctx.strokeStyle = "rgba(184,180,223,.40)"; ctx.lineWidth = 1.15; ctx.stroke();
-            ctx.save(); ctx.clip();
-
-            // Rotating 3D spherical lattice: front-facing segments only.
-            const spin = (point: Vec) => rotate(point, -.12, t * .23, -.10);
-            const meshPoint = (lat: number, lon: number) => project(spin([
-                CORE_RADIUS * Math.cos(lat) * Math.cos(lon),
-                CORE_RADIUS * Math.sin(lat),
-                CORE_RADIUS * Math.cos(lat) * Math.sin(lon),
-            ]));
-            const meshLine = (a: Projected, b: Projected) => {
-                if (a.z >= 0 && b.z >= 0) line(a, b, `rgba(202,204,239,${.07 + .18 * (a.z + b.z) / (2 * CORE_RADIUS)})`, .75);
-            };
-            for (let lat = -Math.PI / 3; lat <= Math.PI / 3 + .01; lat += Math.PI / 6) {
-                let a = meshPoint(lat, 0);
-                for (let i = 1; i <= 64; i++) { const b = meshPoint(lat, i * TAU / 64); meshLine(a, b); a = b; }
-            }
-            for (let lon = 0; lon < TAU - .01; lon += Math.PI / 6) {
-                let a = meshPoint(-Math.PI / 2, lon);
-                for (let i = 1; i <= 32; i++) { const b = meshPoint(-Math.PI / 2 + i * Math.PI / 32, lon); meshLine(a, b); a = b; }
-            }
-            // Invert the combined sphere/view rotation via its orthonormal basis.
-            // Each visible screen pixel intersects the sphere, then samples its
-            // local surface decal. The back hemisphere is never rendered.
-            const basis = (axis: Vec) => rotate(spin(axis), viewPitch, viewYaw, 0);
+            const spin = (point: Vec) => rotate(point, -.12, 0, -.06);
+            const basis = (axis: Vec) => transform(spin(axis), orientation);
             const bx = basis([1, 0, 0]), by = basis([0, 1, 0]), bz = basis([0, 0, 1]);
-            const pixels = decalFrame.data;
-            pixels.fill(0);
-            for (let i = 0, n = 0; i < pixels.length; i += 4, n += 3) {
-                const x = normals[n], y = normals[n + 1], z = normals[n + 2];
-                if (!z) continue;
-                const localZ = x * bz[0] + y * bz[1] + z * bz[2];
-                if (localZ <= 0) continue;
-                const localX = x * bx[0] + y * bx[1] + z * bx[2];
-                const localY = x * by[0] + y * by[1] + z * by[2];
-                const u = localX / 1.35 + .5;
-                const v = localY / 1.35 + .5;
-                if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
-                const tx = Math.floor(u * texture.width), ty = Math.floor(v * texture.height);
-                const alpha = texturePixels[(ty * texture.width + tx) * 4 + 3];
-                if (!alpha) continue;
-                // The inlaid silver shares the planet's lighting and falls off at the limb.
-                const light = Math.max(0, -.35 * x - .45 * y + .82 * z);
-                pixels[i] = 130 + 94 * light;
-                pixels[i + 1] = 129 + 92 * light;
-                pixels[i + 2] = 156 + 85 * light;
-                pixels[i + 3] = alpha * Math.min(1, Math.max(0, (z - CORE_RADIUS / 5) * 5));
-            }
-            surface.putImageData(decalFrame, 0, 0);
-            ctx.drawImage(decal, cx - radius, cy - radius, radius * 2, radius * 2);
-            ctx.restore();
+            if (material?.render(bx, by, bz, parallaxX, parallaxY)) {
+                ctx.drawImage(material.canvas, cx - radius, cy - radius, radius * 2, radius * 2);
+            } else {
+                if (material) { material.dispose(); material = null; }
+                const body = ctx.createRadialGradient(cx - radius * .36, cy - radius * .48, radius * .04, cx, cy, radius * 1.12);
+                body.addColorStop(0, "#686a73");
+                body.addColorStop(.23, "#393b43");
+                body.addColorStop(.55, "#202128");
+                body.addColorStop(.85, "#101116");
+                body.addColorStop(1, "#292a34");
+                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, TAU); ctx.fillStyle = body; ctx.fill();
+                ctx.strokeStyle = "rgba(184,180,223,.40)"; ctx.lineWidth = 1.15; ctx.stroke();
+                ctx.save(); ctx.clip();
 
+                // Rotating 3D spherical lattice: front-facing segments only.
+                const meshPoint = (lat: number, lon: number) => project(spin([
+                    CORE_RADIUS * Math.cos(lat) * Math.cos(lon),
+                    CORE_RADIUS * Math.sin(lat),
+                    CORE_RADIUS * Math.cos(lat) * Math.sin(lon),
+                ]));
+                const meshLine = (a: Projected, b: Projected) => {
+                    if (a.z >= 0 && b.z >= 0) line(a, b, `rgba(202,204,239,${.07 + .18 * (a.z + b.z) / (2 * CORE_RADIUS)})`, .75);
+                };
+                for (let lat = -Math.PI / 3; lat <= Math.PI / 3 + .01; lat += Math.PI / 6) {
+                    let a = meshPoint(lat, 0);
+                    for (let i = 1; i <= 64; i++) { const b = meshPoint(lat, i * TAU / 64); meshLine(a, b); a = b; }
+                }
+                for (let lon = 0; lon < TAU - .01; lon += Math.PI / 6) {
+                    let a = meshPoint(-Math.PI / 2, lon);
+                    for (let i = 1; i <= 32; i++) { const b = meshPoint(-Math.PI / 2 + i * Math.PI / 32, lon); meshLine(a, b); a = b; }
+                }
+                // Invert the combined sphere/view rotation via its orthonormal basis.
+                // Each visible screen pixel intersects the sphere, then samples its
+                // local surface decal. Only the camera-visible surface is rendered.
+                const pixels = decalFrame.data;
+                pixels.fill(0);
+                for (let i = 0, n = 0; i < pixels.length; i += 4, n += 3) {
+                    const x = normals[n], y = normals[n + 1], z = normals[n + 2];
+                    if (!z) continue;
+                    const localZ = x * bz[0] + y * bz[1] + z * bz[2];
+                    const back = localZ < 0;
+                    const localX = x * bx[0] + y * bx[1] + z * bx[2];
+                    const localY = x * by[0] + y * by[1] + z * by[2];
+                    const u = (back ? -localX : localX) / 2.025 + .5;
+                    const v = localY / 2.025 + .5;
+                    if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+                    const tx = (back ? tileSize : 0) + Math.min(tileSize - 1.001, u * (tileSize - 1)), ty = Math.min(texture.height - 1.001, v * (texture.height - 1));
+                    const ix = Math.floor(tx), iy = Math.floor(ty);
+                    const fx = tx - ix, fy = ty - iy;
+                    const off = (iy * texture.width + ix) * 4 + 3;
+                    const alpha = (texturePixels[off] * (1-fx) + texturePixels[off+4] * fx) * (1-fy)
+                        + (texturePixels[off+texture.width*4] * (1-fx) + texturePixels[off+texture.width*4+4] * fx) * fy;
+                    if (!alpha) continue;
+                    // The inlaid silver shares the planet's lighting and falls off at the limb.
+                    const light = Math.max(0, -.35 * x - .45 * y + .82 * z);
+                    if (back) {
+                        const shade = .55 + .45 * light;
+                        pixels[i] = texturePixels[off - 3] * shade;
+                        pixels[i + 1] = texturePixels[off - 2] * shade;
+                        pixels[i + 2] = texturePixels[off - 1] * shade;
+                    } else {
+                        pixels[i] = 130 + 94 * light;
+                        pixels[i + 1] = 129 + 92 * light;
+                        pixels[i + 2] = 156 + 85 * light;
+                    }
+                    pixels[i + 3] = alpha * Math.min(1, Math.max(0, (z - CORE_RADIUS / 5) * 5));
+                }
+                surface.putImageData(decalFrame, 0, 0);
+                ctx.drawImage(decal, cx - radius, cy - radius, radius * 2, radius * 2);
+                ctx.restore();
+
+            }
             drawOrbitLayer(true);
+            canvas.dataset.ready = "true";
         };
 
         const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; };
@@ -230,19 +290,33 @@ export function AdminOrbitalModel() {
             raf = 0;
             if (disposed || !visible || document.hidden || motion.matches) return;
             const dt = last ? Math.min((now - last) / 1000, .05) : 1 / 60;
-            if (pointerId === null) elapsed += dt;
-            const easing = 1 - Math.exp(-dt * 24);
-            viewPitch += (targetPitch - viewPitch) * easing;
-            viewYaw += (targetYaw - viewYaw) * easing;
+            elapsed += dt;
+            const easing = 1 - Math.exp(-dt * 25);
+            const dx = pendingX * easing, dy = pendingY * easing;
+            pendingX -= dx; pendingY -= dy;
+            if (pointerId === null) {
+                const decay = Math.exp(-dt * 5);
+                const idle = Math.min(1, Math.max(0, (now - releaseTime - 400) / 1200));
+                orientation = increment(orientation, dy + velocityY * dt, dx + velocityX * dt + dt * TAU / 75 * idle);
+                velocityX *= decay; velocityY *= decay;
+            } else orientation = increment(orientation, dy, dx);
+            parallaxX += (targetLightX-parallaxX)*easing;
+            parallaxY += (targetLightY-parallaxY)*easing;
             last = now;
             draw(elapsed);
-            raf = requestAnimationFrame(tick);
+            if (material) raf = requestAnimationFrame(tick);
+            else last = 0;
         };
         const sync = () => {
             stop();
+            if (motion.matches) {
+                orientation = increment(orientation, pendingY, pendingX);
+                pendingX = pendingY = velocityX = velocityY = 0;
+                parallaxX = parallaxY = targetLightX = targetLightY = 0;
+            }
             if (disposed || !visible || document.hidden || !width || !height) return;
             draw(elapsed);
-            if (!motion.matches) raf = requestAnimationFrame(tick);
+            if (!motion.matches && material) raf = requestAnimationFrame(tick);
         };
         const resize = () => {
             const bounds = canvas.getBoundingClientRect();
@@ -253,31 +327,44 @@ export function AdminOrbitalModel() {
             sync();
         };
         const rotateView = (dx: number, dy: number) => {
-            targetYaw += dx * .008;
-            targetPitch = clampPitch(targetPitch + dy * .008);
-            if (motion.matches) {
-                viewPitch = targetPitch; viewYaw = targetYaw;
+            const yaw = dx * .0075, pitch = dy * .0075;
+            if (motion.matches || !material) {
+                orientation = increment(orientation, pitch, yaw);
                 draw(elapsed);
-            }
+            } else { pendingX += yaw; pendingY += pitch; }
         };
         const onPointerDown = (event: PointerEvent) => {
             if (pointerId !== null || event.button !== 0) return;
             pointerId = event.pointerId;
             pointerX = event.clientX; pointerY = event.clientY;
+            velocityX = velocityY = 0; lastPointerTime = performance.now();
             canvas.setPointerCapture(event.pointerId);
             canvas.style.cursor = "grabbing";
         };
         const onPointerMove = (event: PointerEvent) => {
+            if (!motion.matches) {
+                const bounds = canvas.getBoundingClientRect();
+                targetLightX = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+                targetLightY = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+            }
             if (pointerId !== event.pointerId) return;
-            rotateView(event.clientX - pointerX, event.clientY - pointerY);
+            const dx = event.clientX - pointerX, dy = event.clientY - pointerY;
+            const now = performance.now(), seconds = Math.max(.016, (now-lastPointerTime)/1000);
+            velocityX = Math.max(-2, Math.min(2, dx * .0075 / seconds));
+            velocityY = Math.max(-2, Math.min(2, dy * .0075 / seconds));
+            lastPointerTime = now;
+            rotateView(dx, dy);
             pointerX = event.clientX; pointerY = event.clientY;
         };
         const endDrag = (event: PointerEvent) => {
             if (pointerId !== event.pointerId) return;
             pointerId = null;
+            releaseTime = performance.now();
+            if (releaseTime-lastPointerTime > 100 || event.type !== "pointerup" || motion.matches) velocityX = velocityY = 0;
             canvas.style.cursor = "";
             if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
         };
+        const onPointerLeave = () => { targetLightX = targetLightY = 0; };
         const onKeyDown = (event: KeyboardEvent) => {
             const directions: Record<string, [number, number]> = {
                 ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24],
@@ -290,6 +377,7 @@ export function AdminOrbitalModel() {
         canvas.addEventListener("pointerup", endDrag);
         canvas.addEventListener("pointercancel", endDrag);
         canvas.addEventListener("lostpointercapture", endDrag);
+        canvas.addEventListener("pointerleave", onPointerLeave);
         canvas.addEventListener("keydown", onKeyDown);
         const observer = new ResizeObserver(resize);
         observer.observe(canvas);
@@ -299,20 +387,22 @@ export function AdminOrbitalModel() {
         document.addEventListener("visibilitychange", sync);
         resize();
         return () => {
-            disposed = true; stop(); observer.disconnect(); intersection.disconnect();
+            disposed = true; stop(); observer.disconnect(); intersection.disconnect(); material?.dispose();
+            delete canvas.dataset.ready;
             canvas.removeEventListener("pointerdown", onPointerDown);
             canvas.removeEventListener("pointermove", onPointerMove);
             canvas.removeEventListener("pointerup", endDrag);
             canvas.removeEventListener("pointercancel", endDrag);
             canvas.removeEventListener("lostpointercapture", endDrag);
+            canvas.removeEventListener("pointerleave", onPointerLeave);
             canvas.removeEventListener("keydown", onKeyDown);
             motion.removeEventListener("change", sync); document.removeEventListener("visibilitychange", sync);
         };
-    }, []);
+    }, [desktop]);
 
-    return <div className="relative mx-auto w-full max-w-[680px] flex-1 min-h-[260px] max-h-[540px] overflow-hidden">
+    return <div className="admin-orbit-stage">
         <canvas ref={canvasRef} tabIndex={0} aria-label="Interactive Orbix orbital model. Drag or use arrow keys to rotate."
-            className="absolute inset-0 h-full w-full cursor-grab touch-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#b8b5e8]/50" />
+            className="absolute inset-0 h-full w-full cursor-grab touch-pan-y focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#b8b5e8]/50" />
         <OrbixLogo ref={logoRef} className="hidden" />
     </div>;
 }

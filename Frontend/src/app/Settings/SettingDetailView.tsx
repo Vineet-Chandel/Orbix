@@ -404,7 +404,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                         <GraduationCap className="w-3.5 h-3.5 stroke-[2.5]" />
                                         <span>Collegiate Affiliation</span>
                                     </div>
-                                    <h3 className="text-xl font-black text-black">
+                                    <h3 className="text-xl font-semibold text-black">
                                         College / University Affiliation
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -471,7 +471,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <Bookmark className="w-7 h-7 text-black stroke-[2.5]" />
                         </div>
                         <div className="space-y-1.5 max-w-md mx-auto">
-                            <h3 className="text-xl font-black text-black">Saved Bookmarks</h3>
+                            <h3 className="text-xl font-semibold text-black">Saved Bookmarks</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                 Save challenging algorithmic problems, starred repositories, and bookmarked articles to review them here anytime.
                             </p>
@@ -493,7 +493,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                 return (
                     <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-5">
                         <div className="space-y-1">
-                            <h3 className="text-xl font-black text-black">Notification Preferences</h3>
+                            <h3 className="text-xl font-semibold text-black">Notification Preferences</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                 Choose which alerts, platform updates, and contest reminders you want to receive.
                             </p>
@@ -588,7 +588,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <UserX className="w-5 h-5 text-rose-700 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-black text-black">Blocked Accounts</h3>
+                                    <h3 className="text-xl font-semibold text-black">Blocked Accounts</h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                         Blocked users cannot view your full analytics, send recruiter messages, or connect with your profile.
                                     </p>
@@ -606,7 +606,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <UserX className="w-7 h-7 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1.5 max-w-md mx-auto">
-                                    <h3 className="text-xl font-black text-black">No Blocked Accounts</h3>
+                                    <h3 className="text-xl font-semibold text-black">No Blocked Accounts</h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                         You have not blocked any accounts. Any users you block from Explore or messages will appear here.
                                     </p>
@@ -628,7 +628,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                                 className="w-11 h-11 rounded-xl object-cover border-2 border-black shadow-[1.5px_1.5px_0px_#000] shrink-0"
                                             />
                                             <div className="min-w-0">
-                                                <h4 className="font-black text-sm text-black truncate">{b.displayName}</h4>
+                                                <h4 className="font-semibold text-sm text-black truncate">{b.displayName}</h4>
                                                 <p className="text-xs font-mono font-bold text-neutral-500 truncate">@{b.username}</p>
                                             </div>
                                         </div>
@@ -723,7 +723,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-xl font-black text-black">Developer Connections</h3>
+                                        <h3 className="text-xl font-semibold text-black">Developer Connections</h3>
                                         <span className="px-2.5 py-0.5 rounded-full bg-[#FFE566] text-black font-mono font-bold text-xs border border-black shadow-[1px_1px_0px_#000]">
                                             {connections.totalCount} Active
                                         </span>
@@ -812,7 +812,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                                 />
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-1.5">
-                                                        <h4 className="font-black text-sm text-black truncate">{c.displayName}</h4>
+                                                        <h4 className="font-semibold text-sm text-black truncate">{c.displayName}</h4>
                                                         {c.isVerifiedCoder && <VerifiedBadge size="xs" />}
                                                     </div>
                                                     <p className="text-xs font-mono font-bold text-neutral-500 truncate">@{c.username}</p>
@@ -937,7 +937,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <MessageSquare className="w-7 h-7 text-black stroke-[2.5]" />
                         </div>
                         <div className="space-y-1.5 max-w-md mx-auto">
-                            <h3 className="text-xl font-black text-black">Discussions & Comments</h3>
+                            <h3 className="text-xl font-semibold text-black">Discussions & Comments</h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                 Review your comments, question responses, and technical discussion replies across blogs and events.
                             </p>
@@ -963,7 +963,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                                                 Orbix Privacy Center
                                             </h3>
                                             <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-black text-[#a2ff86] text-[10px] font-black uppercase font-mono tracking-wider">
@@ -1007,7 +1007,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-amber-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <Lock className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Zero Commercial Reselling</h4>
+                                    <h4 className="text-sm font-semibold text-black">Zero Commercial Reselling</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Orbix will never sell your contact credentials, profile analytics, or coding activity to third-party advertisers, data aggregators, or unsolicited recruiter lists.
@@ -1019,7 +1019,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-sky-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <Globe className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Public vs. Private Gating</h4>
+                                    <h4 className="text-sm font-semibold text-black">Public vs. Private Gating</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Switching to private hides your educator profile from Explore and disables its public link." : "Switching your account to Private immediately de-indexes your public showcase, masks leaderboard rankings, and blocks direct recruiter inquiries with zero latency."}
@@ -1031,7 +1031,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-emerald-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">{educator ? "Connected Platform Privacy" : "Resume Fact Confidentiality"}</h4>
+                                    <h4 className="text-sm font-semibold text-black">{educator ? "Connected Platform Privacy" : "Resume Fact Confidentiality"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Your primary platform appears on your public profile. Choose which secondary platforms to show." : "Resumes uploaded for ATS audit are processed securely with deterministic fact provenance. Extracted details remain private until you explicitly choose to publish them."}
@@ -1043,7 +1043,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-purple-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <RefreshCw className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Data Portability & Erasure</h4>
+                                    <h4 className="text-sm font-semibold text-black">Data Portability & Erasure</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Download your Creator account data from Manage Account." : "You retain total ownership over your data. Request an export of all synced achievements, or initiate complete, permanent account deletion from Manage Account."}
@@ -1053,7 +1053,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
                         {/* Interactive Privacy Preferences & Quick Navigation */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                 Privacy Preferences & Profile Controls
                             </h4>
 
@@ -1107,7 +1107,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-rose-50 border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2 text-rose-700">
                                     <UserX className="w-5 h-5 stroke-[2.5]" />
-                                    <h4 className="text-sm font-black uppercase tracking-wider">
+                                    <h4 className="text-sm font-semibold uppercase tracking-wider">
                                         Active Account Restriction
                                     </h4>
                                 </div>
@@ -1132,7 +1132,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black/10 pb-5">
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                        <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                             Account Standing
                                         </h3>
                                         {isLoadingGovernance ? (
@@ -1218,7 +1218,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
                         {/* Entitlements & Capabilities */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                 Platform Capabilities & Quotas
                             </h4>
 
@@ -1313,7 +1313,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                         <OrbixLogo className="w-7 h-7 text-black" />
                                     </div>
                                     <div>
-                                        <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight leading-none">
+                                        <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight leading-none">
                                             Orbix Platform
                                         </h3>
                                         <p className="text-xs font-mono font-bold text-neutral-600 mt-1">
@@ -1341,7 +1341,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#a2ff86] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">{educator ? "Creator Discovery" : "Deterministic Scoring Engine"}</h4>
+                                    <h4 className="text-sm font-semibold text-black">{educator ? "Creator Discovery" : "Deterministic Scoring Engine"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Learners can find public Creator profiles in Explore and subscribe to follow their work." : "A calibrated 0 to 10,000 Orbix Score evaluating algorithmic problem solving, contest ratings, active streaks, and verified open-source contributions with anti-cheat bounding."}
@@ -1351,7 +1351,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">{educator ? "Verified Creator Platforms" : `${supportedPortalsCount} Connected Developer Portals`}</h4>
+                                    <h4 className="text-sm font-semibold text-black">{educator ? "Verified Creator Platforms" : `${supportedPortalsCount} Connected Developer Portals`}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Connect external accounts, verify ownership, and choose which secondary platforms appear on your profile." : "Native multi-platform synchronization across LeetCode, Codeforces, GitHub, CodeChef, AtCoder, HackerRank, GeeksforGeeks, Kaggle, and other genuine engineering portals."}
@@ -1361,7 +1361,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-sky-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">{educator ? "Notes Marketplace" : "Collegiate Leaderboard Network"}</h4>
+                                    <h4 className="text-sm font-semibold text-black">{educator ? "Notes Marketplace" : "Collegiate Leaderboard Network"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Organize study materials into subject folders and publish verified note listings." : "Inter-university rankings and dedicated governance infrastructure for student chapters, coding societies, and campus hackathons nationwide."}
@@ -1371,7 +1371,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-rose-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">{educator ? "Profile Analytics" : "Resume Intelligence & Fact Provenance"}</h4>
+                                    <h4 className="text-sm font-semibold text-black">{educator ? "Profile Analytics" : "Resume Intelligence & Fact Provenance"}</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {educator ? "Review recorded public profile visits in the Creator workspace." : "Multi-stage AST parsing, deterministic 7-dimension ATS scoring, and explicit skill verification connecting resume claims with verified coding data."}
@@ -1381,7 +1381,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
 
                         {/* Documentation, Legal & Credits */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                 Platform Architecture & Documentation
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
@@ -1474,7 +1474,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                 ? "Settings • Account Center"
                                 : "Settings"}
                         </span>
-                        <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             {getViewTitle()}
                         </h2>
                     </div>
@@ -1500,7 +1500,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <ShieldCheck className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Enable Two-Factor Auth
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-medium">
@@ -1617,7 +1617,7 @@ export const SettingDetailView: React.FC<SettingDetailViewProps> = ({
                                     <Lock className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         Disable Two-Factor Auth
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-medium">

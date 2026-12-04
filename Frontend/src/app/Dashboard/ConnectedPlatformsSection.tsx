@@ -739,7 +739,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h3 className="text-sm sm:text-base font-extrabold text-neutral-900 tracking-tight leading-tight">
+                            <h3 className="text-sm sm:text-base font-semibold text-neutral-900 tracking-tight leading-tight">
                                 Platforms
                             </h3>
                             {activeSync.isSyncing && (
@@ -1062,7 +1062,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                                     {getPortalIcon(connectingPortalId, "w-6 h-6")}
                                 </div>
                                 <div>
-                                    <h4 className="text-base font-extrabold text-neutral-900 leading-tight">
+                                    <h4 className="text-base font-semibold text-neutral-900 leading-tight">
                                         {portalsState[connectingPortalId] ? "Update" : "Connect"} {activeConnectingConfig.name}
                                     </h4>
                                     <p className="text-xs text-neutral-500">
@@ -1293,7 +1293,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h4 className="text-base font-extrabold text-neutral-900">
+                                        <h4 className="text-base font-semibold text-neutral-900">
                                             {activeViewingConfig.name}
                                         </h4>
                                         {activeViewingProfile.verified === false || activeViewingProfile.syncStatus === "broken" ? (

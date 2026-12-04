@@ -39,7 +39,7 @@ export const HistoryHeader: React.FC<HistoryHeaderProps> = ({
                         <div className="w-8 h-8 rounded-xl bg-[#A6FF70] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
                             <History className="w-4 h-4 text-black" />
                         </div>
-                        <h2 className="text-lg font-black text-black tracking-tight">
+                        <h2 className="text-lg font-semibold text-black tracking-tight">
                             Workspace History
                         </h2>
                         {canViewAudit ? (

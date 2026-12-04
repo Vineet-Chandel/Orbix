@@ -264,7 +264,7 @@ export const ZeroVerificationModal: React.FC<ZeroVerificationModalProps> = ({
                         </span>
                         <h2
                             id="zeroVerificationModalTitle"
-                            className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight mt-1"
+                            className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight mt-1"
                         >
                             Your score is waiting.
                         </h2>

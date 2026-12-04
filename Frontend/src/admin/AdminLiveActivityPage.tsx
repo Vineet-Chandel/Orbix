@@ -201,7 +201,7 @@ export default function AdminLiveActivityPage() {
             <section className={`rounded-2xl border ${border} ${card} p-5 flex flex-wrap items-center justify-between gap-4`}>
                 <div>
                     <div className="flex items-center gap-3 flex-wrap">
-                        <h1 className="text-xl font-semibold tracking-tight">Live Activity</h1>
+                        <h1 className="type-section-title">Live Activity</h1>
                         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             connectionState === "live"
                                 ? "bg-emerald-500/15 text-emerald-400"

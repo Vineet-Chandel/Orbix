@@ -146,7 +146,7 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-lg font-black text-black flex items-center gap-2">
+                        <h3 className="text-lg font-semibold text-black flex items-center gap-2">
                             <Users className="w-5 h-5 text-black" />
                             Member Roster
                         </h3>
@@ -503,7 +503,7 @@ export const MemberDirectoryView: React.FC<MemberDirectoryViewProps> = ({
                         <div className="w-12 h-12 bg-red-100 border-2 border-black rounded-xl flex items-center justify-center mx-auto mb-3 shadow-neo-xs">
                             <Trash2 className="w-6 h-6 text-red-600" />
                         </div>
-                        <h4 className="text-base font-black text-black">Remove from Workspace?</h4>
+                        <h4 className="text-base font-semibold text-black">Remove from Workspace?</h4>
                         <p className="text-xs text-neutral-600 mt-2 font-medium">
                             Are you sure you want to remove <strong>@{memberToRemove.user?.username}</strong> from this workspace? They will lose access to all channels, tasks, and departments.
                         </p>

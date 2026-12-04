@@ -101,7 +101,7 @@ export const EventRegistrationBack: React.FC<EventRegistrationBackProps> = ({
                                 <span className="text-[9px] font-black uppercase tracking-wider text-neutral-500 block">
                                     Event Session
                                 </span>
-                                <h3 className="text-sm font-black text-black line-clamp-1 leading-tight">
+                                <h3 className="text-sm font-semibold text-black line-clamp-1 leading-tight">
                                     {title?.trim() || "Campus Event"}
                                 </h3>
                             </div>
@@ -239,7 +239,7 @@ export const EventRegistrationBack: React.FC<EventRegistrationBackProps> = ({
                     <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500 block mb-0.5">
                         {clubName || "Student Society"} Presents
                     </span>
-                    <h3 className="text-sm sm:text-base font-black text-black tracking-tight line-clamp-1">
+                    <h3 className="text-sm sm:text-base font-semibold text-black tracking-tight line-clamp-1">
                         {title?.trim() || "Campus Event"}
                     </h3>
                 </div>

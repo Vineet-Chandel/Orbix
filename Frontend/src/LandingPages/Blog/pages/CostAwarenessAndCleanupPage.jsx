@@ -158,7 +158,7 @@ export function CostAwarenessAndCleanupPage({ onNavigate = () => {} }) {
       <section id="before-deployment" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
               Before deployment
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1">
@@ -391,7 +391,7 @@ export function CostAwarenessAndCleanupPage({ onNavigate = () => {} }) {
       <section id="before-you-leave-aws" className="scroll-mt-24 mb-14">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight">
               Before you leave AWS
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1">

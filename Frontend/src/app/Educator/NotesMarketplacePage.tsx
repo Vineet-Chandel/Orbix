@@ -288,7 +288,7 @@ function PublicFolderPage({ id, personal }: { id: string; personal: boolean }) {
             <div className="order-2 lg:order-1"><CollectionDetailCover name={folder.name} notes={folder.notes} /></div>
             <header className="order-1 min-w-0 space-y-3 lg:order-2">
                 <p className="flex items-center gap-2 text-sm font-semibold text-neutral-600 dark:text-neutral-300"><Layers size={16} aria-hidden="true" /> Study collection</p>
-                <h1 className="break-words text-2xl font-black leading-[1.1] tracking-tight sm:text-4xl">{folder.name}</h1>
+                <h1 className="break-words text-2xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">{folder.name}</h1>
                 {folder.creatorName && <p className="text-sm">
                     {folder.creatorPublicId ? <Link to={`/educators/${folder.creatorPublicId}`} state={state} className={`font-semibold underline-offset-4 hover:underline ${marketplaceFocus}`}>{folder.creatorName}</Link>
                         : folder.creatorName}
@@ -309,7 +309,7 @@ function PublicFolderPage({ id, personal }: { id: string; personal: boolean }) {
             </header>
         </div>
         {folder.notes.length > 0 && <section aria-labelledby="collection-content" className="space-y-3 border-t border-black/10 pt-5 dark:border-white/15">
-            <h2 id="collection-content" className="text-xl font-black tracking-tight sm:text-2xl">Inside this collection</h2>
+            <h2 id="collection-content" className="text-xl font-semibold tracking-tight sm:text-2xl">Inside this collection</h2>
             <IncludedNotes notes={folder.notes} ownedIds={ownedIds} />
             {compare && separateTotal !== undefined && <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-black/10 pt-4 text-sm tabular-nums dark:border-white/15">
                 <dt>{partial ? "Remaining notes purchased individually" : "All notes purchased individually"}</dt><dd>{marketplacePrice(separateTotal)}</dd>
@@ -460,7 +460,7 @@ export function CreatorMarketplaceStorefront({
             {showFolders && (
                 <section className="space-y-3" aria-label="Creator subject folders">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-xl font-black text-neutral-950">Subject Folders</h3>
+                        <h3 className="text-xl font-semibold text-neutral-950">Subject Folders</h3>
                         <span className="text-xs font-bold text-neutral-600">
                             {filteredFolders.length} {filteredFolders.length === 1 ? "folder" : "folders"}
                         </span>
@@ -476,7 +476,7 @@ export function CreatorMarketplaceStorefront({
             {showNotes && (
                 <section className="space-y-3" aria-label="Creator individual notes">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-xl font-black text-neutral-950">Individual Notes</h3>
+                        <h3 className="text-xl font-semibold text-neutral-950">Individual Notes</h3>
                         <span className="text-xs font-bold text-neutral-600">
                             {filteredNotes.length} published {filteredNotes.length === 1 ? "note" : "notes"}
                         </span>

@@ -305,7 +305,7 @@ export const ClubsShowcase: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     {/* Left Column: Bold Headline & Redirections */}
                     <div className="lg:col-span-6 space-y-6">
-                        <h2 className="text-4xl sm:text-6xl md:text-7xl font-black text-black tracking-tight leading-[1.08]">
+                        <h2 className="text-4xl sm:text-6xl md:text-7xl font-semibold text-black tracking-tight leading-[1.08]">
                             Campus clubs &
                             <br />
                             <span className="inline-block mt-3 bg-[#FFE566] text-black px-5 sm:px-8 py-1.5 sm:py-2.5 rounded-2xl font-black -rotate-1 border-2 border-black shadow-[4px_4px_0px_#000]">
@@ -352,7 +352,7 @@ export const ClubsShowcase: React.FC = () => {
                                     <Building2 className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Campus Clubs & Chapters
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -369,7 +369,7 @@ export const ClubsShowcase: React.FC = () => {
                                     <GraduationCap className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Pan-India & Campus Events
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -386,7 +386,7 @@ export const ClubsShowcase: React.FC = () => {
                                     <Trophy className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Host as Club Chapter
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -414,7 +414,7 @@ export const ClubsShowcase: React.FC = () => {
                                 <div className="p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
                                     <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                     Campus Clubs & Chapters
                                 </h2>
                             </div>
@@ -466,7 +466,7 @@ export const ClubsShowcase: React.FC = () => {
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight truncate">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight truncate">
                                         {currentCollege.officialName}
                                     </h3>
                                     <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF6EE] border border-black shadow-[1px_1px_0px_#000]">
@@ -633,7 +633,7 @@ export const ClubsShowcase: React.FC = () => {
                     {/* Header Banner (Image 3) */}
                     <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="space-y-1.5">
-                            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-black tracking-tight">
+                            <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight">
                                 College & National Events Hub
                             </h2>
                             <div className="flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600">
@@ -776,7 +776,7 @@ export const ClubsShowcase: React.FC = () => {
                                         Restricted to students of {currentCollege.officialName}
                                     </span>
                                 </div>
-                                <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                                <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                     Campus Club Sessions & Workshops
                                 </h3>
                             </div>
@@ -881,7 +881,7 @@ export const ClubsShowcase: React.FC = () => {
                                             </div>
 
                                             {/* Title & Summary */}
-                                            <h4 className="text-base font-black text-neutral-900 line-clamp-1 group-hover:text-black">
+                                            <h4 className="text-base font-semibold text-neutral-900 line-clamp-1 group-hover:text-black">
                                                 {ev.title}
                                             </h4>
                                             <p className="text-xs text-neutral-600 line-clamp-2 mt-1 leading-relaxed">
@@ -960,7 +960,7 @@ export const ClubsShowcase: React.FC = () => {
                                             Open to verified college students throughout India
                                         </span>
                                     </div>
-                                    <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                                    <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                         Inter-College Hackathons & Competitions
                                     </h3>
                                 </div>
@@ -1005,7 +1005,7 @@ export const ClubsShowcase: React.FC = () => {
                                                     </div>
                                                 </div>
 
-                                                <h4 className="text-base font-black text-neutral-900 line-clamp-1">
+                                                <h4 className="text-base font-semibold text-neutral-900 line-clamp-1">
                                                     {ev.title}
                                                 </h4>
                                                 <p className="text-xs text-neutral-600 line-clamp-2 mt-1 leading-relaxed">
@@ -1073,7 +1073,7 @@ export const ClubsShowcase: React.FC = () => {
                                     <Trophy className="w-3.5 h-3.5 stroke-[2.5]" />
                                     <span>NATIONAL SPOTLIGHT • PAN-INDIA ARENAS OPENING SOON</span>
                                 </div>
-                                <h3 className="text-lg sm:text-xl font-black text-black tracking-tight">
+                                <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                     Put {currentCollege.officialName} on the National Tech Map!
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">

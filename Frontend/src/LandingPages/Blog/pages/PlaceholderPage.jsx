@@ -32,12 +32,12 @@ export function PlaceholderPage({ pageId, onNavigate = () => {} }) {
       </div>
 
       {/* Title */}
-      <h1 className="text-3xl sm:text-4xl font-serif font-bold text-navy-900 dark:text-zinc-50 tracking-tight mb-3">
+      <h1 className="text-3xl sm:text-4xl font-editorial font-bold text-navy-900 dark:text-zinc-50 tracking-tight mb-3">
         {currentItem?.title || 'Upcoming Lesson'}
       </h1>
 
       {/* Subtitle */}
-      <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-400 font-serif italic mb-8">
+      <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-400 font-editorial italic mb-8">
         {currentItem?.description || 'This chapter will be added in the next release.'}
       </p>
 

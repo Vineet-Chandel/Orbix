@@ -236,7 +236,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
 
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <h3 className="font-black text-sm sm:text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
+                                                    <h3 className="font-semibold text-sm sm:text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
                                                         {candidate.displayName}
                                                     </h3>
                                                     {Boolean(candidate.isVerifiedCoder) && (

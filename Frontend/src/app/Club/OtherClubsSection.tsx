@@ -221,7 +221,7 @@ export const OtherClubsSection: React.FC<OtherClubsSectionProps> = ({
             <header className="space-y-2 border-b-2 border-black/55 pb-5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <h1 className="text-xl font-black tracking-tight text-black sm:text-3xl">
+                        <h1 className="text-xl font-semibold tracking-tight text-black sm:text-3xl">
                             Campus Chapters &amp; Directory
                         </h1>
                     </div>
@@ -380,7 +380,7 @@ export const OtherClubsSection: React.FC<OtherClubsSectionProps> = ({
                             <div className="w-12 h-12 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                                 <Search className="w-6 h-6 text-black stroke-[2.2]" />
                             </div>
-                            <h4 className="text-base font-black text-black">
+                            <h4 className="text-base font-semibold text-black">
                                 No peer clubs match your search
                             </h4>
                             <p className="text-xs text-neutral-600 font-medium">
@@ -405,7 +405,7 @@ export const OtherClubsSection: React.FC<OtherClubsSectionProps> = ({
                             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-[#FFE566] shadow-[2px_2px_0px_#000]">
                                 <Building2 aria-hidden="true" className="h-6 w-6 stroke-[2]" />
                             </div>
-                            <h2 className="text-base font-black text-black sm:text-lg">
+                            <h2 className="text-base font-semibold text-black sm:text-lg">
                                 No other clubs from {displayCollegeName} yet
                             </h2>
                             <p className="text-xs font-medium leading-relaxed text-neutral-700 sm:text-sm">

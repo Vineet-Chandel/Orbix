@@ -168,7 +168,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                     Public vs. Private Profile Architecture: Complete Data Gating & Privacy Specification
                 </h1>
 
@@ -194,7 +194,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#a2ff86] font-mono font-black text-xs">
                         01
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Core Philosophy & Privacy Duality
                     </h2>
                 </div>
@@ -211,7 +211,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     <div className="p-5 rounded-2xl bg-[#a2ff86]/20 border-2 border-black shadow-[3px_3px_0px_#000] space-y-2.5">
                         <div className="flex items-center gap-2">
                             <Globe className="w-5 h-5 text-black stroke-[2.5]" />
-                            <h3 className="text-base font-black text-black">Public Profile Paradigm</h3>
+                            <h3 className="text-base font-semibold text-black">Public Profile Paradigm</h3>
                         </div>
                         <p className="text-xs sm:text-sm font-medium text-neutral-800 leading-relaxed">
                             Full-fidelity portfolio mode. Aggregated contest ratings, multi-platform submissions tables, verified college affiliations, interactive 3D digital cards, recruiter messaging, and downloadable resumes are open for global inspection.
@@ -221,7 +221,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     <div className="p-5 rounded-2xl bg-[#FFE566]/20 border-2 border-black shadow-[3px_3px_0px_#000] space-y-2.5">
                         <div className="flex items-center gap-2">
                             <Lock className="w-5 h-5 text-black stroke-[2.5]" />
-                            <h3 className="text-base font-black text-black">Private Profile Paradigm</h3>
+                            <h3 className="text-base font-semibold text-black">Private Profile Paradigm</h3>
                         </div>
                         <p className="text-xs sm:text-sm font-medium text-neutral-800 leading-relaxed">
                             Restricted identity showcase. Public visitors see only the candidate's name, headline, bio, location, verified college, up to 4 custom links, and skills. All metrics, recruiter actions, resume access, and card sharing are strictly disabled.
@@ -240,7 +240,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                             <Sliders className="w-3.5 h-3.5" />
                             <span>Live Component Visualizer</span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                             Interactive Profile Visibility Simulator
                         </h2>
                     </div>
@@ -326,7 +326,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                                         <Lock className="w-6 h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="max-w-sm mx-auto space-y-1">
-                                        <h4 className="text-lg font-black text-black">
+                                        <h4 className="text-lg font-semibold text-black">
                                             Activity & Submissions are Confidential
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-medium">
@@ -368,7 +368,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                         <div className="lg:col-span-4 rounded-xl bg-[#FAF6EE] border-2 border-black p-5 shadow-[2px_2px_0px_#000] flex flex-col justify-between space-y-4">
                             <div className="space-y-3">
                                 <div>
-                                    <h4 className="text-sm font-black text-black">Aarav Sharma</h4>
+                                    <h4 className="text-sm font-semibold text-black">Aarav Sharma</h4>
                                     <p className="text-xs text-neutral-600 font-bold">Systems & Full Stack Engineer</p>
                                     <p className="text-[11px] text-neutral-500 font-medium">Bengaluru • Indian Institute of Technology</p>
                                 </div>
@@ -439,7 +439,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#a2ff86] font-mono font-black text-xs">
                         02
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Exhaustive Capability & Visibility Matrix
                     </h2>
                 </div>
@@ -571,7 +571,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#a2ff86] font-mono font-black text-xs">
                         03
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Dynamic Zero-Lag Cascade Architecture
                     </h2>
                 </div>
@@ -586,7 +586,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                         <div className="w-8 h-8 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#000]">
                             1
                         </div>
-                        <h4 className="text-sm font-black text-black">Settings Interaction</h4>
+                        <h4 className="text-sm font-semibold text-black">Settings Interaction</h4>
                         <p className="text-xs text-neutral-600 font-medium">
                             User clicks the Public Profile toggle switch in Settings. State triggers immediately in UI without awaiting network roundtrip.
                         </p>
@@ -596,7 +596,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                         <div className="w-8 h-8 rounded-lg bg-[#a2ff86] border border-black flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#000]">
                             2
                         </div>
-                        <h4 className="text-sm font-black text-black">Redux Synchronous Cascade</h4>
+                        <h4 className="text-sm font-semibold text-black">Redux Synchronous Cascade</h4>
                         <p className="text-xs text-neutral-600 font-medium">
                             Dispatches <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">updateUserProfile</code> setting <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">isPublic: false</code>, <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">isHireable: false</code>, <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">isOpenToWork: false</code>.
                         </p>
@@ -606,7 +606,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                         <div className="w-8 h-8 rounded-lg bg-sky-200 border border-black flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#000]">
                             3
                         </div>
-                        <h4 className="text-sm font-black text-black">Database SQL Transaction</h4>
+                        <h4 className="text-sm font-semibold text-black">Database SQL Transaction</h4>
                         <p className="text-xs text-neutral-600 font-medium">
                             Atomic SQL update executes conditional CASE statements: forcing <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">is_open_to_work = false</code> and <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">is_hireable = false</code>.
                         </p>
@@ -616,7 +616,7 @@ export const ProfilePrivacyDocumentary: React.FC = () => {
                         <div className="w-8 h-8 rounded-lg bg-rose-200 border border-black flex items-center justify-center font-black text-xs shadow-[1px_1px_0px_#000]">
                             4
                         </div>
-                        <h4 className="text-sm font-black text-black">Cache Flush & Rejection</h4>
+                        <h4 className="text-sm font-semibold text-black">Cache Flush & Rejection</h4>
                         <p className="text-xs text-neutral-600 font-medium">
                             Multi-tier Redis caches are immediately invalidated. Subsequent visitor requests to hire endpoints return <code className="bg-black/5 px-1 py-0.5 rounded font-mono text-[11px]">403 Forbidden</code>.
                         </p>
@@ -650,7 +650,7 @@ WHERE id = $19;`}
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#a2ff86] font-mono font-black text-xs">
                         04
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Digital Card Ownership & Isolation Boundary
                     </h2>
                 </div>
@@ -662,7 +662,7 @@ WHERE id = $19;`}
                 <div className="rounded-2xl bg-amber-50 border-2 border-black p-5 sm:p-6 shadow-[3px_3px_0px_#000] space-y-3">
                     <div className="flex items-center gap-2">
                         <CreditCard className="w-5 h-5 text-amber-950 stroke-[2.5]" />
-                        <h3 className="text-base font-black text-amber-950">
+                        <h3 className="text-base font-semibold text-amber-950">
                             The Card Privacy Invariant
                         </h3>
                     </div>
@@ -683,7 +683,7 @@ WHERE id = $19;`}
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#a2ff86] font-mono font-black text-xs">
                         05
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         API Sanitization Specification
                     </h2>
                 </div>

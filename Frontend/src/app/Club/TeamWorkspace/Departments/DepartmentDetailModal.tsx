@@ -275,7 +275,7 @@ export const DepartmentDetailModal: React.FC<DepartmentDetailModalProps> = ({
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h2 className="text-xl font-black text-black">{department.name}</h2>
+                                <h2 className="text-xl font-semibold text-black">{department.name}</h2>
                                 <span
                                     className={`px-2 py-0.5 text-[10px] font-black border border-black rounded ${
                                         department.status === "active"
@@ -479,7 +479,7 @@ export const DepartmentDetailModal: React.FC<DepartmentDetailModalProps> = ({
                 {/* Members Roster Table */}
                 <div className="mt-5">
                     <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-xs font-black uppercase text-neutral-600 flex items-center gap-1.5">
+                        <h4 className="text-xs font-semibold uppercase text-neutral-600 flex items-center gap-1.5">
                             <Users className="w-4 h-4 text-black" /> Department Roster ({members.length})
                         </h4>
                         <span className="text-[11px] text-neutral-500 font-medium">

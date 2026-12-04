@@ -142,7 +142,7 @@ export function RequestCollegeModal({
                         <Building2 className="w-6 h-6 stroke-[2.5]" />
                     </div>
                     <div>
-                        <h2 id="request-modal-title" className="text-lg sm:text-xl font-black text-black tracking-tight">
+                        <h2 id="request-modal-title" className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                             Request College Verification
                         </h2>
                         <p className="text-xs text-neutral-600 font-bold mt-0.5">
@@ -156,7 +156,7 @@ export function RequestCollegeModal({
                         <div className="p-4 rounded-xl bg-[#a2ff86]/25 border-2 border-black shadow-[2px_2px_0px_#000] flex items-start gap-3 text-black">
                             <CheckCircle2 className="w-5 h-5 text-black flex-shrink-0 mt-0.5 stroke-[2.5]" />
                             <div className="space-y-1">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                     Request Received & Queued
                                 </h4>
                                 <p className="text-xs font-medium leading-relaxed text-neutral-800">

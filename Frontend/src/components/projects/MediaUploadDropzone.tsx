@@ -232,7 +232,7 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
             <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                             <ImageIcon className="w-4 h-4" />
                             Primary Cover Image
                         </h4>
@@ -331,7 +331,7 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
                             <span className="text-[10px] font-black uppercase bg-[#a2ff86] border border-black px-1.5 py-0.5 text-black">
                                 Found in README ({discoveredScreenshots.length})
                             </span>
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black mt-1">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black mt-1">
                                 Discovered Screenshots
                             </h4>
                             <p className="text-[11px] font-medium text-neutral-600">
@@ -394,7 +394,7 @@ export const MediaUploadDropzone: React.FC<MediaUploadDropzoneProps> = ({
             <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                             Project Media Gallery ({galleryImages.length})
                         </h4>
                         <p className="text-[11px] font-medium text-neutral-500">

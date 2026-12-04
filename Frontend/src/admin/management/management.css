@@ -100,7 +100,7 @@
 .pm-result { color: var(--pm-positive); font-size: .85rem; }
 .pm-back { display: inline-flex; width: fit-content; align-items: center; gap: .45rem; font-size: .82rem; }
 .pm-record-header { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: space-between; }
-.pm-record-id { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.pm-record-id { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .pm-record-tools { display: flex; flex-wrap: wrap; gap: .75rem; }
 .pm-record-tools section { flex: 1 1 auto; min-width: min(100%, 16rem); }
 .pm-record-tools .pm-actions, .pm-tab-body { margin-top: .75rem; }

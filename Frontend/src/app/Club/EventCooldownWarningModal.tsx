@@ -124,7 +124,7 @@ export const EventCooldownWarningModal: React.FC<EventCooldownWarningModalProps>
                             <span className="text-[10px] font-black uppercase tracking-widest text-black/80 block">
                                 {isPanIndia ? "National Reach Architecture" : "Campus Exclusive Architecture"}
                             </span>
-                            <h3 className="text-base sm:text-lg font-black text-black leading-tight">
+                            <h3 className="text-base sm:text-lg font-semibold text-black leading-tight">
                                 {isPanIndia ? "Pan-India Event Notice" : "Campus Event Notice"}
                             </h3>
                         </div>
@@ -201,7 +201,7 @@ export const EventCooldownWarningModal: React.FC<EventCooldownWarningModalProps>
                                 <CheckCircle2 className="w-6 h-6 text-black stroke-[2.5]" />
                             </div>
                             <div>
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     No Cooldown Active
                                 </h4>
                                 <p className="text-xs font-bold text-neutral-600 mt-0.5">
@@ -223,7 +223,7 @@ export const EventCooldownWarningModal: React.FC<EventCooldownWarningModalProps>
                                         <Lock className="w-3 h-3 text-rose-800" />
                                         Credibility Requirement Not Met
                                     </div>
-                                    <h4 className="text-base font-black text-black">
+                                    <h4 className="text-base font-semibold text-black">
                                         Requires Credibility Score of {minRequiredScore}.0 or Higher
                                     </h4>
                                     <p className="text-xs font-medium text-neutral-700 leading-relaxed">
@@ -248,7 +248,7 @@ export const EventCooldownWarningModal: React.FC<EventCooldownWarningModalProps>
 
                     {/* Operational Rules Card */}
                     <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2.5">
-                        <h4 className="text-xs sm:text-sm font-black text-black flex items-center gap-1.5">
+                        <h4 className="text-xs sm:text-sm font-semibold text-black flex items-center gap-1.5">
                             <AlertTriangle className="w-4 h-4 text-amber-600" />
                             <span>Orbix Integrity Rule & Duration Policy</span>
                         </h4>

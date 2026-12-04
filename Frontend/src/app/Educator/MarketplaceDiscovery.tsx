@@ -218,7 +218,7 @@ export function MarketplaceCatalogueContent({ page, onPageChange, ownedNoteIds, 
     return <div className="space-y-8 sm:space-y-10">
         <section aria-labelledby="marketplace-discovery" className="space-y-4">
             <div className="space-y-2">
-                <h1 id="marketplace-discovery" className="max-w-3xl text-[1.8rem] font-black leading-[1.08] tracking-[-0.05em] sm:text-4xl lg:text-[2.75rem]">Find your next study companion.</h1>
+                <h1 id="marketplace-discovery" className="max-w-3xl text-[1.8rem] font-semibold leading-[1.08] tracking-[-0.05em] sm:text-4xl lg:text-[2.75rem]">Find your next study companion.</h1>
                 <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">Explore study notes and collections from creators.</p>
             </div>
             <DiscoverySearch query={query} onSearch={commitSearch} suggestions={suggestions} busy={notesBusy || bundlesLoading}

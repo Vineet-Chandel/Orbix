@@ -188,3 +188,21 @@ test("Protected /admin guards redirect authenticated sessions to /admin/dashboar
     assert.match(guardsSource, /Navigate to=\{pathForPendingStep\(pendingStep\)\} replace/);
     assert.match(guardsSource, /Navigate to="\/admin\/dashboard" replace/);
 });
+
+test("Admin workspace suspends only its content, retaining navigation and initial session verification", () => {
+    const full = renderToStaticMarkup(createElement(AdminConsoleLoader));
+    const content = renderToStaticMarkup(createElement(AdminConsoleLoader, {
+        scope: "content", dark: false, label: "Loading section...",
+    }));
+    assert.match(full, /min-h-dvh/);
+    assert.doesNotMatch(content, /min-h-dvh|fixed|inset-0 bg/);
+    assert.match(content, /flex-1 min-h-48/);
+    assert.match(content, /Loading section\.\.\./);
+    assert.match(content, /role="status"/);
+    assert.match(content, /text-zinc-600/);
+    const layout = readFileSync(new URL("./AdminWorkspaceLayout.tsx", import.meta.url), "utf8");
+    assert.match(layout, /<main[^>]*>\s*<Suspense fallback=\{<AdminConsoleLoader scope="content"[^>]*>\}\s*>\s*<Outlet \/>\s*<\/Suspense>\s*<\/main>/);
+    assert.ok(layout.indexOf("</header>") < layout.indexOf('<Suspense fallback='));
+    const guards = readFileSync(new URL("./AdminRouteGuards.tsx", import.meta.url), "utf8");
+    assert.match(guards, /status === "loading"\) \{\s*return <AdminConsoleLoader label="Verifying administrative session/);
+});

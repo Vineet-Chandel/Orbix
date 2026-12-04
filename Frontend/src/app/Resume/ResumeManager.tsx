@@ -279,7 +279,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                 <div className="orbix-page-heading-icon orbix-page-heading-icon--my-1 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                                     <FileText className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
-                                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-black truncate">
+                                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black truncate">
                                     Resume Intelligence
                                 </h1>
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-[#a2ff86] text-black border-2 border-black shadow-[1px_1px_0px_#000] shrink-0">
@@ -325,7 +325,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="text-base sm:text-lg font-black text-black truncate max-w-sm">
+                                            <h3 className="text-base sm:text-lg font-semibold text-black truncate max-w-sm">
                                                 {resumeData.resumeFilename || "Developer Resume.pdf"}
                                             </h3>
                                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#a2ff86] text-black border border-black shadow-[1px_1px_0px_#000]">
@@ -411,7 +411,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         <UploadCloud className="w-6 h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg sm:text-xl font-black text-black">
+                                        <h3 className="text-lg sm:text-xl font-semibold text-black">
                                             Upload Your Developer Resume
                                         </h3>
                                         <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -567,7 +567,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-black/10">
                             <div>
                                 <div className="flex items-center gap-2.5 flex-wrap">
-                                    <h3 className="text-xl sm:text-2xl font-black text-black">
+                                    <h3 className="text-xl sm:text-2xl font-semibold text-black">
                                         Procedure: How to Move Forward
                                     </h3>
                                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#FFE566] text-black border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
@@ -604,7 +604,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Upload Resume</h4>
+                                        <h4 className="text-sm font-semibold text-black">Upload Resume</h4>
                                         <p className="text-xs text-neutral-600 font-medium mt-1 leading-relaxed">
                                             Drop your current PDF or DOCX file (up to 5 MB). The system validates layout linearity, standard formatting, and ATS parsability.
                                         </p>
@@ -628,7 +628,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Deep Evaluation</h4>
+                                        <h4 className="text-sm font-semibold text-black">Deep Evaluation</h4>
                                         <p className="text-xs text-neutral-600 font-medium mt-1 leading-relaxed">
                                             Orbix benchmarks technical depth, impact metrics, action verbs, and cross-references your connected coding profiles.
                                         </p>
@@ -652,7 +652,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Review & Optimize</h4>
+                                        <h4 className="text-sm font-semibold text-black">Review & Optimize</h4>
                                         <p className="text-xs text-neutral-600 font-medium mt-1 leading-relaxed">
                                             Inspect your score grade (0–100), key strengths, role-specific missing keywords, and recommended bullet rewrites to maximize callback rates.
                                         </p>
@@ -676,7 +676,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 className="text-sm font-black text-black">Share with Recruiters</h4>
+                                        <h4 className="text-sm font-semibold text-black">Share with Recruiters</h4>
                                         <p className="text-xs text-neutral-600 font-medium mt-1 leading-relaxed">
                                             Your resume attaches directly to your public Orbix profile with one-click recruiter viewing and downloads.
                                         </p>
@@ -739,7 +739,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                     <FileText className="w-4 h-4 stroke-[2.5]" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h3 className="text-sm font-black text-black truncate max-w-sm">
+                                    <h3 className="text-sm font-semibold text-black truncate max-w-sm">
                                         {resumeData.resumeFilename || "Resume.pdf"}
                                     </h3>
                                     <p className="text-[11px] text-neutral-600 font-mono font-bold">

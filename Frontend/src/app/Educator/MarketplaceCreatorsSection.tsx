@@ -116,7 +116,7 @@ export function CreatorStorefrontBanner({ creator }: { creator: MarketplaceCreat
                     <WorkspaceAvatar src={creator.avatarUrl} />
                     <div className="min-w-0 space-y-1.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="break-words text-xl font-black text-neutral-950 sm:text-2xl">
+                            <h2 className="break-words text-xl font-semibold text-neutral-950 sm:text-2xl">
                                 {creator.creatorName}
                             </h2>
                             {platformLabel && (

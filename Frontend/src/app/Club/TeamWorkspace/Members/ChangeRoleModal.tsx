@@ -95,7 +95,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
                             <Shield className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h3 className="font-black text-lg text-black">Change Workspace Role</h3>
+                            <h3 className="font-semibold text-lg text-black">Change Workspace Role</h3>
                             <p className="text-xs text-neutral-600 font-medium">Updating {fullName}</p>
                         </div>
                     </div>

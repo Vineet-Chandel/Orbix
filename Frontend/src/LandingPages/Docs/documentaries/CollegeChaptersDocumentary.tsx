@@ -174,7 +174,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                         Orbix College Chapters: Campus Hub Architecture &amp; Operations Standard
                     </h1>
                     <p className="text-base sm:text-xl font-bold text-neutral-700 leading-relaxed max-w-4xl">
@@ -221,7 +221,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         01
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         The Hub-and-Spoke Paradigm &amp; The AISHE National Directory
                     </h2>
                 </div>
@@ -240,7 +240,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <div className="flex items-center justify-between border-b-2 border-black/10 pb-4">
                         <div className="flex items-center gap-2">
                             <Building2 className="w-5 h-5 text-black" />
-                            <h3 className="font-black text-lg text-black">Canonical Campus Topology</h3>
+                            <h3 className="font-semibold text-lg text-black">Canonical Campus Topology</h3>
                         </div>
                         <span className="text-xs font-mono font-bold bg-[#FFE566] px-2.5 py-1 rounded-lg border border-black shadow-[1px_1px_0px_#000]">
                             1 Hub : N Federated Chapters
@@ -253,7 +253,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <div className="w-10 h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center font-black">
                                 <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <h4 className="font-black text-base text-black">Institutional Campus Hub</h4>
+                            <h4 className="font-semibold text-base text-black">Institutional Campus Hub</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Single authoritative entity mapped to Ministry of Education AISHE code (e.g. <code>C-46844</code> for PSIT Kanpur, <code>C-6395</code> for IIT Delhi).
                             </p>
@@ -267,7 +267,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <div className="w-10 h-10 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center font-black">
                                 <Zap className="w-5 h-5 text-black fill-black" />
                             </div>
-                            <h4 className="font-black text-base text-black">Federated Chapters</h4>
+                            <h4 className="font-semibold text-base text-black">Federated Chapters</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Specialized student bodies: ACM Chapter, AWS Student Builders, GDG on Campus, FOSS Club. Each manages its own events and lead roster.
                             </p>
@@ -281,7 +281,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <div className="w-10 h-10 rounded-xl bg-[#FF9933] border-2 border-black flex items-center justify-center font-black">
                                 <Ticket className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <h4 className="font-black text-base text-black">Student Verification Pass</h4>
+                            <h4 className="font-semibold text-base text-black">Student Verification Pass</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Enrolled students verify college affiliation once. Unlocks instant RSVP passes for campus workshops and pan-India hackathons.
                             </p>
@@ -301,7 +301,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         02
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Chapter Genesis &amp; The 4-Tier Onboarding Lifecycle
                     </h2>
                 </div>
@@ -321,7 +321,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                                     Identity Intake
                                 </span>
                             </div>
-                            <h3 className="font-black text-base text-black mt-2">Lead Identification</h3>
+                            <h3 className="font-semibold text-base text-black mt-2">Lead Identification</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-1">
                                 Student chair provides their verified university email (e.g. <code>@psit.ac.in</code>), student registration number, department, and projected year of graduation.
                             </p>
@@ -340,7 +340,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                                     Charter Audit
                                 </span>
                             </div>
-                            <h3 className="font-black text-base text-black mt-2">Constitution &amp; Focus</h3>
+                            <h3 className="font-semibold text-base text-black mt-2">Constitution &amp; Focus</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-1">
                                 Submission of chapter charter, specialization category (Algorithms, Cloud, AI), social handles, repository org, and non-commercial pledge.
                             </p>
@@ -359,7 +359,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                                     Campus Endorsement
                                 </span>
                             </div>
-                            <h3 className="font-black text-base text-black mt-2">Faculty Handshake</h3>
+                            <h3 className="font-semibold text-base text-black mt-2">Faculty Handshake</h3>
                             <p className="text-xs text-neutral-700 font-medium leading-relaxed mt-1">
                                 Verification email dispatched to designated faculty advisor, department HOD, or dean of student affairs. Validates student chair’s mandate.
                             </p>
@@ -378,7 +378,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                                     Activated
                                 </span>
                             </div>
-                            <h3 className="font-black text-base text-black mt-2">Workspace Provisioning</h3>
+                            <h3 className="font-semibold text-base text-black mt-2">Workspace Provisioning</h3>
                             <p className="text-xs text-neutral-800 font-medium leading-relaxed mt-1">
                                 Official chapter dashboard activated with <strong>Verified Chapter Badge</strong>, event publishing keys, Certificate Studio console, and recruitment toggle.
                             </p>
@@ -395,7 +395,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <Lock className="w-5 h-5 text-black" />
                     </div>
                     <div className="space-y-1">
-                        <h4 className="font-black text-sm sm:text-base text-black">
+                        <h4 className="font-semibold text-sm sm:text-base text-black">
                             Security Principle: Sovereign Lead Isolation
                         </h4>
                         <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
@@ -413,7 +413,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         03
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Dual-Scope Event Arenas: Campus Workshops vs. Pan-India Hackathons
                     </h2>
                 </div>
@@ -432,7 +432,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <span className="text-xs font-mono font-bold text-neutral-500">Internal Sessions</span>
                         </div>
 
-                        <h3 className="text-xl font-black text-black">Host Campus Exclusive Sessions</h3>
+                        <h3 className="text-xl font-semibold text-black">Host Campus Exclusive Sessions</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
                             Designed for hands-on computer lab sessions, internal competitive programming rounds, ICPC mock contests, and hardware workshops with physical seat constraints.
                         </p>
@@ -466,7 +466,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <span className="text-xs font-mono font-bold text-neutral-500">Nationwide Arena</span>
                         </div>
 
-                        <h3 className="text-xl font-black text-black">National Hackathons &amp; Sprints</h3>
+                        <h3 className="text-xl font-semibold text-black">National Hackathons &amp; Sprints</h3>
                         <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
                             Allows campus chapters to put their college on the national tech map. Open to verified college developers from across India, bringing thousands of coders to your campus arena.
                         </p>
@@ -501,7 +501,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         04
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Interactive Chapter Strategy &amp; Campus Simulator
                     </h2>
                 </div>
@@ -517,7 +517,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                             <span className="px-2.5 py-0.5 rounded-md bg-[#a2ff86] text-black font-mono font-black text-xs uppercase tracking-wider">
                                 Live Engine Simulation
                             </span>
-                            <h3 className="text-xl sm:text-2xl font-black text-black">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-black">
                                 Chapter Operation &amp; Leaderboard Impact Calculator
                             </h3>
                         </div>
@@ -762,7 +762,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         05
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Certificate Studio Ecosystem &amp; Cryptographic SHA-256 Ledger
                     </h2>
                 </div>
@@ -782,7 +782,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <div className="w-10 h-10 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center font-black">
                             <FileSpreadsheet className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
-                        <h4 className="font-black text-base text-black">CSV Bulk Ingestion</h4>
+                        <h4 className="font-semibold text-base text-black">CSV Bulk Ingestion</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             Upload your event attendee roster via CSV. Automatically resolves recipient names, college names, roles (Winner, Runner Up, Participant), and emits preview proofs in seconds.
                         </p>
@@ -792,7 +792,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <div className="w-10 h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center font-black">
                             <Lock className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
-                        <h4 className="font-black text-base text-black">Cryptographic SHA-256 Hash</h4>
+                        <h4 className="font-semibold text-base text-black">Cryptographic SHA-256 Hash</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             Every credential is assigned an immutable 64-character verification hash computed from recipient identity, host chapter ID, and event timestamp.
                         </p>
@@ -802,7 +802,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <div className="w-10 h-10 rounded-xl bg-[#FF9933] border-2 border-black flex items-center justify-center font-black">
                             <QrCode className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
-                        <h4 className="font-black text-base text-black">Public Verification URL &amp; QR</h4>
+                        <h4 className="font-semibold text-base text-black">Public Verification URL &amp; QR</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             Includes a tamper-proof QR code linking to <code>/verify/cert/:hash</code>. Recruiters and admissions committees can verify authenticity with a single scan.
                         </p>
@@ -840,7 +840,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         06
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Fueling the National Inter-College Leaderboard
                     </h2>
                 </div>
@@ -857,7 +857,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                         <span className="text-xs font-mono font-bold text-neutral-500">CHANNEL 01 (50%)</span>
-                        <h4 className="font-black text-base text-black">Member Platform Ratings</h4>
+                        <h4 className="font-semibold text-base text-black">Member Platform Ratings</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             Aggregated competitive programming performance (LeetCode contest ratings, Codeforces ranks) and GitHub contributions of enrolled students.
                         </p>
@@ -865,7 +865,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
 
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                         <span className="text-xs font-mono font-bold text-neutral-500">CHANNEL 02 (30%)</span>
-                        <h4 className="font-black text-base text-black">Verified Event Footprint</h4>
+                        <h4 className="font-semibold text-base text-black">Verified Event Footprint</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             Completed campus workshops and Pan-India arenas organized by verified chapters. Scored via Bayesian evidence and attendance volume.
                         </p>
@@ -873,7 +873,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
 
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                         <span className="text-xs font-mono font-bold text-neutral-500">CHANNEL 03 (20%)</span>
-                        <h4 className="font-black text-base text-black">Inter-Campus Victories</h4>
+                        <h4 className="font-semibold text-base text-black">Inter-Campus Victories</h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                             When your college students win podium finishes at hackathons hosted by other institutions, bonus multiplier points are awarded back to your Campus Hub.
                         </p>
@@ -886,7 +886,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <AlertCircle className="w-5 h-5 text-black" />
                     </div>
                     <div className="space-y-1">
-                        <h4 className="font-black text-sm text-black">
+                        <h4 className="font-semibold text-sm text-black">
                             Anti-Gaming &amp; Anti-Sybil Resistance
                         </h4>
                         <p className="text-xs text-neutral-700 font-medium leading-relaxed">
@@ -904,7 +904,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         07
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Governance, Anti-Squatting &amp; Leadership Handover
                     </h2>
                 </div>
@@ -912,7 +912,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Annual Leadership Handover */}
                     <div className="p-6 rounded-3xl bg-white border-2 sm:border-[3px] border-black shadow-[4px_4px_0px_#000] space-y-3">
-                        <h3 className="font-black text-lg text-black flex items-center gap-2">
+                        <h3 className="font-semibold text-lg text-black flex items-center gap-2">
                             <Users className="w-5 h-5 text-black" />
                             <span>Annual Leadership Handover Protocol</span>
                         </h3>
@@ -929,7 +929,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
 
                     {/* Anti-Squatting Rules */}
                     <div className="p-6 rounded-3xl bg-white border-2 sm:border-[3px] border-black shadow-[4px_4px_0px_#000] space-y-3">
-                        <h3 className="font-black text-lg text-black flex items-center gap-2">
+                        <h3 className="font-semibold text-lg text-black flex items-center gap-2">
                             <ShieldCheck className="w-5 h-5 text-black" />
                             <span>Anti-Squatting &amp; Dormant Club Reclaiming</span>
                         </h3>
@@ -953,7 +953,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         08
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Frequently Asked Questions &amp; Chapter Playbook
                     </h2>
                 </div>
@@ -961,7 +961,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                 <div className="space-y-4">
                     {/* FAQ 1 */}
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-sm sm:text-base text-black flex items-center gap-2">
+                        <h4 className="font-semibold text-sm sm:text-base text-black flex items-center gap-2">
                             <HelpCircle className="w-4 h-4 text-neutral-500" />
                             <span>Can our college have multiple developer chapters?</span>
                         </h4>
@@ -972,7 +972,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
 
                     {/* FAQ 2 */}
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-sm sm:text-base text-black flex items-center gap-2">
+                        <h4 className="font-semibold text-sm sm:text-base text-black flex items-center gap-2">
                             <HelpCircle className="w-4 h-4 text-neutral-500" />
                             <span>What happens if our college does not provide students with official .edu emails?</span>
                         </h4>
@@ -983,7 +983,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
 
                     {/* FAQ 3 */}
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                        <h4 className="font-black text-sm sm:text-base text-black flex items-center gap-2">
+                        <h4 className="font-semibold text-sm sm:text-base text-black flex items-center gap-2">
                             <HelpCircle className="w-4 h-4 text-neutral-500" />
                             <span>Is there any platform fee for hosting events or issuing certificates on Orbix?</span>
                         </h4>
@@ -999,7 +999,7 @@ export const CollegeChaptersDocumentary: React.FC = () => {
                         <span className="px-3 py-1 rounded-full bg-[#FFE566] text-black text-xs font-black uppercase tracking-wider">
                             Ready to Lead Your Campus?
                         </span>
-                        <h3 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                        <h3 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white">
                             Put Your College on the National Tech Map!
                         </h3>
                         <p className="text-xs sm:text-sm text-neutral-300 font-medium leading-relaxed">

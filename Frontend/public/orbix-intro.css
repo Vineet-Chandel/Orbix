@@ -13,7 +13,7 @@
   overflow: hidden;
   background: #faf6ee;
   color: #111;
-  font-family: 'Poppins', Arial, sans-serif;
+  font-family: var(--font-brand, system-ui, sans-serif);
   isolation: isolate;
 }
 .orbix-intro__counter {

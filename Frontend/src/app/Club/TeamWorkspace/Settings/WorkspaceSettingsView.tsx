@@ -149,7 +149,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
         return (
             <div className="p-8 text-center bg-white border-2 border-black rounded-2xl shadow-neo max-w-md mx-auto my-8 space-y-3">
                 <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
-                <h3 className="text-base font-black text-black">Unable to load workspace settings</h3>
+                <h3 className="text-base font-semibold text-black">Unable to load workspace settings</h3>
                 <p className="text-xs font-semibold text-neutral-600">{error}</p>
                 <button
                     onClick={fetchSettings}
@@ -170,7 +170,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
                         <Settings className="w-5 h-5 text-black" />
                     </div>
                     <div>
-                        <h1 className="text-lg font-black text-black">Workspace Settings</h1>
+                        <h1 className="text-lg font-semibold text-black">Workspace Settings</h1>
                         <p className="text-xs font-medium text-neutral-600">
                             Identity, manager delegation, and operational defaults.
                         </p>
@@ -190,7 +190,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
             <form onSubmit={handleSave} className="space-y-6">
                 {/* 1. General Identity Card */}
                 <div className="bg-white border-2 border-black rounded-2xl p-6 shadow-neo space-y-4">
-                    <h3 className="text-sm font-black uppercase text-black border-b-2 border-neutral-100 pb-2.5 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2.5 flex items-center gap-2">
                         <Building2 className="w-4 h-4 text-neutral-700" />
                         Workspace General Identity
                     </h3>
@@ -236,7 +236,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
                 <div className="bg-white border-2 border-black rounded-2xl p-6 shadow-neo space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-neutral-100 pb-2.5">
                         <div>
-                            <h3 className="text-sm font-black uppercase text-black flex items-center gap-2">
+                            <h3 className="text-sm font-semibold uppercase text-black flex items-center gap-2">
                                 <UserCog className="w-4 h-4 text-neutral-700" />
                                 Delegated Workspace Manager (Tier 2)
                             </h3>
@@ -264,7 +264,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
                                     {currentManager.user?.firstName?.charAt(0) || "M"}
                                 </div>
                                 <div>
-                                    <h4 className="text-xs font-black text-black">
+                                    <h4 className="text-xs font-semibold text-black">
                                         {currentManager.user?.firstName} {currentManager.user?.lastName} (@{currentManager.user?.username})
                                     </h4>
                                     <p className="text-[11px] font-bold text-neutral-600">
@@ -289,7 +289,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
 
                 {/* 3. Operational Policies Card */}
                 <div className="bg-white border-2 border-black rounded-2xl p-6 shadow-neo space-y-4">
-                    <h3 className="text-sm font-black uppercase text-black border-b-2 border-neutral-100 pb-2.5 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2.5 flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-neutral-700" />
                         Operational Policies & Defaults
                     </h3>
@@ -297,7 +297,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
                     <div className="space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-[#FAF6EE] border-2 border-black rounded-xl">
                             <div>
-                                <h4 className="text-xs font-black text-black">Default Role for New Invites</h4>
+                                <h4 className="text-xs font-semibold text-black">Default Role for New Invites</h4>
                                 <p className="text-[11px] font-medium text-neutral-600">
                                     New members joining the workspace will be automatically assigned this role.
                                 </p>
@@ -321,7 +321,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
 
                         <div className="flex items-center justify-between p-3.5 bg-[#FAF6EE] border-2 border-black rounded-xl">
                             <div>
-                                <h4 className="text-xs font-black text-black">Allow Members to Create Channels</h4>
+                                <h4 className="text-xs font-semibold text-black">Allow Members to Create Channels</h4>
                                 <p className="text-[11px] font-medium text-neutral-600">
                                     When disabled, only Department Leads, Managers, and Admins can create new channels.
                                 </p>
@@ -337,7 +337,7 @@ export const WorkspaceSettingsView: React.FC<WorkspaceSettingsViewProps> = ({
 
                         <div className="flex items-center justify-between p-3.5 bg-[#FAF6EE] border-2 border-black rounded-xl">
                             <div>
-                                <h4 className="text-xs font-black text-black">Restrict Task Creation to Department Leads</h4>
+                                <h4 className="text-xs font-semibold text-black">Restrict Task Creation to Department Leads</h4>
                                 <p className="text-[11px] font-medium text-neutral-600">
                                     Ensures that only authorized leads and coordinators can initiate new accountability tasks.
                                 </p>

@@ -493,7 +493,7 @@ export const ClubProfileManager: React.FC<ClubProfileManagerProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <div className="flex items-center gap-2.5 flex-wrap">
-                            <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                 Profile Completeness
                             </h2>
                             <span className={`px-2.5 py-0.5 rounded-full border border-black text-[10px] font-black uppercase shadow-[1px_1px_0px_#000] ${completionBadge.bg} ${completionBadge.text}`}>
@@ -622,7 +622,7 @@ export const ClubProfileManager: React.FC<ClubProfileManagerProps> = ({
                                     {isPast && <Check className="w-3.5 h-3.5 text-black stroke-[3]" />}
                                 </div>
                                 <div>
-                                    <h4 className="text-xs font-black truncate">{st.title}</h4>
+                                    <h4 className="text-xs font-semibold truncate">{st.title}</h4>
                                     <p
                                         className={`text-[10px] truncate ${
                                             isCurrent ? "text-neutral-800 font-bold" : "text-neutral-500"
@@ -642,7 +642,7 @@ export const ClubProfileManager: React.FC<ClubProfileManagerProps> = ({
                         <span className="text-[10px] font-mono font-black text-neutral-500 uppercase">
                             Step {currentStep} of 5
                         </span>
-                        <h3 className="text-xs font-black text-black">
+                        <h3 className="text-xs font-semibold text-black">
                             {steps[currentStep - 1]?.title}
                         </h3>
                     </div>

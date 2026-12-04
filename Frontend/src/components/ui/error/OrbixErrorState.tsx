@@ -114,7 +114,7 @@ export const OrbixErrorState: React.FC<OrbixErrorStateProps> = ({
                         <IconComponent className="w-4.5 h-4.5 text-black stroke-[2.5]" />
                     </div>
                     <div className="min-w-0">
-                        <h4 className="text-xs font-black text-black truncate uppercase tracking-tight">
+                        <h4 className="text-xs font-semibold text-black truncate uppercase tracking-tight">
                             {displayTitle}
                         </h4>
                         <p className="text-[11px] font-bold text-neutral-600 truncate">
@@ -156,7 +156,7 @@ export const OrbixErrorState: React.FC<OrbixErrorStateProps> = ({
 
             {/* Typography */}
             <div className="space-y-1.5 max-w-md">
-                <h3 className="text-base sm:text-lg font-black text-black tracking-tight leading-snug">
+                <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight leading-snug">
                     {displayTitle}
                 </h3>
                 <p className="text-xs sm:text-sm font-medium text-neutral-600 leading-relaxed">

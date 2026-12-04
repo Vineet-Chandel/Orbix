@@ -241,7 +241,7 @@ export const EmailVerificationSection: React.FC<EmailVerificationSectionProps> =
                         <Mail className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Email Verification</span>
                     </div>
-                    <h3 className="text-xl font-black text-black">
+                    <h3 className="text-xl font-semibold text-black">
                         Primary Account Security
                     </h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -318,7 +318,7 @@ export const EmailVerificationSection: React.FC<EmailVerificationSectionProps> =
                         /* Step 1: Initial Trigger */
                         <div className="p-4 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="space-y-1 max-w-md">
-                                <h4 className="text-sm font-black text-black flex items-center gap-2">
+                                <h4 className="text-sm font-semibold text-black flex items-center gap-2">
                                     <KeyRound className="w-4 h-4 stroke-[2.5]" />
                                     <span>Send 6-Digit Verification Code</span>
                                 </h4>
@@ -355,7 +355,7 @@ export const EmailVerificationSection: React.FC<EmailVerificationSectionProps> =
                         >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div className="space-y-0.5">
-                                    <h4 className="text-sm font-black text-black flex items-center gap-2">
+                                    <h4 className="text-sm font-semibold text-black flex items-center gap-2">
                                         <KeyRound className="w-4 h-4 stroke-[2.5]" />
                                         <span>Enter 6-Digit Code</span>
                                     </h4>

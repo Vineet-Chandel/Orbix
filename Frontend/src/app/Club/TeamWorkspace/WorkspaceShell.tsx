@@ -473,7 +473,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         return (
             <div className="bg-white border-2 border-black rounded-xl p-8 shadow-neo text-center max-w-lg mx-auto my-12">
                 <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-3" />
-                <h3 className="text-xl font-black">Workspace Unavailable</h3>
+                <h3 className="text-xl font-semibold">Workspace Unavailable</h3>
                 <p className="text-neutral-600 text-sm mt-2">
                     Could not retrieve or provision a workspace for {club.name}. Ensure you have administrator rights.
                 </p>
@@ -691,7 +691,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     <div className="w-14 h-14 bg-rose-100 border-2 border-black rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-neo-xs">
                         <ShieldAlert className="w-7 h-7 text-rose-600" />
                     </div>
-                    <h3 className="text-xl font-black text-black">Section Restricted</h3>
+                    <h3 className="text-xl font-semibold text-black">Section Restricted</h3>
                     <p className="text-xs font-bold text-neutral-600 mt-2 max-w-sm mx-auto leading-relaxed">
                         You do not possess permission to access the "{activeSection}" module in this workspace.
                     </p>
@@ -1065,7 +1065,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     <div className="bg-white border-2 border-black rounded-2xl max-w-md w-full p-6 shadow-neo animate-in fade-in zoom-in-95">
                         <div className="flex items-center gap-3 text-amber-600 mb-3">
                             <AlertTriangle className="w-6 h-6" />
-                            <h4 className="text-lg font-black text-black">
+                            <h4 className="text-lg font-semibold text-black">
                                 {suspendingMember.isSuspended ? "Re-activate Member" : "Suspend Member from Workspace"}
                             </h4>
                         </div>

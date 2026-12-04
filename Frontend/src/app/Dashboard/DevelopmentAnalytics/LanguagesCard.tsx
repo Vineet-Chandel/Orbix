@@ -40,7 +40,7 @@ export const LanguagesCard: React.FC<LanguagesCardProps> = ({
                     <div className="w-10 h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] flex-shrink-0">
                         <LanguagesIcon className="w-5 h-5 text-black" />
                     </div>
-                    <h3 className="text-lg font-black text-black tracking-tight leading-none">
+                    <h3 className="text-lg font-semibold text-black tracking-tight leading-none">
                         Languages
                     </h3>
                 </div>

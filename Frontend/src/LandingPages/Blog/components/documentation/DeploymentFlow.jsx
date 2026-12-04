@@ -63,7 +63,7 @@ export function DeploymentFlow() {
                   </div>
                 </div>
 
-                <h4 className="text-sm font-black text-black dark:text-white mb-1">
+                <h4 className="text-sm font-semibold text-black dark:text-white mb-1">
                   {stage.title}
                 </h4>
                 <p className="text-xs font-mono text-slate-600 dark:text-zinc-400">

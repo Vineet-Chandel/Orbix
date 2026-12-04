@@ -35,7 +35,7 @@ export class MarkdownErrorBoundary extends React.Component<ErrorBoundaryProps, E
                 <div className="my-4 p-5 rounded-2xl border-2 border-black bg-rose-50 shadow-[4px_4px_0px_#000] text-black">
                     <div className="flex items-center gap-2 mb-2">
                         <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
-                        <h4 className="text-sm font-black text-rose-900">
+                        <h4 className="text-sm font-semibold text-rose-900">
                             Markdown Preview Notice
                         </h4>
                     </div>

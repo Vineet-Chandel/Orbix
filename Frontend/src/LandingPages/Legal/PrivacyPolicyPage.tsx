@@ -134,7 +134,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-black uppercase mb-4">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-black uppercase mb-4">
             Orbix Privacy Policy
           </h1>
 
@@ -176,7 +176,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             <div className="bg-white border-2 border-black rounded-lg p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-h-[calc(100vh-8rem)] overflow-y-auto">
               <div className="flex items-center gap-2 pb-3 mb-3 border-b-2 border-black">
                 <FileText className="w-4 h-4 text-black" />
-                <h2 className="font-black text-sm uppercase tracking-wider">Table of Contents</h2>
+                <h2 className="font-semibold text-sm uppercase tracking-wider">Table of Contents</h2>
               </div>
               <nav className="space-y-1">
                 {SECTIONS.map((sec) => {
@@ -219,7 +219,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 1</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 1. Operator Identity & Legal Status
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -256,7 +256,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 2</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 2. Scope & Applicability
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -278,7 +278,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 3</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 3. Categories of Information Collected
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-4 leading-relaxed">
@@ -288,42 +288,42 @@ export const PrivacyPolicyPage: React.FC = () => {
 
                 <div className="space-y-3">
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">A. Account & Identity Information</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">A. Account & Identity Information</h3>
                     <p className="text-xs text-zinc-600">
                       Full name, unique username, verified primary email address, encrypted password hash (bcrypt), college affiliation (from our directory of verified institutions), primary mobile phone number (for club representatives and SMS-verified accounts), and avatar photo URL.
                     </p>
                   </div>
 
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">B. Connected Coding Platforms & Telemetry</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">B. Connected Coding Platforms & Telemetry</h3>
                     <p className="text-xs text-zinc-600">
                       Public handles and profiles voluntarily connected by the user (e.g., LeetCode, Codeforces, GitHub, CodeChef, HackerRank). We retrieve public statistics including solved problem counts, contest ratings, ranking percentiles, submission streaks, and repository contributions.
                     </p>
                   </div>
 
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">C. Career Intelligence & Uploaded Resumes</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">C. Career Intelligence & Uploaded Resumes</h3>
                     <p className="text-xs text-zinc-600">
                       Structured resumes created via our editor or uploaded for AST analysis. We extract factual elements (skills, projects, education history) to provide deterministic ATS compatibility scores. Resumes are private by default and never shared publicly without explicit user opt-in.
                     </p>
                   </div>
 
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">D. Collegiate Event Registration & Minor Consent Records</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">D. Collegiate Event Registration & Minor Consent Records</h3>
                     <p className="text-xs text-zinc-600">
                       Event applications containing applicant name, academic department, year of study, student roll number, contact phone, and minor declaration. For attendees under 18, we collect parent/guardian name, email, phone number, relationship, and cryptographically verified electronic consent tokens.
                     </p>
                   </div>
 
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">E. Security & Device Metadata</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">E. Security & Device Metadata</h3>
                     <p className="text-xs text-zinc-600">
                       IP addresses, browser user-agent strings, session identifiers, authentication timestamps, and persistent security logs utilized strictly to defend against account takeover, brute-force attacks, and abusive scraping.
                     </p>
                   </div>
 
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
-                    <h3 className="font-black text-xs uppercase text-black mb-1">F. Student College Verification Documents & OCR Metadata</h3>
+                    <h3 className="font-semibold text-xs uppercase text-black mb-1">F. Student College Verification Documents & OCR Metadata</h3>
                     <p className="text-xs text-zinc-600">
                       Physical student ID card images (front and back), official institutional ERP profile screenshots, institutional email addresses, phone verification records, and structured text extracted via automated Optical Character Recognition (OCR) (including student name, enrollment/registration number, branch/degree, and academic validity). Verification documents are encrypted and maintained in authenticated private cloud storage, accessible strictly to authorized Orbix founders for human identity verification, and are never made public, indexed, or shared with third parties.
                     </p>
@@ -337,7 +337,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 4</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 4. Purposes & Legal Basis of Processing
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -358,7 +358,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FF6B6B] text-white border border-black text-[10px] font-mono font-bold uppercase rounded">Section 5 • Essential Protection</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 5. Age Eligibility & Minor Attendee Consent Protocol
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -367,7 +367,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                   Orbix individual developer accounts are strictly restricted to persons aged <strong>18 years and older</strong>. We enforce this requirement at registration via server-side validation. If we discover an account created by a person under 18 without authority, the account will be immediately terminated.
                 </div>
 
-                <h3 className="font-black text-sm uppercase text-black pt-2">Collegiate Events & First-Year Minor Students</h3>
+                <h3 className="font-semibold text-sm uppercase text-black pt-2">Collegiate Events & First-Year Minor Students</h3>
                 <p>
                   We recognize that collegiate technical events, hackathons, and symposiums hosted on Orbix frequently admit first-year university students who are 17 years old. To ensure full legal compliance:
                 </p>
@@ -385,7 +385,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 6</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 6. User Content & Intellectual Property Ownership
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -412,7 +412,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 7</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 7. Data Processors & Sub-processors
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -460,7 +460,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 8</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 8. Data Security & Technical Safeguards
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -481,7 +481,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#a2ff86] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 9 • Automated Protocol</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 9. Data Retention & Seven-Day Deletion Protocol
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -490,7 +490,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                 </p>
 
                 <div className="bg-[#FAF6EE] border-2 border-black p-4 rounded space-y-2">
-                  <h3 className="font-black text-xs uppercase text-black">The Seven-Day Cancellation & Purge Workflow:</h3>
+                  <h3 className="font-semibold text-xs uppercase text-black">The Seven-Day Cancellation & Purge Workflow:</h3>
                   <ol className="list-decimal list-inside text-xs text-zinc-800 space-y-1.5 font-medium">
                     <li><strong>Deletion Initiation:</strong> A user requests account erasure directly within the Privacy Center (<code className="bg-white px-1 py-0.5 border border-zinc-300 rounded font-mono">/settings/privacy</code>).</li>
                     <li><strong>Seven-Day Grace Period:</strong> The request enters a mandatory 7-day cancellation window. During these 7 days, the user can cancel the pending request at any time to recover their account.</li>
@@ -513,7 +513,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 10</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 10. User Rights & Privacy Center Controls
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -546,7 +546,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 11</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 11. Cookies, Telemetry & Local Storage
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -566,7 +566,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 12</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 12. Governing Law & Dispute Resolution
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -584,7 +584,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#FFE566] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 13</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 13. Amendments & Version History
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">
@@ -604,7 +604,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-3">
                 <span className="px-2 py-0.5 bg-[#a2ff86] border border-black text-[10px] font-mono font-bold uppercase rounded">Section 14</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase text-black mb-4">
+              <h2 className="text-xl sm:text-2xl font-semibold uppercase text-black mb-4">
                 14. Grievance Redressal & Contact Information
               </h2>
               <div className="prose prose-zinc max-w-none text-sm text-zinc-700 space-y-3 leading-relaxed">

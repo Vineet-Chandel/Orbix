@@ -130,7 +130,7 @@ export const InvitationsOverviewView: React.FC<InvitationsOverviewViewProps> = (
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h3 className="text-lg font-black text-black flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-black flex items-center gap-2">
                         <Mail className="w-5 h-5 text-black" />
                         Workspace Invitations
                     </h3>

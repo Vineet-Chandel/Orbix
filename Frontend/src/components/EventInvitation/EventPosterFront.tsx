@@ -150,7 +150,7 @@ export const EventPosterFront: React.FC<EventPosterFrontProps> = ({
 
                         {/* Headline */}
                         <h2
-                            className="font-black text-black tracking-tight line-clamp-1 text-base sm:text-lg"
+                            className="font-semibold text-black tracking-tight line-clamp-1 text-base sm:text-lg"
                         >
                             {title?.trim() || "Untitled Campus Event"}
                         </h2>

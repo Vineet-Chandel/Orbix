@@ -796,7 +796,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                         <div className="p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                             <Inbox className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight flex items-center gap-2.5 truncate">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight flex items-center gap-2.5 truncate">
                             <span>Inbox</span>
                             <span className="text-xs font-mono font-black px-2.5 py-0.5 rounded-md bg-black text-[#a2ff86] border border-black shadow-[1px_1px_0px_#000] shrink-0">
                                 {totalCount}
@@ -1033,7 +1033,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                 <div className="w-12 h-12 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-black mb-3">
                                     <Inbox className="w-6 h-6 stroke-[2.5]" />
                                 </div>
-                                <h4 className="text-sm font-black text-black">No messages</h4>
+                                <h4 className="text-sm font-semibold text-black">No messages</h4>
                                 <p className="text-xs font-bold text-neutral-600 mt-1 max-w-[220px]">
                                     {searchQuery ? "No matching notifications found." : "Connection requests and updates will appear here."}
                                 </p>
@@ -1509,7 +1509,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                 )}
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <h3 className="text-base sm:text-lg font-black text-black">
+                                                        <h3 className="text-base sm:text-lg font-semibold text-black">
                                                             {clubName}
                                                         </h3>
                                                         <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-[#FFE566] border border-black rounded shadow-[1px_1px_0px_#000]">
@@ -1575,7 +1575,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                         {/* Award Message Content */}
                                         <div className="space-y-2">
-                                            <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                                 {certTitle}
                                             </h2>
                                             {awardPosition && (
@@ -1613,7 +1613,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                             <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 bg-black/80 border border-neutral-600 rounded-full text-[#a2ff86]">
                                                                 Digital Credential Locked
                                                             </span>
-                                                            <h4 className="text-lg sm:text-xl font-black text-white">
+                                                            <h4 className="text-lg sm:text-xl font-semibold text-white">
                                                                 You've received an official certificate!
                                                             </h4>
                                                             <p className="text-xs text-neutral-300 font-medium">
@@ -1653,7 +1653,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                                 Valid & Verified
                                                             </span>
                                                         </div>
-                                                        <h4 className="text-lg font-black text-white tracking-tight">
+                                                        <h4 className="text-lg font-semibold text-white tracking-tight">
                                                             {certTitle}
                                                         </h4>
                                                         <div className="text-xs text-neutral-300">
@@ -1768,7 +1768,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                             {clubName}
                                                         </h3>
                                                         <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-300 text-black border border-black shadow-[1px_1px_0px_#000] shrink-0">
@@ -2096,7 +2096,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                             {eventTitle}
                                                         </h3>
                                                         <span
@@ -2185,7 +2185,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                     )}
                                                 </div>
                                                 <div className="space-y-1 min-w-0 flex-1">
-                                                    <h4 className="text-sm font-black text-black">
+                                                    <h4 className="text-sm font-semibold text-black">
                                                         {activeItem.title}
                                                     </h4>
                                                     <p className="text-xs text-neutral-800 leading-relaxed font-bold">
@@ -2435,7 +2435,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                             {senderDisplayName}
                                                         </h3>
                                                         {Boolean(senderProfile.isVerifiedCoder || senderProfile.isEmailVerified) && (
@@ -2680,7 +2680,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                             {activeItem.title || `New Login: ${deviceName}`}
                                                         </h3>
                                                         <span className={`inline-flex items-center gap-1.5 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-black shadow-[1px_1px_0px_#000] shrink-0 ${
@@ -2788,7 +2788,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                         <div className="rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] p-5 space-y-2">
                                             <div className="flex items-center gap-2">
                                                 <ShieldAlert className="w-4 h-4 text-amber-700 stroke-[2.5]" />
-                                                <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                                     Authentication Context & Advisory
                                                 </h4>
                                             </div>
@@ -2871,7 +2871,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                 <div className="min-w-0 space-y-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                        <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                             {activeItem.title}
                                                         </h3>
                                                         {ticketNumber && (
@@ -2938,7 +2938,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                         {/* Message Content */}
                                         <div className="rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] p-5 text-black leading-relaxed space-y-2">
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                                            <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
                                                 Support Details
                                             </h4>
                                             <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap select-text">
@@ -2974,7 +2974,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                                 </div>
 
                                                 <div className="min-w-0 space-y-1">
-                                                    <h3 className="text-lg sm:text-xl font-black text-black tracking-tight truncate">
+                                                    <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
                                                         {activeItem.title}
                                                     </h3>
                                                     <p className="text-xs text-neutral-500 font-mono font-bold">
@@ -3009,7 +3009,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                         </div>
 
                                         <div className="rounded-2xl bg-rose-50 border-2 border-black shadow-[2px_2px_0px_#000] p-5 text-black leading-relaxed space-y-2">
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-rose-900">
+                                            <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-900">
                                                 Governance Advisory
                                             </h4>
                                             <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap select-text">
@@ -3033,7 +3033,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                             if ((activeItem.type === "club_announcement_published" || activeItem.type === "club_announcement") && typeof meta.announcementId === "string") {
                                 return (
                                     <div className="flex-1 space-y-5 p-5 sm:p-6">
-                                        <h2 className="text-xl font-black">{activeItem.title}</h2>
+                                        <h2 className="text-xl font-semibold">{activeItem.title}</h2>
                                         <p className="whitespace-pre-wrap text-sm text-neutral-600">{activeItem.body}</p>
                                         <Link to={`/announcements/${encodeURIComponent(meta.announcementId)}`} className="inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#a2ff86] px-5 py-3 text-sm font-black">
                                             Read announcement <ArrowUpRight className="h-4 w-4" />
@@ -3074,7 +3074,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                                             />
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                                         {senderDisplayName}
                                                     </h3>
                                                     {company && (
@@ -3203,7 +3203,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
                             <div className="w-14 h-14 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-black mb-3">
                                 <Inbox className="w-7 h-7 stroke-[2.5]" />
                             </div>
-                            <h3 className="text-sm font-black text-black">Select a notification</h3>
+                            <h3 className="text-sm font-semibold text-black">Select a notification</h3>
                             <p className="text-xs font-bold text-neutral-600 mt-1 max-w-[240px]">
                                 Choose a connection request or update from the left panel to review details.
                             </p>

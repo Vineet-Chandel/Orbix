@@ -687,7 +687,7 @@ export default function ProfilesOnboardingPage() {
                                         </svg>
                                     </button>
                                     <div>
-                                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-black">
+                                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
                                             Connect your coding profiles
                                         </h1>
                                         <p className="mt-1.5 text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed max-w-2xl">
@@ -720,7 +720,7 @@ export default function ProfilesOnboardingPage() {
                                     <div className="bg-white border-2 border-black rounded-xl p-4 sm:p-5 space-y-3.5 shadow-[4px_4px_0px_#000]">
                                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                             <div>
-                                                <h2 className="text-xs sm:text-sm font-black text-black tracking-tight uppercase">
+                                                <h2 className="text-xs sm:text-sm font-semibold text-black tracking-tight uppercase">
                                                     Available Platforms
                                                 </h2>
                                                 <p className="text-[11px] font-medium text-neutral-600 mt-0.5">
@@ -836,7 +836,7 @@ export default function ProfilesOnboardingPage() {
                                                         <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                 </div>
-                                                <h4 className="text-sm font-black uppercase text-black">
+                                                <h4 className="text-sm font-semibold uppercase text-black">
                                                     {connectedCount === 13
                                                         ? "All 13 Platforms Connected!"
                                                         : connectedCount > 0
@@ -867,7 +867,7 @@ export default function ProfilesOnboardingPage() {
                                                     </svg>
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-sm font-black text-black uppercase tracking-wide leading-tight">
+                                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wide leading-tight">
                                                         Connected Accounts Bucket
                                                     </h3>
                                                     <p className="text-[11px] font-medium text-neutral-600 mt-0.5">
@@ -959,7 +959,7 @@ export default function ProfilesOnboardingPage() {
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                                                     </svg>
                                                 </div>
-                                                <h4 className="text-xs font-black uppercase tracking-wide text-black">Your bucket is empty</h4>
+                                                <h4 className="text-xs font-semibold uppercase tracking-wide text-black">Your bucket is empty</h4>
                                                 <p className="text-[11px] font-medium text-neutral-600 max-w-sm mx-auto leading-relaxed">
                                                     Enter your profile link or handle on the left and tap{" "}
                                                     <span className="whitespace-nowrap inline-block font-black text-black bg-[#a2ff86] px-1.5 py-0.5 border border-black rounded shadow-[1px_1px_0px_#000]">
@@ -1041,7 +1041,7 @@ export default function ProfilesOnboardingPage() {
                         {/* Drawer Header */}
                         <div className="flex items-center justify-between pb-3 border-b-2 border-black">
                             <div>
-                                <h3 className="text-base font-black text-black flex items-center gap-2 uppercase tracking-wide">
+                                <h3 className="text-base font-semibold text-black flex items-center gap-2 uppercase tracking-wide">
                                     <span>Connected Accounts Bucket</span>
                                     <span className="text-xs font-black text-black bg-[#a2ff86] border-2 border-black px-2 py-0.5 rounded-md shadow-[1px_1px_0px_#000]">
                                         {connectedCount} connected

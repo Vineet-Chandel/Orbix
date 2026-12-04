@@ -428,7 +428,7 @@ export const LeaderboardPage: React.FC = () => {
                                         <Building2 className="w-5 h-5 stroke-[2.5]" />
                                     </div>
                                     <div>
-                                        <h3 className="text-xs sm:text-sm font-black text-black">
+                                        <h3 className="text-xs sm:text-sm font-semibold text-black">
                                             You haven't linked a college to your profile yet
                                         </h3>
                                         <p className="text-xs font-medium text-neutral-600 mt-0.5">
@@ -486,7 +486,7 @@ export const LeaderboardPage: React.FC = () => {
                                     <Building2 className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1.5 max-w-md mx-auto">
-                                    <h3 className="text-base sm:text-lg font-black text-black">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black">
                                         Choose an Institution to View Standings
                                     </h3>
                                     <p className="text-xs font-medium text-neutral-600">
@@ -502,7 +502,7 @@ export const LeaderboardPage: React.FC = () => {
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
                                                 <Sparkles className="w-4 h-4 text-black stroke-[2.5]" />
-                                                <h2 className="text-xs font-black uppercase tracking-wider text-black">
+                                                <h2 className="text-xs font-semibold uppercase tracking-wider text-black">
                                                     {activeTab === "college"
                                                         ? `${selectedCollegeMeta?.name || selectedCollege?.officialName || "College"} Podium Leaders`
                                                         : "Global Podium Leaders"}
@@ -524,7 +524,7 @@ export const LeaderboardPage: React.FC = () => {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <Trophy className="w-4 h-4 text-black stroke-[2.5]" />
-                                            <h2 className="text-xs font-black uppercase tracking-wider text-black">
+                                            <h2 className="text-xs font-semibold uppercase tracking-wider text-black">
                                                 {activeTab === "college"
                                                     ? `${selectedCollegeMeta?.name || selectedCollege?.officialName || "College"} Standings`
                                                     : "Global Standings"}

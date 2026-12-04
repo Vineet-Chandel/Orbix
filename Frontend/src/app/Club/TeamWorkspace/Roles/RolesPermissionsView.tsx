@@ -291,7 +291,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                         <Shield className="w-5 h-5 text-black" />
                     </div>
                     <div>
-                        <h1 className="text-lg font-black text-black">Roles & Permissions</h1>
+                        <h1 className="text-lg font-semibold text-black">Roles & Permissions</h1>
                         <p className="text-xs font-medium text-neutral-600">
                             Manage workspace hierarchy, custom roles, and inspect capability permissions.
                         </p>
@@ -527,7 +527,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                                                 <div>
                                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                                        <h3 className="text-sm font-black text-black">
+                                                                        <h3 className="text-sm font-semibold text-black">
                                                                             {role.name}
                                                                         </h3>
                                                                         <span
@@ -671,7 +671,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <h2 className="text-lg font-black text-black">
+                                            <h2 className="text-lg font-semibold text-black">
                                                 Simulating: {activeRole?.name}
                                             </h2>
                                             <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-[#FFE566] border border-black rounded-lg">
@@ -737,7 +737,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                                         return (
                                             <div className="bg-[#FAF6EE] border-2 border-black rounded-2xl p-4 shadow-neo-xs space-y-2.5">
                                                 <div className="flex items-center justify-between">
-                                                    <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
+                                                    <h4 className="text-xs font-semibold uppercase text-black flex items-center gap-1.5">
                                                         <Layers className="w-4 h-4 text-black" />
                                                         Allowed Shell Navigation Tabs ({allowedCount})
                                                     </h4>
@@ -776,7 +776,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                         {/* 1. Workspace Admin */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Workspace Admin</span>
                                                 <Shield className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -810,7 +810,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 2. Departments Module */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Departments</span>
                                                 <Layers className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -844,7 +844,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 3. Members & Access */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Members & Access</span>
                                                 <Users className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -878,7 +878,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 4. Tasks Workflow */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Tasks & Review</span>
                                                 <CheckCircle2 className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -920,7 +920,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 5. Channels & Communication */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Channels & Chat</span>
                                                 <MessageSquare className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -962,7 +962,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 6. Files & Resources */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Files & Resources</span>
                                                 <Folder className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -996,7 +996,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                                         {/* 7. Recognition & Orbits */}
                                         <div className="bg-white border-2 border-black rounded-2xl p-4 shadow-neo-sm space-y-2">
-                                            <h4 className="text-xs font-black uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
+                                            <h4 className="text-xs font-semibold uppercase text-black border-b-2 border-neutral-100 pb-2 flex items-center justify-between">
                                                 <span>Recognition & Orbits</span>
                                                 <Sparkles className="w-3.5 h-3.5 text-neutral-600" />
                                             </h4>
@@ -1056,7 +1056,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                                     {isOwner ? <Crown className="w-6 h-6" /> : <UserCheck className="w-6 h-6" />}
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-black">
+                                    <h3 className="text-base font-semibold text-black">
                                         {currentMember?.user?.firstName || "Your"} Authority Profile
                                     </h3>
                                     <p className="text-xs font-bold text-neutral-600">
@@ -1085,7 +1085,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                         {/* Department Lead Status */}
                         {(capabilities?.leadDepartmentIds.length || 0) > 0 && (
                             <div className="p-3.5 bg-[#A6FF70]/20 border-2 border-black rounded-xl">
-                                <h4 className="text-xs font-black text-black flex items-center gap-2">
+                                <h4 className="text-xs font-semibold text-black flex items-center gap-2">
                                     <Crown className="w-3.5 h-3.5 text-emerald-800" />
                                     Department Lead Delegations
                                 </h4>
@@ -1098,7 +1098,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
 
                         {/* Effective Permissions */}
                         <div>
-                            <h4 className="text-xs font-black uppercase text-black mb-2">Effective Permission Grants</h4>
+                            <h4 className="text-xs font-semibold uppercase text-black mb-2">Effective Permission Grants</h4>
                             <div className="flex flex-wrap gap-1.5">
                                 {isOwner ? (
                                     <span className="px-2.5 py-1 text-xs font-black bg-[#FFE566] text-black border border-black rounded-lg shadow-neo-xs">
@@ -1149,7 +1149,7 @@ export const RolesPermissionsView: React.FC<RolesPermissionsViewProps> = ({
                             <AlertTriangle className="w-6 h-6" />
                         </div>
                         <div>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Delete Role: "{deletingRole.name}"?
                             </h3>
                             <p className="text-xs font-bold text-neutral-600 mt-1 leading-relaxed">

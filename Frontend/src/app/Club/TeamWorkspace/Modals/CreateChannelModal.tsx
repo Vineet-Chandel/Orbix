@@ -174,7 +174,7 @@ export const CreateChannelModal: React.FC<CreateChannelModalProps> = ({
                             <Hash className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">Create Channel</h3>
+                            <h3 className="text-lg font-semibold text-black">Create Channel</h3>
                             <p className="text-xs font-semibold text-neutral-600">Configure channel type, privacy, and permissions</p>
                         </div>
                     </div>

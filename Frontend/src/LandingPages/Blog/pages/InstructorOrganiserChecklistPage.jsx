@@ -148,7 +148,7 @@ export function InstructorOrganiserChecklistPage({ onNavigate = () => {} }) {
 
       {/* SECTION 1: Screenshot Targets for the Live Workshop */}
       <section id="screenshot-targets-for-the-live-workshop" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-2">
           Screenshot targets for the live workshop
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mb-4">
@@ -161,7 +161,7 @@ export function InstructorOrganiserChecklistPage({ onNavigate = () => {} }) {
 
       {/* SECTION 2: Capture These Live Screenshots During the Workshop */}
       <section id="capture-these-live-screenshots" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
           Capture these live screenshots during the workshop
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mb-4">
@@ -335,7 +335,7 @@ export function InstructorOrganiserChecklistPage({ onNavigate = () => {} }) {
 
       {/* SECTION 4: End-of-Class Assessment */}
       <section id="end-of-class-assessment" className="scroll-mt-24 mb-14">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
+        <h2 className="text-xl sm:text-2xl font-editorial font-bold text-workbook-navy dark:text-zinc-100 tracking-tight mb-3">
           End-of-class assessment
         </h2>
         <div className="p-5 rounded-xl border border-workbook-border dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs mb-4">

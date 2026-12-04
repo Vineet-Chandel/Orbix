@@ -98,7 +98,7 @@ function PersonalAuthPreview({ mode }: { mode: AuthMode }) {
             <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
                     <div>
-                        <h4 className="text-base font-black text-black">Personal Account Sign In</h4>
+                        <h4 className="text-base font-semibold text-black">Personal Account Sign In</h4>
                         <p className="text-xs font-semibold text-neutral-600">Sign in with username, email, or linked Google/GitHub OAuth.</p>
                     </div>
                     <span className="rounded-full border border-black bg-[#DDF8CB] px-2.5 py-0.5 text-[11px] font-black">
@@ -147,7 +147,7 @@ function PersonalAuthPreview({ mode }: { mode: AuthMode }) {
         <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
                 <div>
-                    <h4 className="text-base font-black text-black">Personal Account Registration</h4>
+                    <h4 className="text-base font-semibold text-black">Personal Account Registration</h4>
                     <p className="text-xs font-semibold text-neutral-600">All fields mirror the live Personal sign-up flow with AISHE campus linking.</p>
                 </div>
                 <button
@@ -264,7 +264,7 @@ function ClubAuthPreview({ mode }: { mode: AuthMode }) {
             <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
                     <div>
-                        <h4 className="text-base font-black text-black">Club Portal Sign In</h4>
+                        <h4 className="text-base font-semibold text-black">Club Portal Sign In</h4>
                         <p className="text-xs font-semibold text-neutral-600">Isolated partner authentication for campus clubs—works both during review and after approval.</p>
                     </div>
                     <span className="rounded-full border border-black bg-[#EAE0FF] px-2.5 py-0.5 text-[11px] font-black">
@@ -441,7 +441,7 @@ function CreatorAuthPreview({ mode }: { mode: AuthMode }) {
             <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
                     <div>
-                        <h4 className="text-base font-black text-black">Creator Account Sign In</h4>
+                        <h4 className="text-base font-semibold text-black">Creator Account Sign In</h4>
                         <p className="text-xs font-semibold text-neutral-600">Sign in to manage Notes, Subject Folders, connected channels, and audience analytics.</p>
                     </div>
                     <span className="rounded-full border border-black bg-[#FFE4DF] px-2.5 py-0.5 text-[11px] font-black">
@@ -503,7 +503,7 @@ function CreatorAuthPreview({ mode }: { mode: AuthMode }) {
 
             {step === 2 && (
                 <div className="space-y-3 rounded-2xl border-2 border-black bg-[#FAF6EE] p-4">
-                    <h4 className="text-base font-black text-black">Verify your email</h4>
+                    <h4 className="text-base font-semibold text-black">Verify your email</h4>
                     <p className="text-xs font-semibold text-neutral-700">Enter the 6-digit code dispatched to <strong className="text-black">{email}</strong>.</p>
                     <OtpSegmentedInput value={otp} onChange={setOtp} />
                 </div>

@@ -113,7 +113,7 @@ export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
                             <Calendar className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h3 id="recent-contests-title" className="text-lg sm:text-xl font-black text-black tracking-tight">
+                            <h3 id="recent-contests-title" className="text-lg sm:text-xl font-semibold text-black tracking-tight">
                                 Recent contests
                             </h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold">
@@ -193,7 +193,7 @@ export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
                             <div className="w-12 h-12 rounded-2xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center mx-auto text-black shadow-[2px_2px_0px_#000]">
                                 <Trophy className="w-6 h-6 text-black" />
                             </div>
-                            <h4 className="text-base font-black text-black">No contest history yet</h4>
+                            <h4 className="text-base font-semibold text-black">No contest history yet</h4>
                             <p className="text-sm text-neutral-600 font-bold leading-relaxed">
                                 Participate in a contest on a supported platform (Codeforces, LeetCode, CodeChef, AtCoder) to build your contest history.
                             </p>
@@ -223,7 +223,7 @@ export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
 
                                             {/* Contest Name & Metadata */}
                                             <div className="min-w-0">
-                                                <h4 className="text-sm sm:text-base font-black text-black group-hover:underline transition-colors truncate max-w-[240px] sm:max-w-[420px]">
+                                                <h4 className="text-sm sm:text-base font-semibold text-black group-hover:underline transition-colors truncate max-w-[240px] sm:max-w-[420px]">
                                                     {contest.contestName}
                                                 </h4>
                                                 <p className="text-xs sm:text-sm text-neutral-600 font-bold mt-0.5 truncate">

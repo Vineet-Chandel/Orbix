@@ -305,7 +305,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                         <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p5-b2 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                             <Activity className="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight truncate">
+                        <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight truncate">
                             Activity & Credentials
                         </h1>
                     </div>
@@ -461,7 +461,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                             <div className="p-4 rounded-2xl bg-[#a2ff86]/25 border-2 border-black shadow-[3px_3px_0px_#000] space-y-3">
                                 <div className="flex items-center gap-2">
                                     <Users className="w-4 h-4 text-black" />
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                         Pending Team Invitations ({pendingInvitations.length})
                                     </h4>
                                 </div>
@@ -530,7 +530,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                         ) : filteredApplications.length === 0 ? (
                             <div className="p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                                 <Ticket className="w-10 h-10 text-neutral-400 mx-auto" />
-                                <h3 className="font-black text-base text-neutral-900">No applications found</h3>
+                                <h3 className="font-semibold text-base text-neutral-900">No applications found</h3>
                                 <p className="text-xs font-bold text-neutral-600 max-w-md mx-auto">
                                     {searchQuery.trim()
                                         ? `No applications matched "${searchQuery}".`
@@ -581,7 +581,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                                             {badge.desc}
                                                         </span>
                                                     </div>
-                                                    <h3 className="font-black text-lg text-black leading-tight">
+                                                    <h3 className="font-semibold text-lg text-black leading-tight">
                                                         {app.eventTitle}
                                                     </h3>
                                                     <div className="flex items-center gap-2">
@@ -791,7 +791,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                     <div className="space-y-6">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="font-black text-base text-black">Active & Upcoming Sessions</h3>
+                                <h3 className="font-semibold text-base text-black">Active & Upcoming Sessions</h3>
                                 <p className="text-xs font-bold text-neutral-600">
                                     Show this digital pass at the entrance check-in or join virtual meeting rooms.
                                 </p>
@@ -804,7 +804,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                         {sessionItems.length === 0 ? (
                             <div className="p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                                 <Calendar className="w-10 h-10 text-neutral-400 mx-auto" />
-                                <h4 className="font-black text-base text-black">No active sessions</h4>
+                                <h4 className="font-semibold text-base text-black">No active sessions</h4>
                                 <p className="text-xs font-bold text-neutral-600 max-w-sm mx-auto">
                                     You don't have any confirmed session passes right now. Explore college events to register.
                                 </p>
@@ -860,7 +860,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                                 </div>
 
                                                 <div>
-                                                    <h4 className="font-black text-base text-black leading-tight">
+                                                    <h4 className="font-semibold text-base text-black leading-tight">
                                                         {item.eventTitle}
                                                     </h4>
                                                     <div className="flex items-center gap-1.5 mt-1">
@@ -1035,7 +1035,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                     <span>Official Entry Pass</span>
                                 </div>
                             )}
-                            <h3 className="font-black text-lg text-black mt-1 leading-tight">
+                            <h3 className="font-semibold text-lg text-black mt-1 leading-tight">
                                 {activePassApp.eventTitle}
                             </h3>
                             <div className="flex items-center justify-center gap-1.5 mt-1">
@@ -1063,7 +1063,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                     <FileText className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1">
-                                    <h4 className="text-sm font-black text-black">Official Application Receipt</h4>
+                                    <h4 className="text-sm font-semibold text-black">Official Application Receipt</h4>
                                     <p className="text-[11px] font-medium text-neutral-600 max-w-xs mx-auto leading-relaxed">
                                         Your application is in the coordinator review stage. This pass is your verified proof of registration submission.
                                     </p>
@@ -1415,7 +1415,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                             <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-black inline-block">
                                 Team Configuration Required
                             </span>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Configure Squad for {configuringTeamApp.eventTitle}
                             </h3>
                             <p className="text-xs text-neutral-600 font-medium">

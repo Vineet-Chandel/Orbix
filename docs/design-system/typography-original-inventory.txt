@@ -1,0 +1,203 @@
+index.html:18:  <link rel="preconnect" href="https://fonts.googleapis.com">
+index.html:20:  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
+src/output.css:140:4. Use the user's configured `sans` font-family by default.
+src/output.css:157:  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+src/output.css:236:1. Use the user's configured `mono` font-family by default.
+src/output.css:246:  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+src/output.css:310:  font-family: inherit;
+src/pages/NotFoundPage.css:1:.orbix-not-found{min-height:100svh;display:flex;flex-direction:column;background:#faf6ee;color:#18181b;font-family:inherit;background-image:radial-gradient(#d3cbbe 1px,transparent 1px);background-size:24px 24px}
+src/pages/NotFoundPage.css:8:.nf-copy h1{font-size:clamp(26px,4.5vw,42px);font-weight:800;line-height:1.2;letter-spacing:-1.5px;margin:0 0 16px}.nf-copy p{font-size:14px;line-height:1.8;color:#57534e;margin:0}.nf-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:28px}.nf-primary,.nf-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;border:2px solid #18181b;border-radius:10px;font-size:13px;font-weight:700;transition:transform .15s,box-shadow .15s}.nf-primary{background:#a6ff70;box-shadow:4px 4px 0 #18181b}.nf-secondary{background:#fffdf8}.nf-primary:hover,.nf-secondary:hover{transform:translateY(-2px);box-shadow:4px 6px 0 #18181b}.nf-realign{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:16px;background:none;border:0;color:#57534e;font-size:11px;cursor:pointer}.nf-realign:hover{text-decoration:underline}.nf-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(20px,5vw,80px);border-top:1px solid #d3cbbe;background:#faf6ee}.nf-footer>span{font-family:monospace;font-size:10px;letter-spacing:1px;color:#57534e}.orbix-not-found a{text-decoration:none;color:inherit}.orbix-not-found :focus-visible{outline:3px solid #7c3aed;outline-offset:6px}.nf-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+src/app/Club/CertificateStudio/PreviewAndValidationStudio.tsx:1213:                                                    fontFamily: getCertificateFontFamily(elem.style?.fontFamily || "Inter"),
+src/app/Club/CertificateStudio/PreviewAndValidationStudio.tsx:1222:                                                    fontFamily: getCertificateFontFamily(elem.style?.fontFamily || "Inter"),
+src/app/Club/Announcements/announcements.css:11:.announcement-richtext code,.announcement-editor .tiptap code{background:#f0f0f0;border-radius:4px;padding:.1em .3em;font-family:monospace}
+src/app/Dashboard/ContestPerformanceSection.tsx:815:                                                fontFamily="sans-serif"
+src/app/Dashboard/ContestPerformanceSection.tsx:849:                                            fontFamily="sans-serif"
+src/app/Club/CertificateStudio/certificateFonts.css:1:@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Cinzel:wght@400..900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@400..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400;700&family=Lato:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,300..900;1,300..900&family=Open+Sans:ital,wght@0,400..800;1,400..800&family=Oswald:wght@400..700&family=Outfit:wght@400..800&family=Parisienne&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Roboto:ital,wght@0,400..900;1,400..900&family=Space+Grotesk:wght@400..700&display=swap');
+src/app/Trends/PlatformRatingHistoryCard.tsx:352:                                    fontFamily="monospace"
+src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx:79:                fontFamily: "Space Grotesk",
+src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx:96:                fontFamily: "Inter",
+src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx:115:                fontFamily: "Playfair Display",
+src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx:132:                fontFamily: "Inter",
+src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx:171:                fontFamily: "Inter",
+src/app/Club/CertificateStudio/CertificateThumbnailPreview.tsx:298:                        fill="#737373" fontSize={18} fontFamily="sans-serif">
+src/app/Club/CertificateStudio/CertificateText.tsx:82:                    fill={style.color || "#0F172A"} fontFamily={getCertificateFontFamily(style.fontFamily)}
+src/types/certificateStudio.ts:39:    fontFamily?: string;
+src/types/certificateStudio.ts:80:    fontFamily?: string;
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:148:                    style: { fontFamily: "Inter", fontSize: 26, fontWeight: "900", color: "#0F172A", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:159:                    style: { fontFamily: "Inter", fontSize: 11, fontWeight: "bold", color: "#64748B", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:171:                    style: { fontFamily: "Playfair Display", fontSize: 36, fontWeight: "bold", color: "#0F172A", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:183:                    style: { fontFamily: "Inter", fontSize: 13, fontWeight: "normal", color: "#334155", textAlign: "center", lineHeight: 1.5 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:195:                    style: { fontFamily: "Inter", fontSize: 15, fontWeight: "bold", color: "#1E293B", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:248:                    style: { fontFamily: "Inter", fontSize: 13, fontWeight: "bold", color: "#78350F", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:259:                    style: { fontFamily: "Playfair Display", fontSize: 26, fontWeight: "900", color: "#451A03", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:270:                    style: { fontFamily: "Inter", fontSize: 10, fontWeight: "bold", color: "#92400E", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:282:                    style: { fontFamily: "Playfair Display", fontSize: 34, fontWeight: "bold", color: "#1E293B", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:294:                    style: { fontFamily: "Inter", fontSize: 12, fontWeight: "600", color: "#78350F", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:306:                    style: { fontFamily: "Playfair Display", fontSize: 13, fontWeight: "normal", color: "#451A03", textAlign: "center", lineHeight: 1.5 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:382:                    style: { fontFamily: "Space Grotesk", fontSize: 28, fontWeight: "900", color: "#92400E", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:394:                    style: { fontFamily: "Space Grotesk", fontSize: 15, fontWeight: "900", color: "#B45309", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:406:                    style: { fontFamily: "Playfair Display", fontSize: 38, fontWeight: "bold", color: "#000000", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:418:                    style: { fontFamily: "Space Grotesk", fontSize: 16, fontWeight: "bold", color: "#1E293B", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:470:                    style: { fontFamily: "Space Grotesk", fontSize: 30, fontWeight: "900", color: "#000000", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:481:                    style: { fontFamily: "Space Grotesk", fontSize: 12, fontWeight: "bold", color: "#000000", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:493:                    style: { fontFamily: "Space Grotesk", fontSize: 36, fontWeight: "900", color: "#000000", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:505:                    style: { fontFamily: "Space Grotesk", fontSize: 16, fontWeight: "bold", color: "#000000", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:517:                    style: { fontFamily: "Courier Prime", fontSize: 13, fontWeight: "bold", color: "#000000", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:569:                    style: { fontFamily: "Inter", fontSize: 25, fontWeight: "bold", color: "#0F172A", textAlign: "center", letterSpacing: 1.5 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:580:                    style: { fontFamily: "Inter", fontSize: 10, fontWeight: "bold", color: "#64748B", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:592:                    style: { fontFamily: "Inter", fontSize: 34, fontWeight: "900", color: "#0F172A", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:604:                    style: { fontFamily: "Inter", fontSize: 13, fontWeight: "normal", color: "#334155", textAlign: "center", lineHeight: 1.5 },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:616:                    style: { fontFamily: "Inter", fontSize: 14, fontWeight: "bold", color: "#1E293B", textAlign: "center" },
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:671:                    fontFamily: "Space Grotesk",
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:689:                    fontFamily: "Inter",
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:708:                    fontFamily: "Playfair Display",
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:726:                    fontFamily: "Inter",
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:885:                        fontFamily: "Space Grotesk",
+src/app/Club/CertificateStudio/TemplateSelectionView.tsx:903:                        fontFamily: "Playfair Display",
+src/app/Club/CertificateStudio/certificateFonts.ts:13:    fontFamily: string; // CSS font-family stack with quotes and fallbacks
+src/app/Club/CertificateStudio/certificateFonts.ts:27:        fontFamily: "'Cinzel', Georgia, 'Times New Roman', serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:34:        fontFamily: "'Cinzel Decorative', 'Cinzel', Georgia, serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:41:        fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:48:        fontFamily: "'Cormorant Garamond', Garamond, 'Times New Roman', serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:55:        fontFamily: "'EB Garamond', Garamond, 'Times New Roman', serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:62:        fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:69:        fontFamily: "'Libre Baskerville', Baskerville, Georgia, serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:76:        fontFamily: "'Bodoni Moda', 'Bodoni MT', Didot, Georgia, serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:85:        fontFamily: "'Great Vibes', 'Brush Script MT', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:92:        fontFamily: "'Alex Brush', 'Brush Script MT', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:99:        fontFamily: "'Pinyon Script', 'Brush Script MT', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:106:        fontFamily: "'Allura', 'Brush Script MT', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:113:        fontFamily: "'Dancing Script', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:120:        fontFamily: "'Parisienne', cursive",
+src/app/Club/CertificateStudio/certificateFonts.ts:129:        fontFamily: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:136:        fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:143:        fontFamily: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:150:        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:157:        fontFamily: "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:164:        fontFamily: "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:171:        fontFamily: "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:178:        fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:185:        fontFamily: "'Oswald', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+src/app/Club/CertificateStudio/certificateFonts.ts:194:        fontFamily: "'Courier Prime', 'Courier New', Courier, monospace",
+src/app/Club/CertificateStudio/certificateFonts.ts:201:        fontFamily: "'JetBrains Mono', Menlo, Monaco, Consolas, monospace",
+src/app/Club/CertificateStudio/certificateFonts.ts:209:    fontMap.set(f.id.toLowerCase(), f.fontFamily);
+src/app/Club/CertificateStudio/certificateFonts.ts:213: * Returns the CSS font-family string with fallbacks for a given font name or id.
+src/app/Club/CertificateStudio/certificateFonts.ts:242:            return f.fontFamily;
+src/app/Club/CertificateStudio/certificateFonts.ts:262:    style: { fontFamily: font.fontFamily },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:424:                    style: { fontSize: 16, fontWeight: "bold", color: "#0F172A", textAlign: "center", fontFamily: "Inter" },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:438:                    style: { fontSize: 28, fontWeight: "black", color: "#0F172A", textAlign: "center", fontFamily: "Playfair Display" },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:1403:                                                style: { fontSize: 26, fontWeight: "black", fontFamily: "Space Grotesk", color: "#0F172A", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:1424:                                                style: { fontSize: 11, fontWeight: "bold", fontFamily: "Inter", color: "#64748B", textAlign: "center", letterSpacing: 2 },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:1445:                                                style: { fontSize: 13, fontWeight: "normal", fontFamily: "Inter", color: "#334155", textAlign: "center", lineHeight: 1.5 },
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:2313:                                                    fontFamily: getCertificateFontFamily(elem.style?.fontFamily || "Inter"),
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:2322:                                                    fontFamily: getCertificateFontFamily(elem.style?.fontFamily || "Inter"),
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:2816:                                            value={selectedElement.style?.fontFamily || "Inter"}
+src/app/Club/CertificateStudio/CertificateDesignEditor.tsx:2820:                                                    style: { ...selectedElement.style, fontFamily: val },
+src/app/Club/FormBuilder/formTemplates.ts:35:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:152:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:226:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:298:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:361:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:450:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:527:            fontFamily: "sans",
+src/app/Club/FormBuilder/formTemplates.ts:610:            fontFamily: "sans",
+src/app/Club/FormBuilder/FormThemeDrawer.tsx:108:            fontFamily: "sans",
+src/app/Club/FormBuilder/FormThemeDrawer.tsx:324:                                    onClick={() => onChangeTheme({ ...theme, fontFamily: font.value })}
+src/app/Club/FormBuilder/FormThemeDrawer.tsx:326:                                        (theme.fontFamily || "sans") === font.value
+src/app/Club/FormBuilder/FormThemeDrawer.tsx:337:                                    {(theme.fontFamily || "sans") === font.value && (
+src/app/Club/Profile/ClubMarkdownRenderer.tsx:65:                    fontFamily: "inherit",
+src/api/clubEventFormApi.ts:120:    fontFamily: "sans" | "serif" | "mono" | "display";
+src/admin/management/management.css:103:.pm-record-id { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+src/index.css:98:  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+src/index.css:105:  font-family: inherit;
+src/index.css:289:@font-face {
+src/index.css:290:  font-family: "MyCustomFont3";
+src/index.css:299:  font-family: "MyCustomFont3", sans-serif;
+src/index.css:308:  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+src/index.css:312:  font-family: inherit;
+src/index.css:317:  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+src/index.css:427:  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+src/components/EventBanners/presetEventBanners.ts:49:    <text x="96" y="29" fill="#94A3B8" font-family="monospace" font-size="12" font-weight="bold">terminal://orbix.dev/hackathon</text>
+src/components/EventBanners/presetEventBanners.ts:52:    <text x="32" y="90" fill="#A2FF86" font-family="monospace" font-size="15" font-weight="bold">> git clone orbix://event/sprint</text>
+src/components/EventBanners/presetEventBanners.ts:53:    <text x="32" y="120" fill="#E2E8F0" font-family="monospace" font-size="13">> Initializing environment...</text>
+src/components/EventBanners/presetEventBanners.ts:54:    <text x="32" y="145" fill="#38BDF8" font-family="monospace" font-size="13">[OK] Neural Engine Linked [200 OK]</text>
+src/components/EventBanners/presetEventBanners.ts:55:    <text x="32" y="170" fill="#38BDF8" font-family="monospace" font-size="13">[OK] Verified Student Pass Armed</text>
+src/components/EventBanners/presetEventBanners.ts:56:    <text x="32" y="200" fill="#FACC15" font-family="monospace" font-size="14" font-weight="bold">STAGE: 36h Code Sprint Active</text>
+src/components/EventBanners/presetEventBanners.ts:64:    <text x="50" y="293" fill="#000000" font-family="sans-serif" font-size="12" font-weight="900">RUN HACKATHON</text>
+src/components/EventBanners/presetEventBanners.ts:73:      <text x="22" y="28" fill="#000000" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1">HACK SPRINT '26</text>
+src/components/EventBanners/presetEventBanners.ts:77:    <text x="0" y="130" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:80:    <text x="0" y="205" fill="#A2FF86" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:85:    <text x="0" y="260" fill="#94A3B8" font-family="sans-serif" font-size="20" font-weight="700">
+src/components/EventBanners/presetEventBanners.ts:92:      <text x="14" y="22" fill="#38BDF8" font-family="monospace" font-size="12" font-weight="bold">#Web3</text>
+src/components/EventBanners/presetEventBanners.ts:95:      <text x="130" y="22" fill="#A2FF86" font-family="monospace" font-size="12" font-weight="bold">#AI/ML</text>
+src/components/EventBanners/presetEventBanners.ts:98:      <text x="234" y="22" fill="#F43F5E" font-family="monospace" font-size="12" font-weight="bold">#FullStack</text>
+src/components/EventBanners/presetEventBanners.ts:105:  <text x="80" y="656" fill="#A2FF86" font-family="monospace" font-size="13" font-weight="bold">ORBIX CAMPUS HACKATHON // OFFICIAL DEVELOPER ECOSYSTEM</text>
+src/components/EventBanners/presetEventBanners.ts:106:  <text x="1060" y="656" fill="#94A3B8" font-family="monospace" font-size="13" font-weight="bold">01001111</text>
+src/components/EventBanners/presetEventBanners.ts:140:    <text x="30" y="38" fill="#000000" font-family="sans-serif" font-size="16" font-weight="900" letter-spacing="1">DEV LABS // WORKSHOP</text>
+src/components/EventBanners/presetEventBanners.ts:145:      <text x="20" y="32" fill="#000000" font-family="monospace" font-size="13" font-weight="bold">MODULE 01</text>
+src/components/EventBanners/presetEventBanners.ts:146:      <text x="20" y="55" fill="#2563EB" font-family="sans-serif" font-size="16" font-weight="900">Architecture &amp; Patterns</text>
+src/components/EventBanners/presetEventBanners.ts:149:      <text x="20" y="122" fill="#000000" font-family="monospace" font-size="13" font-weight="bold">MODULE 02</text>
+src/components/EventBanners/presetEventBanners.ts:150:      <text x="20" y="145" fill="#10B981" font-family="sans-serif" font-size="16" font-weight="900">Hands-on Live Coding</text>
+src/components/EventBanners/presetEventBanners.ts:153:      <text x="75" y="211" fill="#FFE566" font-family="sans-serif" font-size="14" font-weight="900">BUILD &amp; DEPLOY NOW</text>
+src/components/EventBanners/presetEventBanners.ts:163:      <text x="20" y="27" fill="#000000" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1">HANDS-ON WORKSHOP</text>
+src/components/EventBanners/presetEventBanners.ts:166:    <text x="0" y="125" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="62" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:169:    <text x="0" y="195" fill="#FFE566" font-family="system-ui, -apple-system, sans-serif" font-size="66" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:173:    <text x="0" y="250" fill="#BFDBFE" font-family="sans-serif" font-size="20" font-weight="700">
+src/components/EventBanners/presetEventBanners.ts:180:      <text x="16" y="24" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="800">100% Practical</text>
+src/components/EventBanners/presetEventBanners.ts:183:      <text x="16" y="24" transform="translate(145,0)" fill="#000000" font-family="sans-serif" font-size="13" font-weight="800">Certified Skills</text>
+src/components/EventBanners/presetEventBanners.ts:190:  <text x="80" y="656" fill="#93C5FD" font-family="monospace" font-size="13" font-weight="bold">ORBIX CAMPUS MASTERCLASS // BRUTALIST TECHNICAL SERIES</text>
+src/components/EventBanners/presetEventBanners.ts:219:    <text x="44" y="65" fill="#FFE566" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1.5">SPECIAL GUEST KEYNOTE</text>
+src/components/EventBanners/presetEventBanners.ts:220:    <text x="44" y="105" fill="#FFFFFF" font-family="sans-serif" font-size="28" font-weight="900">LEADERSHIP &amp; TECH</text>
+src/components/EventBanners/presetEventBanners.ts:221:    <text x="44" y="132" fill="#E9D5FF" font-family="sans-serif" font-size="13" font-weight="bold">Auditorium Main Stage • Live &amp; Interactive</text>
+src/components/EventBanners/presetEventBanners.ts:225:    <text x="44" y="208" fill="#52525B" font-family="sans-serif" font-size="12" font-weight="900">EXCLUSIVE ENTRY</text>
+src/components/EventBanners/presetEventBanners.ts:226:    <text x="44" y="235" fill="#000000" font-family="sans-serif" font-size="16" font-weight="900">Orbix Verified QR Pass Required</text>
+src/components/EventBanners/presetEventBanners.ts:230:    <text x="135" y="303" fill="#FFE566" font-family="sans-serif" font-size="13" font-weight="900">RESERVE SEAT TODAY</text>
+src/components/EventBanners/presetEventBanners.ts:239:      <text x="20" y="28" fill="#000000" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1">KEYNOTE &amp; SUMMIT</text>
+src/components/EventBanners/presetEventBanners.ts:242:    <text x="0" y="135" fill="#000000" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:245:    <text x="0" y="210" fill="#8B5CF6" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:249:    <text x="0" y="265" fill="#27272A" font-family="sans-serif" font-size="21" font-weight="700">
+src/components/EventBanners/presetEventBanners.ts:256:      <text x="18" y="25" fill="#FFE566" font-family="sans-serif" font-size="13" font-weight="900">Open to All</text>
+src/components/EventBanners/presetEventBanners.ts:259:      <text x="16" y="25" transform="translate(145,0)" fill="#000000" font-family="sans-serif" font-size="13" font-weight="900">Networking RSVP</text>
+src/components/EventBanners/presetEventBanners.ts:266:  <text x="80" y="656" fill="#FFE566" font-family="monospace" font-size="13" font-weight="bold">ORBIX THOUGHT LEADERSHIP SERIES // CAMPUS AUDITORIUM</text>
+src/components/EventBanners/presetEventBanners.ts:304:    <text x="30" y="32" fill="#F43F5E" font-family="monospace" font-size="14" font-weight="bold">NEURAL_CORE // LLM_AGENT.py</text>
+src/components/EventBanners/presetEventBanners.ts:306:    <text x="30" y="95" fill="#E2E8F0" font-family="monospace" font-size="14">import torch.nn as nn</text>
+src/components/EventBanners/presetEventBanners.ts:307:    <text x="30" y="125" fill="#A78BFA" font-family="monospace" font-size="14">class VisionAgent(nn.Module):</text>
+src/components/EventBanners/presetEventBanners.ts:308:    <text x="50" y="155" fill="#6EE7B7" font-family="monospace" font-size="13">def __init__(self, latent=512):</text>
+src/components/EventBanners/presetEventBanners.ts:309:    <text x="70" y="185" fill="#F43F5E" font-family="monospace" font-size="13">self.transformer = Transformer()</text>
+src/components/EventBanners/presetEventBanners.ts:310:    <text x="50" y="215" fill="#FDE047" font-family="monospace" font-size="13"># Status: Accuracy 98.4% [CONVERGED]</text>
+src/components/EventBanners/presetEventBanners.ts:317:    <text x="130" y="303" fill="#000000" font-family="sans-serif" font-size="13" font-weight="900">RUN LIVE INFERENCE</text>
+src/components/EventBanners/presetEventBanners.ts:325:      <text x="20" y="28" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1">AI &amp; DATA LAB</text>
+src/components/EventBanners/presetEventBanners.ts:328:    <text x="0" y="130" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:331:    <text x="0" y="205" fill="#F43F5E" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:335:    <text x="0" y="260" fill="#D8B4FE" font-family="sans-serif" font-size="20" font-weight="700">
+src/components/EventBanners/presetEventBanners.ts:341:      <text x="14" y="23" fill="#A78BFA" font-family="monospace" font-size="12" font-weight="bold">#PyTorch</text>
+src/components/EventBanners/presetEventBanners.ts:344:      <text x="138" y="23" fill="#6EE7B7" font-family="monospace" font-size="12" font-weight="bold">#OpenAI</text>
+src/components/EventBanners/presetEventBanners.ts:350:  <text x="80" y="656" fill="#F43F5E" font-family="monospace" font-size="13" font-weight="bold">ORBIX APPLIED ARTIFICIAL INTELLIGENCE // RESEARCH &amp; DEPLOY</text>
+src/components/EventBanners/presetEventBanners.ts:372:    <text x="30" y="35" fill="#000000" font-family="sans-serif" font-size="15" font-weight="900" letter-spacing="1">BUILD &amp; CONNECT</text>
+src/components/EventBanners/presetEventBanners.ts:390:    <text x="45" y="262" fill="#000000" font-family="sans-serif" font-size="14" font-weight="900">CASUAL HACKING &amp; NETWORKING</text>
+src/components/EventBanners/presetEventBanners.ts:391:    <text x="45" y="285" fill="#EA580C" font-family="sans-serif" font-size="12" font-weight="bold">Bring your laptop • Good vibes provided</text>
+src/components/EventBanners/presetEventBanners.ts:399:      <text x="20" y="28" fill="#000000" font-family="sans-serif" font-size="14" font-weight="900" letter-spacing="1">CREATIVE JAM</text>
+src/components/EventBanners/presetEventBanners.ts:402:    <text x="0" y="130" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:405:    <text x="0" y="205" fill="#EA580C" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="900" letter-spacing="-1.5">
+src/components/EventBanners/presetEventBanners.ts:409:    <text x="0" y="260" fill="#475569" font-family="sans-serif" font-size="20" font-weight="700">
+src/components/EventBanners/presetEventBanners.ts:415:      <text x="20" y="25" fill="#000000" font-family="sans-serif" font-size="13" font-weight="900">All Levels Welcome</text>
+src/components/EventBanners/presetEventBanners.ts:418:      <text x="18" y="25" transform="translate(155,0)" fill="#FFF7ED" font-family="sans-serif" font-size="13" font-weight="900">Weekly Hangout</text>
+src/components/EventBanners/presetEventBanners.ts:425:  <text x="80" y="656" fill="#FB923C" font-family="monospace" font-size="13" font-weight="bold">ORBIX COMMUNITY BUILDERS // CAMPUS DEVELOPER CIRCLE</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:960:                                <text x="20" y="35" fill="#666" fontSize="9" fontFamily="monospace">100%</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:961:                                <text x="25" y="85" fill="#666" fontSize="9" fontFamily="monospace">50%</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:962:                                <text x="35" y="133" fill="#666" fontSize="9" fontFamily="monospace">0</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:963:                                <text x="50" y="145" fill="#666" fontSize="9" fontFamily="monospace">0</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:964:                                <text x="250" y="145" fill="#666" fontSize="9" fontFamily="monospace">1,500 Raw</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:965:                                <text x="440" y="145" fill="#666" fontSize="9" fontFamily="monospace">3,500 Raw</text>
+src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx:983:                                            <text x={Math.min(420, progressX + 10)} y={progressY - 8} fill="#FFE566" fontSize="10" fontWeight="bold" fontFamily="monospace">
+src/LandingPages/Docs/orbixGuideFixtures.ts:51:    <text x="16" y="24" fill="#000000" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="900" letter-spacing="0.8">${eyebrow}</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:53:    <text x="0" y="106" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="50" font-weight="900" letter-spacing="-1.2">${titleLine1}</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:54:    <text x="0" y="164" fill="${accent}" font-family="system-ui,-apple-system,sans-serif" font-size="48" font-weight="900" letter-spacing="-1.2">${titleLine2}</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:56:    <text x="0" y="208" fill="#CBD5E1" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="700">${meta}</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:63:          <text x="${x + 14}" y="22" fill="${color}" font-family="monospace" font-size="13" font-weight="bold">${pill}</text>`;
+src/LandingPages/Docs/orbixGuideFixtures.ts:77:    <text x="86" y="28" fill="#E2E8F0" font-family="monospace" font-size="12" font-weight="bold">${terminalTitle}</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:82:        return `<text x="26" y="${y}" fill="${fill}" font-family="monospace" font-size="14" font-weight="bold">${line}</text>`;
+src/LandingPages/Docs/orbixGuideFixtures.ts:89:    <text x="44" y="284" fill="#000000" font-family="system-ui,sans-serif" font-size="12" font-weight="900">QR PASS + CERTIFICATES</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:95:  <text x="62" y="482" fill="${accent}" font-family="monospace" font-size="13" font-weight="bold">AWS SWG PSIT // VERIFIED ORBIX CLUB PORTAL EVENT</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:142:  <text x="60" y="54" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="22" font-weight="900">AWS</text>
+src/LandingPages/Docs/orbixGuideFixtures.ts:143:  <text x="60" y="79" text-anchor="middle" fill="#A2FF86" font-family="monospace" font-size="16" font-weight="bold">SWG</text>

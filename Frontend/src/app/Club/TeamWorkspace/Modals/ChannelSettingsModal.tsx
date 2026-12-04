@@ -277,7 +277,7 @@ export const ChannelSettingsModal: React.FC<ChannelSettingsModalProps> = ({
                             <Hash className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-black text-black">
+                            <h3 className="text-lg font-semibold text-black">
                                 Channel Settings: #{channel.name}
                             </h3>
                             <div className="flex items-center gap-2 mt-0.5">
@@ -561,7 +561,7 @@ export const ChannelSettingsModal: React.FC<ChannelSettingsModalProps> = ({
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h4 className="text-sm font-black text-black">Active Overrides</h4>
+                                    <h4 className="text-sm font-semibold text-black">Active Overrides</h4>
                                     <p className="text-xs text-neutral-600 font-medium">
                                         Role and member-level allowances or denials for #{channel.name}
                                     </p>

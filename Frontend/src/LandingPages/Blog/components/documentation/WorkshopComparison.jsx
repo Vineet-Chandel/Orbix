@@ -23,7 +23,7 @@ export function WorkshopComparison() {
 
   return (
     <div className="my-8">
-      <h3 id="what-this-workshop-uses" className="text-xl sm:text-2xl font-black text-black dark:text-white mb-3 scroll-mt-20">
+      <h3 id="what-this-workshop-uses" className="text-xl sm:text-2xl font-semibold text-black dark:text-white mb-3 scroll-mt-20">
         What This Workshop Uses — and What It Doesn&apos;t
       </h3>
       <p className="text-sm sm:text-base text-slate-800 dark:text-zinc-300 leading-relaxed mb-6 font-sans">

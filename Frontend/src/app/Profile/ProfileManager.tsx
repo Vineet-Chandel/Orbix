@@ -666,7 +666,7 @@ export default function ProfileManager() {
                         <div className="pb-5 border-b-2 border-black/55 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
                                 <div className="flex items-center gap-3">
-                                    <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                    <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                         Profile & Showcase Studio
                                     </h1>
                                 </div>
@@ -696,7 +696,7 @@ export default function ProfileManager() {
                             {/* LEFT COLUMN: Personal Details Card */}
                             <div className="rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-4 sm:p-6 lg:p-7">
                                 <div className="pb-4 border-b-2 border-black/10 mb-5">
-                                    <h2 id={personalDetailsHeadingId} className="text-lg font-black text-black">
+                                    <h2 id={personalDetailsHeadingId} className="text-lg font-semibold text-black">
                                         Personal Details
                                     </h2>
                                     <p className="text-xs font-medium text-neutral-600 mt-0.5">
@@ -858,7 +858,7 @@ export default function ProfileManager() {
                                                             <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
                                                                 Selected Institution
                                                             </span>
-                                                            <h4 className="text-xs font-black text-black truncate">
+                                                            <h4 className="text-xs font-semibold text-black truncate">
                                                                 {selectedCollege.officialName}
                                                             </h4>
                                                         </div>

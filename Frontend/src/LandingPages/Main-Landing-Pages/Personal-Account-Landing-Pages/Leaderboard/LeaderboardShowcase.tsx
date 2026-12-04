@@ -246,7 +246,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                     <Trophy className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Orbix Score
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -263,7 +263,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                     <GraduationCap className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         College boards
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -280,7 +280,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                     <Medal className="w-6 h-6 text-black stroke-[2.5]" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                    <h3 className="text-base sm:text-lg font-black text-black tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight">
                                         Ten ways to rank
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
@@ -304,7 +304,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                             <Trophy className="w-5 h-5 stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-xl sm:text-2xl font-black tracking-tight text-black">
+                            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-black">
                                 Live National Standings
                             </h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold">
@@ -403,7 +403,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                                     className="w-full h-full object-cover"
                                                 />
                                             </div>
-                                            <h4 className="text-lg font-black text-black flex items-center justify-center gap-1.5">
+                                            <h4 className="text-lg font-semibold text-black flex items-center justify-center gap-1.5">
                                                 <span>{topThree[1].displayName}</span>
                                                 <CheckCircle2 className="w-4 h-4 text-sky-500 fill-sky-500" />
                                             </h4>
@@ -460,7 +460,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                                     className="w-full h-full object-cover"
                                                 />
                                             </div>
-                                            <h4 className="text-xl font-black text-black flex items-center justify-center gap-1.5">
+                                            <h4 className="text-xl font-semibold text-black flex items-center justify-center gap-1.5">
                                                 <span>{topThree[0].displayName}</span>
                                                 <CheckCircle2 className="w-4 h-4 text-black fill-emerald-400" />
                                             </h4>
@@ -512,7 +512,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                                                     className="w-full h-full object-cover"
                                                 />
                                             </div>
-                                            <h4 className="text-lg font-black text-black flex items-center justify-center gap-1.5">
+                                            <h4 className="text-lg font-semibold text-black flex items-center justify-center gap-1.5">
                                                 <span>{topThree[2].displayName}</span>
                                                 <CheckCircle2 className="w-4 h-4 text-sky-500 fill-sky-500" />
                                             </h4>

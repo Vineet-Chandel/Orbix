@@ -141,7 +141,7 @@ export const ProfileSyncModal: React.FC<ProfileSyncModalProps> = ({
                             <Sparkles className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h2 className="text-lg sm:text-xl font-black text-black">
+                            <h2 className="text-lg sm:text-xl font-semibold text-black">
                                 Sync Resume to Orbix Profile
                             </h2>
                             <p className="text-xs text-neutral-800 font-medium">

@@ -274,7 +274,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                         <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                                         <span>Collegiate Accreditation</span>
                                     </div>
-                                    <h3 className="text-xl font-black text-black">
+                                    <h3 className="text-xl font-semibold text-black">
                                         Verified Student Organization
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -323,7 +323,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                         <Mail className="w-3.5 h-3.5 stroke-[2.5]" />
                                         <span>Primary Organization Email</span>
                                     </div>
-                                    <h3 className="text-xl font-black text-black">
+                                    <h3 className="text-xl font-semibold text-black">
                                         Email Verification
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium">
@@ -372,7 +372,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             {showOtpInput && !isEmailVerified && (
                                 <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-4 animate-fadeIn">
                                     <div className="space-y-1">
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             Enter 6-Digit Verification Code
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-medium">
@@ -457,7 +457,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                                 Club Help Center
                                             </h3>
                                             <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-black uppercase font-mono bg-[#a2ff86] text-black border border-black rounded-md">
@@ -531,7 +531,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                 {clubHelpTab === "new" && (
                                     <div className="space-y-5">
                                         <div className="space-y-1">
-                                            <h4 className="text-base font-black text-black">
+                                            <h4 className="text-base font-semibold text-black">
                                                 Collegiate Ticket Resolution
                                             </h4>
                                             <p className="text-xs text-neutral-600 font-medium">
@@ -777,7 +777,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                                     <div className="w-8 h-8 rounded-xl bg-sky-200 border-2 border-black flex items-center justify-center shrink-0">
                                                         <Mail className="w-4 h-4 text-black stroke-[2.5]" />
                                                     </div>
-                                                    <h4 className="text-sm font-black text-black">Campus Operations Desk</h4>
+                                                    <h4 className="text-sm font-semibold text-black">Campus Operations Desk</h4>
                                                 </div>
                                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                                     For sponsorship coordination, chapter re-verification, or administrative questions.
@@ -792,7 +792,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                                     <div className="w-8 h-8 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center shrink-0">
                                                         <ShieldCheck className="w-4 h-4 text-black stroke-[2.5]" />
                                                     </div>
-                                                    <h4 className="text-sm font-black text-black">Verification Documentation</h4>
+                                                    <h4 className="text-sm font-semibold text-black">Verification Documentation</h4>
                                                 </div>
                                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                                     Learn about the 5-stage verification standard and the 4-pillar reviewer evaluation framework.
@@ -828,7 +828,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight leading-tight">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
                                                 Collegiate Privacy Center
                                             </h3>
                                             <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#a2ff86] text-black border border-black text-[10px] font-black uppercase font-mono tracking-wider">
@@ -872,7 +872,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-amber-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <Lock className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Student Roster Protection</h4>
+                                    <h4 className="text-sm font-semibold text-black">Student Roster Protection</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Member rosters, coordinator contact emails, and representative phone numbers are shielded. Orbix never discloses student contact records to external commercial sponsors or third-party recruiters without explicit member authorization.
@@ -884,7 +884,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-emerald-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Attendee Data Sovereignty</h4>
+                                    <h4 className="text-sm font-semibold text-black">Attendee Data Sovereignty</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Registration rosters collected for workshops, bootcamps, and hackathons belong exclusively to your campus organization. Event export files are encrypted and downloadable only by authenticated chapter officers.
@@ -896,7 +896,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-sky-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <Globe className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Showcase & Directory Gating</h4>
+                                    <h4 className="text-sm font-semibold text-black">Showcase & Directory Gating</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     In Public Mode, your organization is prominently surfaced in campus directories and explore feeds. Toggling to Private Mode immediately terminates public indexing and conceals internal rosters.
@@ -908,7 +908,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                     <div className="w-8 h-8 rounded-xl bg-purple-200 border-2 border-black flex items-center justify-center shrink-0">
                                         <Users className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
-                                    <h4 className="text-sm font-black text-black">Secure Leadership Handoff</h4>
+                                    <h4 className="text-sm font-semibold text-black">Secure Leadership Handoff</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Role-governed delegation enables outgoing student officers to transfer chapter leadership securely without ever sharing personal login credentials or compromising account ownership.
@@ -919,7 +919,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                         {/* Navigation Card */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Organization Showcase Privacy Settings
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-medium">
@@ -949,7 +949,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black/10 pb-5">
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                        <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                             Institutional Standing
                                         </h3>
                                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a2ff86] text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000]">
@@ -1016,7 +1016,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
 
                         {/* Quotas & Limits */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                 Organization Capabilities & Platform Entitlements
                             </h4>
 
@@ -1071,7 +1071,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                                         <OrbixLogo className="w-7 h-7 text-black" />
                                     </div>
                                     <div>
-                                        <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight leading-none">
+                                        <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight leading-none">
                                             Orbix for Student Organizations
                                         </h3>
                                         <p className="text-xs font-mono font-bold text-neutral-600 mt-1">
@@ -1099,7 +1099,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#a2ff86] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Turnkey Event & Workshop Infrastructure</h4>
+                                    <h4 className="text-sm font-semibold text-black">Turnkey Event & Workshop Infrastructure</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Publish campus technical sessions, collect RSVPs, distribute digital event passes, and scan attendance using built-in QR technology with zero platform subscription fees.
@@ -1109,7 +1109,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Verified Collegiate Legitimacy</h4>
+                                    <h4 className="text-sm font-semibold text-black">Verified Collegiate Legitimacy</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     An official institutional badge backed by our 5-stage verification standard and 4-pillar reviewer audit, establishing immediate trust with prospective members and corporate sponsors.
@@ -1119,7 +1119,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-sky-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Student Talent & Leaderboard Impact</h4>
+                                    <h4 className="text-sm font-semibold text-black">Student Talent & Leaderboard Impact</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Aggregate your chapter's problem-solving accomplishments, celebrate contest winners, and elevate your university's position on national collegiate rankings.
@@ -1129,7 +1129,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-rose-300 border border-black inline-block" />
-                                    <h4 className="text-sm font-black text-black">Seamless Leadership Continuity</h4>
+                                    <h4 className="text-sm font-semibold text-black">Seamless Leadership Continuity</h4>
                                 </div>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     Structured role delegations ensure each new executive board inherits event records, attendee analytics, and verified organization credentials without interruption.
@@ -1139,7 +1139,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
 
                         {/* Documentation, Legal & Transparency */}
                         <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                            <h4 className="text-sm font-black uppercase tracking-wider text-black">
+                            <h4 className="text-sm font-semibold uppercase tracking-wider text-black">
                                 Chapter Standards & Governance
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
@@ -1227,7 +1227,7 @@ export const ClubSettingDetailView: React.FC<ClubSettingDetailViewProps> = ({
                             ? "Settings • Account Center"
                             : "Settings"}
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         {getViewTitle()}
                     </h2>
                 </div>

@@ -477,7 +477,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                     </span>
                                 )}
                             </div>
-                            <h2 className="text-xl font-black text-black mt-1">{task?.title || "Loading..."}</h2>
+                            <h2 className="text-xl font-semibold text-black mt-1">{task?.title || "Loading..."}</h2>
                         </div>
                     </div>
 
@@ -569,7 +569,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         <div className="md:col-span-2 p-6 space-y-6 overflow-y-auto">
                             {/* Description */}
                             <div>
-                                <h3 className="text-xs font-black uppercase text-neutral-500 tracking-wider mb-1.5">
+                                <h3 className="text-xs font-semibold uppercase text-neutral-500 tracking-wider mb-1.5">
                                     Description & Instructions
                                 </h3>
                                 <p className="text-sm text-black leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-xl border-2 border-black shadow-neo-xs font-medium">
@@ -583,7 +583,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <CheckSquare className="w-4 h-4 text-emerald-600" />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                                 Task Checklist
                                             </h3>
                                         </div>
@@ -634,7 +634,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Reference Links */}
                             {task.referenceLinks && task.referenceLinks.length > 0 && (
                                 <div className="bg-white border-2 border-black rounded-xl p-4 shadow-neo-xs space-y-2">
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <LinkIcon className="w-3.5 h-3.5 text-blue-600" /> Reference Links
                                     </h3>
                                     <div className="space-y-1">
@@ -659,7 +659,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Task Attachments & Supporting Documents */}
                             <div className="bg-white border-2 border-black rounded-xl p-4 shadow-neo-xs space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <FileText className="w-3.5 h-3.5 text-purple-600" /> Attachments & Media ({taskFiles.length})
                                     </h3>
                                 </div>
@@ -824,7 +824,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                         {/* Historical Submissions & Deliverables Stream */}
                                         {((task.submissions && task.submissions.length > 0) || task.latestSubmission) ? (
                                             <div className="space-y-3">
-                                                <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                                     <CheckCircle2 className="w-4 h-4 text-purple-600" /> Deliverables & Review History ({task.submissions?.length || 1})
                                                 </h4>
                                                 {(task.submissions && task.submissions.length > 0
@@ -942,7 +942,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                                 onSubmit={handleSubmitDeliverable}
                                                 className="p-4 bg-white border-2 border-black rounded-xl shadow-neo-xs space-y-3"
                                             >
-                                                <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
+                                                <h4 className="text-xs font-semibold uppercase text-black flex items-center gap-1.5">
                                                     <FileText className="w-4 h-4 text-indigo-600" /> Submit Work for Review
                                                 </h4>
                                                 <textarea
@@ -1000,7 +1000,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                         {/* Review Panel (if task is in 'submitted' status) */}
                                         {task.status === "submitted" && (
                                             <div className="p-4 bg-white border-2 border-black rounded-xl shadow-neo-xs space-y-3">
-                                                <h4 className="text-xs font-black uppercase text-black flex items-center gap-1.5">
+                                                <h4 className="text-xs font-semibold uppercase text-black flex items-center gap-1.5">
                                                     <Shield className="w-4 h-4 text-purple-600" /> Review Deliverable
                                                 </h4>
 
@@ -1110,7 +1110,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Priority & Dates Card */}
                             <div className="bg-white border-2 border-black rounded-xl p-4 shadow-neo-xs space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <Calendar className="w-4 h-4 text-amber-600" /> Priority & Schedule
                                     </h4>
                                     <button
@@ -1218,7 +1218,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Active Watchers Card */}
                             <div className="bg-white border-2 border-black rounded-xl p-4 shadow-neo-xs space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <Eye className="w-4 h-4 text-amber-600" /> Watchers ({task.watchers?.length || 0})
                                     </h4>
                                     <button
@@ -1249,7 +1249,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Assignees Card */}
                             <div className="bg-white border-2 border-black rounded-xl p-4 shadow-neo-xs space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h4 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-1.5">
                                         <Users className="w-4 h-4 text-indigo-600" /> Assigned Members
                                     </h4>
                                     <button

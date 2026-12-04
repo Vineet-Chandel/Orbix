@@ -96,7 +96,7 @@ export const EventSponsorsStep: React.FC<EventSponsorsStepProps> = ({
                     <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-500">
                         Step 5 of 6
                     </span>
-                    <h3 className="text-lg sm:text-xl md:text-2xl font-black text-black flex items-center gap-2">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-black flex items-center gap-2">
                         <span>Event Sponsors & Partners</span>
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000]">
                             {sponsors.length}
@@ -124,7 +124,7 @@ export const EventSponsorsStep: React.FC<EventSponsorsStepProps> = ({
                         <Building2 className="w-7 h-7 text-black" />
                     </div>
                     <div className="max-w-md mx-auto space-y-1">
-                        <h4 className="font-black text-base text-black">No Sponsors Added Yet</h4>
+                        <h4 className="font-semibold text-base text-black">No Sponsors Added Yet</h4>
                         <p className="text-xs font-medium text-neutral-600 leading-relaxed">
                             Organizers can feature 10 to 12+ corporate partners, student clubs, or brand sponsors.
                             If your event doesn't have sponsors, you can skip directly to Review.

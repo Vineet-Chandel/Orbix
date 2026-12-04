@@ -235,7 +235,7 @@ export const AwardOrbitsModal: React.FC<AwardOrbitsModalProps> = ({
                             <Sparkles className="w-5 h-5 text-amber-500 fill-amber-400" />
                         </div>
                         <div>
-                            <h2 className="text-base font-black text-black">Award Orbits</h2>
+                            <h2 className="text-base font-semibold text-black">Award Orbits</h2>
                             <p className="text-xs font-bold text-neutral-700">
                                 Recognize contributions with permanent Orbits appreciation
                             </p>
@@ -261,7 +261,7 @@ export const AwardOrbitsModal: React.FC<AwardOrbitsModalProps> = ({
                                 <span className="inline-block px-3 py-1 bg-[#FFE566] border-2 border-black rounded-full text-xs font-black shadow-[2px_2px_0px_#000] mb-2">
                                     +{confirmedAward.pointsDelta} Orbits Awarded!
                                 </span>
-                                <h3 className="text-lg font-black text-black">
+                                <h3 className="text-lg font-semibold text-black">
                                     Recognition Successfully Recorded
                                 </h3>
                                 <p className="text-xs font-bold text-neutral-600 mt-1 max-w-md mx-auto">

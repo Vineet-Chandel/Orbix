@@ -649,7 +649,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <CalendarIcon className="w-5 h-5 stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900">
+                            <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
                                 Event Tracker
                             </h3>
                             <p className="text-xs sm:text-sm text-neutral-600 font-bold">
@@ -719,7 +719,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <div className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center flex-shrink-0">
                                 <Sparkles className="w-4 h-4 text-black stroke-[2.5]" />
                             </div>
-                            <h4 className="text-sm sm:text-base font-black tracking-tight text-black">
+                            <h4 className="text-sm sm:text-base font-semibold tracking-tight text-black">
                                 Real-time round radar & multi-platform schedule synchronisation
                             </h4>
                         </div>
@@ -782,7 +782,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                                             </span>
                                         )}
                                     </div>
-                                    <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight truncate max-w-2xl">
+                                    <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate max-w-2xl">
                                         {activeUpNext.title}
                                     </h3>
                                     <p className="text-xs sm:text-sm font-bold text-black flex items-center gap-2">
@@ -974,7 +974,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <>
                                 {/* Month Navigator Header */}
                                 <div className="flex items-center justify-between gap-4">
-                                    <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                                    <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
                                         {monthLabel} <span className="text-neutral-400 font-normal">{viewYear}</span>
                                     </h3>
 
@@ -1111,7 +1111,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <>
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-3">
                                     <div className="flex items-center gap-2">
-                                        <h4 className="text-xl font-black tracking-tight text-white">
+                                        <h4 className="text-xl font-semibold tracking-tight text-white">
                                             {showFinished ? `All ${selectedType === "contests" ? "Contests" : "Hackathons"}` : `Upcoming ${selectedType === "contests" ? "Contests" : "Hackathons"}`} ({filteredEvents.length})
                                         </h4>
                                         {groupedDateEvents.length > 0 && (
@@ -1466,7 +1466,7 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                     >
                         <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
                             <div>
-                                <h4 className="text-lg font-black text-black">
+                                <h4 className="text-lg font-semibold text-black">
                                     Contests on {selectedDayEvents.date}
                                 </h4>
                                 <p className="text-xs text-neutral-600 font-bold">

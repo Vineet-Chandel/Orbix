@@ -213,7 +213,7 @@ export function EducatorPlatformProof({ onComplete, submitLabel, isAdditional = 
 
     return <fieldset disabled={busy} className={dialog ? "min-w-0 space-y-4" : "min-w-0 space-y-3"}>
             <section className={dialog ? "space-y-4" : `${cardClass} space-y-3`}>
-                <h2 id={dialog?.titleId} tabIndex={-1} className="text-lg font-black">{profileFound && option
+                <h2 id={dialog?.titleId} tabIndex={-1} className="text-lg font-semibold">{profileFound && option
                     ? `${option.label} ownership`
                     : initialAccount
                     ? `Edit linked ${educatorPlatforms[initialAccount.platform].label} account`
@@ -383,7 +383,7 @@ export function EducatorSignup() {
                 </div>
             </>}
             {step === 2 && <section className={`${cardClass} space-y-3`}>
-                <h2 className="text-lg font-black">Verify your email</h2>
+                <h2 className="text-lg font-semibold">Verify your email</h2>
                 <p className="break-words text-sm">Enter the code sent to <strong>{maskedEmail}</strong>.</p>
                 <OtpSegmentedInput value={code} onChange={setCode} disabled={busy} autoFocus />
                 <button type="button" className={linkClass} onClick={sendCode}>Send a new code</button>

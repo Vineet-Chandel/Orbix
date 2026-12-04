@@ -171,7 +171,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                         <span className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000] lg:flex">
                             <TrendingUp aria-hidden="true" className="h-4 w-4 stroke-[2.5]" />
                         </span>
-                        <h1 className="text-2xl font-black tracking-tight text-black sm:text-3xl">
+                        <h1 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                             Event Tracking &amp; Analytics
                         </h1>
                     </div>
@@ -361,7 +361,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <div className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] border border-black" />
-                                            <h3 className="font-black text-sm text-black">
+                                            <h3 className="font-semibold text-sm text-black">
                                                 Last 4 Months Activity &amp; RSVPs
                                             </h3>
                                         </div>
@@ -460,7 +460,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                                 <div>
                                     <div className="flex items-center gap-2">
                                         <div className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black" />
-                                        <h3 className="font-black text-sm text-black">
+                                        <h3 className="font-semibold text-sm text-black">
                                             Session Lifecycle Breakdown
                                         </h3>
                                     </div>
@@ -625,7 +625,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                         <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/10">
                                 <div>
-                                    <h2 className="text-sm font-black text-black">
+                                    <h2 className="text-sm font-semibold text-black">
                                         Club Registration &amp; Attendance Trend (Filtered Events)
                                     </h2>
                                     <p className="text-[11px] font-medium text-neutral-600">
@@ -768,7 +768,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                         <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                             <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/10">
                                 <div>
-                                    <h2 className="text-base font-black text-black">
+                                    <h2 className="text-base font-semibold text-black">
                                         {viewMode === "table"
                                             ? `Event-by-Event Performance Matrix (${trackedEvents.length})`
                                             : `Tracked Events (${trackedEvents.length})`}
@@ -782,7 +782,7 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
                             {trackedEvents.length === 0 ? (
                                 <div className="p-10 rounded-xl border-2 border-dashed border-neutral-300 text-center space-y-2">
                                     <Calendar className="w-8 h-8 text-neutral-400 mx-auto" />
-                                    <h3 className="text-sm font-black text-black">No events to track</h3>
+                                    <h3 className="text-sm font-semibold text-black">No events to track</h3>
                                     <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto">
                                         {hasActiveFilters
                                             ? "No events match your current status or date range filters."

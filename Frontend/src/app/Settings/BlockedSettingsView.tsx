@@ -99,7 +99,7 @@ export const BlockedSettingsView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black/10">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-black text-black">Blocked Accounts</h3>
+                        <h3 className="text-xl font-semibold text-black">Blocked Accounts</h3>
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-200 border border-black text-rose-900">
                             {totalCount}
                         </span>
@@ -143,7 +143,7 @@ export const BlockedSettingsView: React.FC = () => {
                         <UserX className="w-7 h-7 stroke-[2.5]" />
                     </div>
                     <div className="space-y-1 max-w-sm">
-                        <h4 className="text-base font-black text-black">
+                        <h4 className="text-base font-semibold text-black">
                             {searchQuery ? "No matching accounts found" : "No blocked accounts"}
                         </h4>
                         <p className="text-xs text-neutral-600 font-medium leading-relaxed">

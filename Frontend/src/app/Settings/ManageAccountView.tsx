@@ -647,7 +647,7 @@ export const ManageAccountView: React.FC<ManageAccountViewProps> = ({ user, onBa
                                     )}
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black leading-tight">
+                                    <h3 className="text-lg font-semibold text-black leading-tight">
                                         {emailChangeStep === "input_email"
                                             ? "Change Primary Email"
                                             : emailChangeStep === "verify_old_email"
@@ -807,7 +807,7 @@ export const ManageAccountView: React.FC<ManageAccountViewProps> = ({ user, onBa
                                     <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black leading-tight">
+                                    <h3 className="text-lg font-semibold text-black leading-tight">
                                         Verify Primary Email
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-bold mt-0.5">
@@ -898,7 +898,7 @@ export const ManageAccountView: React.FC<ManageAccountViewProps> = ({ user, onBa
                                     <AtSign className="w-5 h-5 stroke-[2.5]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-black text-black leading-tight">
+                                    <h3 className="text-lg font-semibold text-black leading-tight">
                                         Change Username
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-bold mt-0.5">

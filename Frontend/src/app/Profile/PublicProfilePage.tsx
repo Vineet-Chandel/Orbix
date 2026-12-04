@@ -624,7 +624,7 @@ function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
             onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
             <div>
                 <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
-                    <h2 id={titleId} className="text-lg font-black">Biography</h2>
+                    <h2 id={titleId} className="text-lg font-semibold">Biography</h2>
                     <button type="button" aria-label="Close biography" onClick={() => dialogRef.current?.close()}
                         className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE]">
                         <X aria-hidden="true" className="size-4" />
@@ -937,7 +937,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                     <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-black/20 flex items-center justify-center mx-auto mb-3">
                         {renderDiagnosisIcon(diag.kind)}
                     </div>
-                    <h3 className="text-base font-black text-neutral-950 mb-1">{diag.title}</h3>
+                    <h3 className="text-base font-semibold text-neutral-950 mb-1">{diag.title}</h3>
                     <p className="text-xs text-neutral-600 mb-4">{diag.subtitle}</p>
                     <button
                         type="button"
@@ -976,7 +976,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                         </div>
 
                         {/* Title & Target Handle */}
-                        <h1 className="text-2xl sm:text-3xl font-black text-neutral-950 tracking-tight mb-2">
+                        <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-950 tracking-tight mb-2">
                             {diag.title}
                         </h1>
 
@@ -1200,7 +1200,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
 
                                         <div className="min-w-0 flex-1 space-y-2">
                                             <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-                                                <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                                <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                                     {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
                                                 </h2>
                                                 <span className="text-xs font-mono font-bold text-neutral-700 bg-[#FAF6EE] px-2.5 py-0.5 rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
@@ -1451,7 +1451,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                     <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-black border border-black" />
-                                            <h3 className="text-xs font-black tracking-wider uppercase text-black">
+                                            <h3 className="text-xs font-semibold tracking-wider uppercase text-black">
                                                 Developer Info
                                             </h3>
                                         </div>
@@ -1478,7 +1478,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                             </div>
                                         )}
                                         <div className="min-w-0 flex-1">
-                                            <h4 className="text-sm font-black text-black truncate leading-tight">
+                                            <h4 className="text-sm font-semibold text-black truncate leading-tight">
                                                 {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
                                             </h4>
                                             {profile.headline ? (
@@ -1695,7 +1695,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                 <Lock className="w-7 h-7 text-black stroke-[2.5]" />
                             </div>
                             <div className="max-w-md mx-auto space-y-1.5">
-                                <h3 className="text-xl sm:text-2xl font-black text-black">
+                                <h3 className="text-xl sm:text-2xl font-semibold text-black">
                                     Activity & Submissions are Confidential
                                 </h3>
                                 <p className="text-xs sm:text-sm text-neutral-600 font-bold leading-relaxed">
@@ -1714,7 +1714,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                     <section className={`${contentWidth} space-y-6`}>
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
-                                <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
+                                <h2 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight flex items-center gap-2">
                                     <span>Activity & Performance</span>
                                 </h2>
                                 <p className="text-xs text-neutral-500 font-medium">
@@ -1866,7 +1866,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                     >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
                             <div>
-                                <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
+                                <h2 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight flex items-center gap-2">
                                     <FolderKanban className="w-6 h-6 text-black stroke-[2.5]" />
                                     <span>Flagship Projects</span>
                                     <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#a2ff86] text-black border border-black shadow-[1px_1px_0px_#000]">
@@ -1957,7 +1957,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                             <FileText className="w-4 h-4 stroke-[2.5]" />
                                         </div>
                                         <div className="min-w-0">
-                                            <h3 className="text-sm font-black text-black truncate max-w-sm">
+                                            <h3 className="text-sm font-semibold text-black truncate max-w-sm">
                                                 {profile.resumeFilename || `${profile.displayName} - Resume.pdf`}
                                             </h3>
                                             <p className="text-[11px] text-neutral-600 font-mono font-bold">

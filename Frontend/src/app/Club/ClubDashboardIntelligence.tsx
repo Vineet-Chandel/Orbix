@@ -129,7 +129,7 @@ export const ClubDashboardIntelligence: React.FC<ClubDashboardIntelligenceProps>
             {/* Section Header + Refresh + Event Tracking Shortcut */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-black text-black tracking-tight">
+                    <h2 className="text-lg font-semibold text-black tracking-tight">
                         Club Intelligence Overview
                     </h2>
                     <p className="text-xs font-medium text-neutral-600">
@@ -237,7 +237,7 @@ export const ClubDashboardIntelligence: React.FC<ClubDashboardIntelligenceProps>
                 <div className="lg:col-span-7 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4">
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/10">
                         <div>
-                            <h3 className="text-sm font-black text-black">
+                            <h3 className="text-sm font-semibold text-black">
                                 Registration &amp; Participation Trends (Last 6 Months)
                             </h3>
                             <p className="text-[11px] font-medium text-neutral-600">
@@ -327,7 +327,7 @@ export const ClubDashboardIntelligence: React.FC<ClubDashboardIntelligenceProps>
                     <div className="flex items-center justify-between pb-2 border-b border-black/10">
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="w-4 h-4 text-amber-600 stroke-[2.5]" />
-                            <h3 className="text-sm font-black text-black">Attention Required &amp; Upcoming</h3>
+                            <h3 className="text-sm font-semibold text-black">Attention Required &amp; Upcoming</h3>
                         </div>
                         {attentionRequired.length > 0 && (
                             <span className="px-2 py-0.5 rounded-full bg-[#FFE566] border border-black text-[10px] font-black text-black">
@@ -418,7 +418,7 @@ export const ClubDashboardIntelligence: React.FC<ClubDashboardIntelligenceProps>
                 <div className="lg:col-span-7 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/10">
                         <div>
-                            <h3 className="text-sm font-black text-black">Event Performance Overview</h3>
+                            <h3 className="text-sm font-semibold text-black">Event Performance Overview</h3>
                             <p className="text-[11px] font-medium text-neutral-600">
                                 Click any event to open its detailed Event Tracking analytics.
                             </p>
@@ -514,7 +514,7 @@ export const ClubDashboardIntelligence: React.FC<ClubDashboardIntelligenceProps>
                     <div className="flex items-center gap-2 pb-2 border-b border-black/10">
                         <Activity className="w-4 h-4 text-black stroke-[2.5]" />
                         <div>
-                            <h3 className="text-sm font-black text-black">Recent Club Activity</h3>
+                            <h3 className="text-sm font-semibold text-black">Recent Club Activity</h3>
                             <p className="text-[11px] font-medium text-neutral-600">
                                 Real-time event, registration, and check-in milestones.
                             </p>

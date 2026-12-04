@@ -85,7 +85,7 @@ export const AuthLayout = ({
                 <div className="w-[95%] sm:w-[80%] mx-auto my-auto py-2 transition-all duration-200">
                     {/* Header Heading matching landing page neo-brutalist theme */}
                     <div className="mb-7 text-center">
-                        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-black tracking-tight text-black leading-tight">
+                        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-semibold tracking-tight text-black leading-tight">
                             {title}
                         </h1>
                         <p className="mt-2.5 text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed max-w-2xl mx-auto">

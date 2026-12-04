@@ -109,7 +109,7 @@ export const MemberWorkspaceView: React.FC<MemberWorkspaceViewProps> = ({
                 <div className="w-16 h-16 bg-[#FFE566] border-2 border-black rounded-2xl flex items-center justify-center mb-5 shadow-neo-sm">
                     <Briefcase className="w-8 h-8 text-black" />
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                     No Club Workspaces Found
                 </h2>
                 <p className="text-sm font-bold text-neutral-700 max-w-md mt-2 leading-relaxed">
@@ -146,7 +146,7 @@ export const MemberWorkspaceView: React.FC<MemberWorkspaceViewProps> = ({
                 <div className="w-16 h-16 bg-[#FFE566] border-2 border-black rounded-2xl flex items-center justify-center mb-5 shadow-neo-sm">
                     <Building2 className="w-8 h-8 text-black" />
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                     Workspace Membership Not Found
                 </h2>
                 <p className="text-sm font-bold text-neutral-700 max-w-md mt-2 leading-relaxed">

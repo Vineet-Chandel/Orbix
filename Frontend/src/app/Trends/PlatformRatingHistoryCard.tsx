@@ -211,7 +211,7 @@ export const PlatformRatingHistoryCard: React.FC<PlatformRatingHistoryCardProps>
                             {getPortalIcon(platform.portal, "w-5 h-5")}
                         </div>
                         <div className="min-w-0 flex items-center gap-2">
-                            <h3 className="text-base sm:text-lg font-black text-black tracking-tight truncate">
+                            <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight truncate">
                                 {platform.portalName}
                             </h3>
                             {platform.profileUrl && (

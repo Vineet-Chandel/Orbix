@@ -314,7 +314,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                 <div className="flex flex-col gap-1.5 justify-center">
                                     {/* Line 1: Name + Verified Badge + Open To Work Badge (Image 2) */}
                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                        <h2 className="text-5xl font-black text-white tracking-tight leading-none">
+                                        <h2 className="text-5xl font-semibold text-white tracking-tight leading-none">
                                             {displayName}
                                         </h2>
                                         {/* Verified Badge Icon - only for personal users verified via email OTP */}
@@ -527,7 +527,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                                 {getPortalIcon(contest.id, "w-full h-full object-contain")}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <h4 className="text-sm font-black text-white leading-none truncate">
+                                                                <h4 className="text-sm font-semibold text-white leading-none truncate">
                                                                     {contest.name}
                                                                 </h4>
                                                                 <span className="text-xs font-mono text-neutral-400 truncate block mt-1">
@@ -814,7 +814,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                                 {getPortalIcon(plat.id, "w-full h-full object-contain")}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <h4 className="text-sm font-black text-white leading-none truncate">
+                                                                <h4 className="text-sm font-semibold text-white leading-none truncate">
                                                                     {plat.name}
                                                                 </h4>
                                                                 <span className="text-xs font-mono text-neutral-400 truncate block mt-1">
@@ -984,7 +984,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                 <OrbixCardQR value={publicProfileUrl} size={240} showLogo={true} />
                             </div>
                             <div className="text-center">
-                                <h3 className="text-lg font-black text-white tracking-tight uppercase">
+                                <h3 className="text-lg font-semibold text-white tracking-tight uppercase">
                                     {displayName}
                                 </h3>
                                 <p className="text-xs text-neutral-400 font-medium">

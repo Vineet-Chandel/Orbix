@@ -1,0 +1,107 @@
+/* Scoped administration authentication presentation. No global form overrides. */
+.admin-auth-shell {
+  --auth-ease: cubic-bezier(.22,1,.36,1);
+  --auth-surface: #16161b;
+  min-height: 100dvh; display:grid; grid-template-columns:minmax(0,1fr);
+  color:#f5f5f7; background:#09090b; color-scheme:dark;
+}
+.admin-auth-left {
+  min-width:0; min-height:100dvh; display:flex; flex-direction:column;
+  padding: max(28px,env(safe-area-inset-top)) clamp(24px,3.7vw,72px) max(24px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 35% 35%,#101014 0%,#09090b 68%);
+}
+.admin-auth-brand { display:flex; align-items:center; gap:12px; align-self:flex-start; }
+.admin-auth-brand-logo { width:40px; height:40px; flex:none; }
+.admin-auth-wordmark { font-size:20px; font-weight:600; letter-spacing:.21em; line-height:1; }
+.admin-auth-brand-caption { margin-top:7px; font-size:10px; font-weight:500; letter-spacing:.15em; color:#a1a1aa; }
+.admin-auth-body { flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(36px,6vh,72px) 0; }
+.admin-auth-main { min-width:0; }
+.admin-auth-intro { margin-bottom:32px; }
+.admin-auth-heading { font-size:clamp(30px,2.4vw,42px); font-weight:600; letter-spacing:-.045em; line-height:1.15; }
+.admin-auth-subtitle { margin-top:10px; color:#a1a1aa; font-size:14px; line-height:1.65; }
+.admin-signin-form { display:flex; flex-direction:column; gap:18px; }
+.admin-signin-label { display:block; font-size:13px; font-weight:500; color:#dedee4; margin-bottom:8px; }
+.admin-signin-input {
+  width:100%; height:54px; padding:0 16px 0 43px; border:1px solid #303038;
+  border-radius:11px; background:var(--auth-surface); color:#f5f5f7; font-size:14px;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .025); outline:none;
+  transition:background .18s,border-color .18s,box-shadow .18s;
+}
+.admin-signin-input::placeholder { color:#85858e; }
+.admin-signin-input:hover { border-color:#45454e; background:#1a1a20; }
+.admin-signin-input:focus { border-color:#a49abc; box-shadow:0 0 0 3px rgb(183 169 228 / .13); }
+.admin-signin-input[aria-invalid=true] { border-color:#c86e78; }
+.admin-signin-input:autofill { color:#f5f5f7; background:#19191e; }
+.admin-signin-input:-webkit-autofill { -webkit-text-fill-color:#f5f5f7; caret-color:#f5f5f7; -webkit-box-shadow:0 0 0 1000px #19191e inset; }
+.admin-signin-input:-webkit-autofill:focus { -webkit-box-shadow:0 0 0 1000px #19191e inset,0 0 0 3px rgb(183 169 228 / .13); }
+.admin-signin-icon { color:#85858e; transition:color .18s; }
+.admin-signin-field:focus-within .admin-signin-icon { color:#d1cbe5; }
+.admin-signin-password { padding-right:52px; }
+.admin-signin-visibility { position:absolute; right:5px; top:50%; transform:translateY(-50%); width:44px; height:44px; display:grid; place-items:center; color:#a1a1aa; border-radius:8px; cursor:pointer; transition:color .18s,background .18s; }
+.admin-signin-visibility:hover { color:#f5f5f7; background:#ffffff08; }
+.admin-signin-visibility:focus-visible { outline:2px solid #b7a9e4; outline-offset:-3px; }
+.admin-signin-submit {
+  margin-top:4px; width:100%; height:54px; border-radius:11px; background:linear-gradient(#fafafa,#e7e7eb);
+  color:#111116; font-size:14px; font-weight:600; border:1px solid #fff;
+  box-shadow:0 3px 12px #0003,inset 0 1px 0 #fff; cursor:pointer;
+  transition:filter .18s,transform .18s var(--auth-ease),opacity .18s;
+}
+.admin-signin-submit:hover:not(:disabled) { filter:brightness(1.035); transform:translateY(-1px); }
+.admin-signin-submit:active:not(:disabled) { transform:scale(.985); }
+.admin-signin-submit:focus-visible { outline:2px solid #b7a9e4; outline-offset:4px; }
+.admin-signin-submit:disabled { opacity:.65; cursor:not-allowed; }
+.admin-auth-footer { margin-top:30px; padding-top:20px; border-top:1px solid #27272e; display:flex; flex-direction:column; align-items:center; gap:8px;text-align:center; }
+.admin-orbit-panel { display:none; min-width:0; position:relative; overflow:hidden; border-left:1px solid #ffffff0b;
+  background:radial-gradient(ellipse at 50% 74%,#1b1926 0%,#111116 37%,#0a0a0d 77%);
+  padding:clamp(30px,5vh,65px) clamp(32px,4.4vw,84px) 24px; }
+.admin-orbit-copy { position:relative; z-index:1; flex:none; }
+.admin-orbit-headline { font-size:clamp(36px,3.25vw,64px); line-height:1.1; font-weight:500; letter-spacing:-.055em; color:#f0f0f3; }
+.admin-orbit-secondary { color:#a1a1aa; }
+.admin-orbit-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 28px; margin-top:clamp(22px,3vh,34px); max-width:530px; }
+.admin-orbit-metric { display:flex; flex-direction:column; border-top:1px solid #ffffff13; padding-top:12px; }
+.admin-orbit-metric-value { order:1; font-size:clamp(25px,2.15vw,38px); font-weight:500; letter-spacing:-.045em; line-height:1.1; font-variant-numeric:tabular-nums; }
+.admin-orbit-metric-label { order:2; margin-top:5px; font-size:12px; color:#a1a1aa; }
+.admin-orbit-stage { position:relative; margin:8px auto; width:100%; max-width:760px; flex:1; min-height:230px; max-height:620px; overflow:hidden; }
+.admin-orbit-footer { flex:none; display:flex; justify-content:space-between; gap:12px; border-top:1px solid #ffffff13; padding-top:14px; color:#8a8a94; font-size:10px; letter-spacing:.14em; text-transform:uppercase; }
+@media(min-width:1024px) {
+  .admin-auth-shell { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .admin-orbit-panel { display:flex; flex-direction:column; }
+}
+@media(min-width:1024px) and (max-height:800px) {
+  .admin-orbit-panel { padding-top:30px; }
+  .admin-orbit-headline { font-size:clamp(34px,3vw,48px); }
+  .admin-orbit-metrics { margin-top:18px; gap:12px 24px; }
+  .admin-orbit-stage { min-height:210px; }
+  .admin-auth-body { padding:32px 0; }
+}
+@media(max-width:600px) {
+  .admin-auth-left { padding-left:24px; padding-right:24px; }
+  .admin-auth-brand-logo { width:34px; height:34px; }
+  .admin-auth-body { align-items:flex-start; padding-top:clamp(44px,12vh,100px); }
+  .admin-auth-heading { font-size:30px; }
+  .admin-signin-input { font-size:16px; }
+}
+@keyframes admin-auth-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:no-preference) {
+  .admin-auth-brand { animation:admin-auth-enter .55s var(--auth-ease) backwards; }
+  .admin-auth-intro { animation:admin-auth-enter .6s .07s var(--auth-ease) backwards; }
+  .admin-signin-form > * { animation:admin-auth-enter .6s .12s var(--auth-ease) backwards; }
+  .admin-signin-form > :nth-child(2) { animation-delay:.18s; }
+  .admin-signin-submit { animation-delay:.24s; }
+  .admin-auth-footer,.admin-orbit-copy { animation:admin-auth-enter .65s .12s var(--auth-ease) backwards; }
+  .admin-orbit-stage { animation:admin-auth-enter .7s .12s var(--auth-ease) backwards; }
+  .admin-orbit-metric { animation:admin-auth-enter .42s var(--auth-ease) backwards; }
+  .admin-orbit-metric:nth-child(2) { animation-delay:40ms; }
+  .admin-orbit-metric:nth-child(3) { animation-delay:80ms; }
+  .admin-orbit-metric:nth-child(4) { animation-delay:120ms; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-auth-shell * { animation-duration:0s!important; transition-duration:0s!important; }
+}
+
+/* Lightweight first-frame silhouette, removed as soon as either renderer paints. */
+.admin-orbit-stage:has(canvas:not([data-ready]))::before {
+  content:""; position:absolute; left:50%; top:50%; width:34%; aspect-ratio:1; transform:translate(-50%,-50%);
+  border-radius:50%; border:1px solid #ffffff18;
+  background:radial-gradient(circle at 32% 26%,#44454e,#22232a 38%,#111116 75%,#23232c);
+}

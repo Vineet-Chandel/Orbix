@@ -1,9 +1,54 @@
 @import "katex/dist/katex.min.css";
 @import "./app/common/sidebarIconMotion.css";
+@import "./admin/adminAuthExperience.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Semantic typography. Existing layout-specific utilities can override these
+   low-specificity defaults. Certificate artwork and document viewers opt out. */
+@layer base {
+  :where(html) {
+    font-family: var(--font-ui);
+    font-kerning: normal;
+    -webkit-text-size-adjust: 100%;
+  }
+  :where(button, input, textarea, select) { font-family: inherit; }
+  :where(table, time, input[type="number"], input[type="date"]) {
+    font-variant-numeric: tabular-nums;
+  }
+  :where(code, pre, kbd, samp) { font-family: var(--font-mono); }
+}
+@layer components {
+  .type-display-xl { font: 600 clamp(2.5rem, 5.4vw, 5.5rem)/1.04 var(--font-display); letter-spacing: var(--tracking-display); text-wrap: balance; }
+  .type-display-l { font: 600 clamp(2.125rem, 4.2vw, 4rem)/1.1 var(--font-display); letter-spacing: var(--tracking-display); text-wrap: balance; }
+  .type-display-m { font: 600 clamp(1.75rem, 3.2vw, 3rem)/1.15 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
+  .type-page-title, .type-h1 { font: 600 clamp(1.625rem, 2.5vw, 2.25rem)/1.18 var(--font-heading); letter-spacing: var(--tracking-heading); }
+  .type-section-title, .type-h2 { font: 600 1.5rem/1.3 var(--font-heading); letter-spacing: -.02em; }
+  .type-h3 { font: 600 1.25rem/1.35 var(--font-heading); letter-spacing: -.015em; }
+  .type-h4, .type-card-title { font: 600 1rem/1.4 var(--font-heading); letter-spacing: -.01em; }
+  .type-body-large { font: 400 1.125rem/1.65 var(--font-body); }
+  .type-body { font: 400 .9375rem/1.6 var(--font-body); }
+  .type-body-small { font: 400 .875rem/1.5 var(--font-body); }
+  .type-nav, .type-label { font: 500 .875rem/1.4 var(--font-ui); }
+  .type-button { font: 600 .875rem/1.4 var(--font-ui); }
+  .type-input { font: 400 1rem/1.5 var(--font-ui); }
+  .type-metadata, .type-chart-label { font: 400 .8125rem/1.45 var(--font-ui); font-variant-numeric: tabular-nums; }
+  .type-caption { font: 400 .75rem/1.45 var(--font-ui); }
+  .type-overline { font: 600 .75rem/1.4 var(--font-ui); letter-spacing: var(--tracking-overline); }
+  .type-badge { font: 500 .75rem/1.35 var(--font-ui); }
+  .type-table-heading { font: 600 .8125rem/1.4 var(--font-ui); }
+  .type-table-cell { font: 400 .875rem/1.5 var(--font-ui); font-variant-numeric: tabular-nums; }
+  .type-metric { font: 600 clamp(1.75rem, 3vw, 3rem)/1.1 var(--font-ui); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .type-code { font-family: var(--font-mono); font-size: .875em; line-height: 1.6; }
+  .type-editorial { font: 400 1rem/1.75 var(--font-editorial); max-inline-size: 72ch; overflow-wrap: anywhere; }
+  .type-editorial :where(h1, h2, h3, h4) { font-family: var(--font-heading); letter-spacing: var(--tracking-heading); line-height: 1.25; }
+  .type-editorial :where(p + p, ul + p, ol + p) { margin-block-start: 1em; }
+  @media (max-width: 640px) {
+    .type-section-title, .type-h2 { font-size: 1.25rem; }
+  }
+}
 
 :root {
   --mobile-dock-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
@@ -89,12 +134,12 @@ dialog[data-toast-host="viewport"] > .orbix-toast-stack {
 
 
 /* ==========================================================================
-   GLOBAL TYPOGRAPHY (Poppins font everywhere by default)
+   GLOBAL TYPOGRAPHY (shared Orbix roles)
    ========================================================================== */
 html,
 body,
 #root {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-ui);
 }
 
 button,
@@ -285,26 +330,15 @@ body::-webkit-scrollbar,
   animation: slideRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@font-face {
-  font-family: "MyCustomFont3";
-  src: url("./assets/fonts/fontspring-demo-cubrongrotesk-bold.otf") format("opentype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
-/* Custom Font Utilities */
-.font-MyCustomFont3 {
-  font-family: "MyCustomFont3", sans-serif;
-}
 
 /* ==========================================================================
-   EMBEDDED PROFILE SHOWCASE (Clean Poppins & Monospace Isolation)
+   EMBEDDED PROFILE SHOWCASE (Orbix UI & Monospace Isolation)
    Strictly isolates all typography inside the embedded hero showcase,
    guaranteeing no inheritance of demo/display fonts into metrics or text.
    ========================================================================== */
 .embedded-showcase-container {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .embedded-showcase-container :where(h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, label) {
@@ -313,7 +347,7 @@ body::-webkit-scrollbar,
 
 .embedded-showcase-container .font-mono,
 .embedded-showcase-container .font-mono :where(span, div, p, code, pre) {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-family: var(--font-mono) !important;
 }
 
 /* ==========================================================================
@@ -423,7 +457,7 @@ html.dark body:has(.blog-container) {
 .blog-container .neo-badge {
   display: inline-flex;
   align-items: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   text-transform: uppercase;
   border: 1.5px solid #000000;

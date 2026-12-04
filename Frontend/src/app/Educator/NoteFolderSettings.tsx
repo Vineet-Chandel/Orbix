@@ -149,7 +149,7 @@ export function NoteFolderSettings({
             </form>
 
             <div className="rounded-[22px] border-2 border-black bg-[#FFF8F9] p-6 shadow-[4px_4px_0_#000]">
-                <h3 className="text-base font-black text-neutral-950">Delete folder</h3>
+                <h3 className="text-base font-semibold text-neutral-950">Delete folder</h3>
                 <p className="mt-1 text-xs font-medium text-neutral-700">
                     Removes this folder from your catalog and takes public links offline. Existing buyers keep read access to any purchased note or folder copy.
                 </p>

@@ -382,7 +382,7 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                 <div className="flex items-center gap-3">
                     <OrbixLogo className="w-8 h-8 sm:w-9 sm:h-9 text-black flex-shrink-0" />
                     <div>
-                        <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight leading-none flex items-center gap-2">
+                        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight leading-none flex items-center gap-2">
                             <span>Orbix Share Card Studio</span>
                         </h2>
                         <p className="text-xs text-neutral-600 font-medium">

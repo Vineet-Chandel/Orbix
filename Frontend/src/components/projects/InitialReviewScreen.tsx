@@ -55,7 +55,7 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                                 Score: {completeness}% ({tier})
                             </span>
                         </div>
-                        <h2 className="text-xl font-black text-black tracking-tight mt-1.5">
+                        <h2 className="text-xl font-semibold text-black tracking-tight mt-1.5">
                             Your repository analysis is ready.
                         </h2>
                         <p className="text-sm font-semibold text-black/80 mt-1">
@@ -73,7 +73,7 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                         <div className="w-10 h-10 bg-[#FAF6EE] border-2 border-black flex items-center justify-center font-black text-lg mb-3 shadow-[2px_2px_0px_#000]">
                             <Zap className="w-5 h-5 text-black fill-black" />
                         </div>
-                        <h3 className="text-base font-black text-black uppercase tracking-wide">
+                        <h3 className="text-base font-semibold text-black uppercase tracking-wide">
                             Option 1: Use As Is
                         </h3>
                         <p className="text-xs font-medium text-neutral-600 mt-1 leading-relaxed">
@@ -121,7 +121,7 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                         <div className="w-10 h-10 bg-white border-2 border-black flex items-center justify-center font-black text-lg mb-3 shadow-[2px_2px_0px_#000]">
                             <Wrench className="w-5 h-5 text-black" />
                         </div>
-                        <h3 className="text-base font-black text-black uppercase tracking-wide">
+                        <h3 className="text-base font-semibold text-black uppercase tracking-wide">
                             Option 2: Review & Edit
                         </h3>
                         <p className="text-xs font-medium text-neutral-600 mt-1 leading-relaxed">
@@ -147,7 +147,7 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                 <div className="flex items-center justify-between border-b-2 border-black pb-3">
                     <div className="flex items-center gap-2">
                         <Eye className="w-4 h-4 text-black" />
-                        <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                             Extracted Information Preview
                         </h4>
                     </div>
@@ -161,7 +161,7 @@ export const InitialReviewScreen: React.FC<InitialReviewScreenProps> = ({
                         <span className="text-[10px] font-black uppercase text-neutral-500 tracking-wider">
                             Title & Tagline
                         </span>
-                        <h3 className="text-lg font-black text-black">
+                        <h3 className="text-lg font-semibold text-black">
                             {analysis.title || analysis.repoName}
                         </h3>
                         {analysis.tagline && (

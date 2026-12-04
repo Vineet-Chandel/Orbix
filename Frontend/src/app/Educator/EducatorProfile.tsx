@@ -79,7 +79,7 @@ function ProfileEditor({ account, initial }: { account: EducatorStatus; initial:
             <section id="educator-public-profile" className={`${cardClass} space-y-4`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-black">Public profile</h2>
+                        <h2 className="text-xl font-semibold">Public profile</h2>
                         <p className="mt-1 text-sm text-neutral-700">{saved.visible
                             ? "Learners can find and subscribe to your profile in Explore."
                             : "Publish your profile to appear in Explore and let learners subscribe."}</p>

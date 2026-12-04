@@ -130,7 +130,7 @@ export default function CollegeOnboardingPage() {
                                     <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
                                         Selected Institution
                                     </span>
-                                    <h4 className="text-xs font-black text-black truncate">
+                                    <h4 className="text-xs font-semibold text-black truncate">
                                         {selectedCollege.officialName}
                                     </h4>
                                 </div>

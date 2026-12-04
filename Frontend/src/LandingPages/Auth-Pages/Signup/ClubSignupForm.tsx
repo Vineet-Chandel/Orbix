@@ -666,7 +666,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                                 <Sparkles className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
                             <div className="min-w-0">
-                                <h4 className="font-black text-black text-xs uppercase tracking-wider">
+                                <h4 className="font-semibold text-black text-xs uppercase tracking-wider">
                                     Campus Chapter Invitation
                                 </h4>
                                 <p className="text-xs font-semibold text-neutral-800">
@@ -685,7 +685,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                                     <div className="flex items-center gap-3">
                                         <Building2 className="w-7 h-7 text-emerald-700 shrink-0" />
                                         <div>
-                                            <h4 className="font-black text-black text-sm">You Hold a Verified Club</h4>
+                                            <h4 className="font-semibold text-black text-sm">You Hold a Verified Club</h4>
                                             <p className="text-xs font-semibold text-neutral-700">
                                                 You are signed in as the verified club <strong>{authUser.verifiedClub.name}</strong>.
                                             </p>
@@ -704,7 +704,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                                     <div className="flex items-center gap-3">
                                         <ShieldCheck className="w-7 h-7 text-amber-700 shrink-0" />
                                         <div>
-                                            <h4 className="font-black text-black text-sm">Active Club Application Pending</h4>
+                                            <h4 className="font-semibold text-black text-sm">Active Club Application Pending</h4>
                                             <p className="text-xs font-semibold text-neutral-700">
                                                 Application for <strong>"{authUser.clubName || authUser.application?.clubName || 'Your Club'}"</strong> is currently <strong>{authUser.clubStatus || authUser.application?.status || 'under review'}</strong>.
                                             </p>
@@ -733,7 +733,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     <div className="p-4 sm:p-5 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3.5">
                         <div className="flex items-center gap-2 border-b-2 border-black/10 pb-2.5 mb-1">
                             <Building2 className="w-4 h-4 text-black" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 1. Club & Institution Information
                             </h3>
                         </div>
@@ -831,7 +831,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     <div className="p-4 sm:p-5 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3.5">
                         <div className="flex items-center gap-2 border-b-2 border-black/10 pb-2.5 mb-1">
                             <UserCheck className="w-4 h-4 text-black" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 2. Representative Details
                             </h3>
                         </div>
@@ -895,7 +895,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     <div className="p-4 sm:p-5 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3.5">
                         <div className="flex items-center gap-2 border-b-2 border-black/10 pb-2.5 mb-1">
                             <Globe className="w-4 h-4 text-black" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 3. Verification References (Optional)
                             </h3>
                         </div>
@@ -946,7 +946,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     <div className="p-4 sm:p-5 rounded-3xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3.5">
                         <div className="flex items-center gap-2 border-b-2 border-black/10 pb-2.5 mb-1">
                             <Lock className="w-4 h-4 text-black" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 4. Account Credentials
                             </h3>
                         </div>
@@ -1173,7 +1173,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     <div className="p-4 rounded-2xl bg-[#FFE566]/25 border-2 border-black shadow-[3px_3px_0px_#000] space-y-1">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="w-4 h-4 text-black stroke-[2.5]" />
-                            <h4 className="text-xs font-black uppercase tracking-wider text-black">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black">
                                 Mandatory Two-Factor Contact Verification
                             </h4>
                         </div>

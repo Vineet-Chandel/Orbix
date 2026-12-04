@@ -154,7 +154,7 @@ export const PortalProfileInput = ({
                             </div>
 
                             <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                                <h4 className="truncate text-sm sm:text-base font-black text-black tracking-tight">
+                                <h4 className="truncate text-sm sm:text-base font-semibold text-black tracking-tight">
                                     {displayName}
                                 </h4>
                                 <span className="text-xs font-mono font-bold text-neutral-600 truncate">

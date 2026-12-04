@@ -41,7 +41,7 @@ export const HistoryInspectModal: React.FC<HistoryInspectModalProps> = ({
                             )}
                         </div>
                         <div className="min-w-0">
-                            <h3 className="text-sm font-black text-black truncate">
+                            <h3 className="text-sm font-semibold text-black truncate">
                                 Inspect History Event
                             </h3>
                             <p className="text-[11px] font-mono text-neutral-600 truncate">

@@ -216,7 +216,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-[1.08]">
+                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-[1.08]">
                         Orbix Resume Intelligence Engine
                     </h1>
                     <p className="text-base sm:text-xl font-bold text-neutral-700 max-w-3xl leading-snug">
@@ -262,7 +262,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <BookOpen className="w-4 h-4 text-black" />
                         <span>Section 1 • Architectural Blueprint</span>
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-black">
+                    <h2 className="text-2xl sm:text-4xl font-semibold text-black">
                         The 6-Stage End-to-End Procedural Pipeline
                     </h2>
                     <p className="text-sm sm:text-base text-neutral-700 font-medium">
@@ -275,7 +275,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             01
                         </div>
-                        <h3 className="text-base font-black text-black">Stage A: Document Ingestion</h3>
+                        <h3 className="text-base font-semibold text-black">Stage A: Document Ingestion</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Validates file magic signatures (<code className="bg-neutral-200 px-1 rounded">%PDF-</code>, <code className="bg-neutral-200 px-1 rounded">PK\x03\x04</code>), enforces 5 MB limits, unpacks AST text layers, and performs non-destructive text normalization.
                         </p>
@@ -285,7 +285,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             02
                         </div>
-                        <h3 className="text-base font-black text-black">Stage B: Structured Fact Extraction</h3>
+                        <h3 className="text-base font-semibold text-black">Stage B: Structured Fact Extraction</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Extracts personal identities, degree timelines, employment history, project architectures, and metrics into a strictly versioned JSON schema backed by source excerpts and provenance flags.
                         </p>
@@ -295,7 +295,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             03
                         </div>
-                        <h3 className="text-base font-black text-black">Stage C: Normalization & Aliasing</h3>
+                        <h3 className="text-base font-semibold text-black">Stage C: Normalization & Aliasing</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Reconciles 100+ technical skill aliases (e.g. <code className="bg-neutral-200 px-1 rounded">ts</code> → <code className="bg-neutral-200 px-1 rounded">TypeScript</code>), canonicalizes 5 skill categories, eliminates redundant bullets, and resolves date gaps.
                         </p>
@@ -305,7 +305,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             04
                         </div>
-                        <h3 className="text-base font-black text-black">Stage D: 7-Dimension Scoring</h3>
+                        <h3 className="text-base font-semibold text-black">Stage D: 7-Dimension Scoring</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Calculates the authoritative Resume Readiness Score using exact deterministic subcriteria weights. Zero arbitrary LLM numbers; 100% reproducible mathematical formula.
                         </p>
@@ -315,7 +315,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             05
                         </div>
-                        <h3 className="text-base font-black text-black">Stage E: Grounded Improvements</h3>
+                        <h3 className="text-base font-semibold text-black">Stage E: Grounded Improvements</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Synthesizes action-verb rewrites using Google XYZ & CAR models (Accomplished [X] measured by [Y] doing [Z]) strictly anchored in the applicant's existing context without hallucination.
                         </p>
@@ -325,7 +325,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-[#a2ff86] border-2 border-black flex items-center justify-center font-black text-sm shadow-[1.5px_1.5px_0px_#000]">
                             06
                         </div>
-                        <h3 className="text-base font-black text-black">Stage F: Consent-Driven Profile Sync</h3>
+                        <h3 className="text-base font-semibold text-black">Stage F: Consent-Driven Profile Sync</h3>
                         <p className="text-xs text-neutral-700 leading-relaxed">
                             Compares extracted data against PostgreSQL profile columns. Generates proposals solely for missing fields. Updates only with explicit user inspection and approval.
                         </p>
@@ -342,7 +342,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <Calculator className="w-4 h-4 text-black" />
                         <span>Section 2 • Mathematical Scoring Engine</span>
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-black">
+                    <h2 className="text-2xl sm:text-4xl font-semibold text-black">
                         7-Dimension Configurable Weighting Model
                     </h2>
                     <p className="text-sm sm:text-base text-neutral-700 font-medium">
@@ -498,7 +498,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                             <Sliders className="w-4 h-4 text-black" />
                             <span>Section 3 • Interactive Engine Simulator</span>
                         </span>
-                        <h2 className="text-2xl sm:text-4xl font-black text-black">
+                        <h2 className="text-2xl sm:text-4xl font-semibold text-black">
                             Live 7-Dimension Algorithm Simulator
                         </h2>
                     </div>
@@ -515,7 +515,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                             <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-black text-white border border-black">
                                 {simResults.grade}
                             </span>
-                            <h3 className="text-xl sm:text-2xl font-black text-black mt-1">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-black mt-1">
                                 Composite Readiness Score
                             </h3>
                             <p className="text-xs text-neutral-800 font-bold">
@@ -781,7 +781,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <ShieldCheck className="w-4 h-4 text-black" />
                         <span>Section 4 • Truth & Provenance Protocol</span>
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-black">
+                    <h2 className="text-2xl sm:text-4xl font-semibold text-black">
                         Fact Provenance: Explicitly Stated vs Inferred
                     </h2>
                     <p className="text-sm sm:text-base text-neutral-700 font-medium">
@@ -793,7 +793,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                     <div className="p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-600 space-y-2">
                         <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                            <h3 className="text-sm font-black text-emerald-950 uppercase tracking-wide">
+                            <h3 className="text-sm font-semibold text-emerald-950 uppercase tracking-wide">
                                 Explicitly Stated
                             </h3>
                         </div>
@@ -805,7 +805,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                     <div className="p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-600 space-y-2">
                         <div className="flex items-center gap-2">
                             <AlertCircle className="w-5 h-5 text-amber-700" />
-                            <h3 className="text-sm font-black text-amber-950 uppercase tracking-wide">
+                            <h3 className="text-sm font-semibold text-amber-950 uppercase tracking-wide">
                                 Inferred Conclusions
                             </h3>
                         </div>
@@ -817,7 +817,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                     <div className="p-5 rounded-2xl bg-blue-50/70 border-2 border-blue-600 space-y-2">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="w-5 h-5 text-blue-700" />
-                            <h3 className="text-sm font-black text-blue-950 uppercase tracking-wide">
+                            <h3 className="text-sm font-semibold text-blue-950 uppercase tracking-wide">
                                 Externally Verified
                             </h3>
                         </div>
@@ -834,7 +834,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <Sparkles className="w-5 h-5 text-black" />
-                            <h3 className="text-base sm:text-lg font-black text-black">
+                            <h3 className="text-base sm:text-lg font-semibold text-black">
                                 Interactive Fact Provenance Inspector
                             </h3>
                         </div>
@@ -921,7 +921,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <TrendingUp className="w-5 h-5 text-black" />
-                            <h3 className="text-base sm:text-lg font-black text-black">
+                            <h3 className="text-base sm:text-lg font-semibold text-black">
                                 Grounded Bullet Transformation Engine (Google XYZ Model)
                             </h3>
                         </div>
@@ -1022,7 +1022,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <FileCheck2 className="w-4 h-4 text-black" />
                         <span>Section 5 • Consent-Driven Profile Sync</span>
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-black">
+                    <h2 className="text-2xl sm:text-4xl font-semibold text-black">
                         Missing-Field Isolation & Consent Protocol
                     </h2>
                     <p className="text-sm sm:text-base text-neutral-700 font-medium">
@@ -1032,7 +1032,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
 
                 <div className="space-y-4 text-xs sm:text-sm text-neutral-800 leading-relaxed">
                     <div className="p-4 rounded-xl bg-[#FAF6EE] border-2 border-black space-y-2">
-                        <h3 className="font-black text-black flex items-center gap-2">
+                        <h3 className="font-semibold text-black flex items-center gap-2">
                             <Lock className="w-4 h-4 text-black" />
                             <span>Three Golden Isolation Rules:</span>
                         </h3>
@@ -1064,7 +1064,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
                         <div className="p-5 rounded-2xl bg-white border-2 sm:border-[3px] border-black shadow-[6px_6px_0px_#000] space-y-3">
                             <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
                                 <div>
-                                    <h4 className="text-sm sm:text-base font-black text-black">Proposed Profile Enrichments</h4>
+                                    <h4 className="text-sm sm:text-base font-semibold text-black">Proposed Profile Enrichments</h4>
                                     <p className="text-xs text-neutral-600">Reviewing extracted facts for missing profile attributes</p>
                                 </div>
                                 <span className="px-3 py-1 rounded-xl bg-[#FFE566] text-black font-black text-xs border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
@@ -1124,7 +1124,7 @@ export const ResumeIntelligenceDocumentary: React.FC = () => {
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-[#FFE566] border-2 border-black shadow-[4px_4px_0px_#000]">
                     <div>
-                        <h4 className="text-base font-black text-black">Experience the Live Resume Intelligence Engine</h4>
+                        <h4 className="text-base font-semibold text-black">Experience the Live Resume Intelligence Engine</h4>
                         <p className="text-xs text-neutral-800 font-medium mt-0.5">
                             Upload your resume to receive 7-dimension scoring, ATS compliance audits, and profile synchronization.
                         </p>

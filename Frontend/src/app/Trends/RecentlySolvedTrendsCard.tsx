@@ -140,7 +140,7 @@ export const RecentlySolvedTrendsCard: React.FC<RecentlySolvedTrendsCardProps> =
                         <div className="flex items-center gap-2 flex-wrap">
                             <h2
                                 id="recently-solved-trends-heading"
-                                className="text-xl sm:text-2xl font-black text-black tracking-tight"
+                                className="text-xl sm:text-2xl font-semibold text-black tracking-tight"
                             >
                                 Recently solved
                             </h2>
@@ -241,7 +241,7 @@ export const RecentlySolvedTrendsCard: React.FC<RecentlySolvedTrendsCardProps> =
                         <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center text-black mx-auto">
                             <Filter className="w-6 h-6 stroke-[2.5]" />
                         </div>
-                        <h4 className="text-base font-black text-black">
+                        <h4 className="text-base font-semibold text-black">
                             {rawList.length === 0 ? "No recently solved problems found" : "No problems match your filters"}
                         </h4>
                         <p className="text-xs sm:text-sm font-bold text-neutral-600">

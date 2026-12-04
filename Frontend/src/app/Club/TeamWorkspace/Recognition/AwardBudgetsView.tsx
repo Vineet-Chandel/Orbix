@@ -86,7 +86,7 @@ export const AwardBudgetsView: React.FC<AwardBudgetsViewProps> = ({
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
                         <Coins className="w-5 h-5 text-amber-500" />
-                        <h3 className="text-base font-black text-black">Award Budgets & Allocations</h3>
+                        <h3 className="text-base font-semibold text-black">Award Budgets & Allocations</h3>
                     </div>
                     <p className="text-xs font-bold text-neutral-600">
                         Monthly limits allocated to Workspace Managers to prevent point inflation
@@ -103,7 +103,7 @@ export const AwardBudgetsView: React.FC<AwardBudgetsViewProps> = ({
                 <div className="p-5 bg-[#FAF6EE] border-2 border-black rounded-2xl shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex items-center gap-2">
                         <Sliders className="w-4 h-4 text-black" />
-                        <h4 className="text-sm font-black text-black">Allocate Manager Monthly Budget</h4>
+                        <h4 className="text-sm font-semibold text-black">Allocate Manager Monthly Budget</h4>
                     </div>
 
                     {feedbackMsg && (

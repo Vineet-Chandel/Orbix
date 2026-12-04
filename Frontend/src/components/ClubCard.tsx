@@ -142,7 +142,7 @@ export const ClubCard: React.FC<ClubCardProps> = ({
 
                     {/* Club Name & Handle */}
                     <div className="space-y-0.5">
-                        <h3 className="text-base sm:text-lg font-black text-black tracking-tight leading-snug line-clamp-2 break-words group-hover:text-neutral-800">
+                        <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight leading-snug line-clamp-2 break-words group-hover:text-neutral-800">
                             {club.name}
                         </h3>
 

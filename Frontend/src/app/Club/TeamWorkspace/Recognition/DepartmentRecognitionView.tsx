@@ -84,7 +84,7 @@ export const DepartmentRecognitionView: React.FC<DepartmentRecognitionViewProps>
         return (
             <div className="p-8 bg-white border-2 border-black rounded-3xl shadow-[4px_4px_0px_#000] text-center space-y-2">
                 <Building2 className="w-8 h-8 text-neutral-400 mx-auto" />
-                <h3 className="text-sm font-black text-black">No Assigned Department</h3>
+                <h3 className="text-sm font-semibold text-black">No Assigned Department</h3>
                 <p className="text-xs font-bold text-neutral-500 max-w-sm mx-auto">
                     You are not currently assigned to a department. Contact your workspace manager to be assigned to a department roster.
                 </p>
@@ -104,7 +104,7 @@ export const DepartmentRecognitionView: React.FC<DepartmentRecognitionViewProps>
                         <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
                             Department Recognition
                         </span>
-                        <h3 className="text-sm font-black text-black">
+                        <h3 className="text-sm font-semibold text-black">
                             {data?.departmentName || "Select Department"}
                         </h3>
                     </div>
@@ -190,7 +190,7 @@ export const DepartmentRecognitionView: React.FC<DepartmentRecognitionViewProps>
                         <div className="p-4 border-b-2 border-black bg-neutral-50 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Trophy className="w-4 h-4 text-amber-500" />
-                                <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                                     Department Contributor Standings
                                 </h3>
                             </div>

@@ -186,7 +186,7 @@ export const EventPublicTimelineView: React.FC<EventPublicTimelineViewProps> = (
                 <div className="flex items-center justify-between pb-3 border-b-2 border-black/10 gap-2 flex-wrap">
                     <div className="flex items-center gap-2 min-w-0">
                         <Layers className="w-5 h-5 text-black shrink-0" />
-                        <h3 className="font-black text-base sm:text-lg text-black tracking-tight truncate">
+                        <h3 className="font-semibold text-base sm:text-lg text-black tracking-tight truncate">
                             Event Timeline & Round Pipeline
                         </h3>
                     </div>
@@ -360,7 +360,7 @@ export const EventPublicTimelineView: React.FC<EventPublicTimelineViewProps> = (
                                 <span className="text-[10px] font-black uppercase text-neutral-500">
                                     Round Deliverable
                                 </span>
-                                <h3 className="text-base font-black text-black">{submittingStage.name}</h3>
+                                <h3 className="text-base font-semibold text-black">{submittingStage.name}</h3>
                             </div>
                             <button
                                 type="button"

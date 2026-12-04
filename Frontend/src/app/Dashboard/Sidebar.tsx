@@ -866,7 +866,7 @@ export const Sidebar = ({
                         {/* Name & Email fade in */}
                         {isExpanded && (
                             <div className="min-w-0 flex-1 overflow-hidden animate-fadeIn pl-2.5">
-                                <h4 className="text-xs sm:text-sm font-black text-black whitespace-nowrap truncate group-hover:text-black">
+                                <h4 className="text-xs sm:text-sm font-semibold text-black whitespace-nowrap truncate group-hover:text-black">
                                     {displayName}
                                 </h4>
                                 <p className="text-[11px] font-bold text-neutral-600 whitespace-nowrap truncate">

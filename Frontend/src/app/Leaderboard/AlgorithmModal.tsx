@@ -132,7 +132,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                         <OrbixLogo className="w-8 h-8 sm:w-9 sm:h-9 text-black flex-shrink-0" />
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-none">Orbix Score Engine</h2>
+                                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-none">Orbix Score Engine</h2>
                             </div>
                             <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                                 Standard 0 to 10,000 Points • 6 Canonical Pillars • Diminishing Returns Architecture
@@ -155,7 +155,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                     <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-2">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="w-5 h-5 text-emerald-700" />
-                            <h3 className="text-base font-black uppercase tracking-wider">Universal Developer Identity</h3>
+                            <h3 className="text-base font-semibold uppercase tracking-wider">Universal Developer Identity</h3>
                         </div>
                         <p className="text-sm font-medium text-neutral-700 leading-relaxed">
                             The Orbix Score solves the fragmentation of developer achievements. Instead of relying purely on one platform,
@@ -167,7 +167,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                     {/* 6 Canonical Pillars */}
                     <div>
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-black tracking-tight">The 6 Canonical Scoring Pillars</h3>
+                            <h3 className="text-lg font-semibold tracking-tight">The 6 Canonical Scoring Pillars</h3>
                             <span className="text-xs font-bold text-neutral-600">Total Weight: 100% (10,000 Points)</span>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -182,7 +182,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                                                 <div className={`p-1.5 rounded-lg border-2 border-black ${pillar.color}`}>
                                                     {pillar.icon}
                                                 </div>
-                                                <h4 className="font-black text-sm sm:text-base">{pillar.title}</h4>
+                                                <h4 className="font-semibold text-sm sm:text-base">{pillar.title}</h4>
                                             </div>
                                             <div className="text-right">
                                                 <span className="px-2 py-0.5 rounded-md border-2 border-black font-black text-xs bg-black text-white">
@@ -212,7 +212,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                     {/* Platform Capability Matrix Table */}
                     <div>
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-black tracking-tight">Supported Platform Registry (16 Genuine Platforms)</h3>
+                            <h3 className="text-lg font-semibold tracking-tight">Supported Platform Registry (16 Genuine Platforms)</h3>
                         </div>
                         <div className="overflow-x-auto rounded-2xl border-2 border-black bg-white shadow-[4px_4px_0px_#000]">
                             <table className="w-full text-left text-xs border-collapse">
@@ -241,7 +241,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                     {/* Deterministic Ranking & Anti-Gaming */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                            <h4 className="font-black text-sm uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="font-semibold text-sm uppercase tracking-wider flex items-center gap-2">
                                 <Scale className="w-4 h-4 text-neutral-800" />
                                 <span>Deterministic Tie-Breaking</span>
                             </h4>
@@ -252,7 +252,7 @@ export const AlgorithmModal: React.FC<AlgorithmModalProps> = ({ isOpen, onClose 
                             </ol>
                         </div>
                         <div className="p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                            <h4 className="font-black text-sm uppercase tracking-wider flex items-center gap-2">
+                            <h4 className="font-semibold text-sm uppercase tracking-wider flex items-center gap-2">
                                 <ShieldCheck className="w-4 h-4 text-neutral-800" />
                                 <span>Anti-Gaming & Fairness Guarantees</span>
                             </h4>

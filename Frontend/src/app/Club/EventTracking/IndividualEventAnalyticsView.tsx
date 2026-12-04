@@ -98,7 +98,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                 className="p-8 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] text-center space-y-3"
             >
                 <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-                <h3 className="text-base font-black text-black">Unable to load event analytics</h3>
+                <h3 className="text-base font-semibold text-black">Unable to load event analytics</h3>
                 <p className="text-xs font-medium text-neutral-600 max-w-md mx-auto">
                     {error || "Analytics data is unavailable for this event."}
                 </p>
@@ -198,7 +198,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                                         {formatEventDateInTimezone(event.startsAt, event.timezone, true)} ({event.timezone})
                                     </span>
                                 </div>
-                                <h2 className="text-lg sm:text-xl font-black text-black truncate mt-1">
+                                <h2 className="text-lg sm:text-xl font-semibold text-black truncate mt-1">
                                     {event.title}
                                 </h2>
                             </div>
@@ -340,7 +340,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                 <div className="lg:col-span-7 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/10">
                         <div>
-                            <h3 className="text-sm font-black text-black">Registration Trend Over Time</h3>
+                            <h3 className="text-sm font-semibold text-black">Registration Trend Over Time</h3>
                             <p className="text-[11px] font-medium text-neutral-600">
                                 Daily active registrations recorded in {event.timezone}.
                             </p>
@@ -393,7 +393,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                 <div className="lg:col-span-5 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex items-center justify-between pb-2 border-b border-black/10">
                         <div>
-                            <h3 className="text-sm font-black text-black">Registration Status Breakdown</h3>
+                            <h3 className="text-sm font-semibold text-black">Registration Status Breakdown</h3>
                             <p className="text-[11px] font-medium text-neutral-600">
                                 {registrationAnalytics.totalRecords} total registration record
                                 {registrationAnalytics.totalRecords === 1 ? "" : "s"}
@@ -447,7 +447,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                 <div className="lg:col-span-7 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/10">
                         <div>
-                            <h3 className="text-sm font-black text-black">Attendance &amp; Check-In Activity</h3>
+                            <h3 className="text-sm font-semibold text-black">Attendance &amp; Check-In Activity</h3>
                             <p className="text-[11px] font-medium text-neutral-600">
                                 Based strictly on verified check-in status, never inferred from registration.
                             </p>
@@ -525,7 +525,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                 <div className="lg:col-span-5 p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b border-black/10">
                         <Layers className="w-4 h-4 text-black stroke-[2.5]" />
-                        <h3 className="text-sm font-black text-black">Participant &amp; Event Activity</h3>
+                        <h3 className="text-sm font-semibold text-black">Participant &amp; Event Activity</h3>
                     </div>
 
                     <div className="space-y-2.5 text-xs">
@@ -582,7 +582,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                     <div className="flex items-center gap-2">
                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                         <div>
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Form &amp; Response Analytics
                             </h3>
                             <p className="text-xs font-medium text-neutral-600">
@@ -633,7 +633,7 @@ export const IndividualEventAnalyticsView: React.FC<IndividualEventAnalyticsView
                                             <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                                 {q.type.replace(/_/g, " ")}
                                             </span>
-                                            <h4 className="text-xs sm:text-sm font-black text-black break-words">
+                                            <h4 className="text-xs sm:text-sm font-semibold text-black break-words">
                                                 {q.title}
                                             </h4>
                                         </div>

@@ -169,7 +169,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p4-b3 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                                     <FolderKanban className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
-                                <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight truncate">
+                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight truncate">
                                     Projects
                                 </h1>
                             </div>
@@ -308,7 +308,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                         <Sparkles className="w-3.5 h-3.5 text-black" />
                                         <span>Showcase Onboarding Guide</span>
                                     </div>
-                                    <h3 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                                    <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                         How to Add Your Flagship Projects
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-bold max-w-2xl leading-relaxed">
@@ -341,7 +341,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                                 <GithubIcon className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             Connect or Create
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -366,7 +366,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                                 <Zap className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             Automated Scorecard
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -391,7 +391,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                                 <BookOpen className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             Curate Architecture
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -416,7 +416,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                                 <Rocket className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
-                                        <h4 className="text-sm font-black text-black">
+                                        <h4 className="text-sm font-semibold text-black">
                                             Publish to Profile
                                         </h4>
                                         <p className="text-xs text-neutral-600 font-bold leading-relaxed">
@@ -463,7 +463,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                     <div className="p-8 rounded-3xl bg-[#FF6B6B]/15 border-[3px] border-black shadow-[6px_6px_0px_#000] text-center space-y-4">
                         <AlertCircle className="w-10 h-10 text-red-600 mx-auto" />
                         <div className="space-y-1">
-                            <h3 className="text-base font-black text-red-900">
+                            <h3 className="text-base font-semibold text-red-900">
                                 Failed to Refresh Projects
                             </h3>
                             <p className="text-xs text-red-800 font-bold">{errorMessage}</p>

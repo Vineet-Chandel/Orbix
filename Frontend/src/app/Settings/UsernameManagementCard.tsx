@@ -16,7 +16,7 @@ export function UsernameManagementCard({ username, updatedAt, quotaLabel, disabl
                         <AtSign className="w-5 h-5 stroke-[2.5]" />
                     </div>
                     <div>
-                        <h3 className="text-base sm:text-lg font-black text-black">
+                        <h3 className="text-base sm:text-lg font-semibold text-black">
                             Username Management
                         </h3>
                         <p className="text-xs text-neutral-600 font-medium">

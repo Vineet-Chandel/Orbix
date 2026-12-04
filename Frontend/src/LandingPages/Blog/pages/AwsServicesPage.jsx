@@ -133,7 +133,7 @@ export function AwsServicesPage({ onNavigate = () => {} }) {
 
       {/* SECTION 1: 14 AWS SERVICES GRID */}
       <section id="aws-services-students-should-recognize" className="mb-12 scroll-mt-20">
-        <h2 className="text-xl sm:text-2xl font-black text-black dark:text-zinc-100 mb-4 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-zinc-100 mb-4 tracking-tight">
           AWS Services Students Should Recognize
         </h2>
         <p className="text-sm sm:text-base text-slate-700 dark:text-zinc-300 leading-relaxed mb-6 font-sans">
@@ -158,7 +158,7 @@ export function AwsServicesPage({ onNavigate = () => {} }) {
                       {svc.category}
                     </span>
                   </div>
-                  <h3 className="text-base font-black text-black dark:text-white mb-1.5 tracking-tight">
+                  <h3 className="text-base font-semibold text-black dark:text-white mb-1.5 tracking-tight">
                     {svc.name}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed font-sans">
@@ -173,7 +173,7 @@ export function AwsServicesPage({ onNavigate = () => {} }) {
 
       {/* SECTION 2: QUICK MEMORY TRICK */}
       <section id="quick-memory-trick" className="mb-12 scroll-mt-20">
-        <h2 className="text-xl sm:text-2xl font-black text-black dark:text-zinc-100 mb-4 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-zinc-100 mb-4 tracking-tight">
           Quick Memory Trick
         </h2>
 

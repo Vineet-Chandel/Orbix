@@ -139,7 +139,7 @@ export const WorkspaceManagerModal: React.FC<WorkspaceManagerModalProps> = ({
                             <UserCog className="w-5 h-5 text-black" />
                         </div>
                         <div>
-                            <h3 className="font-black text-lg text-black">Workspace Manager</h3>
+                            <h3 className="font-semibold text-lg text-black">Workspace Manager</h3>
                             <p className="text-xs text-neutral-600 font-medium">
                                 Designate operational workspace administrator
                             </p>

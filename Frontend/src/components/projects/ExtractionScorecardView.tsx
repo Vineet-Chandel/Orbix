@@ -114,7 +114,7 @@ export const ExtractionScorecardView: React.FC<ExtractionScorecardViewProps> = (
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-black text-black">
+                                <h4 className="text-sm font-semibold text-black">
                                     Extraction Quality Scorecard
                                 </h4>
                                 <span
@@ -243,7 +243,7 @@ export const ExtractionScorecardView: React.FC<ExtractionScorecardViewProps> = (
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <ImageIcon className="w-4 h-4 text-black" />
-                            <h4 className="text-xs font-black text-black uppercase tracking-wider">
+                            <h4 className="text-xs font-semibold text-black uppercase tracking-wider">
                                 Discovered README Screenshots ({screenshots.length})
                             </h4>
                         </div>

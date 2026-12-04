@@ -72,7 +72,7 @@ export const EventWizardReviewStep: React.FC<EventWizardReviewStepProps> = ({
                         )}
                     </div>
                     <div>
-                        <h3 className="font-black text-base sm:text-lg text-black">
+                        <h3 className="font-semibold text-base sm:text-lg text-black">
                             {isFullyReady ? "Ready to Launch & Publish Event!" : "Review Required Before Publishing"}
                         </h3>
                         <p className="text-xs font-bold text-neutral-800">
@@ -116,7 +116,7 @@ export const EventWizardReviewStep: React.FC<EventWizardReviewStepProps> = ({
                             </span>
                         </div>
 
-                        <h2 className="text-xl font-black text-black">{form.title || "Untitled Event"}</h2>
+                        <h2 className="text-xl font-semibold text-black">{form.title || "Untitled Event"}</h2>
                         {form.summary && <p className="text-xs font-medium text-neutral-700">{form.summary}</p>}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-black/10 text-xs font-bold">

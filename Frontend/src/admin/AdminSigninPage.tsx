@@ -109,7 +109,7 @@ export default function AdminSigninPage() {
             heading="Administrator sign in"
             subtitle="Restricted to authorized Orbix administrators."
         >
-            <form noValidate onSubmit={handleSubmit} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="admin-signin-form">
                 {formError && (
                     <div
                         id={formErrorId}
@@ -122,13 +122,13 @@ export default function AdminSigninPage() {
                 )}
 
                 <div>
-                    <label htmlFor={identifierId} className="block text-xs font-medium text-zinc-200 mb-1.5">
+                    <label htmlFor={identifierId} className="admin-signin-label">
                         Email or username
                     </label>
-                    <div className="relative">
+                    <div className="admin-signin-field relative">
                         <User
                             aria-hidden="true"
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"
+                            className="admin-signin-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
                         />
                         <input
                             ref={identifierInputRef}
@@ -167,7 +167,7 @@ export default function AdminSigninPage() {
                             aria-invalid={touched.identifier && Boolean(fieldErrors.identifier)}
                             aria-describedby={touched.identifier && fieldErrors.identifier ? identifierErrorId : undefined}
                             placeholder="Enter your credentials"
-                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-3.5 py-3.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
+                            className="admin-signin-input"
                         />
                     </div>
                     {touched.identifier && fieldErrors.identifier && (
@@ -178,13 +178,13 @@ export default function AdminSigninPage() {
                 </div>
 
                 <div>
-                    <label htmlFor={passwordId} className="block text-xs font-medium text-zinc-200 mb-1.5">
+                    <label htmlFor={passwordId} className="admin-signin-label">
                         Password
                     </label>
-                    <div className="relative">
+                    <div className="admin-signin-field relative">
                         <Lock
                             aria-hidden="true"
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"
+                            className="admin-signin-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
                         />
                         <input
                             ref={passwordInputRef}
@@ -220,14 +220,14 @@ export default function AdminSigninPage() {
                             aria-invalid={touched.password && Boolean(fieldErrors.password)}
                             aria-describedby={touched.password && fieldErrors.password ? passwordErrorId : undefined}
                             placeholder="Enter your password"
-                            className="w-full rounded-xl border border-zinc-800 bg-[#16161A] pl-10 pr-11 py-3.5 text-sm text-white placeholder:text-zinc-500 transition-colors focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-white/15 aria-[invalid=true]:border-red-500/70"
+                            className="admin-signin-input admin-signin-password"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label={showPassword ? "Hide password" : "Show password"}
                             aria-pressed={showPassword}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer"
+                            className="admin-signin-visibility"
                         >
                             {showPassword ? <EyeOff aria-hidden="true" className="w-4 h-4" /> : <Eye aria-hidden="true" className="w-4 h-4" />}
                         </button>
@@ -249,7 +249,7 @@ export default function AdminSigninPage() {
                     type="submit"
                     disabled={submitting}
                     aria-busy={submitting}
-                    className="mt-2 w-full rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="admin-signin-submit"
                 >
                     {submitting ? <AdminBusySpinner label="Verifying credentials..." /> : "Sign in securely"}
                 </button>

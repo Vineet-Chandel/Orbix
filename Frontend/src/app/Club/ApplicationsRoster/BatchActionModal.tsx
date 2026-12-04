@@ -58,7 +58,7 @@ export const BatchActionModal: React.FC<BatchActionModalProps> = ({
                         ) : (
                             <XCircle className="w-5 h-5 text-black stroke-[3]" />
                         )}
-                        <h3 className="font-black text-base sm:text-lg text-black tracking-tight">
+                        <h3 className="font-semibold text-base sm:text-lg text-black tracking-tight">
                             {isAccept
                                 ? `Batch Accept ${count} Applicant${count > 1 ? "s" : ""}`
                                 : `Batch Reject ${count} Applicant${count > 1 ? "s" : ""}`}

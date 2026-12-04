@@ -427,7 +427,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     </div>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-tight sm:leading-none mb-4">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-black leading-tight sm:leading-none mb-4">
                     Orbix Club Credibility Engine
                 </h1>
                 <p className="text-base sm:text-xl font-bold text-neutral-700 leading-relaxed max-w-4xl mb-6">
@@ -464,7 +464,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         01
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Philosophy: Reputation Through Evidence, Not Naive Counters
                     </h2>
                 </div>
@@ -503,7 +503,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                 <div className="p-6 rounded-2xl bg-[#FFE566]/20 border-2 border-black shadow-[3px_3px_0px_#000] space-y-3">
                     <div className="flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-black stroke-[2.5]" />
-                        <h3 className="text-base font-black text-black">
+                        <h3 className="text-base font-semibold text-black">
                             Score Boundaries & The Neutral Prior
                         </h3>
                     </div>
@@ -535,7 +535,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         02
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         The Mathematical Architecture: Bayesian Evidence Model
                     </h2>
                 </div>
@@ -552,7 +552,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                             <span className="px-2.5 py-0.5 rounded-full bg-[#FFE566] text-black border border-black text-[10px] font-black uppercase tracking-wider">
                                 Component 1
                             </span>
-                            <h3 className="text-base font-black text-black">Lifetime Credibility (L)</h3>
+                            <h3 className="text-base font-semibold text-black">Lifetime Credibility (L)</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Measures total historical reliability since registration against all accumulated evidence.
                             </p>
@@ -568,7 +568,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                             <span className="px-2.5 py-0.5 rounded-full bg-[#a2ff86] text-black border border-black text-[10px] font-black uppercase tracking-wider">
                                 Component 2
                             </span>
-                            <h3 className="text-base font-black text-black">Recent Credibility (R)</h3>
+                            <h3 className="text-base font-semibold text-black">Recent Credibility (R)</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Filters evidence strictly within the trailing 365 days to capture current organizational health.
                             </p>
@@ -584,7 +584,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                             <span className="px-2.5 py-0.5 rounded-full bg-[#38BDF8] text-black border border-black text-[10px] font-black uppercase tracking-wider">
                                 Composite Formula
                             </span>
-                            <h3 className="text-base font-black text-black">Final Blended Score</h3>
+                            <h3 className="text-base font-semibold text-black">Final Blended Score</h3>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                 Balances long-term institutional track record (70%) with agility for recovery (30%).
                             </p>
@@ -610,7 +610,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         03
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Dynamic Evidence Weights: How Actions Scale
                     </h2>
                 </div>
@@ -715,7 +715,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         04
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         The 6-Dimensional Quality Rubric (Qi)
                     </h2>
                 </div>
@@ -740,7 +740,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                                         {dim.weight}
                                     </span>
                                 </div>
-                                <h3 className="text-base font-black text-black">{dim.title}</h3>
+                                <h3 className="text-base font-semibold text-black">{dim.title}</h3>
                                 <p className="text-xs text-neutral-600 font-medium leading-relaxed">
                                     {dim.description}
                                 </p>
@@ -763,7 +763,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         05
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Score Bands, Trust Indicators & Privileges
                     </h2>
                 </div>
@@ -872,7 +872,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                             <Sliders className="w-3.5 h-3.5" />
                             <span>Live Mathematical Simulator</span>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-black text-black">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-black">
                             Experience the Credibility Engine in Real Time
                         </h3>
                         <p className="text-xs sm:text-sm font-medium text-neutral-600">
@@ -1171,7 +1171,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         07
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Master Club Management Playbook: Best Practices
                     </h2>
                 </div>
@@ -1196,7 +1196,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                                         {bp.tag}
                                     </span>
                                 </div>
-                                <h3 className="text-lg font-black text-black">{bp.title}</h3>
+                                <h3 className="text-lg font-semibold text-black">{bp.title}</h3>
                                 <p className="text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed">
                                     {bp.content}
                                 </p>
@@ -1214,7 +1214,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-2.5 py-1 rounded-lg bg-black text-[#FFE566] font-mono font-black text-xs">
                         08
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         UI Architecture: The Pre-Action Safety Shield & Immutable Ledger
                     </h2>
                 </div>
@@ -1228,7 +1228,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                         <div className="flex items-center gap-2">
                             <ShieldAlert className="w-5 h-5 text-amber-600 stroke-[2.5]" />
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Predictive Pre-Action Warning Modal
                             </h3>
                         </div>
@@ -1241,7 +1241,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                         <div className="flex items-center gap-2">
                             <FileCheck className="w-5 h-5 text-emerald-600 stroke-[2.5]" />
-                            <h3 className="text-base font-black text-black">
+                            <h3 className="text-base font-semibold text-black">
                                 Append-Only Cryptographic Audit Trail
                             </h3>
                         </div>
@@ -1260,7 +1260,7 @@ export const ClubCredibilityDocumentary: React.FC = () => {
                     <span className="px-3 py-1 rounded-full bg-[#FFE566] text-black text-xs font-black uppercase tracking-wider">
                         Collegiate Accountability
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                    <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white">
                         Build Your Campus Legacy on Verified Evidence
                     </h2>
                     <p className="text-xs sm:text-sm text-neutral-300 font-medium leading-relaxed">

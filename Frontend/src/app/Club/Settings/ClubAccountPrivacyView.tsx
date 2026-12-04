@@ -65,7 +65,7 @@ export const ClubAccountPrivacyView: React.FC<ClubAccountPrivacyViewProps> = ({
                                 Club Privacy Controls
                             </span>
                         </div>
-                        <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             Account & Privacy
                         </h2>
                     </div>
@@ -104,7 +104,7 @@ export const ClubAccountPrivacyView: React.FC<ClubAccountPrivacyViewProps> = ({
                         </div>
                         <div className="space-y-1.5">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                                <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                     Public Club Showcase
                                 </h3>
                                 <span
@@ -147,7 +147,7 @@ export const ClubAccountPrivacyView: React.FC<ClubAccountPrivacyViewProps> = ({
 
                 {/* Privacy Field Access Matrix for Clubs */}
                 <div className="space-y-3">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
                         Club Showcase Visibility Matrix
                     </h4>
                     <div className="rounded-2xl border-2 border-black overflow-hidden shadow-[3px_3px_0px_#000]">

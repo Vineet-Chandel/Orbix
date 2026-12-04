@@ -71,7 +71,7 @@ export const MemberRecognitionProfileModal: React.FC<MemberRecognitionProfileMod
                             <Sparkles className="w-4 h-4 fill-black text-black" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-black text-black uppercase tracking-wider">
+                            <h2 className="text-sm font-semibold text-black uppercase tracking-wider">
                                 Workspace Recognition Profile
                             </h2>
                             <p className="text-[11px] font-bold text-neutral-500">
@@ -126,7 +126,7 @@ export const MemberRecognitionProfileModal: React.FC<MemberRecognitionProfileMod
                                 )}
                                 <div className="space-y-1 flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base font-black text-black truncate">
+                                        <h3 className="text-base font-semibold text-black truncate">
                                             {profile.name}
                                         </h3>
                                         <span className="px-2 py-0.5 text-[10px] font-black border border-black rounded-md bg-neutral-100 shadow-neo-xxs">
@@ -197,7 +197,7 @@ export const MemberRecognitionProfileModal: React.FC<MemberRecognitionProfileMod
 
                             {/* Recent Appreciation Feed */}
                             <div className="space-y-3">
-                                <h4 className="text-xs font-black text-black uppercase tracking-wider">
+                                <h4 className="text-xs font-semibold text-black uppercase tracking-wider">
                                     Recent Recognition History
                                 </h4>
 

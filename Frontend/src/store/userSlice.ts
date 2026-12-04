@@ -91,9 +91,8 @@ export interface UserState {
 const initialState: UserState = {
     user: null,
     loading: typeof window !== "undefined" && Boolean(
-        localStorage.getItem("orbix_token") &&
         !localStorage.getItem("orbix_signed_out") &&
-        (typeof navigator === "undefined" || navigator.onLine)
+        (typeof navigator === "undefined" || navigator.onLine !== false)
     ),
     isAuthenticated: false,
     error: null,
@@ -108,8 +107,12 @@ let profileController: AbortController | null = null;
 export const fetchUserProfile = createAsyncThunk<User, { force?: boolean } | void, { rejectValue: string }>(
     "user/fetchUserProfile",
     async (_options, { rejectWithValue }) => {
+        // Explicit logout must not restore an old HttpOnly cookie.
+        if (typeof window !== "undefined" && localStorage.getItem("orbix_signed_out")) {
+            return rejectWithValue("Unauthorized");
+        }
         // Fail-fast if offline so the UI does not hang or assume past cached credentials
-        if (typeof navigator !== "undefined" && !navigator.onLine) {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
             return rejectWithValue("Offline: Internet connection is unavailable.");
         }
 
@@ -135,13 +138,40 @@ export const fetchUserProfile = createAsyncThunk<User, { force?: boolean } | voi
                 headers["Authorization"] = `Bearer ${token}`;
             }
 
-            const response = await fetch(endpoint, {
+            let response = await fetch(endpoint, {
                 method: "GET",
                 signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
                 headers,
                 credentials: "include",
             });
 
+            // A valid refresh cookie can restore an expired/missing access JWT.
+            // Never send the stale access JWT as refresh proof.
+            if (response.status === 401 && !controller.signal.aborted &&
+                (typeof window === "undefined" || !localStorage.getItem("orbix_signed_out"))) {
+                const refresh = await fetch(buildApiUrl("/api/auth/refresh"), {
+                    method: "POST",
+                    credentials: "include",
+                    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+                });
+                if (refresh.ok) {
+                    const restored = await refresh.json();
+                    if (!restored?.token || typeof restored.token !== "string") throw new Error("Unauthorized");
+                    if (controller.signal.aborted || (typeof window !== "undefined" &&
+                        (localStorage.getItem("orbix_signed_out") || localStorage.getItem("orbix_token") !== token))) {
+                        throw new Error("Session verification cancelled");
+                    }
+                    if (typeof window !== "undefined") localStorage.setItem("orbix_token", restored.token);
+                    response = await fetch(endpoint, {
+                        method: "GET",
+                        credentials: "include",
+                        headers: { ...headers, Authorization: `Bearer ${restored.token}` },
+                        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+                    });
+                } else if (refresh.status !== 401 && refresh.status !== 403) {
+                    throw new Error("Session verification temporarily unavailable");
+                }
+            }
             if (response.ok) {
                 const data = await response.json();
                 if (data?.user) {

@@ -34,7 +34,7 @@ export default function CustomersPage() {
                         <span>Customer Stories & Case Studies</span>
                     </div>
 
-                    <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                    <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-slate-950 leading-[1.12]">
                         Loved by developers. <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
                             Trusted by engineering leaders.
@@ -89,7 +89,7 @@ export default function CustomersPage() {
                 {/* Featured Customer Case Studies */}
                 <div className="mt-20 sm:mt-28 space-y-8">
                     <div className="text-left max-w-xl">
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight">
                             Real teams. Measurable outcomes.
                         </h2>
                         <p className="text-sm text-slate-600 mt-1">
@@ -171,7 +171,7 @@ export default function CustomersPage() {
                 {/* Bottom CTA Banner */}
                 <div className="mt-20 sm:mt-28 rounded-3xl bg-slate-950 text-white p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl">
                     <div className="max-w-2xl mx-auto space-y-4 relative z-10">
-                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">
                             Elevate your team's code review standard
                         </h2>
                         <p className="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">

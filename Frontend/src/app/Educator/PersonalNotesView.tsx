@@ -150,7 +150,7 @@ function LibraryCatalogue({ folders, activeFolder, ownedIds, query, onSearch }: 
             <ArrowLeft size={16} aria-hidden="true" /> My Notes
         </Link>}
         <section aria-labelledby="library-heading" className="space-y-3">
-            <h1 id="library-heading" className="break-words text-3xl font-black tracking-tight sm:text-4xl">{activeFolder?.name ?? "My Notes"}</h1>
+            <h1 id="library-heading" className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{activeFolder?.name ?? "My Notes"}</h1>
             {activeFolder && !activeFolder.stillListed && <p className="text-sm text-neutral-600 dark:text-neutral-300">Archived collection · Available in your library</p>}
             {!activeFolder && <p className="text-sm text-neutral-600 dark:text-neutral-300">Your notes and collections, ready to read.</p>}
             <label className="relative block max-w-lg">

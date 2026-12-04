@@ -217,7 +217,7 @@ export const StepBrandStory: React.FC<StepBrandStoryProps> = ({
         <div className="space-y-8">
             {/* Header */}
             <div className="border-b border-black/10 pb-4">
-                <h2 className="text-lg font-black text-black tracking-tight">Brand & Story</h2>
+                <h2 className="text-lg font-semibold text-black tracking-tight">Brand & Story</h2>
                 <p className="text-xs text-neutral-600 font-medium mt-1">
                     Design a recognizable brand and craft your club narrative for students and visitors.
                 </p>
@@ -226,7 +226,7 @@ export const StepBrandStory: React.FC<StepBrandStoryProps> = ({
             {/* A. Club Branding Media Management */}
             <div className="space-y-3">
                 <div>
-                    <h3 className="text-xs font-black uppercase tracking-wider text-black">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
                         Club Visual Branding
                     </h3>
                     <p className="text-[11px] text-neutral-500 font-medium mt-0.5">
