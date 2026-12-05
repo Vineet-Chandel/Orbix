@@ -525,8 +525,7 @@ export async function syncLeaderboardForUser(
         platformRatings: parseRatingsSafe(row.platform_ratings, row.score_breakdown),
         streak: row.streak,
         updatedAt: row.updated_at,
-        cacheInvalidated: cacheResult ? cacheResult.success : undefined,
-        cacheStatus: cacheResult ? cacheResult.status : undefined,
+        ...(cacheResult ? { cacheInvalidated: cacheResult.success, cacheStatus: cacheResult.status } : {}),
     };
 }
 

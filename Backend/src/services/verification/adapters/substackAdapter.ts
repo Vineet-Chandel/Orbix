@@ -108,7 +108,7 @@ export class SubstackAdapter implements PlatformAdapter {
             const jsonLdMatches = html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gis);
             for (const match of jsonLdMatches) {
                 try {
-                    const parsed = JSON.parse(match[1]);
+                    const parsed = JSON.parse(match[1] ?? "");
                     if (parsed && typeof parsed === "object") {
                         const person = parsed["@type"] === "Person"
                             ? parsed

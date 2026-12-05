@@ -5,7 +5,7 @@
  * 1. Challenge Initiation:
  *    - Token generation, 15-minute expiration window, 'bio' field targeting
  *    - Instruction payload generation with direct Kaggle settings link
- *    - Rejection if handle already verified by another user
+ *    - Existing owner remains verified until a new claimant proves ownership
  * 2. Profile Inspection & Token Candidate Extraction:
  *    - Open Graph og:description extraction
  *    - JSON-LD Schema.org Person description extraction
@@ -36,6 +36,7 @@ import { setRedisClientForTest, resetRedisClientForTest } from './verificationRa
 
 describe('Kaggle Cryptographic Ownership Verification Engine', () => {
     const originalQuery = pool.query;
+    const originalConnect = pool.connect;
     const originalFetch = globalThis.fetch;
 
     let mockChallenges: Map<string, any>;
@@ -72,12 +73,12 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
 
             // Check if handle is already verified by another user
             if (sqlUpper.includes('FROM PUBLIC.USER_LINKS') && sqlUpper.includes("OWNERSHIP_STATUS = 'VERIFIED'")) {
-                const [portal, handle] = params;
+                const [portal, handle, userId] = params;
                 for (const link of mockUserLinks.values()) {
                     if (
                         link.portal.toLowerCase() === portal.toLowerCase() &&
                         link.portal_username.toLowerCase() === handle.toLowerCase() &&
-                        link.ownership_status === 'VERIFIED'
+                        link.ownership_status === 'VERIFIED' && link.user_id === userId
                     ) {
                         return { rows: [link] };
                     }
@@ -116,6 +117,25 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
 
             // Update user_links
             if (sqlUpper.includes('UPDATE PUBLIC.USER_LINKS')) {
+                if (sqlUpper.includes("SET OWNERSHIP_STATUS = 'CONNECTED_UNVERIFIED'")) {
+                    const [userId, portal, handle] = params;
+                    const displaced = [];
+                    for (const link of mockUserLinks.values()) {
+                        if (link.user_id !== userId && link.portal === portal && link.portal_username.toLowerCase() === handle.toLowerCase() && link.ownership_status === 'VERIFIED') {
+                            link.ownership_status = 'CONNECTED_UNVERIFIED';
+                            link.verified = false;
+                            displaced.push({ user_id: link.user_id });
+                        }
+                    }
+                    return { rows: displaced };
+                }
+                if (sqlUpper.includes("SET OWNERSHIP_STATUS = 'VERIFIED'")) {
+                    const link = mockUserLinks.get(params[3]);
+                    assert.ok(link, 'verification must update an existing link');
+                    link.ownership_status = 'VERIFIED';
+                    link.verified = true;
+                    link.verification_method = params[1];
+                }
                 return { rows: [] };
             }
 
@@ -214,6 +234,9 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
 
             return { rows: [] };
         };
+        // Confirmation now performs its actual transactional SQL via a checked-out
+        // client. Route that client through the same in-memory fixture, never a real DB.
+        Object.defineProperty(pool, 'connect', { configurable: true, writable: true, value: async () => ({ query: pool.query.bind(pool), release() {} }) });
     });
 
     afterEach(() => {
@@ -223,6 +246,7 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
 
     after(async () => {
         (pool as any).query = originalQuery;
+        Object.defineProperty(pool, "connect", { configurable: true, writable: true, value: originalConnect });
         resetSchemaStateCache();
         try {
             if (redis && typeof redis.disconnect === 'function') {
@@ -286,7 +310,7 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
         assert.ok(verifyCandidateMatch(result.token, storedChallenge.token_hash));
     });
 
-    test('Rejects initiation if handle is already verified by another user', async () => {
+    test('An existing verified handle is not transferred until the new claimant proves ownership', async () => {
         mockUserLinks.set('link_existing', {
             id: 'link_existing',
             user_id: 'other_user_999',
@@ -299,9 +323,14 @@ describe('Kaggle Cryptographic Ownership Verification Engine', () => {
         });
 
         const result = await platformVerificationService.initiate('new_user_111', 'kaggle', 'taken_kaggler');
-        assert.equal(result.success, false);
-        assert.equal(result.code, 'ACCOUNT_ALREADY_VERIFIED');
-        assert.ok(result.error?.includes('already verified by another Orbix user'));
+        assert.equal(result.success, true);
+        assert.ok(result.token);
+        assert.equal(mockUserLinks.get('link_existing').ownership_status, 'VERIFIED');
+        globalThis.fetch = async () => new Response(`<html><head><meta property="og:description" content="Token: ${result.token}" /></head></html>`);
+        const confirmed = await platformVerificationService.confirm('new_user_111', 'kaggle', 'taken_kaggler');
+        assert.equal(confirmed.verified, true);
+        assert.equal(mockUserLinks.get('link_existing').ownership_status, 'CONNECTED_UNVERIFIED');
+        assert.equal([...mockUserLinks.values()].find(link => link.user_id === 'new_user_111')?.ownership_status, 'VERIFIED');
     });
 
     // =========================================================================

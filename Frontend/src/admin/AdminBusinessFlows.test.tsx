@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { containsForbiddenAdminStorage } from "../utils/adminStorageScan";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -33,11 +34,10 @@ test("Phase 4 Frontend Security Guard: zero browser storage or token identifiers
     assert.ok(files.some((f) => f.endsWith("AdminAnnouncementsPage.tsx")));
     assert.ok(files.some((f) => f.endsWith("AdminReportsPage.tsx")));
 
-    const forbidden = /\b(localStorage|sessionStorage|orbix_token|document\.cookie)\b/;
     for (const file of files) {
         const content = fs.readFileSync(file, "utf8");
         assert.equal(
-            forbidden.test(content),
+            containsForbiddenAdminStorage(content),
             false,
             `Forbidden client storage or public token reference detected in ${path.relative(ADMIN_DIR, file)}`,
         );

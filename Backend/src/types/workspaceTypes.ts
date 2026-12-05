@@ -730,7 +730,11 @@ export type WorkspaceNotificationEventType =
     | "discussion_reply"
     | "important_announcement"
     | "recognition_awarded"
-    | "recognition_reversed";
+    | "recognition_reversed"
+    | "mention"
+    | "channel_message"
+    | "recognition_rank_changed"
+    | "recognition_note_added";
 
 export type WorkspaceNotificationResourceType =
     | "task"
@@ -791,6 +795,7 @@ export type WorkspaceEmailType =
     | "task_deadline_reminder"
     | "task_review_completed"
     | "task_changes_requested"
+    | "mention"
     | "important_announcement";
 
 export type WorkspaceEmailDeliveryStatus =
@@ -1355,7 +1360,7 @@ export interface MemberRecognitionSummary {
     awardsReceivedCount: number;
     monthlyOrbitsEarned: number;
     monthlyAwardsReceived: number;
-    weeklyOrbitsEarned?: number;
+    weeklyOrbitsEarned: number;
     contributorRank?: number | null;
     monthlyRemainingAllowance: number;
     allocatedBudget?: number;

@@ -28,10 +28,10 @@ export interface ExtractedPersonal {
     fullName: ExtractedFact<string>;
     firstName?: string;
     lastName?: string;
-    headline?: ExtractedFact<string>;
-    email?: ExtractedFact<string>;
-    phone?: ExtractedFact<string>;
-    location?: ExtractedFact<string>;
+    headline?: ExtractedFact<string> | undefined;
+    email?: ExtractedFact<string> | undefined;
+    phone?: ExtractedFact<string> | undefined;
+    location?: ExtractedFact<string> | undefined;
     links: Array<{
         platform: string;
         url: string;
@@ -44,12 +44,12 @@ export interface ExtractedPersonal {
 
 export interface ExtractedEducation {
     institution: ExtractedFact<string>;
-    degree?: ExtractedFact<string>;
-    fieldOfStudy?: ExtractedFact<string>;
-    startDate?: string;
-    endDate?: string;
-    graduationYear?: number;
-    gpa?: ExtractedFact<string>;
+    degree?: ExtractedFact<string> | undefined;
+    fieldOfStudy?: ExtractedFact<string> | undefined;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
+    graduationYear?: number | undefined;
+    gpa?: ExtractedFact<string> | undefined;
     sourceText: string;
     evidenceType: EvidenceType;
 }
@@ -58,8 +58,8 @@ export interface ExtractedExperience {
     company: ExtractedFact<string>;
     role: ExtractedFact<string>;
     durationMonths?: number;
-    startDate?: string;
-    endDate?: string;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
     isCurrent?: boolean;
     responsibilities: string[];
     technologiesUsed: string[];
@@ -271,6 +271,8 @@ export interface ResumeFinding {
     explanation: string;
     evidence?: string;
     recommendedFix: string;
+    actionType?: "navigate_section" | "import_profile" | "edit_bullets";
+    targetSection?: "skills" | "contact" | "education" | "projects";
 }
 
 export interface RecruiterCheckSummary {

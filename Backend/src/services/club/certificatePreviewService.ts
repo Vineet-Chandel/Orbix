@@ -1,3 +1,4 @@
+import { certificateConfiguredFontSize, resolveCertificateTextStyle, transformCertificateText } from "../../../../shared/certificateTextStyle.js";
 /**
  * Certificate Studio Low-Resolution & Vector Preview Service (Phase 15)
  * Pure server-side SVG preview rendering with zero external browser dependencies.
@@ -103,29 +104,30 @@ export class CertificatePreviewService {
         svg += `\n  <g ${isBlurred ? 'filter="url(#spoilerBlur)"' : ""}>`;
 
         for (const elem of elements) {
+            if (elem.isHidden) continue;
             const x = elem.x || 0;
             const y = elem.y || 0;
             const elemWidth = elem.width || 200;
             const elemHeight = elem.height || 40;
-            const style = elem.style || {};
-            const fontSize = style.fontSize || 16;
-            const color = style.color || "#000000";
-            const fontWeight = style.fontWeight || "normal";
-            const textAlign = style.textAlign || "center";
+            const style = resolveCertificateTextStyle(elem);
+            const fontSize = certificateConfiguredFontSize({ ...elem, height: elemHeight });
+            const color = style.color || "#0F172A";
+            const fontWeight = style.fontWeight === "black" ? "900" : style.fontWeight || "normal";
+            const textAlign = style.textAlign || "left";
             const textAnchor = textAlign === "center" ? "middle" : textAlign === "right" ? "end" : "start";
             const textX = textAlign === "center" ? x + elemWidth / 2 : textAlign === "right" ? x + elemWidth : x;
             const textY = y + elemHeight / 2 + fontSize / 3;
 
-            if (elem.type === "static-text" || elem.type === "dynamic-text") {
-                let rawText = elem.text || elem.fallbackValue || "";
-                if (elem.type === "dynamic-text" && elem.fieldKey) {
-                    rawText = CertificatePdfService.resolveFieldKey(elem.fieldKey, snapshot, elem.text || elem.fallbackValue || "");
+            if (["static-text", "dynamic-text", "text", "dynamic_text"].includes(elem.type)) {
+                let rawText = elem.text || (elem as any).content || elem.fallbackValue || "";
+                if (["dynamic-text", "dynamic_text"].includes(elem.type) && elem.fieldKey) {
+                    rawText = CertificatePdfService.resolveFieldKey(elem.fieldKey, snapshot, elem.text || (elem as any).content || elem.fallbackValue || "");
                 }
 
                 svg += `\n    <text x="${textX}" y="${textY}" text-anchor="${textAnchor}" fill="${this.escapeXml(
                     color
-                )}" font-size="${fontSize}" font-weight="${fontWeight}">${this.escapeXml(
-                    rawText
+                )}" font-size="${fontSize}" font-weight="${this.escapeXml(fontWeight)}" font-family="${this.escapeXml(style.fontFamily || "Inter")}">${this.escapeXml(
+                    transformCertificateText(rawText, style.textTransform)
                 )}</text>`;
             } else if (elem.type === "qr-code") {
                 const qrHref = qrCodeDataUri || elem.imageUrl || "";

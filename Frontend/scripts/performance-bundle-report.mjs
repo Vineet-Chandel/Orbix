@@ -58,6 +58,11 @@ for (const [route, roots] of Object.entries(routeRoots)) {
     for (const dependency of chunk.imports || []) visit(dependency);
   }
   visit("index.html");
+  // The route entry owns CSS; the historical baseline uses Landing directly.
+  if (route === "signin" || route === "signup") {
+    const entry = roots[0].replace("Landing.tsx", "RouteEntry.tsx");
+    if (manifest[entry]) roots[0] = entry;
+  }
   // Baseline uses the monolithic ECharts import for the same feature.
   if (route === "adminCharts" && !manifest[roots.at(-1)]) {
     const old = Object.keys(manifest).find(key => /echarts[/\\]index\.js$|^node_modules[/\\]echarts[/\\]/.test(key));

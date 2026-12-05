@@ -66,6 +66,7 @@ describe('GitHub OAuth Account-Linking Final Security Closure', () => {
         platformVerificationService.refreshOwnershipAfterCommit = async (_userId: string) => {
             assert.ok(executedQueries.some(({ sql }) => sql.trim().startsWith('COMMIT')));
             refreshes++;
+            return { profileCacheCleared: true, leaderboardSyncTriggered: true };
         };
         try {
             await OAuthService.linkGitHubAccount('a0000000-0000-4000-8000-000000000001', {

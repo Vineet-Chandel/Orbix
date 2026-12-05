@@ -405,7 +405,7 @@ async function performGithubExtraction(
         languages.sort((a, b) => b.bytes - a.bytes);
     }
 
-    const primaryLanguage = meta.language || (languages.length > 0 ? languages[0].name : null);
+    const primaryLanguage = meta.language || (languages[0]?.name ?? null);
     if (primaryLanguage) {
         scorecardFields["primaryLanguage"] = {
             field: "primaryLanguage",
@@ -514,7 +514,7 @@ async function performGithubExtraction(
 
             // Detect package manager
             if (parsed.packageManager) {
-                const pm = String(parsed.packageManager).split("@")[0].trim();
+                const pm = (String(parsed.packageManager).split("@")[0] ?? "").trim();
                 manifestPackageManagers.add(pm);
             } else {
                 manifestPackageManagers.add("npm");
@@ -594,6 +594,7 @@ async function performGithubExtraction(
             while ((imgMatch = markdownImageRegex.exec(readmeText)) !== null) {
                 const alt = imgMatch[1] || "";
                 const rawUrl = imgMatch[2];
+                if (!rawUrl) continue;
                 // Exclude shields.io / badges / github action status
                 if (
                     !rawUrl.includes("shields.io") &&
@@ -603,7 +604,7 @@ async function performGithubExtraction(
                     !rawUrl.includes("github/workflow")
                 ) {
                     const resolved = resolveGitHubRawUrl(rawUrl, owner, repo, defaultBranch);
-                    extractedScreenshots.push({ url: resolved, alt: alt || undefined });
+                    extractedScreenshots.push({ url: resolved, ...(alt ? { alt } : {}) });
                 }
             }
 
@@ -612,6 +613,7 @@ async function performGithubExtraction(
             let htmlMatch: RegExpExecArray | null;
             while ((htmlMatch = htmlImgRegex.exec(readmeText)) !== null) {
                 const rawUrl = htmlMatch[1];
+                if (!rawUrl) continue;
                 if (!rawUrl.includes("shields.io") && !rawUrl.includes("badge")) {
                     const resolved = resolveGitHubRawUrl(rawUrl, owner, repo, defaultBranch);
                     if (!extractedScreenshots.some((s) => s.url === resolved)) {

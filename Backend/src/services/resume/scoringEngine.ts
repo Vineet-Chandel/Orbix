@@ -340,7 +340,7 @@ export class ResumeScoringEngine {
         // Subcriterion 1: Professional Headline & Identity (35% of dimension)
         let headlineScore = 0; // ZERO headline & ZERO role = 0 marks (previously baseline 30)
         if (headline.length > 5) headlineScore = 100;
-        else if (facts.experience.length > 0 && facts.experience[0].role.value) headlineScore = 75;
+        else if (facts.experience[0]?.role.value) headlineScore = 75;
 
         subcriteria.push({
             id: "role_identity",
@@ -350,7 +350,7 @@ export class ResumeScoringEngine {
             weight: 0.35,
             evidence: headline
                 ? `Headline: "${headline}"`
-                : facts.experience.length > 0 && facts.experience[0].role.value
+                : facts.experience[0]?.role.value
                     ? `Role inferred from recent experience: "${facts.experience[0].role.value}"`
                     : "No explicit professional headline or recent job title detected in header.",
             explanation: headlineScore >= 75
@@ -923,6 +923,7 @@ export class ResumeScoringEngine {
         const highestDim = [...assessedList].sort((a, b) => b.score - a.score)[0];
         const lowestDim = [...assessedList].sort((a, b) => a.score - b.score)[0];
 
+        if (!highestDim || !lowestDim) return `Score: ${score}/100. No assessable dimensions could be evaluated from the document.`;
         let summary = `Your overall score of ${score}/100 was deterministically calculated using Orbix Intelligence Model v3.0 across ${assessedList.length} assessed dimensions. ` +
             `Strongest area: ${highestDim.label} (${highestDim.score}/100). ` +
             `Primary area for growth: ${lowestDim.label} (${lowestDim.score}/100).`;

@@ -292,6 +292,8 @@ describe('GeeksforGeeks Verification Adapter & Challenge Lifecycle', () => {
             const candidates = adapter.extractCandidates(fetchResult);
             assert.equal(candidates.length, 1);
 
+            assert.ok(candidates[0], "Expected an extracted verification candidate");
+
             const isMatch = verifyCandidateMatch(candidates[0], tokenHash);
             assert.equal(isMatch, true);
         } finally {

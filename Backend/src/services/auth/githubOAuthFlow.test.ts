@@ -89,17 +89,17 @@ describe("GitHub OAuth Flow & Redirect URI Integrity Suite", () => {
 
     test("7. State generation includes exact redirectUri in payload", async () => {
         process.env.GITHUB_CALLBACK_URL = "http://localhost:3000/api/auth/github/callback";
-        let capturedCookie: { name: string; val: any } | null = null;
+        const captured: { cookie?: { name: string; val: string } } = {};
         const mockRes: any = {
             cookie: (name: string, val: any) => {
-                capturedCookie = { name, val };
+                captured.cookie = { name, val };
             },
         };
 
         const state = await OAuthService.generateState(mockRes, "github", "/dashboard");
         assert.ok(state);
-        assert.ok(capturedCookie);
-        const payload = JSON.parse(capturedCookie.val);
+        assert.ok(captured.cookie);
+        const payload = JSON.parse(captured.cookie.val);
         assert.equal(payload.provider, "github");
         assert.equal(payload.redirectUri, "http://localhost:3000/api/auth/github/callback");
     });

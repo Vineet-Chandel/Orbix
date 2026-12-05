@@ -736,8 +736,9 @@ async function withMockedAdminHarness(
         res.json({ success: true, userId: (req as any).user.id });
     });
 
-    const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+    const server = await new Promise<ReturnType<typeof app.listen>>((resolve, reject) => {
         const s = app.listen(0, "127.0.0.1", () => resolve(s));
+        s.once("error", reject);
     });
     const addr = server.address();
     const port = typeof addr === "object" && addr ? addr.port : 0;

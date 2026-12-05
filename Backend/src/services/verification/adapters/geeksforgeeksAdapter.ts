@@ -79,7 +79,7 @@ function extractMentorFromFlight(unescapedFlight: string, cleanHandle: string): 
     // Regex fallback for non-standard or truncated chunks
     const mentorSection = unescapedFlight.slice(mentorIndex, mentorIndex + 5000);
     const handleMatch = mentorSection.match(/"handle"\s*:\s*"([^"]+)"/i);
-    if (!handleMatch || handleMatch[1].toLowerCase() !== cleanHandle.toLowerCase()) {
+    if (!handleMatch?.[1] || handleMatch[1].toLowerCase() !== cleanHandle.toLowerCase()) {
         return null;
     }
 
@@ -96,8 +96,8 @@ function extractMentorFromFlight(unescapedFlight: string, cleanHandle: string): 
 
     return {
         handle: handleMatch[1],
-        bio: bioMatch ? unescapeJsonString(bioMatch[1]) : '',
-        headline: headlineMatch ? unescapeJsonString(headlineMatch[1]) : '',
+        bio: bioMatch?.[1] ? unescapeJsonString(bioMatch[1]) : '',
+        headline: headlineMatch?.[1] ? unescapeJsonString(headlineMatch[1]) : '',
     };
 }
 

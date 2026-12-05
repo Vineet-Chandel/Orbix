@@ -1,3 +1,4 @@
+import { certificateConfiguredFontSize, certificateTextFitPolicy, resolveCertificateTextStyle, transformCertificateText } from "../../../../shared/certificateTextStyle.js";
 /**
  * Certificate Studio PDF Generation & Rendering Engine
  * Built with pdf-lib & qrcode for deterministic, pure-JS vector rendering
@@ -11,7 +12,7 @@ const { PDFDocument, rgb, StandardFonts, degrees } = (
 );
 import QRCode from "qrcode";
 import crypto from "crypto";
-import type { CertificateDesign, CertificateElement, DynamicDataSnapshot } from "../../types/certificateStudio.js";
+import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certificateStudio.js";
 
 export interface RenderPdfResult {
     pdfBuffer: Buffer;
@@ -414,24 +415,25 @@ export class CertificatePdfService {
             const pdfX = elem.x;
             const pdfY = height - elem.y - elem.height;
 
-            if (elem.type === "static-text" || elem.type === "dynamic-text") {
+            if (["static-text", "dynamic-text", "text", "dynamic_text"].includes(elem.type)) {
+                const style = resolveCertificateTextStyle(elem);
                 let textContent =
-                    elem.type === "dynamic-text"
+                    ["dynamic-text", "dynamic_text"].includes(elem.type)
                         ? this.resolveFieldKey(elem.fieldKey, snapshot, elem.text || elem.fallbackValue || (elem as any).content || "")
                         : elem.text || (elem as any).content || "";
 
                 if (!textContent) continue;
-                textContent = this.sanitizeForPdf(textContent);
+                textContent = this.sanitizeForPdf(transformCertificateText(textContent, style.textTransform));
                 if (!textContent.trim()) continue;
 
                 // Font selection
                 const isBold =
-                    elem.style?.fontWeight === "bold" ||
-                    elem.style?.fontWeight === "black" ||
-                    elem.style?.fontWeight === "700" ||
-                    elem.style?.fontWeight === "900";
+                    style.fontWeight === "bold" ||
+                    style.fontWeight === "black" ||
+                    style.fontWeight === "700" ||
+                    style.fontWeight === "900";
 
-                const fontLower = elem.style?.fontFamily?.toLowerCase() || "";
+                const fontLower = style.fontFamily?.toLowerCase() || "";
 
                 const isScript =
                     fontLower.includes("vibes") ||
@@ -472,28 +474,28 @@ export class CertificatePdfService {
                     ? fontSansBold
                     : fontSans;
 
-                let fontSize = elem.style?.fontSize || (elem as any).fontSize || 14;
-                const textColor = this.hexToRgb(elem.style?.color || (elem as any).color || "#000000");
+                let fontSize = certificateConfiguredFontSize(elem);
+                const textColor = this.hexToRgb(style.color || "#0F172A");
                 const maxWidth = elem.width;
                 const maxHeight = elem.height;
 
                 // Layout and Auto-Fit Policies (Phase 9)
-                const policy = elem.fitPolicy || (elem.type === "static-text" ? "wrap" : "shrink");
+                const policy = certificateTextFitPolicy(elem);
 
                 if (policy === "wrap" || textContent.includes("\n") || elem.type === "static-text") {
                     let lines = wrapTextLines(textContent, maxWidth, font, fontSize);
-                    let lineHeight = fontSize * 1.25;
+                    let lineHeight = fontSize * (style.lineHeight || 1.24);
                     let totalTextHeight = lines.length * lineHeight;
 
                     // Automatically shrink if wrapped lines exceed bounding box height
                     while (totalTextHeight > maxHeight && fontSize > 8) {
                         fontSize -= 0.5;
-                        lineHeight = fontSize * 1.25;
+                        lineHeight = fontSize * (style.lineHeight || 1.24);
                         lines = wrapTextLines(textContent, maxWidth, font, fontSize);
                         totalTextHeight = lines.length * lineHeight;
                     }
 
-                    const align = elem.style?.textAlign || "left";
+                    const align = style.textAlign || "left";
                     const startY = pdfY + elem.height - (elem.height - totalTextHeight) / 2 - fontSize;
 
                     lines.forEach((line, lineIdx) => {
@@ -538,7 +540,7 @@ export class CertificatePdfService {
 
                     // Alignment calculation
                     let renderX = pdfX;
-                    const align = elem.style?.textAlign || "left";
+                    const align = style.textAlign || "left";
                     if (align === "center") {
                         renderX = pdfX + (maxWidth - textWidth) / 2;
                     } else if (align === "right") {

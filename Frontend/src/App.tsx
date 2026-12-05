@@ -48,8 +48,8 @@ const EducatorContentType = lazyWithRetry(() => import("./app/Educator/Workspace
 const EducatorAnalyticsPage = lazyWithRetry(() => import("./app/Educator/WorkspacePages").then(module => ({ default: module.EducatorAnalyticsPage })));
 const EducatorSettings = lazyWithRetry(() => import("./app/Educator/EducatorSettings"));
 const EducatorProfile = lazyWithRetry(() => import('./app/Educator/EducatorProfile'));
-const SignInPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signin/Landing'));
-const SignUpPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signup/Landing'));
+const SignInPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signin/RouteEntry'));
+const SignUpPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/Signup/RouteEntry'));
 const OAuthCallbackPage = lazyWithRetry(() => import('./LandingPages/Auth-Pages/OAuthCallbackPage'));
 const CustomersPage = lazyWithRetry(() => import("./LandingPages/Customers/Landing"));
 const PricingPage = lazyWithRetry(() => import("./LandingPages/Pricing/Landing"));

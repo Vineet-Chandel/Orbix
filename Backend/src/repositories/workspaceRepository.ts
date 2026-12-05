@@ -8925,9 +8925,7 @@ export class WorkspaceRepository {
             weeklyOrbitsEarned,
             contributorRank,
             monthlyRemainingAllowance,
-            allocatedBudget: budget?.allocated_budget,
-            usedBudget: budget?.used_budget,
-            remainingBudget: budget ? Math.max(0, budget.allocated_budget - budget.used_budget) : undefined,
+            ...(budget ? { allocatedBudget: budget.allocated_budget, usedBudget: budget.used_budget, remainingBudget: Math.max(0, budget.allocated_budget - budget.used_budget) } : {}),
             canAward: false, // Resolved by CapabilityService
             recentAwards: recent.entries,
         };
@@ -9329,11 +9327,12 @@ export class WorkspaceRepository {
             .sort((a, b) => b[1] - a[1]);
         const prevUserRankMap = new Map<string, number>();
         let prevRankCursor = 1;
-        for (let i = 0; i < prevEligibleContribs.length; i++) {
-            if (i > 0 && prevEligibleContribs[i][1] < prevEligibleContribs[i - 1][1]) {
+        for (const [i, entry] of prevEligibleContribs.entries()) {
+            const previous = prevEligibleContribs[i - 1];
+            if (previous !== undefined && entry[1] < previous[1]) {
                 prevRankCursor = i + 1;
             }
-            prevUserRankMap.set(prevEligibleContribs[i][0], prevRankCursor);
+            prevUserRankMap.set(entry[0], prevRankCursor);
         }
 
         // 7. BUILD CONTRIBUTOR LEADERBOARD
@@ -9432,16 +9431,17 @@ export class WorkspaceRepository {
 
         // Competition ranking: 1st, 1st, 3rd (shared ranks for ties)
         let cRank = 1;
-        for (let i = 0; i < rawContributors.length; i++) {
-            if (i > 0 && rawContributors[i].orbitsEarned < rawContributors[i - 1].orbitsEarned) {
+        for (const [i, entry] of rawContributors.entries()) {
+            const previous = rawContributors[i - 1];
+            if (previous !== undefined && entry.orbitsEarned < previous.orbitsEarned) {
                 cRank = i + 1;
             }
-            rawContributors[i].rank = cRank;
+            entry.rank = cRank;
             // Update rankChange now that current rank is assigned
-            if (period !== "all_time" && rawContributors[i].trend.rankChange !== "new") {
-                const prevRnk = prevUserRankMap.get(rawContributors[i].userId);
+            if (period !== "all_time" && entry.trend.rankChange !== "new") {
+                const prevRnk = prevUserRankMap.get(entry.userId);
                 if (prevRnk !== undefined) {
-                    rawContributors[i].trend.rankChange = prevRnk - cRank;
+                    entry.trend.rankChange = prevRnk - cRank;
                 }
             }
         }
@@ -9683,7 +9683,7 @@ export class WorkspaceRepository {
                 })),
                 departmentPerformanceIndex: dpi,
                 hasSufficientData,
-                insufficientDataReason,
+                ...(insufficientDataReason !== undefined ? { insufficientDataReason } : {}),
                 approvedTaskDeliveryRate,
                 onTimeDeliveryRate,
                 activeParticipationRate,
@@ -9725,11 +9725,12 @@ export class WorkspaceRepository {
 
         // Competition rank: 1st, 1st, 3rd
         let dRank = 1;
-        for (let i = 0; i < sufficientDepts.length; i++) {
-            if (i > 0 && (sufficientDepts[i].departmentPerformanceIndex ?? 0) < (sufficientDepts[i - 1].departmentPerformanceIndex ?? 0)) {
+        for (const [i, entry] of sufficientDepts.entries()) {
+            const previous = sufficientDepts[i - 1];
+            if (previous !== undefined && (entry.departmentPerformanceIndex ?? 0) < (previous.departmentPerformanceIndex ?? 0)) {
                 dRank = i + 1;
             }
-            sufficientDepts[i].rank = dRank;
+            entry.rank = dRank;
         }
 
         // Insufficient data departments remain unranked (rank: 0) so they aren't humiliated
@@ -9785,14 +9786,14 @@ export class WorkspaceRepository {
                     avatarUrl: meta.avatarUrl,
                     roleName: isCoLead ? "Co-Lead" : "Lead",
                     isCoLead,
-                    coLeads: otherCoLeads.length > 0 ? otherCoLeads : undefined,
+                    ...(otherCoLeads.length ? { coLeads: otherCoLeads } : {}),
                     departmentId: dept.id,
                     departmentName: dept.name,
                     departmentColor: dept.color,
                     leadPersonalOrbits,
                     departmentPerformanceIndex: dpiInfo?.dpi ?? null,
                     hasSufficientData: dpiInfo?.hasSufficientData ?? false,
-                    insufficientDataReason: dpiInfo?.hasSufficientData ? undefined : "Insufficient department activity in selected period",
+                    ...(!dpiInfo?.hasSufficientData ? { insufficientDataReason: "Insufficient department activity in selected period" } : {}),
                     deliveryStatistics: dpiInfo?.deliveryStats || {
                         tasksDue: 0,
                         tasksApproved: 0,
@@ -9830,11 +9831,12 @@ export class WorkspaceRepository {
 
         // Competition rank for leads: 1st, 1st, 3rd
         let lRank = 1;
-        for (let i = 0; i < sufficientLeads.length; i++) {
-            if (i > 0 && (sufficientLeads[i].departmentPerformanceIndex ?? 0) < (sufficientLeads[i - 1].departmentPerformanceIndex ?? 0)) {
+        for (const [i, entry] of sufficientLeads.entries()) {
+            const previous = sufficientLeads[i - 1];
+            if (previous !== undefined && (entry.departmentPerformanceIndex ?? 0) < (previous.departmentPerformanceIndex ?? 0)) {
                 lRank = i + 1;
             }
-            sufficientLeads[i].rank = lRank;
+            entry.rank = lRank;
         }
 
         insufficientLeads.forEach(l => { l.rank = 0; });
@@ -9864,7 +9866,7 @@ export class WorkspaceRepository {
                         type: "contributor",
                         rank: contribEntry.rank,
                         orbits: contribEntry.orbitsEarned,
-                        departmentName: contribEntry.departmentName,
+                        ...(contribEntry.departmentName !== undefined ? { departmentName: contribEntry.departmentName } : {}),
                     };
                 }
             }
@@ -9874,7 +9876,7 @@ export class WorkspaceRepository {
             period,
             periodStart: start ? start.toISOString() : null,
             periodEnd: end ? end.toISOString() : null,
-            currentMemberPosition,
+            ...(currentMemberPosition ? { currentMemberPosition } : {}),
             contributors: rawContributors,
             leads: finalLeads,
             departments: finalDepartments,
@@ -10075,12 +10077,12 @@ export class WorkspaceRepository {
             departmentComparison.push({
                 departmentId: d.departmentId,
                 departmentName: d.departmentName,
-                color: d.departmentColor,
+                ...(d.departmentColor !== undefined ? { color: d.departmentColor } : {}),
                 memberCount: d.metrics.activeMemberCount,
                 activeContributors: d.metrics.participatingMemberCount,
                 dpi: d.departmentPerformanceIndex,
                 hasSufficientData: d.hasSufficientData,
-                insufficientDataReason: d.insufficientDataReason,
+                ...(d.insufficientDataReason !== undefined ? { insufficientDataReason: d.insufficientDataReason } : {}),
                 approvedTaskDeliveryRate: d.approvedTaskDeliveryRate,
                 onTimeDeliveryRate: d.onTimeDeliveryRate,
                 tasksAssigned: d.metrics.tasksDue,
@@ -10448,7 +10450,7 @@ export class WorkspaceRepository {
             departmentParticipation,
             trends,
             hasSufficientTaskData,
-            insufficientDataReason,
+            ...(insufficientDataReason !== undefined ? { insufficientDataReason } : {}),
         };
     }
 }

@@ -66,15 +66,13 @@ if [ "$BUNDLE_APPLIED" = false ]; then
 fi
 
 # 0. Apply incoming versioned runtime bundle BEFORE running deploy logic,
-# using --unlink-first + exec so updated deploy/healthcheck/Nginx files take effect cleanly.
+# staging and validating in a separate tree before publishing the versioned runtime.
 if [ -n "$RUNTIME_BUNDLE" ] && [ "$BUNDLE_APPLIED" = false ]; then
   if [ ! -f "$RUNTIME_BUNDLE" ]; then
     echo "ERROR: Runtime bundle not found: ${RUNTIME_BUNDLE}" >&2
     exit 1
   fi
-  install -d -m 0755 "$RUNTIME_DIR"
-  tar --unlink-first -xzf "$RUNTIME_BUNDLE" -C "$RUNTIME_DIR"
-  chmod 0755 "${RUNTIME_DIR}/infrastructure/scripts/"*.sh
+  python3 "${SCRIPT_DIR}/runtime-bundle.py" "$RUNTIME_BUNDLE" "$RUNTIME_DIR" "$ORBIX_ENV" "$RELEASE_SHA" >/dev/null
   if [ -f "${RUNTIME_DIR}/infrastructure/scripts/orbix-ssh-dispatch.sh" ]; then
     install -m 0755 -o root -g root "${RUNTIME_DIR}/infrastructure/scripts/orbix-ssh-dispatch.sh" /usr/local/bin/orbix-ssh-dispatch
   fi
@@ -127,8 +125,6 @@ REQUIRED_KEYS=(
 )
 if [ "$ORBIX_ENV" = "staging" ]; then
   REQUIRED_KEYS+=(STAGING_DATABASE_URL EXPECTED_STAGING_DB_IDENTITY)
-else
-  REQUIRED_KEYS+=(DATABASE_URL)
 fi
 for KEY in "${REQUIRED_KEYS[@]}"; do
   if [ -z "$(get_val "$KEY")" ]; then
@@ -137,7 +133,9 @@ for KEY in "${REQUIRED_KEYS[@]}"; do
   fi
 done
 
-DB_URL="$(get_val "$([ "$ORBIX_ENV" = "staging" ] && echo "STAGING_DATABASE_URL" || echo "DATABASE_URL")")"
+source "${SCRIPT_DIR}/release-runtime.sh"
+DB_URL="$(orbix_release_database_url "$ENV_FILE" "$ORBIX_ENV")"
+CANONICAL_HOST="$(orbix_release_canonical "$ENV_FILE" "$ORBIX_ENV")"
 STAGING_ID="$(get_val EXPECTED_STAGING_DB_IDENTITY)"
 ADMIN_ORIGIN="$(get_val ADMIN_ALLOWED_ORIGIN)"
 FRONTEND_URL_VAL="$(get_val FRONTEND_URL)"
@@ -184,10 +182,16 @@ PREVIOUS_MANIFEST="/opt/orbix/releases/${ORBIX_ENV}-previous.env"
 CANDIDATE_MANIFEST="/opt/orbix/releases/${ORBIX_ENV}-candidate.env"
 HISTORY_LOG="/var/log/orbix/release-history.log"
 
+RUNTIME_SNAPSHOT=""
+if [ -d "${RUNTIME_DIR%/}-releases/${ORBIX_ENV}-${RELEASE_SHA}" ]; then
+  RUNTIME_SNAPSHOT="${RUNTIME_DIR%/}-releases/${ORBIX_ENV}-${RELEASE_SHA}"
+fi
 umask 077
 cat > "$CANDIDATE_MANIFEST" <<EOF
 RELEASE_SHA=${RELEASE_SHA}
 RELEASE_ENV=${ORBIX_ENV}
+RELEASE_RUNTIME_SNAPSHOT=${RUNTIME_SNAPSHOT}
+SEO_ENFORCE_CANONICAL_HOST=${CANONICAL_HOST}
 GHCR_REGISTRY=ghcr.io
 GHCR_OWNER=${GHCR_OWNER}
 GHCR_BACKEND_IMAGE=orbix-backend
@@ -200,8 +204,10 @@ ORBIX_MONITORING_ENV_FILE=${MON_ENV_FILE}
 ORBIX_TEXTFILE_DIR=/var/lib/orbix/monitoring/textfile
 EOF
 
+COMPOSE_FILE="$(orbix_release_compose "$RUNTIME_DIR" "$CANDIDATE_MANIFEST" "$ORBIX_ENV" "$RELEASE_SHA")"
 COMPOSE_CMD=(
-  env -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
+  env -u SEO_ENFORCE_CANONICAL_HOST -u SUPABASE_DB_URL -u DATABASE_URL -u STAGING_DATABASE_URL -u WEB_DATABASE_URL -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
+  --project-directory "$RUNTIME_DIR"
   -f "$COMPOSE_FILE"
   --env-file "$ENV_FILE"
   --env-file "$CANDIDATE_MANIFEST"
@@ -226,7 +232,7 @@ if [ "$SKIP_MIGRATE" = false ]; then
 fi
 
 # 7. Recreate application containers
-"${COMPOSE_CMD[@]}" up -d --remove-orphans backend web
+"${COMPOSE_CMD[@]}" up -d --no-deps --remove-orphans backend web
 
 if [ "$ORBIX_ENV" = "production" ] && [ -s "$MON_ENV_FILE" ] && grep -q '^GRAFANA_CLOUD_API_TOKEN=.' "$MON_ENV_FILE"; then
   "${COMPOSE_CMD[@]}" --profile monitoring pull alloy || true
@@ -282,6 +288,7 @@ fi
 if [ -f "$CURRENT_MANIFEST" ]; then
   cp -f "$CURRENT_MANIFEST" "$PREVIOUS_MANIFEST"
 fi
+install -m 0600 "$CANDIDATE_MANIFEST" "/opt/orbix/releases/${ORBIX_ENV}-${RELEASE_SHA}.env"
 mv -f "$CANDIDATE_MANIFEST" "$CURRENT_MANIFEST"
 printf '%s | deploy | env=%s | sha=%s | backend=%s | web=%s | reason=%s\n' \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$ORBIX_ENV" "$RELEASE_SHA" "$BACKEND_REF" "$WEB_REF" "$DEPLOY_REASON" \

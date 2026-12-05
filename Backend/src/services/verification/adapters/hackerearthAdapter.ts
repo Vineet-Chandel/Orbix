@@ -112,9 +112,9 @@ function extractHackerEarthFromFlight(unescapedFlight: string, cleanHandle: stri
 
     return {
         username: cleanHandle,
-        miniresume: miniresumeMatch ? unescapeJsonString(miniresumeMatch[1]) : '',
-        location: locationMatch ? unescapeJsonString(locationMatch[1]) : '',
-        full_name: fullNameMatch ? unescapeJsonString(fullNameMatch[1]) : '',
+        miniresume: miniresumeMatch?.[1] ? unescapeJsonString(miniresumeMatch[1]) : '',
+        location: locationMatch?.[1] ? unescapeJsonString(locationMatch[1]) : '',
+        full_name: fullNameMatch?.[1] ? unescapeJsonString(fullNameMatch[1]) : '',
         website: '',
         blog: '',
         github: '',

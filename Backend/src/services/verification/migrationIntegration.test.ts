@@ -26,14 +26,8 @@ const { Client } = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Disposable test instance config
-const DB_CONFIG: pg.ClientConfig = {
-    host: '127.0.0.1',
-    port: 5433,
-    user: 'postgres',
-    database: 'postgres',
-    connectionTimeoutMillis: 3000,
-};
+// This fixture creates and drops public tables; explicit disposable database opt-in is required.
+const fixtureUrl = process.env.MIGRATION_069_TEST_DATABASE_URL;
 
 describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     let client: pg.Client;
@@ -41,14 +35,14 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     const migrationPath = path.resolve(__dirname, '../../database/migrations/069_platform_account_ownership_verification.sql');
 
     before(async () => {
-        try {
-            client = new Client(DB_CONFIG);
-            await client.connect();
-            dbAvailable = true;
-        } catch {
-            dbAvailable = false;
-            return;
+        if (!fixtureUrl) return;
+        const parsed = new URL(fixtureUrl);
+        if (!['localhost', '127.0.0.1'].includes(parsed.hostname) || parsed.pathname !== '/orbix_migration_test') {
+            throw new Error('Migration fixture requires a disposable, loopback database named orbix_migration_test');
         }
+        client = new Client({ connectionString: fixtureUrl, connectionTimeoutMillis: 3000 });
+        await client.connect();
+        dbAvailable = true;
 
         // Prepare clean isolated test schema
         await client.query(`DROP SCHEMA IF EXISTS test_verification CASCADE;`);
@@ -103,7 +97,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 1: Seeds baseline legacy users and conflicting unverified links', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         // Seed users
         const u1 = await client.query(`INSERT INTO public.users (id, username, email) VALUES ('11111111-1111-1111-1111-111111111111', 'alice', 'alice@test.com') RETURNING id;`);
         const u2 = await client.query(`INSERT INTO public.users (id, username, email) VALUES ('22222222-2222-2222-2222-222222222222', 'bob', 'bob@test.com') RETURNING id;`);
@@ -153,7 +147,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 2: Applies Migration 069 inside transaction without errors', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         const migrationSql = fs.readFileSync(migrationPath, 'utf8');
 
         await client.query('BEGIN;');
@@ -175,7 +169,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 3: Validates orphan resolution and lossless archiving', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         // ccc... (unambiguous alice) was resolved
         const resolved = await client.query(`SELECT user_id, username, portal FROM public.user_links WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';`);
         assert.equal(resolved.rows.length, 1);
@@ -200,7 +194,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 4: Validates legacy demotion and unverified duplicate coexistence', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         const rows = await client.query(`SELECT id, verified, ownership_status, legacy_unverified_at FROM public.user_links;`);
         for (const row of rows.rows) {
             assert.equal(row.verified, false, `Row ${row.id} verified should be false`);
@@ -218,7 +212,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 5: Enforces trigger compatibility across all 7 scenarios', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         // Case 1: Insert without ownership_status (defaults to CONNECTED_UNVERIFIED) -> verified is false
         const res1 = await client.query(`
             INSERT INTO public.user_links (user_id, username, portal, portal_username, link)
@@ -292,7 +286,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 6: Enforces partial unique index on verified portal handles with normalization', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         // Alice verifies 'ninja_coder' on leetcode
         await client.query(`
             UPDATE public.user_links 
@@ -332,7 +326,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 7: Validates challenge table constraints, composite foreign key, and single active invariant', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         const aliceId = '11111111-1111-1111-1111-111111111111';
         const bobId = '22222222-2222-2222-2222-222222222222';
         const aliceLinkId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -410,7 +404,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 8: Validates identity-change trigger and ownership state transition matrix', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
         const aliceId = '11111111-1111-1111-1111-111111111111';
 
         // 1. Create a verified link for Alice
@@ -517,7 +511,7 @@ describe('PostgreSQL Isolated Integration Tests (Migration 069)', () => {
     });
 
     test('Step 9: Active challenge invalidation on identity modification (all 7 lifecycle scenarios)', async (t) => {
-        if (!dbAvailable) { t.skip('Isolated PostgreSQL on port 5433 not active'); return; }
+        if (!dbAvailable) { t.skip('MIGRATION_069_TEST_DATABASE_URL not configured'); return; }
 
         const testUserId = '11111111-1111-1111-1111-111111111111';
 

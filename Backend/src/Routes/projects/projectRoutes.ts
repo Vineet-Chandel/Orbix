@@ -144,22 +144,23 @@ projectRouter.get("/github-app/callback", async (req: Request, res: Response) =>
     const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
     try {
-        const incomingState = req.query.state as string;
-        if (!incomingState) {
+        const incomingState = req.query.state;
+        if (typeof incomingState !== "string" || !incomingState) {
             return res.redirect(`${frontendUrl}/dashboard?tab=projects&gh_error=GitHub+connection+expired.+Please+try+again.`);
         }
 
         // Verify HMAC-SHA256 state signature and expiry
         const { userId, repoHint } = verifyInstallationState(incomingState);
 
-        const code = req.query.code as string;
-        const installationId = (req.query.installation_id as string) || undefined;
-        const setupAction = (req.query.setup_action as string) || undefined;
+        const { code, installation_id: installationId, setup_action: setupAction } = req.query;
+        if ([code, installationId, setupAction].some(value => value !== undefined && typeof value !== "string")) {
+            return res.redirect(`${frontendUrl}/dashboard?tab=projects&gh_error=Invalid+GitHub+callback.`);
+        }
 
         await handleInstallationCallback(userId, {
-            installation_id: installationId,
-            code,
-            setup_action: setupAction,
+            ...(typeof installationId === "string" && installationId ? { installation_id: installationId } : {}),
+            ...(typeof code === "string" ? { code } : {}),
+            ...(typeof setupAction === "string" && setupAction ? { setup_action: setupAction } : {}),
         });
 
         const retryParam = repoHint ? `&retry_repo=${encodeURIComponent(repoHint)}` : "";
@@ -230,7 +231,7 @@ projectRouter.delete("/github-app/disconnect", authenticate, async (req: Request
 projectRouter.get("/user/:username", optionalAuthenticate, async (req: Request, res: Response) => {
     try {
         const username = req.params.username;
-        if (!username) {
+        if (typeof username !== "string" || !username) {
             return res.status(400).json({ success: false, message: "Username parameter is required" });
         }
 
@@ -256,6 +257,7 @@ projectRouter.get("/user/:username", optionalAuthenticate, async (req: Request, 
 projectRouter.get("/:id", optionalAuthenticate, async (req: Request, res: Response) => {
     try {
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         const project = await getProjectById(projectId, req.user?.id);
         return res.status(200).json({
             success: true,
@@ -307,6 +309,7 @@ projectRouter.put("/:id", authenticate, async (req: Request, res: Response) => {
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         if (!userId) {
             return res.status(401).json({ success: false, message: "Authentication required" });
         }
@@ -336,6 +339,7 @@ projectRouter.delete("/:id", authenticate, async (req: Request, res: Response) =
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         if (!userId) {
             return res.status(401).json({ success: false, message: "Authentication required" });
         }
@@ -397,6 +401,7 @@ projectRouter.patch("/:id/publish", authenticate, async (req: Request, res: Resp
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         if (!userId) {
             return res.status(401).json({ success: false, message: "Authentication required" });
         }
@@ -482,6 +487,7 @@ projectRouter.get("/:id/sync/diff", authenticate, async (req: Request, res: Resp
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         if (!userId) {
             return res.status(401).json({ success: false, message: "Authentication required" });
         }
@@ -509,6 +515,7 @@ projectRouter.post("/:id/sync/merge", authenticate, async (req: Request, res: Re
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         if (!userId) {
             return res.status(401).json({ success: false, message: "Authentication required" });
         }
@@ -538,6 +545,7 @@ projectRouter.post("/:id/sync/reset-field", authenticate, async (req: Request, r
     try {
         const userId = req.user?.id;
         const projectId = req.params.id;
+        if (typeof projectId !== "string" || !projectId) return res.status(400).json({ success: false, message: "Project ID is required" });
         const fieldName = req.body.field;
 
         if (!userId) {

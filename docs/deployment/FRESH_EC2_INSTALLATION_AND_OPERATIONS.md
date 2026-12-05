@@ -177,3 +177,45 @@ new trusted bundle, then recreate the API and Web containers through the usual
 release workflow (bind-mounted files and in-memory TLS contexts require a fresh
 container). Preserve overlapping trusted certificates during rotation when
 appropriate. No Redis or ClamAV configuration changes are required.
+
+### Release runtime snapshots and compatibility
+
+The release-candidate installer stages compressed bundles into a separate temporary
+folder, rejects unsafe/duplicate members, verifies completeness and gzip integrity,
+and publishes an immutable runtime snapshot under `/opt/orbix/runtime-releases/<environment>-<sha>`.
+The stable `/opt/orbix/runtime` launcher becomes a symlink; Ubuntu uses atomic
+rename exchange for the initial directory conversion and atomic symlink replacement
+thereafter. The original tree is retained as `legacy-runtime`. A failed or
+interrupted extraction does not replace the active launcher. Repeating the same
+release is allowed only if the extracted files match the previous snapshot.
+
+**Transition prerequisite:** an EC2 host still running the former `tar --unlink-first`
+launcher cannot safely self-update through that launcher. Before the first deployment
+using this change, a privileged operator must install the reviewed `deploy.sh`,
+`runtime-bundle.py`, `release-runtime.sh`, and `rollback.sh` from the same trusted
+release package into the existing runtime scripts directory while holding the existing
+`/var/lock/orbix-deploy.lock`. Install Python 3 if absent. Do not replace this host
+configuration via an unreviewed tar or run this transition from an automated build
+job. Keep the previous launcher tree backed up. This is a future maintenance action,
+not performed by the release validation task.
+
+New deployment records store the exact immutable image refs, runtime snapshot and
+`SEO_ENFORCE_CANONICAL_HOST` value without copying secrets. Rollback selects the
+matching original manifest and Compose schema; it never reconstructs arbitrary
+historical configuration from the current manifest. Older current/previous manifests
+without a snapshot use the installed hardened Compose schema and explicitly default
+canonical enforcement to `false` so legacy admin SSR is not redirected to the public
+host. Strict host Nginx isolation, CA preflight, TLS probe and image digest checks
+remain mandatory. Nginx and persistent service configuration are not downgraded by
+application rollback, and no SQL down-migration runs. Arbitrary historical SHAs without
+an original manifest must be recovered from reviewed release records first.
+
+Production database selection matches the application (`SUPABASE_DB_URL` takes
+precedence, `DATABASE_URL` is a supported fallback). Staging still requires
+`STAGING_DATABASE_URL` and its independent identity check. Shell database URL and
+canonical-host variables cannot override the explicitly selected env files when
+rendering Compose. Do not delete a runtime snapshot while a retained release manifest
+references it. Validate the new installer/rollback on a disposable Ubuntu host before
+production approval, including interrupted extraction and a repeated release.
+
+**Release validation (2026-12-05):** The recovered workspace passed `bash infrastructure/tests/test-release-runtime.sh` including historical manifest selection, repeated immutable bundle installation, corrupted and interrupted extraction, canonical policy and staging/production URL isolation. Compose schemas also passed. Docker BuildKit and Nginx container checks remain pending because the local daemon is unavailable; the one-time launcher transition has not been executed on EC2.

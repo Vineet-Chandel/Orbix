@@ -15,4 +15,3 @@ export function isDemoProfileUsername(username?: string | null): boolean {
         collapsed === "demo"
     );
 }
-

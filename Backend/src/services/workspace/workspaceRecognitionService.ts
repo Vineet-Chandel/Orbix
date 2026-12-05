@@ -1,5 +1,6 @@
 // Backend/src/services/workspace/workspaceRecognitionService.ts
 import { pool, query } from "../../database/client.js";
+import { memberLeaderboardPosition, sharedLeaderboardData } from "./leaderboardCachePolicy.js";
 import { WorkspaceService } from "./workspaceService.js";
 import { WorkspaceRepository } from "../../repositories/workspaceRepository.js";
 import { WorkspaceRedisService } from "../../redis/workspaceRedis.js";
@@ -811,51 +812,25 @@ export class WorkspaceRecognitionService {
         const cached = await WorkspaceRedisService.getCachedLeaderboards(workspaceId, cacheKeyPeriod, cacheKeyDept);
 
         if (cached) {
-            const currentUid = actorUserId;
-            let currentMemberPosition = cached.currentMemberPosition;
-            if (ctx.isOwner || ctx.member.roleTitle === "Workspace Manager" || ctx.member.roleTitle === "Club Manager") {
-                currentMemberPosition = { type: "excluded_manager" };
-            } else {
-                const leadEntry = cached.leads?.find((l: any) => l.userId === currentUid);
-                if (leadEntry) {
-                    currentMemberPosition = {
-                        type: "lead",
-                        rank: leadEntry.rank,
-                        orbits: leadEntry.leadPersonalOrbits,
-                        departmentName: leadEntry.departmentName,
-                        dpi: leadEntry.departmentPerformanceIndex,
-                    };
-                } else {
-                    const contribEntry = cached.contributors?.find((c: any) => c.userId === currentUid);
-                    if (contribEntry) {
-                        currentMemberPosition = {
-                            type: "contributor",
-                            rank: contribEntry.rank,
-                            orbits: contribEntry.orbitsEarned,
-                            departmentName: contribEntry.departmentName,
-                        };
-                    }
-                }
-            }
-            return {
-                ...cached,
-                currentMemberPosition,
-            };
+            const currentMemberPosition = memberLeaderboardPosition(cached, actorUserId,
+                ctx.isOwner || ctx.member.roleTitle === "Workspace Manager" || ctx.member.roleTitle === "Club Manager");
+            return { ...sharedLeaderboardData(cached), ...(currentMemberPosition ? { currentMemberPosition } : {}) };
         }
 
         // Compute authoritative leaderboards
         const leaderboards = await WorkspaceRepository.getThreeLeaderboards(workspaceId, {
             period,
-            departmentId: options.departmentId,
+            ...(options.departmentId !== undefined ? { departmentId: options.departmentId } : {}),
             currentUserId: actorUserId,
         });
 
-        // Cache for 60 seconds
+        // Cache shared ranking data only, never the requesting member position.
+        const sharedLeaderboards = sharedLeaderboardData(leaderboards);
         await WorkspaceRedisService.setCachedLeaderboards(
             workspaceId,
             cacheKeyPeriod,
             cacheKeyDept,
-            leaderboards,
+            sharedLeaderboards,
             60
         );
 
@@ -907,7 +882,7 @@ export class WorkspaceRecognitionService {
     // =========================================================================
 
     /**
-     * Retrieves fast top rankings from Redis sorted set with PostgreSQL profile hydration.
+     * Retrieves complete top rankings from the workspace response cache.
      * Automatically falls back to PostgreSQL and triggers background cache reconstruction if cold.
      */
     static async getRedisTopRankings(
@@ -922,7 +897,7 @@ export class WorkspaceRecognitionService {
         }
     ): Promise<{
         source: "redis" | "postgres";
-        entries: any[];
+        entries: ThreeLeaderboardsResponse["contributors"] | ThreeLeaderboardsResponse["leads"] | ThreeLeaderboardsResponse["departments"];
         period: LeaderboardPeriod;
         boardType: RecognitionBoardType;
     }> {
@@ -935,54 +910,21 @@ export class WorkspaceRecognitionService {
         const limit = params.limit || 50;
         const offset = params.offset || 0;
 
-        // Try Redis sorted set projection with hydration
-        if (params.boardType === "contributors") {
-            const redisEntries = await WorkspaceRecognitionRedisService.getHydratedTopContributors(
-                workspaceId,
-                period,
-                limit,
-                offset,
-                params.departmentId
+        // Reuse the complete authorized workspace cache rather than the partial
+        // sorted-set projection, which lacks category, delivery and trend data.
+        const cached = await WorkspaceRedisService.getCachedLeaderboards(workspaceId, period, params.departmentId || "all");
+        const fallback: ThreeLeaderboardsResponse = cached ?? await WorkspaceRepository.getThreeLeaderboards(workspaceId, {
+            period,
+            ...(params.departmentId !== undefined ? { departmentId: params.departmentId } : {}),
+        });
+        if (!cached) {
+            await WorkspaceRedisService.setCachedLeaderboards(workspaceId, period, params.departmentId || "all", fallback, 60);
+            WorkspaceRecognitionReconciliationService.rebuildWorkspaceLeaderboards(workspaceId, period).catch(
+                (err) => console.warn("[RedisLeaderboard] Self-healing rebuild warning:", err.message)
             );
-
-            if (redisEntries && redisEntries.length > 0) {
-                return {
-                    source: "redis",
-                    entries: redisEntries,
-                    period,
-                    boardType: "contributors",
-                };
-            }
-        } else if (params.boardType === "departments") {
-            const redisDeptEntries = await WorkspaceRecognitionRedisService.getHydratedTopDepartments(
-                workspaceId,
-                period,
-                limit,
-                offset
-            );
-
-            if (redisDeptEntries && redisDeptEntries.length > 0) {
-                return {
-                    source: "redis",
-                    entries: redisDeptEntries,
-                    period,
-                    boardType: "departments",
-                };
-            }
         }
 
-        // Cache miss or Redis cold start: fall back to PostgreSQL and rebuild Redis in background
-        const fallback = await WorkspaceRepository.getThreeLeaderboards(workspaceId, {
-            period,
-            departmentId: params.departmentId,
-        });
-
-        // Trigger asynchronous self-healing rebuild in background
-        WorkspaceRecognitionReconciliationService.rebuildWorkspaceLeaderboards(workspaceId, period).catch(
-            (err) => console.warn("[RedisLeaderboard] Self-healing rebuild warning:", err.message)
-        );
-
-        let fallbackEntries: any[] = [];
+        let fallbackEntries: ThreeLeaderboardsResponse["contributors"] | ThreeLeaderboardsResponse["leads"] | ThreeLeaderboardsResponse["departments"];
         if (params.boardType === "contributors") {
             fallbackEntries = fallback.contributors.slice(offset, offset + limit);
         } else if (params.boardType === "leaders") {
@@ -992,7 +934,7 @@ export class WorkspaceRecognitionService {
         }
 
         return {
-            source: "postgres",
+            source: cached ? "redis" : "postgres",
             entries: fallbackEntries,
             period,
             boardType: params.boardType,

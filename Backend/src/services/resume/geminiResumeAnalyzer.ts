@@ -40,10 +40,11 @@ export function buildDeterministicReport(
     const strengths: Array<{ title: string; description: string }> = [];
     for (const dimKey of Object.keys(scoring.dimensions) as (keyof typeof scoring.dimensions)[]) {
         const dim = scoring.dimensions[dimKey];
-        if (dim.strengths && dim.strengths.length > 0) {
+        const strength = dim.strengths?.[0];
+        if (strength !== undefined) {
             strengths.push({
                 title: dim.label,
-                description: dim.strengths[0]
+                description: strength
             });
         }
     }

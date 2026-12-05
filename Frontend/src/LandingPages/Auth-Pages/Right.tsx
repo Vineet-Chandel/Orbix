@@ -1,4 +1,3 @@
-import "./authShowcase.css";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { landmarkPixels } from "./authLandmarks";

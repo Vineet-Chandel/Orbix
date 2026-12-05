@@ -161,7 +161,7 @@ export function extractPersonal(
 
     // Email extraction
     const emailMatch = text.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-    const emailVal = emailMatch ? emailMatch[1].toLowerCase() : "";
+    const emailVal = emailMatch?.[1]?.toLowerCase() ?? "";
 
     // Phone extraction
     const phoneMatch = text.match(/(?:(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\+91[-.\s]?\d{10})/);
@@ -174,7 +174,7 @@ export function extractPersonal(
     // External Profiles and Links
     const links: ExtractedPersonal["links"] = [];
     const githubMatch = text.match(/github\.com\/([a-zA-Z0-9_-]+)/i);
-    if (githubMatch) {
+    if (githubMatch?.[1]) {
         const ghUser = githubMatch[1].toLowerCase();
         const orbixMatch = verifiedPlatforms.find((p) => p.portal === "github" && p.username?.toLowerCase() === ghUser);
         links.push({
@@ -188,7 +188,7 @@ export function extractPersonal(
     }
 
     const linkedinMatch = text.match(/linkedin\.com\/in\/([a-zA-Z0-9_-]+)/i);
-    if (linkedinMatch) {
+    if (linkedinMatch?.[1]) {
         links.push({
             platform: "linkedin",
             url: `https://linkedin.com/in/${linkedinMatch[1]}`,
@@ -199,7 +199,7 @@ export function extractPersonal(
     }
 
     const leetcodeMatch = text.match(/leetcode\.com\/(?:u\/)?([a-zA-Z0-9_-]+)/i);
-    if (leetcodeMatch) {
+    if (leetcodeMatch?.[1]) {
         const lcUser = leetcodeMatch[1].toLowerCase();
         const orbixMatch = verifiedPlatforms.find((p) => p.portal === "leetcode" && p.username?.toLowerCase() === lcUser);
         links.push({
@@ -213,7 +213,7 @@ export function extractPersonal(
     }
 
     const codeforcesMatch = text.match(/codeforces\.com\/profile\/([a-zA-Z0-9_-]+)/i);
-    if (codeforcesMatch) {
+    if (codeforcesMatch?.[1]) {
         const cfUser = codeforcesMatch[1].toLowerCase();
         const orbixMatch = verifiedPlatforms.find((p) => p.portal === "codeforces" && p.username?.toLowerCase() === cfUser);
         links.push({
@@ -312,7 +312,7 @@ export function extractEducation(sections: Record<SourceSection, string[]>): Ext
             institution: {
                 value: instMatch ? instMatch[0].trim() : "University / Institution",
                 sourceSection: "education",
-                sourceText: instMatch ? instMatch[0] : lines[0],
+                sourceText: instMatch ? instMatch[0] : (lines[0] ?? ""),
                 extractionConfidence: instMatch ? 0.92 : 0.6,
                 evidenceType: "explicitly_stated",
                 verificationStatus: "claimed_only",
@@ -337,10 +337,10 @@ export function extractEducation(sections: Record<SourceSection, string[]>): Ext
                     verificationStatus: "claimed_only",
                 }
                 : undefined,
-            startDate: yearMatch ? yearMatch[0].split(/[-–—]/)[0].trim() : undefined,
+            startDate: yearMatch ? yearMatch[0].split(/[-–—]/)[0]?.trim() : undefined,
             endDate: yearMatch ? yearMatch[0].split(/[-–—]/)[1]?.trim() : undefined,
             graduationYear: lastYear,
-            gpa: gpaMatch
+            gpa: gpaMatch?.[1]
                 ? {
                     value: gpaMatch[1],
                     sourceSection: "education",
@@ -370,8 +370,7 @@ export function extractExperience(sections: Record<SourceSection, string[]>): Ex
 
     const datePattern = /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2}\s*[-–—]\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2}|(?:20\d{2}\s*[-–—]\s*(?:20\d{2}|Present|Current))/i;
 
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
+    for (const line of lines) {
         const isHeaderLike = datePattern.test(line) || /^(intern|software\s+engineer|developer|lead|analyst)/i.test(line);
 
         if (isHeaderLike && (!currentEntry || currentEntry.responsibilities?.length)) {
@@ -386,27 +385,28 @@ export function extractExperience(sections: Record<SourceSection, string[]>): Ex
             // Clean date out of line before splitting company/role
             const cleanLine = line.replace(datePattern, "").replace(/[()]/g, "").trim();
             const parts = cleanLine.split(/\s*[-–—|@]\s*/).filter(Boolean);
+            const [first, second] = parts;
 
             const roleRegex = /intern|engineer|developer|lead|architect|manager|analyst|programmer|consultant|specialist/i;
             let roleStr = "Software Engineer";
             let companyStr = "Company";
 
-            if (parts.length > 1) {
-                if (roleRegex.test(parts[0]) && !roleRegex.test(parts[1])) {
-                    roleStr = parts[0].trim();
-                    companyStr = parts[1].trim();
-                } else if (!roleRegex.test(parts[0]) && roleRegex.test(parts[1])) {
-                    companyStr = parts[0].trim();
-                    roleStr = parts[1].trim();
+            if (first && second) {
+                if (roleRegex.test(first) && !roleRegex.test(second)) {
+                    roleStr = first.trim();
+                    companyStr = second.trim();
+                } else if (!roleRegex.test(first) && roleRegex.test(second)) {
+                    companyStr = first.trim();
+                    roleStr = second.trim();
                 } else {
-                    companyStr = parts[0].trim();
-                    roleStr = parts[1].trim();
+                    companyStr = first.trim();
+                    roleStr = second.trim();
                 }
-            } else if (parts.length === 1) {
-                if (roleRegex.test(parts[0])) {
-                    roleStr = parts[0].trim();
+            } else if (first) {
+                if (roleRegex.test(first)) {
+                    roleStr = first.trim();
                 } else {
-                    companyStr = parts[0].trim();
+                    companyStr = first.trim();
                 }
             }
 
@@ -483,7 +483,7 @@ export function extractProjects(sections: Record<SourceSection, string[]>): Extr
                 entries.push(currentProj as ExtractedProject);
             }
 
-            const titlePart = line.split(/[-–—:(|]/)[0].trim();
+            const titlePart = (line.split(/[-–—:(|]/)[0] ?? "").trim();
             const techMatches = line.match(/\((.*?)\)|\|(.*?)$/);
             const rawTechs = techMatches ? (techMatches[1] || techMatches[2] || "").split(/[,/]/).map((t) => t.trim()).filter(Boolean) : [];
 

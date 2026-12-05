@@ -1,10 +1,7 @@
 // Backend/src/redis/workspaceRecognitionRedis.ts
 import redis from "./client.js";
-import { query } from "../database/client.js";
 import type {
     LeaderboardPeriod,
-    ContributorLeaderboardEntry,
-    DepartmentLeaderboardEntry,
 } from "../types/workspaceTypes.js";
 
 export type RecognitionBoardType = "contributors" | "leaders" | "departments";
@@ -121,7 +118,11 @@ export class WorkspaceRecognitionRedisService {
             const results: RedisRankEntry[] = [];
             for (let i = 0; i < raw.length; i += 2) {
                 const entityId = raw[i];
-                const score = parseFloat(raw[i + 1]) || 0;
+                if (entityId === undefined) return null;
+                const rawScore = raw[i + 1];
+                if (rawScore === undefined) return null;
+                const score = Number(rawScore);
+                if (!Number.isFinite(score)) return null;
                 const rank = offset + Math.floor(i / 2) + 1;
                 results.push({ entityId, score, rank });
             }
@@ -152,17 +153,17 @@ export class WorkspaceRecognitionRedisService {
             pipeline.zscore(key, entityId);
 
             const results = await pipeline.exec();
-            if (!results) return { rank: null, score: null };
+            if (!results?.[0] || !results[1]) return { rank: null, score: null };
 
             const [rankErr, rankIdx] = results[0];
             const [scoreErr, rawScore] = results[1];
 
-            if (rankErr || rankIdx === null || rankIdx === undefined) {
+            if (rankErr || scoreErr || typeof rankIdx !== "number") {
                 return { rank: null, score: null };
             }
 
-            const rank = (rankIdx as number) + 1; // 1-based rank
-            const score = rawScore !== null ? parseFloat(rawScore as string) : null;
+            const rank = rankIdx + 1; // 1-based rank
+            const score = typeof rawScore === "string" && Number.isFinite(Number(rawScore)) ? Number(rawScore) : null;
 
             return { rank, score };
         } catch (err: any) {
@@ -199,7 +200,11 @@ export class WorkspaceRecognitionRedisService {
             const results: RedisRankEntry[] = [];
             for (let i = 0; i < raw.length; i += 2) {
                 const id = raw[i];
-                const score = parseFloat(raw[i + 1]) || 0;
+                if (id === undefined) return null;
+                const rawScore = raw[i + 1];
+                if (rawScore === undefined) return null;
+                const score = Number(rawScore);
+                if (!Number.isFinite(score)) return null;
                 const rank = start + Math.floor(i / 2) + 1;
                 results.push({
                     entityId: id,
@@ -319,163 +324,5 @@ export class WorkspaceRecognitionRedisService {
         }
     }
 
-    // =========================================================================
-    // HYDRATED LEADERBOARD PROJECTIONS WITH POSTGRESQL SOURCE OF TRUTH
-    // =========================================================================
 
-    /**
-     * Reads top contributor rankings from Redis sorted set, then hydratively
-     * decorates member identity from PostgreSQL without storing PII in Redis.
-     * Returns null on cache miss or Redis offline to trigger PostgreSQL fallback.
-     */
-    static async getHydratedTopContributors(
-        workspaceId: string,
-        period: LeaderboardPeriod,
-        limit = 50,
-        offset = 0,
-        departmentId?: string
-    ): Promise<ContributorLeaderboardEntry[] | null> {
-        try {
-            const rawRankings = await this.getTopRankings(
-                workspaceId,
-                "contributors",
-                period,
-                limit,
-                offset,
-                departmentId
-            );
-
-            if (!rawRankings || rawRankings.length === 0) {
-                return null; // Cache miss or empty -> Fall back to DB
-            }
-
-            const userIds = rawRankings.map((r) => r.entityId);
-
-            // Hydrate member profiles and departments in a single query
-            const profileRes = await query(
-                `SELECT
-                    u.id AS "userId",
-                    TRIM(CONCAT(u.firstname, ' ', u.lastname)) AS "name",
-                    u.username,
-                    u.avatar_url AS "avatarUrl",
-                    wd.id AS "departmentId",
-                    wd.name AS "departmentName",
-                    wd.color AS "departmentColor"
-                 FROM public.users u
-                 LEFT JOIN public.workspace_department_members wdm ON wdm.user_id = u.id AND wdm.workspace_id = $1
-                 LEFT JOIN public.workspace_departments wd ON wd.id = wdm.department_id
-                 WHERE u.id = ANY($2);`,
-                [workspaceId, userIds]
-            );
-
-            const profileMap = new Map<string, any>();
-            profileRes.rows.forEach((p: any) => {
-                profileMap.set(p.userId, p);
-            });
-
-            const entries: ContributorLeaderboardEntry[] = [];
-            for (const item of rawRankings) {
-                const profile = profileMap.get(item.entityId);
-                if (!profile) continue;
-
-                entries.push({
-                    rank: item.rank,
-                    userId: item.entityId,
-                    name: profile.name || profile.username,
-                    username: profile.username,
-                    avatarUrl: profile.avatarUrl || undefined,
-                    departmentId: profile.departmentId || undefined,
-                    departmentName: profile.departmentName || undefined,
-                    departmentColor: profile.departmentColor || undefined,
-                    totalOrbits: Math.round(item.score),
-                    categoryBreakdown: [],
-                    periodDelta: 0,
-                    trend: "stable",
-                });
-            }
-
-            return entries;
-        } catch (err: any) {
-            console.warn(`[RecognitionRedis] Hydration failed for top contributors:`, err.message);
-            return null; // Fallback to DB
-        }
-    }
-
-    /**
-     * Reads top department rankings from Redis sorted set, then hydratively
-     * decorates department information from PostgreSQL.
-     */
-    static async getHydratedTopDepartments(
-        workspaceId: string,
-        period: LeaderboardPeriod,
-        limit = 50,
-        offset = 0
-    ): Promise<DepartmentLeaderboardEntry[] | null> {
-        try {
-            const rawRankings = await this.getTopRankings(
-                workspaceId,
-                "departments",
-                period,
-                limit,
-                offset
-            );
-
-            if (!rawRankings || rawRankings.length === 0) {
-                return null;
-            }
-
-            const deptIds = rawRankings.map((r) => r.entityId);
-
-            const deptRes = await query(
-                `SELECT
-                    wd.id AS "departmentId",
-                    wd.name AS "departmentName",
-                    wd.slug AS "departmentSlug",
-                    wd.color,
-                    (SELECT COUNT(*)::int FROM public.workspace_department_members WHERE department_id = wd.id) AS "memberCount"
-                 FROM public.workspace_departments wd
-                 WHERE wd.workspace_id = $1 AND wd.id = ANY($2);`,
-                [workspaceId, deptIds]
-            );
-
-            const deptMap = new Map<string, any>();
-            deptRes.rows.forEach((d: any) => {
-                deptMap.set(d.departmentId, d);
-            });
-
-            const entries: DepartmentLeaderboardEntry[] = [];
-            for (const item of rawRankings) {
-                const dept = deptMap.get(item.entityId);
-                if (!dept) continue;
-
-                entries.push({
-                    rank: item.rank,
-                    departmentId: item.entityId,
-                    departmentName: dept.departmentName,
-                    departmentSlug: dept.departmentSlug,
-                    departmentColor: dept.color,
-                    memberCount: dept.memberCount || 0,
-                    departmentPerformanceIndex: item.score,
-                    hasSufficientData: true,
-                    deliveryStatistics: {
-                        tasksAssigned: 0,
-                        tasksCompleted: 0,
-                        tasksApproved: 0,
-                        overdueTasks: 0,
-                        onTimeDeliveryRate: 100,
-                        participationRate: 100,
-                        reworkRate: 0,
-                        totalOrbits: 0,
-                        cappedRecognitionScore: 0,
-                    },
-                    trend: "stable",
-                });
-            }
-
-            return entries;
-        } catch (err: any) {
-            console.warn(`[RecognitionRedis] Hydration failed for top departments:`, err.message);
-            return null;
-        }
-    }
 }

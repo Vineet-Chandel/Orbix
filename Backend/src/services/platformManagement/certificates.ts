@@ -68,7 +68,7 @@ export const certificatesDomain: Domain = {
             SELECT issue_date AS occurred, 0 AS series FROM public.club_certificates
             UNION ALL
             SELECT revoked_at AS occurred, 1 AS series FROM public.club_certificates WHERE revoked_at IS NOT NULL
-        `, "Credential issuance and revocation (UTC)", ["Issued", "Revoked"], "area");
+        `, "Credential issuance and revocation (UTC)", ["Issued", "Revoked"], "UTC", "area");
         const generation = (await db.query(`
             SELECT (b.created_at AT TIME ZONE 'UTC')::date::text AS day,
                    COALESCE(SUM(b.successful_count), 0)::int AS generated,

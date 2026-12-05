@@ -33,8 +33,9 @@ export class RoleIntelligenceEngine {
         // Graduation year adjustment
         const currentYear = new Date().getFullYear();
         let yearsSinceGraduation = 0;
-        if (facts.education.length > 0 && facts.education[0].graduationYear) {
-            yearsSinceGraduation = Math.max(0, currentYear - facts.education[0].graduationYear);
+        const graduationYear = facts.education[0]?.graduationYear;
+        if (graduationYear) {
+            yearsSinceGraduation = Math.max(0, currentYear - graduationYear);
         }
 
         const estimatedYears = totalMonths > 0
@@ -61,7 +62,7 @@ export class RoleIntelligenceEngine {
         }
 
         // 3. Determine Target Role
-        const roleScores: Record<string, number> = {
+        const roleScores = {
             "Full-Stack Engineer": 0,
             "Frontend Engineer": 0,
             "Backend Engineer": 0,
@@ -100,15 +101,17 @@ export class RoleIntelligenceEngine {
         }
 
         // Check explicit headline boost
-        for (const roleKey of Object.keys(roleScores)) {
+        for (const roleKey of Object.keys(roleScores) as Array<keyof typeof roleScores>) {
             if (headline.toLowerCase().includes(roleKey.toLowerCase().replace(" engineer", ""))) {
                 roleScores[roleKey] += 6;
             }
         }
 
         const sortedRoles = Object.entries(roleScores).sort((a, b) => b[1] - a[1]);
-        const primaryTargetRole = sortedRoles[0][1] > 0 ? sortedRoles[0][0] : (headline || "Software Engineer");
-        const secondaryTargetRole = sortedRoles[1][1] > 2 ? sortedRoles[1][0] : undefined;
+        const primary = sortedRoles[0];
+        const secondary = sortedRoles[1];
+        const primaryTargetRole = primary && primary[1] > 0 ? primary[0] : (headline || "Software Engineer");
+        const secondaryTargetRole = secondary && secondary[1] > 2 ? secondary[0] : undefined;
 
         // Evidence highlights
         const evidenceHighlights: string[] = [
@@ -126,10 +129,10 @@ export class RoleIntelligenceEngine {
 
         return {
             primaryTargetRole,
-            secondaryTargetRole,
+            ...(secondaryTargetRole ? { secondaryTargetRole } : {}),
             seniorityLevel,
             estimatedYearsExperience: estimatedYears,
-            roleConfidence: Math.min(95, 65 + (sortedRoles[0][1] * 3)),
+            roleConfidence: Math.min(95, 65 + ((primary?.[1] ?? 0) * 3)),
             reasoning: `Categorized as ${seniorityLevel} ${primaryTargetRole} based on ${estimatedYears} yr(s) documented experience, ` +
                 `${facts.projects.length} portfolio project(s), and technical emphasis on ${frameworks.slice(0, 3).join(", ") || languages.join(", ") || "core development"}.`,
             evidenceHighlights
@@ -350,7 +353,7 @@ export class RoleIntelligenceEngine {
             "Mobile Engineer": ["React Native", "Flutter", "Swift / Kotlin", "Mobile CI/CD", "Offline Storage", "Push Notifications"]
         };
 
-        const targetKeywords = roleKeywordMap[primaryRole] || roleKeywordMap["Full-Stack Engineer"];
+        const targetKeywords = roleKeywordMap[primaryRole] ?? roleKeywordMap["Full-Stack Engineer"] ?? [];
         return targetKeywords.filter(keyword => !allSkills.has(keyword.toLowerCase()));
     }
 }

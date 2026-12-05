@@ -180,6 +180,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken), 'Candidate token must be extracted');
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -260,6 +261,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken));
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -324,6 +326,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken));
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -447,6 +450,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken), 'Candidate token must be extracted');
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -485,6 +489,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken));
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -520,6 +525,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
 
                     const candidates = adapter.extractCandidates(fetchResult);
                     assert.ok(candidates.includes(tokenBundle.plaintextToken));
+                    assert.ok(candidates[0], "Expected an extracted verification candidate");
                     assert.ok(verifyCandidateMatch(candidates[0], tokenBundle.tokenHash));
                 } finally {
                     globalThis.fetch = originalFetch;
@@ -819,6 +825,7 @@ describe('Phase 2 Platform Account Ownership Verification Engine', () => {
                 }));
 
             assert.equal(verifiedPlatforms.length, 1);
+            assert.ok(verifiedPlatforms[0]);
             assert.equal(verifiedPlatforms[0].portal, 'leetcode');
             assert.equal(verifiedPlatforms[0].username, 'coder1');
         });

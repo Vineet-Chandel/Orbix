@@ -114,3 +114,25 @@ test("large rosters render only the current page and offer relevant pagination",
     assert.match(html, /Recipient 24</);
     assert.doesNotMatch(html, /Recipient 25</);
 });
+
+test("legacy flat and nested typography match generated certificate PDF operators", async () => {
+    const { CertificatePdfService } = await import("../../../../../Backend/src/services/club/certificatePdfService");
+    const { PDFDocument, PDFArray, PDFRawStream, decodePDFRawStream } = await import("pdf-lib");
+    const elements = [
+        { id: "flat", type: "text" as const, content: "Legacy title", x: 50, y: 40, width: 500, height: 60, zIndex: 1, fontSize: 32, color: "#123456", fontWeight: "700" },
+        { id: "nested", type: "static-text" as const, text: "Nested style", x: 50, y: 120, width: 500, height: 60, zIndex: 2, fontSize: 32, style: { fontSize: 24, color: "#123456", fontWeight: "700" } },
+    ];
+    const design = { page: { width: 600, height: 400, orientation: "landscape" as const, unit: "pt" as const }, background: { type: "color" as const, color: "#ffffff" }, elements };
+    const html = renderToStaticMarkup(<CertificateThumbnailPreview design={design} />);
+    assert.match(html, /font-size="32"/);
+    assert.match(html, /font-size="24"/);
+    const result = await CertificatePdfService.renderCertificatePdf(design as unknown as Parameters<typeof CertificatePdfService.renderCertificatePdf>[0], {} as Parameters<typeof CertificatePdfService.renderCertificatePdf>[1]);
+    const pdf = await PDFDocument.load(result.pdfBuffer);
+    const contents = pdf.getPage(0).node.Contents();
+    const streams = contents instanceof PDFArray ? contents.asArray().map(ref => pdf.context.lookup(ref)) : [contents];
+    const operators = streams.map(stream => stream instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(stream).decode()).toString() : "").join("\n");
+    assert.match(operators, /\/Helvetica-Bold-[^\s]+ 32 Tf/);
+    assert.match(operators, /\/Helvetica-Bold-[^\s]+ 24 Tf/);
+    assert.match(operators, /0\.070588\S* 0\.203921\S* 0\.337254\S* rg/);
+    assert.equal(pdf.getPageCount(), 1);
+});

@@ -36,12 +36,13 @@ apt-get install -y --no-install-recommends \
   ufw \
   util-linux \
   openssl \
+  python3 \
   fail2ban \
   unattended-upgrades \
   logrotate
 
 # 1. Verify Docker Engine, Compose v2, Nginx, and Certbot are installed
-for BIN in docker nginx certbot; do
+for BIN in docker nginx certbot python3; do
   if ! command -v "$BIN" >/dev/null 2>&1; then
     echo "ERROR: Required runtime tool '${BIN}' is not installed on this host." >&2
     exit 1

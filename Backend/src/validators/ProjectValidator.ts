@@ -50,75 +50,75 @@ function sanitizeSafeUrl(val: any, fieldName: string, required = false): string 
 
 export interface ValidatedProjectInput {
     title: string;
-    tagline?: string;
-    description?: string;
-    fullOverview?: string;
+    tagline?: string | undefined;
+    description?: string | undefined;
+    fullOverview?: string | undefined;
     category: string;
-    projectType?: string;
-    developmentStatus?: string;
+    projectType?: string | undefined;
+    developmentStatus?: string | undefined;
     status: "draft" | "published";
     isPublished: boolean;
     isPinned: boolean;
-    isRepoPrivate?: boolean;
-    hideRepoUrl?: boolean;
-    repoUrl?: string | null;
-    repoName?: string | null;
-    repoStars?: number;
-    repoForks?: number;
-    repoLicense?: string | null;
-    repoLanguage?: string | null;
-    liveUrl?: string | null;
-    demoVideoUrl?: string | null;
-    documentationUrl?: string | null;
-    apiDocUrl?: string | null;
-    figmaUrl?: string | null;
-    imageUrl?: string | null;
-    galleryImages: Array<{ id?: string; url: string; caption?: string; type?: string; displayOrder?: number } | string>;
+    isRepoPrivate?: boolean | undefined;
+    hideRepoUrl?: boolean | undefined;
+    repoUrl?: string | null | undefined;
+    repoName?: string | null | undefined;
+    repoStars?: number | undefined;
+    repoForks?: number | undefined;
+    repoLicense?: string | null | undefined;
+    repoLanguage?: string | null | undefined;
+    liveUrl?: string | null | undefined;
+    demoVideoUrl?: string | null | undefined;
+    documentationUrl?: string | null | undefined;
+    apiDocUrl?: string | null | undefined;
+    figmaUrl?: string | null | undefined;
+    imageUrl?: string | null | undefined;
+    galleryImages: Array<{ id?: string | undefined; url: string; caption?: string | undefined; type?: string | undefined; displayOrder?: number } | string>;
     technologies: string[];
-    categorizedTechnologies?: Record<string, Array<{ name: string; category?: string; verified?: boolean; confidence?: number }>>;
-    features: Array<{ id?: string; title: string; description?: string; iconOrImage?: string }>;
-    externalLinks: Array<{ id?: string; label: string; url: string; type?: string; isHidden?: boolean }>;
-    architectureNotes?: string | null;
+    categorizedTechnologies?: Record<string, Array<{ name: string; category?: string | undefined; verified?: boolean | undefined; confidence?: number }>> | undefined;
+    features: Array<{ id?: string | undefined; title: string; description?: string | undefined; iconOrImage?: string | undefined }>;
+    externalLinks: Array<{ id?: string | undefined; label: string; url: string; type?: string | undefined; isHidden?: boolean }>;
+    architectureNotes?: string | null | undefined;
     story?: {
-        problemStatement?: string;
-        motivation?: string;
-        solution?: string;
-        targetAudience?: string;
-        differentiation?: string;
-        challenges?: string;
-        learnings?: string;
-    };
+        problemStatement?: string | undefined;
+        motivation?: string | undefined;
+        solution?: string | undefined;
+        targetAudience?: string | undefined;
+        differentiation?: string | undefined;
+        challenges?: string | undefined;
+        learnings?: string | undefined;
+    } | undefined;
     contribution?: {
-        myRole?: string;
-        myResponsibilities?: string;
-        isTeamProject?: boolean;
-        teamMembers?: string[];
-        contributionDescription?: string;
-    };
+        myRole?: string | undefined;
+        myResponsibilities?: string | undefined;
+        isTeamProject?: boolean | undefined;
+        teamMembers?: string[] | undefined;
+        contributionDescription?: string | undefined;
+    } | undefined;
     additionalDetails?: {
-        achievements?: string[];
-        performanceMetrics?: Array<{ label: string; value: string }>;
-        futureImprovements?: string[];
-        challenges?: string[];
-        deploymentInfo?: string;
-        customFields?: Array<{ key: string; value: string }>;
-        notes?: string;
-    };
-    rawExtractedData?: Record<string, any>;
-    fieldOverrides?: Record<string, boolean>;
-    lastSyncedAt?: string | null;
-    syncMetadata?: Record<string, any>;
-    shortDescription?: string;
-    problemStatement?: string;
-    targetAudience?: string;
-    repositoryProvider?: string;
-    repositoryOwner?: string;
-    repositoryVisibility?: "public" | "private" | "internal";
-    repositoryMetadata?: Record<string, any>;
-    extractionStatus?: "pending" | "analyzing" | "completed" | "manual" | "incomplete" | "error";
-    extractionCompleteness?: number;
-    showOnProfile?: boolean;
-    repositoryLinkVisibility?: "visible" | "hidden";
+        achievements?: string[] | undefined;
+        performanceMetrics?: Array<{ label: string; value: string }> | undefined;
+        futureImprovements?: string[] | undefined;
+        challenges?: string[] | undefined;
+        deploymentInfo?: string | undefined;
+        customFields?: Array<{ key: string; value: string }> | undefined;
+        notes?: string | undefined;
+    } | undefined;
+    rawExtractedData?: Record<string, any> | undefined;
+    fieldOverrides?: Record<string, boolean> | undefined;
+    lastSyncedAt?: string | null | undefined;
+    syncMetadata?: Record<string, any> | undefined;
+    shortDescription?: string | undefined;
+    problemStatement?: string | undefined;
+    targetAudience?: string | undefined;
+    repositoryProvider?: string | undefined;
+    repositoryOwner?: string | undefined;
+    repositoryVisibility?: "public" | "private" | "internal" | undefined;
+    repositoryMetadata?: Record<string, any> | undefined;
+    extractionStatus?: "pending" | "analyzing" | "completed" | "manual" | "incomplete" | "error" | undefined;
+    extractionCompleteness?: number | undefined;
+    showOnProfile?: boolean | undefined;
+    repositoryLinkVisibility?: "visible" | "hidden" | undefined;
 }
 
 export function validateProjectPayload(data: any, isUpdate = false): ValidatedProjectInput {
@@ -209,7 +209,7 @@ export function validateProjectPayload(data: any, isUpdate = false): ValidatedPr
     const repoLanguage = sanitizeSafeString(data.repoLanguage, 60, "Repository Language", false) || null;
 
     // Gallery images (screenshots, architecture diagrams, supporting images)
-    const galleryImages: Array<{ id?: string; url: string; caption?: string; type?: string; displayOrder?: number } | string> = [];
+    const galleryImages: ValidatedProjectInput["galleryImages"] = [];
     if (Array.isArray(data.galleryImages)) {
         for (const img of data.galleryImages.slice(0, 10)) {
             if (typeof img === "string") {
@@ -271,7 +271,7 @@ export function validateProjectPayload(data: any, isUpdate = false): ValidatedPr
     }
 
     // Features (Section C)
-    const features: Array<{ id?: string; title: string; description?: string; iconOrImage?: string }> = [];
+    const features: ValidatedProjectInput["features"] = [];
     if (Array.isArray(data.features)) {
         for (const f of data.features.slice(0, 20)) {
             if (typeof f === "string" && f.trim()) {
@@ -294,7 +294,7 @@ export function validateProjectPayload(data: any, isUpdate = false): ValidatedPr
     }
 
     // External links (Section E)
-    const externalLinks: Array<{ id?: string; label: string; url: string; type?: string; isHidden?: boolean }> = [];
+    const externalLinks: ValidatedProjectInput["externalLinks"] = [];
     if (Array.isArray(data.externalLinks)) {
         for (const l of data.externalLinks.slice(0, 10)) {
             if (l && typeof l === "object") {

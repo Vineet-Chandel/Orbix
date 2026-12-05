@@ -1,0 +1,290 @@
+src/Routes/leaderboard/leaderboard.ts(512,5): error TS2375: Type '{ rank: any; userId: any; username: any; displayName: any; avatarUrl: any; college: any; collegeId: any; isVerified: any; score: any; scoreBreakdown: any; totalSolved: any; totalContests: any; platformRatings: Record<...>; streak: any; updatedAt: any; cacheInvalidated: boolean | undefined; cacheStatus: "cleared" | ....' is not assignable to type 'LeaderboardEntryDTO' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'cacheInvalidated' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+src/Routes/portals/portals.ts(1781,43): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/portals/portals.ts(2038,33): error TS18048: 'rawTitle' is possibly 'undefined'.
+src/Routes/projects/projectRoutes.ts(159,50): error TS2379: Argument of type '{ installation_id: string | undefined; code: string; setup_action: string | undefined; }' is not assignable to parameter of type '{ installation_id?: string; code?: string; setup_action?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'installation_id' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(238,58): error TS2345: Argument of type 'string | string[]' is not assignable to parameter of type 'string'.
+  Type 'string[]' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(259,46): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(315,45): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(343,29): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(405,52): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(489,57): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(517,52): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/Routes/projects/projectRoutes.ts(550,60): error TS2345: Argument of type 'string | string[] | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/redis/workspaceRecognitionRedis.ts(124,42): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/redis/workspaceRecognitionRedis.ts(126,32): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/redis/workspaceRecognitionRedis.ts(157,19): error TS2488: Type '[error: Error | null, result: unknown] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/redis/workspaceRecognitionRedis.ts(158,19): error TS2488: Type '[error: Error | null, result: unknown] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
+src/redis/workspaceRecognitionRedis.ts(202,42): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/redis/workspaceRecognitionRedis.ts(205,21): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/redis/workspaceRecognitionRedis.ts(391,21): error TS2322: Type 'never[]' is not assignable to type 'Record<string, { name: string; count: number; points: number; icon: string; color?: string; }>'.
+  Index signature for type 'string' is missing in type 'never[]'.
+src/redis/workspaceRecognitionRedis.ts(393,21): error TS2322: Type 'string' is not assignable to type '{ rankChange: number | "new"; pointsDelta: number; direction: "down" | "new" | "same" | "up"; }'.
+src/redis/workspaceRecognitionRedis.ts(471,21): error TS2322: Type 'string' is not assignable to type '{ rankChange: number | "new"; dpiDelta: number; direction: "down" | "new" | "same" | "up"; }'.
+src/repositories/workspaceRepository.ts(8915,9): error TS2375: Type '{ workspaceId: string; userId: string; totalOrbitsEarned: number; currentBalance: number; allTimePoints: number; totalAwardsReceived: number; awardsReceivedCount: number; monthlyOrbitsEarned: number; ... 8 more ...; recentAwards: WorkspaceRecognitionLedgerEntry[]; }' is not assignable to type 'MemberRecognitionSummary' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'remainingBudget' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+src/repositories/workspaceRepository.ts(9333,26): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9333,55): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9336,33): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9436,26): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9436,60): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9439,13): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9441,42): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9442,53): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9444,21): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9667,33): error TS2379: Argument of type '{ rank: number; departmentId: any; departmentName: any; departmentColor: any; leadUser: { id: any; name: any; username: any; avatarUrl: any; } | null; coLeadUsers: { id: any; name: any; username: any; avatarUrl: any; }[]; ... 10 more ...; trend: { ...; }; }' is not assignable to parameter of type 'DepartmentLeaderboardEntry' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'insufficientDataReason' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/repositories/workspaceRepository.ts(9729,27): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9729,82): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9732,13): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9780,31): error TS2379: Argument of type '{ rank: number; userId: string; name: any; username: any; avatarUrl: any; roleName: string; isCoLead: boolean; coLeads: { userId: string; name: string; username: string; }[] | undefined; departmentId: any; ... 7 more ...; trend: { ...; }; }' is not assignable to parameter of type 'DepartmentLeadLeaderboardEntry' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'coLeads' are incompatible.
+    Type '{ userId: string; name: string; username: string; }[] | undefined' is not assignable to type '{ userId: string; name: string; username: string; }[]'.
+      Type 'undefined' is not assignable to type '{ userId: string; name: string; username: string; }[]'.
+src/repositories/workspaceRepository.ts(9834,27): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9834,82): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9837,13): error TS2532: Object is possibly 'undefined'.
+src/repositories/workspaceRepository.ts(9863,21): error TS2375: Type '{ type: "contributor"; rank: number; orbits: number; departmentName: string | undefined; }' is not assignable to type '{ type: "contributor" | "excluded_manager" | "lead"; rank?: number; orbits?: number; departmentName?: string; departmentRank?: number; dpi?: number | null; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'departmentName' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/repositories/workspaceRepository.ts(9873,9): error TS2375: Type '{ period: LeaderboardPeriod; periodStart: string | null; periodEnd: string | null; currentMemberPosition: { type: "contributor" | "lead" | "excluded_manager"; ... 4 more ...; dpi?: number | null; } | undefined; ... 4 more ...; weights: { ...; }; }' is not assignable to type 'ThreeLeaderboardsResponse' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'currentMemberPosition' are incompatible.
+    Type '{ type: "contributor" | "excluded_manager" | "lead"; rank?: number; orbits?: number; departmentName?: string; departmentRank?: number; dpi?: number | null; } | undefined' is not assignable to type '{ type: "contributor" | "excluded_manager" | "lead"; rank?: number; orbits?: number; departmentName?: string; departmentRank?: number; dpi?: number | null; }'.
+      Type 'undefined' is not assignable to type '{ type: "contributor" | "excluded_manager" | "lead"; rank?: number; orbits?: number; departmentName?: string; departmentRank?: number; dpi?: number | null; }'.
+src/repositories/workspaceRepository.ts(10075,39): error TS2379: Argument of type '{ departmentId: string; departmentName: string; color: string | undefined; memberCount: number; activeContributors: number; dpi: number | null; hasSufficientData: boolean; insufficientDataReason: string | undefined; ... 7 more ...; orbitsPerMember: number; }' is not assignable to parameter of type '{ departmentId: string; departmentName: string; color?: string; memberCount: number; activeContributors: number; dpi: number | null; hasSufficientData: boolean; insufficientDataReason?: string; ... 7 more ...; orbitsPerMember: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'color' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/repositories/workspaceRepository.ts(10440,13): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/seo/rendered.test.ts(55,54): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/auth/githubAccountLinking.test.ts(66,9): error TS2322: Type '(_userId: string) => Promise<void>' is not assignable to type '(userId: string) => Promise<{ profileCacheCleared: boolean; leaderboardSyncTriggered: boolean; }>'.
+  Type 'Promise<void>' is not assignable to type 'Promise<{ profileCacheCleared: boolean; leaderboardSyncTriggered: boolean; }>'.
+    Type 'void' is not assignable to type '{ profileCacheCleared: boolean; leaderboardSyncTriggered: boolean; }'.
+src/services/auth/githubOAuthFlow.test.ts(102,51): error TS2339: Property 'val' does not exist on type 'never'.
+src/services/platformManagement/certificates.ts(71,79): error TS2345: Argument of type '"area"' is not assignable to parameter of type 'NonNullable<"Asia/Kolkata" | "UTC" | undefined>'.
+src/services/project/githubIntelligenceService.ts(408,70): error TS2532: Object is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(517,28): error TS2532: Object is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(599,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(600,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(601,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(602,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(603,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(605,58): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/project/githubIntelligenceService.ts(606,47): error TS2379: Argument of type '{ url: string; alt: string | undefined; }' is not assignable to parameter of type 'ExtractedScreenshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'alt' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/project/githubIntelligenceService.ts(615,22): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(615,56): error TS18048: 'rawUrl' is possibly 'undefined'.
+src/services/project/githubIntelligenceService.ts(616,58): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(164,35): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(178,24): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(180,20): error TS2379: Argument of type '{ platform: string; url: string; username: string | undefined; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only" | "verified"; verifiedAgainstOrbix: boolean; }' is not assignable to parameter of type '{ platform: string; url: string; username?: string; evidenceType: EvidenceType; verificationStatus: VerificationStatus; verifiedAgainstOrbix?: boolean; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'username' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(192,20): error TS2379: Argument of type '{ platform: string; url: string; username: string | undefined; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only"; }' is not assignable to parameter of type '{ platform: string; url: string; username?: string; evidenceType: EvidenceType; verificationStatus: VerificationStatus; verifiedAgainstOrbix?: boolean; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'username' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(203,24): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(205,20): error TS2379: Argument of type '{ platform: string; url: string; username: string | undefined; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only" | "verified"; verifiedAgainstOrbix: boolean; }' is not assignable to parameter of type '{ platform: string; url: string; username?: string; evidenceType: EvidenceType; verificationStatus: VerificationStatus; verifiedAgainstOrbix?: boolean; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'username' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(217,24): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(219,20): error TS2379: Argument of type '{ platform: string; url: string; username: string | undefined; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only" | "verified"; verifiedAgainstOrbix: boolean; }' is not assignable to parameter of type '{ platform: string; url: string; username?: string; evidenceType: EvidenceType; verificationStatus: VerificationStatus; verifiedAgainstOrbix?: boolean; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'username' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(229,5): error TS2375: Type '{ fullName: { value: string; sourceSection: "header"; sourceText: string; extractionConfidence: number; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only"; }; firstName: string; ... 5 more ...; links: { ...; }[]; }' is not assignable to type 'ExtractedPersonal' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'headline' are incompatible.
+    Type '{ value: string; sourceSection: "header"; sourceText: string; extractionConfidence: number; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only"; } | undefined' is not assignable to type 'ExtractedFact<string>'.
+      Type 'undefined' is not assignable to type 'ExtractedFact<string>'.
+src/services/resume/factExtractor.ts(315,17): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(340,36): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(343,13): error TS2412: Type '{ value: string | undefined; sourceSection: "education"; sourceText: string; extractionConfidence: number; evidenceType: "explicitly_stated"; verificationStatus: "claimed_only"; } | undefined' is not assignable to type 'ExtractedFact<string> | undefined' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the type of the target.
+src/services/resume/factExtractor.ts(375,47): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(375,117): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(382,27): error TS18048: 'line' is possibly 'undefined'.
+src/services/resume/factExtractor.ts(387,31): error TS18048: 'line' is possibly 'undefined'.
+src/services/resume/factExtractor.ts(395,36): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(395,65): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(396,31): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(397,34): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(398,44): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(398,72): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(399,34): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(400,31): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(402,34): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(403,31): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(406,36): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(407,31): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(409,34): error TS2532: Object is possibly 'undefined'.
+src/services/resume/factExtractor.ts(417,21): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(425,21): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(442,48): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(445,97): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(447,31): error TS18048: 'line' is possibly 'undefined'.
+src/services/resume/factExtractor.ts(452,90): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/factExtractor.ts(454,27): error TS18048: 'line' is possibly 'undefined'.
+src/services/resume/factExtractor.ts(486,31): error TS2532: Object is possibly 'undefined'.
+src/services/resume/geminiResumeAnalyzer.ts(46,17): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/resume/resumeAnalyzer.ts(75,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/resumeAnalyzer.ts(145,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/resumeAnalyzer.ts(182,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/resumeAnalyzer.ts(228,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/resumeAnalyzer.ts(300,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/resumeAnalyzer.ts(353,9): error TS2353: Object literal may only specify known properties, and 'actionType' does not exist in type 'ResumeFinding'.
+src/services/resume/roleIntelligence.ts(36,43): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(37,62): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(80,98): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(81,67): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(84,96): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(85,29): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(86,78): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(89,113): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(92,114): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(95,92): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(98,13): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(98,53): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(99,49): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(99,83): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(105,17): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(110,35): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(110,59): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(111,37): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(111,61): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(127,9): error TS2375: Type '{ primaryTargetRole: string; secondaryTargetRole: string | undefined; seniorityLevel: "Entry-Level (0-2 yrs)" | "Intern" | "Lead / Staff (8+ yrs)" | "Mid-Level (2-5 yrs)" | "Senior (5-8 yrs)"; estimatedYearsExperience: number; roleConfidence: number; reasoning: string; evidenceHighlights: string[]; }' is not assignable to type 'RoleSeniorityIntelligence' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'secondaryTargetRole' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/resume/roleIntelligence.ts(132,48): error TS2532: Object is possibly 'undefined'.
+src/services/resume/roleIntelligence.ts(354,16): error TS18048: 'targetKeywords' is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(343,49): error TS2532: Object is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(353,50): error TS2532: Object is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(354,65): error TS2532: Object is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(927,32): error TS18048: 'highestDim' is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(927,53): error TS18048: 'highestDim' is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(928,41): error TS18048: 'lowestDim' is possibly 'undefined'.
+src/services/resume/scoringEngine.ts(928,61): error TS18048: 'lowestDim' is possibly 'undefined'.
+src/services/verification/adapters/geeksforgeeksAdapter.ts(82,25): error TS2532: Object is possibly 'undefined'.
+src/services/verification/adapters/geeksforgeeksAdapter.ts(98,9): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/geeksforgeeksAdapter.ts(99,44): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/geeksforgeeksAdapter.ts(100,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/hackerearthAdapter.ts(115,58): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/hackerearthAdapter.ts(116,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/hackerearthAdapter.ts(117,55): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/adapters/substackAdapter.ts(111,47): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/geeksforgeeksVerification.test.ts(295,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/hackerearthVerification.test.ts(256,54): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(183,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(263,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(327,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(450,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(488,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(523,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/services/verification/platformVerificationService.test.ts(822,26): error TS2532: Object is possibly 'undefined'.
+src/services/verification/platformVerificationService.test.ts(823,26): error TS2532: Object is possibly 'undefined'.
+src/services/workspace/workspaceNotificationService.ts(516,13): error TS2322: Type '"mention"' is not assignable to type 'WorkspaceNotificationEventType'.
+src/services/workspace/workspaceNotificationService.ts(522,13): error TS2322: Type '"mention"' is not assignable to type 'WorkspaceEmailType'.
+src/services/workspace/workspaceNotificationService.ts(553,17): error TS2322: Type '"channel_message"' is not assignable to type 'WorkspaceNotificationEventType'.
+src/services/workspace/workspaceRecognitionService.ts(317,29): error TS2322: Type '"recognition_rank_changed"' is not assignable to type 'WorkspaceNotificationEventType'.
+src/services/workspace/workspaceRecognitionService.ts(639,13): error TS2322: Type '"recognition_note_added"' is not assignable to type 'WorkspaceNotificationEventType'.
+src/services/workspace/workspaceRecognitionService.ts(847,90): error TS2379: Argument of type '{ period: LeaderboardPeriod; departmentId: string | undefined; currentUserId: string; }' is not assignable to parameter of type '{ period?: LeaderboardPeriod; departmentId?: string; currentUserId?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'departmentId' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/services/workspace/workspaceRecognitionService.ts(975,86): error TS2379: Argument of type '{ period: LeaderboardPeriod; departmentId: string | undefined; }' is not assignable to parameter of type '{ period?: LeaderboardPeriod; departmentId?: string; currentUserId?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'departmentId' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(221,40): error TS2345: Argument of type '{ id: string | undefined; url: string; caption: string | undefined; type: string; displayOrder: any; }' is not assignable to parameter of type 'string | { id?: string; url: string; caption?: string; type?: string; displayOrder?: number; }'.
+  Type '{ id: string | undefined; url: string; caption: string | undefined; type: string; displayOrder: any; }' is not assignable to type '{ id?: string; url: string; caption?: string; type?: string; displayOrder?: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'id' are incompatible.
+      Type 'string | undefined' is not assignable to type 'string'.
+        Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(285,35): error TS2379: Argument of type '{ id: string | undefined; title: string; description: string | undefined; iconOrImage: string | undefined; }' is not assignable to parameter of type '{ id?: string; title: string; description?: string; iconOrImage?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'id' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(306,40): error TS2379: Argument of type '{ id: string | undefined; label: string; url: string; type: string | undefined; isHidden: boolean; }' is not assignable to parameter of type '{ id?: string; label: string; url: string; type?: string; isHidden?: boolean; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'id' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(324,9): error TS2375: Type '{ problemStatement: string | undefined; motivation: string | undefined; solution: string | undefined; targetAudience: string | undefined; differentiation: string | undefined; challenges: string | undefined; learnings: string | undefined; }' is not assignable to type '{ problemStatement?: string; motivation?: string; solution?: string; targetAudience?: string; differentiation?: string; challenges?: string; learnings?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'problemStatement' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(346,9): error TS2375: Type '{ myRole: string | undefined; myResponsibilities: string | undefined; isTeamProject: boolean; teamMembers: string[] | undefined; contributionDescription: string | undefined; }' is not assignable to type '{ myRole?: string; myResponsibilities?: string; isTeamProject?: boolean; teamMembers?: string[]; contributionDescription?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'myRole' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+src/validators/ProjectValidator.ts(407,9): error TS2375: Type '{ achievements: string[] | undefined; performanceMetrics: { label: string; value: string; }[] | undefined; futureImprovements: string[] | undefined; challenges: string[] | undefined; deploymentInfo: string | undefined; customFields: { ...; }[] | undefined; notes: string | undefined; }' is not assignable to type '{ achievements?: string[]; performanceMetrics?: { label: string; value: string; }[]; futureImprovements?: string[]; challenges?: string[]; deploymentInfo?: string; customFields?: { key: string; value: string; }[]; notes?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'achievements' are incompatible.
+    Type 'string[] | undefined' is not assignable to type 'string[]'.
+      Type 'undefined' is not assignable to type 'string[]'.
+src/validators/ProjectValidator.ts(444,5): error TS2375: Type '{ title: string; tagline: string | undefined; description: string | undefined; shortDescription: string | undefined; problemStatement: string | undefined; targetAudience: string | undefined; ... 41 more ...; syncMetadata: any; }' is not assignable to type 'ValidatedProjectInput' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'tagline' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+../Frontend/src/api/clubEventFormApi.ts(802,28): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.

@@ -779,7 +779,7 @@ export function validateLocalFile(
     if (!file) return { valid: false, error: "No file provided." };
 
     const extMatch = file.name.toLowerCase().match(/\.([a-z0-9]+)$/);
-    const ext = extMatch ? extMatch[1] : "";
+    const ext = extMatch?.[1] ?? "";
 
     const maxMb = validation?.maxFileSizeMb ?? 10;
     if (file.size > maxMb * 1024 * 1024) {

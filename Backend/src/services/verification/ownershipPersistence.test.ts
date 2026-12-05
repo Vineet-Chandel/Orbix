@@ -73,7 +73,7 @@ test("OAuth ownership creates a saved connection even if Save Changes was never 
 test("an already verified handle reuses its proof without creating another challenge", async () => {
     (pool as any).query = async (sql: string) => {
         if (sql.includes("information_schema.")) return { rows: [{ exists: 1 }] };
-        if (sql.includes("SELECT id, user_id, portal_username")) return { rows: [{ id: "link-id", user_id: "user-id", portal_username: "coder", verification_method: "profile_aboutMe", verified_at: "2026-11-21T00:00:00Z" }] };
+        if (sql.includes("SELECT verification_method, verified_at") && sql.includes("user_id = $3")) return { rows: [{ id: "link-id", user_id: "user-id", portal_username: "coder", verification_method: "profile_aboutMe", verified_at: "2026-11-21T00:00:00Z" }] };
         assert.doesNotMatch(sql, /INSERT INTO public.platform_verification_challenges/);
         return { rows: [] };
     };

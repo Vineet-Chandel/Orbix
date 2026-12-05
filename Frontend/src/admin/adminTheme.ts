@@ -3,30 +3,13 @@ import type { AdminTimezone, DateRangePreset } from "../../../shared/adminAnalyt
 export type AdminThemePreference = "system" | "light" | "dark";
 export type ResolvedAdminTheme = "light" | "dark";
 
-const THEME_STORAGE_KEY = "orbix_admin_color_scheme";
-
+// Preferences remain in memory for this console session; no browser storage.
+let themePreference: AdminThemePreference = "system";
 export function readStoredAdminTheme(): AdminThemePreference {
-    if (typeof window === "undefined") return "system";
-    try {
-        const val = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (val === "light" || val === "dark") return val;
-    } catch {
-        // Ignore blocked site storage
-    }
-    return "system";
+    return themePreference;
 }
-
 export function writeStoredAdminTheme(pref: AdminThemePreference): void {
-    if (typeof window === "undefined") return;
-    try {
-        if (pref === "system") {
-            window.localStorage.removeItem(THEME_STORAGE_KEY);
-        } else {
-            window.localStorage.setItem(THEME_STORAGE_KEY, pref);
-        }
-    } catch {
-        // Ignore blocked site storage
-    }
+    themePreference = pref;
     applyColorSchemeMeta(pref);
 }
 

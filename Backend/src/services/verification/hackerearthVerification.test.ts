@@ -253,6 +253,8 @@ describe('HackerEarth Verification Adapter & Challenge Lifecycle', () => {
             const candidates = adapter.extractCandidates(fetchResult);
             assert.equal(candidates.length, 1);
 
+            assert.ok(candidates[0], "Expected an extracted verification candidate");
+
             const matchResult = verifyCandidateMatch(candidates[0], challenge.tokenHash);
             assert.equal(matchResult, true);
 

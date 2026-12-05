@@ -1,7 +1,8 @@
+import { certificateConfiguredFontSize, certificateTextFitPolicy, resolveCertificateTextStyle, transformCertificateText } from "../../../../../shared/certificateTextStyle";
 import type { CertificateElement } from "../../../types/certificateStudio";
 import { getCertificateFontFamily } from "./certificateFonts";
 
-type TextElement = Pick<CertificateElement, "width" | "height" | "style" | "fieldKey" | "fitPolicy" | "minFontSize" | "maxFontSize" | "maxLines">;
+type TextElement = Pick<CertificateElement, "type" | "width" | "height" | "style" | "fieldKey" | "fitPolicy" | "minFontSize" | "maxFontSize" | "maxLines">;
 
 function estimateWidth(line: string, size: number, spacing: number) {
     return Array.from(line).reduce((width, character) => {
@@ -39,20 +40,17 @@ export function CertificateText({ element, value, x = 0, y = 0, fillBox = false 
     y?: number;
     fillBox?: boolean;
 }) {
-    const { width, height, style = {} } = element;
-    const fitPolicy = element.fitPolicy ?? (element.fieldKey === "award.description" ? "wrap" : "shrink");
+    const { width, height } = element;
+    const style = resolveCertificateTextStyle(element);
+    const fitPolicy = certificateTextFitPolicy(element);
     if (!(width > 0 && height > 0) || !value) return null;
 
-    const text = style.textTransform === "uppercase" ? value.toUpperCase()
-        : style.textTransform === "lowercase" ? value.toLowerCase()
-        : style.textTransform === "capitalize" ? value.replace(/(^|\s)\p{L}/gu, (letter) => letter.toUpperCase())
-        : value;
+    const text = transformCertificateText(value, style.textTransform);
     // Reserve space for font fallback and the wider glyphs in display serifs.
     const availableWidth = Math.max((width - 2) * 0.86, 1);
     const spacing = style.letterSpacing ?? 0;
     const lineHeight = style.lineHeight || 1.24;
-    const configuredSize = Math.min(style.fontSize || 14, element.maxFontSize || Infinity);
-    const baseSize = Math.min(configuredSize, height / lineHeight);
+    const baseSize = certificateConfiguredFontSize(element);
     let fontSize = baseSize;
     const minFontSize = Math.min(baseSize, element.minFontSize || 6);
     let lines = text.split("\n");

@@ -52,7 +52,7 @@ test('the featured Orbix guide renders all account paths, fixture components, an
         assert.ok(guide.includes(`id="${entry}"`), entry);
     }
     for (const link of guide.matchAll(/href="#([^"]+)"/g)) {
-        assert.ok(guide.includes(`id="${link[1]}"`), link[1]);
+        assert.ok(guide.includes(`id="${link[1]}"`), link[1] ?? "missing anchor");
     }
     for (const tab of ['personal', 'club', 'educator']) {
         assert.ok(guide.includes(`href="/auth/signup?tab=${tab}"`), tab);

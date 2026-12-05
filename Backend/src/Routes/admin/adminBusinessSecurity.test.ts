@@ -66,7 +66,7 @@ test("Phase 4 Route Boundary Security: all admin business & public endpoints fai
             const res = await fetch(`${baseUrl}${urlPath}`, {
                 method,
                 headers: { "Content-Type": "application/json" },
-                body: method === "POST" ? JSON.stringify({}) : undefined,
+                ...(method === "POST" ? { body: JSON.stringify({}) } : {}),
             });
             assert.equal(res.status, 401, `${method} ${urlPath} must fail closed with 401 when unauthenticated`);
             assert.ok(
@@ -89,7 +89,7 @@ test("Phase 4 Route Boundary Security: all admin business & public endpoints fai
             const res = await fetch(`${baseUrl}${urlPath}`, {
                 method,
                 headers: { "Content-Type": "application/json" },
-                body: method === "POST" ? JSON.stringify({}) : undefined,
+                ...(method === "POST" ? { body: JSON.stringify({}) } : {}),
             });
             assert.equal(res.status, 401, `${method} ${urlPath} must fail closed with 401 without user/educator cookie`);
         }

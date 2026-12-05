@@ -56,25 +56,15 @@ TARGET_MANIFEST="$(mktemp)"
 trap 'rm -f "$TARGET_MANIFEST"' EXIT
 
 source "${SCRIPT_DIR}/release-refs.sh"
+source "${SCRIPT_DIR}/release-runtime.sh"
 if [ "$RESTORE_CURRENT" = true ]; then
   [ -z "$TARGET_SHA" ] || { echo 'ERROR: Cannot combine --restore-current and --to-sha.' >&2; exit 1; }
   cp -f "$CURRENT_MANIFEST" "$TARGET_MANIFEST"
 elif [ -n "$TARGET_SHA" ]; then
   [[ "$TARGET_SHA" =~ ^[0-9a-f]{12,40}$ ]] || { echo "ERROR: Invalid rollback SHA." >&2; exit 1; }
-  LINE="$(grep -F " | env=${ORBIX_ENV} | sha=${TARGET_SHA} | " "$HISTORY_LOG" 2>/dev/null | tail -n 1 || true)"
-  if [ -z "$LINE" ] || [ ! -f "$CURRENT_MANIFEST" ]; then
-    echo "ERROR: Target SHA '${TARGET_SHA}' not found in ${HISTORY_LOG}." >&2
-    exit 1
-  fi
-  cp -f "$CURRENT_MANIFEST" "$TARGET_MANIFEST"
-  B_REF="$(echo "$LINE" | sed -n 's/.*backend=\([^ |]*\).*/\1/p')"
-  W_REF="$(echo "$LINE" | sed -n 's/.*web=\([^ |]*\).*/\1/p')"
-  orbix_validate_release_refs "$ORBIX_ENV" "$TARGET_SHA" "$B_REF" "$W_REF"
-  sed -i \
-    -e "s|^RELEASE_SHA=.*|RELEASE_SHA=${TARGET_SHA}|" \
-    -e "s|^BACKEND_IMAGE_REF=.*|BACKEND_IMAGE_REF=${B_REF}|" \
-    -e "s|^WEB_IMAGE_REF=.*|WEB_IMAGE_REF=${W_REF}|" \
-    "$TARGET_MANIFEST"
+  # Never synthesize a historical manifest by copying today's release configuration.
+  MANIFEST="$(orbix_select_release_manifest /opt/orbix/releases "$ORBIX_ENV" "$TARGET_SHA")"
+  cp -f "$MANIFEST" "$TARGET_MANIFEST"
 else
   if [ ! -f "$PREVIOUS_MANIFEST" ]; then
     echo "ERROR: No previous manifest exists at ${PREVIOUS_MANIFEST}." >&2
@@ -96,12 +86,21 @@ orbix_validate_release_refs "$ORBIX_ENV" "$ROLLBACK_SHA" "$B_REF" "$W_REF"
 
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Rolling back ${ORBIX_ENV} to sha=${ROLLBACK_SHA} (backend=${B_REF}, web=${W_REF})..."
 
+COMPOSE_FILE="$(orbix_release_compose "$RUNTIME_DIR" "$TARGET_MANIFEST" "$ORBIX_ENV" "$ROLLBACK_SHA")"
+# Legacy manifests predate trusted-admin canonical host enforcement. Disable the
+# public redirect only; Nginx admin isolation and TLS remain mandatory.
+CANONICAL_HOST="$(orbix_release_canonical "$TARGET_MANIFEST" "$ORBIX_ENV")"
+if ! grep -q "^SEO_ENFORCE_CANONICAL_HOST=" "$TARGET_MANIFEST"; then
+  printf "\nSEO_ENFORCE_CANONICAL_HOST=%s\n" "$CANONICAL_HOST" >> "$TARGET_MANIFEST"
+fi
+orbix_release_database_url "$ENV_FILE" "$ORBIX_ENV" >/dev/null
 source "${SCRIPT_DIR}/database-tls.sh"
 orbix_validate_database_ca "$ORBIX_ENV"
 "${SCRIPT_DIR}/ghcr-login.sh" "$ENV_FILE" || true
 
 COMPOSE_CMD=(
-  env -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
+  env -u SEO_ENFORCE_CANONICAL_HOST -u SUPABASE_DB_URL -u DATABASE_URL -u STAGING_DATABASE_URL -u WEB_DATABASE_URL -u BACKEND_IMAGE_REF -u WEB_IMAGE_REF -u GHCR_REGISTRY -u GHCR_OWNER -u GHCR_BACKEND_IMAGE -u GHCR_WEB_IMAGE docker compose
+  --project-directory "$RUNTIME_DIR"
   -f "$COMPOSE_FILE"
   --env-file "$ENV_FILE"
   --env-file "$TARGET_MANIFEST"
@@ -110,7 +109,7 @@ COMPOSE_CMD=(
 "${COMPOSE_CMD[@]}" config -q
 "${COMPOSE_CMD[@]}" pull backend web
 orbix_probe_candidate_database_tls
-"${COMPOSE_CMD[@]}" up -d --remove-orphans backend web
+"${COMPOSE_CMD[@]}" up -d --no-deps --remove-orphans backend web
 
 "${SCRIPT_DIR}/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90
 

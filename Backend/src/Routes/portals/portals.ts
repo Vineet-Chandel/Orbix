@@ -1778,7 +1778,7 @@ async function fetchSubstack(username: string): Promise<PortalProfileData | null
         const jsonLdMatches = html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gis);
         for (const match of jsonLdMatches) {
             try {
-                const parsed = JSON.parse(match[1]);
+                const parsed = JSON.parse(match[1] ?? "");
                 if (parsed && typeof parsed === "object") {
                     const person = parsed["@type"] === "Person"
                         ? parsed
@@ -2035,7 +2035,7 @@ export async function fetchKaggleDetailed(username: string): Promise<PortalFetch
     }
 
     // If no Open Graph, Kaggle title signature, or JSON-LD structure exists, structure is unrecognized
-    const hasKaggleSignature = (rawTitle.toLowerCase().includes("kaggle")) || (ogTitleMatch !== null) || hasJsonLd;
+    const hasKaggleSignature = (rawTitle?.toLowerCase().includes("kaggle")) || (ogTitleMatch !== null) || hasJsonLd;
     if (!hasKaggleSignature) {
         return {
             success: false,
