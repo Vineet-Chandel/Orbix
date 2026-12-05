@@ -6,6 +6,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 source infrastructure/scripts/release-refs.sh
+docker compose version
 
 commit=abcdef123456
 digest="sha256:$(printf '%064d' 0)"
@@ -72,34 +73,49 @@ for target in production staging; do
   export BACKEND_IMAGE_REF="${target}-sha-${commit}@${digest}" WEB_IMAGE_REF="${target}-sha-${commit}@${digest}"
   rendered="$temp/$target.json"
   docker compose -f "compose.$target.yaml" --profile '*' config --format json > "$rendered"
-  jq -e --arg ref "$WEB_IMAGE_REF" --arg target "$target" '
-    . as $app | .services as $s |
-    ($s.backend.image | endswith(":" + $ref)) and ($s.web.image | endswith(":" + $ref)) and
-    ($s.migrate.image == $s.backend.image) and
-    ($s.backend.environment.JWT_SECRET == "fixture-jwt") and
-    ($s.web.environment | has("JWT_SECRET") or has("COOKIE_SECRET") or has("CSRF_SECRET")
-                         or has("ADMIN_PASSWORD_PEPPER") or has("RAZORPAY_KEY_SECRET")
-                         or has("GHCR_TOKEN") or has("REDIS_CACHE_URL") | not) and
-    ($s.web.environment.METRICS_BEARER_TOKEN == "fixture-metrics") and
-    (if $target == "production" then
-      ($s.web.environment.DATABASE_URL | endswith("/production")) and ($s.web.environment | has("STAGING_DATABASE_URL") | not)
-     else
-      ($s.web.environment.STAGING_DATABASE_URL | endswith("/staging")) and
-      ($s.web.environment | has("DATABASE_URL") | not) and $s.web.environment.SEO_INDEXING_ENABLED == "false"
-     end) and
-    (if $target == "production" then "supabase-ca.crt" else "staging-db-ca.crt" end) as $ca |
-    ([ $s.backend, $s.web, $s.migrate ] | all(
-      .environment.DB_SSL == "true" and .environment.DB_SSL_REJECT_UNAUTHORIZED == "true" and
-      .environment.DB_SSL_CA_PATH == ("/etc/ssl/orbix/" + $ca) and
-      any(.volumes[]; .type == "bind" and .source == ("/etc/orbix/" + $ca) and
-        .target == ("/etc/ssl/orbix/" + $ca) and .read_only == true and .bind.create_host_path == false)
-    )) and
-    ($s.backend.depends_on.clamav.condition == "service_healthy") and
-    ($s.clamav.ports // [] | length == 0) and
-    ($s.clamav.healthcheck.test | index("--stream") != null) and
-    ($s.clamav.networks | keys | any(endswith("-scanner-egress"))) and
-    ($app.networks | to_entries | any((.key | endswith("-scanner-egress")) and (.value.internal != true)))
-  ' "$rendered" >/dev/null
+  ruby infrastructure/tests/validate-ca-mounts.rb "$target" "compose.$target.yaml"
+  validate_rendered() {
+    jq -e --arg ref "$WEB_IMAGE_REF" --arg target "$target" \
+      -f infrastructure/tests/validate-rendered-compose.jq "$1" >/dev/null
+  }
+  validate_rendered "$rendered"
+
+  # Exercise both supported serializer shapes, using the same assertions as
+  # the real rendered file. Never allow this to replace source validation.
+  jq '(.services.backend, .services.web, .services.migrate).volumes |=
+      map(if (.target | endswith("-ca.crt")) then .bind.create_host_path = false else . end)' "$rendered" > "$temp/explicit.json"
+  jq '(.services.backend, .services.web, .services.migrate).volumes |=
+      map(if (.target | endswith("-ca.crt")) then del(.bind.create_host_path) else . end)' "$temp/explicit.json" > "$temp/omitted.json"
+  jq '(.services.backend, .services.web, .services.migrate).volumes |=
+      map(if (.target | endswith("-ca.crt")) then del(.bind) else . end)' "$temp/explicit.json" > "$temp/omitted-bind.json"
+  validate_rendered "$temp/explicit.json"
+  validate_rendered "$temp/omitted.json"
+  validate_rendered "$temp/omitted-bind.json"
+  for service in backend web migrate; do
+    for value in true null; do
+      jq --arg service "$service" --argjson value "$value" \
+        '(.services[$service].volumes[] | select(.target | endswith("-ca.crt"))).bind.create_host_path = $value' \
+        "$temp/explicit.json" > "$temp/unsafe.json"
+      if validate_rendered "$temp/unsafe.json" 2>"$temp/diagnostic"; then
+        echo "FAIL: $target/$service accepted unsafe rendered create_host_path=$value" >&2; exit 1
+      fi
+      grep -F "$target/$service rendered Compose: bind.create_host_path" "$temp/diagnostic" >/dev/null
+    done
+    # JSON is a YAML subset; mutate the parsed original source, preserving
+    # every other property, to prove the independent source check fails closed.
+    for mutation in missing true null; do
+      ruby -r yaml -r json -e 'doc = YAML.safe_load(File.read(ARGV[0]), aliases: true);
+        mount = doc.fetch("services").fetch(ARGV[1]).fetch("volumes").find { |v| v.is_a?(Hash) && v["target"].end_with?("-ca.crt") };
+        if ARGV[2] == "missing"; mount["bind"].delete("create_host_path");
+        else; mount["bind"]["create_host_path"] = (ARGV[2] == "true" ? true : nil); end;
+        puts JSON.generate(doc)' "compose.$target.yaml" "$service" "$mutation" > "$temp/unsafe-source.yaml"
+      if ruby infrastructure/tests/validate-ca-mounts.rb "$target" "$temp/unsafe-source.yaml" 2>"$temp/diagnostic"; then
+        echo "FAIL: $target/$service accepted unsafe source create_host_path=$mutation" >&2; exit 1
+      fi
+      grep -F "$target/$service source YAML: bind.create_host_path" "$temp/diagnostic" >/dev/null
+    done
+  done
+  echo "PASS: $target CA bind source declarations and explicit/omitted false serialization; unsafe mutations rejected"
   echo "PASS: $target Compose images, SSR allowlist, scanner egress, and scan-backed readiness"
 done
 
@@ -107,9 +123,11 @@ export BACKEND_IMAGE_REF="$prod" WEB_IMAGE_REF="$prod"
 WEB_DATABASE_URL=postgresql://readonly@invalid.example/web \
   docker compose -f compose.production.yaml -f compose.scanner-external.yaml config --format json |
   jq -e '
-    .services.backend.environment.NOTES_CLAMD_HOST == "192.0.2.50" and
-    (.services.backend.depends_on | has("clamav") | not) and
-    (.services.web.environment.DATABASE_URL | endswith("/web"))
+    def require($service; $message; $condition):
+      if $condition then true else error("FAIL: production/" + $service + " external scanner override: " + $message) end;
+    require("backend"; "external scanner hostname mismatch"; .services.backend.environment.NOTES_CLAMD_HOST == "192.0.2.50") and
+    require("backend"; "local ClamAV dependency must be removed"; (.services.backend.depends_on | has("clamav") | not)) and
+    require("web"; "dedicated SSR database URL mismatch"; (.services.web.environment.DATABASE_URL | endswith("/web")))
   ' >/dev/null
 echo 'PASS: External scanner override and optional dedicated SSR database URL'
 docker compose -f compose.yaml config -q
