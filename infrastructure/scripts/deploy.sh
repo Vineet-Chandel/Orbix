@@ -163,6 +163,9 @@ else
   fi
 fi
 
+source "${SCRIPT_DIR}/database-tls.sh"
+orbix_validate_database_ca "$ORBIX_ENV"
+
 # 3. Free disk check before pulling layers (23 GB host storage protection)
 FREE_DISK_MB="$(df -Pm /var/lib/docker 2>/dev/null | awk 'NR==2 {print $4}' || df -Pm / | awk 'NR==2 {print $4}')"
 if [ "${FREE_DISK_MB:-0}" -lt "$MIN_FREE_DISK_MB" ]; then
@@ -208,6 +211,7 @@ COMPOSE_CMD=(
 "${COMPOSE_CMD[@]}" config -q
 "${RUNTIME_DIR}/infrastructure/scripts/ghcr-login.sh" "$ENV_FILE"
 "${COMPOSE_CMD[@]}" pull backend web
+orbix_probe_candidate_database_tls
 
 # 5. Fail before migration or app replacement if Redis or signature-backed scanning is not ready.
 "${COMPOSE_CMD[@]}" up -d --wait --wait-timeout 660 redis-cache redis-durable clamav

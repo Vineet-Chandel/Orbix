@@ -59,6 +59,8 @@ if [ ! -s "$ENV_FILE" ]; then
   exit 1
 fi
 chmod 0600 "$ENV_FILE"
+source "${SCRIPT_DIR}/database-tls.sh"
+orbix_validate_database_ca production
 
 if [ "$ISSUE_CERT" = true ] && [ -z "$CERTBOT_EMAIL" ]; then
   echo "ERROR: --certbot-email is required when --issue-cert is set." >&2
@@ -95,6 +97,7 @@ COMPOSE_CMD=(
 
 "${COMPOSE_CMD[@]}" config -q
 "${COMPOSE_CMD[@]}" pull backend web redis-cache redis-durable clamav
+orbix_probe_candidate_database_tls
 
 echo "=== Step 3/6: Starting Redis and waiting for signature-backed ClamAV readiness ==="
 "${COMPOSE_CMD[@]}" up -d --wait --wait-timeout 660 redis-cache redis-durable clamav

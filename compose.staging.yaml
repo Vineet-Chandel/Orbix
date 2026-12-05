@@ -133,10 +133,20 @@ services:
     env_file:
       - ${ORBIX_STAGING_ENV_FILE:-/etc/orbix/staging.env}
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/staging-db-ca.crt
       NODE_ENV: staging
       TARGET_ENV: staging
       APP_ENV: staging
     command: ["node", "--import", "tsx", "src/database/run_migration.ts", "--startup", "--target=staging"]
+    volumes:
+      - type: bind
+        source: /etc/orbix/staging-db-ca.crt
+        target: /etc/ssl/orbix/staging-db-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -157,6 +167,9 @@ services:
     env_file:
       - ${ORBIX_STAGING_ENV_FILE:-/etc/orbix/staging.env}
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/staging-db-ca.crt
       NODE_ENV: production
       TARGET_ENV: staging
       APP_ENV: staging
@@ -176,6 +189,13 @@ services:
         condition: service_healthy
       clamav:
         condition: service_healthy
+    volumes:
+      - type: bind
+        source: /etc/orbix/staging-db-ca.crt
+        target: /etc/ssl/orbix/staging-db-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -207,6 +227,9 @@ services:
     ports:
       - "127.0.0.1:4173:4173"
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/staging-db-ca.crt
       NODE_ENV: production
       TARGET_ENV: staging
       APP_ENV: staging
@@ -224,6 +247,13 @@ services:
       SEO_INDEXING_ENABLED: "false"
       SEO_ENFORCE_CANONICAL_HOST: "false"
       NODE_OPTIONS: "--max-old-space-size=256"
+    volumes:
+      - type: bind
+        source: /etc/orbix/staging-db-ca.crt
+        target: /etc/ssl/orbix/staging-db-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:

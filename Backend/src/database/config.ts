@@ -1,5 +1,8 @@
 import { URL } from "url";
 import net from "net";
+import { readFileSync, statSync } from "node:fs";
+import { X509Certificate } from "node:crypto";
+import { createSecureContext, type ConnectionOptions } from "node:tls";
 
 /**
  * ORBIX DATABASE IDENTITY & FAIL-CLOSED CONFIGURATION RESOLVER
@@ -37,7 +40,7 @@ export interface ResolvedDatabaseConfig {
     environment: DatabaseTargetEnv;
     connectionString: string;
     parsed: ParsedDatabaseUrl;
-    ssl: boolean | { rejectUnauthorized: boolean };
+    ssl: boolean | ConnectionOptions;
     isStaging: boolean;
     isProduction: boolean;
     isDevelopment: boolean;
@@ -107,7 +110,7 @@ export function parseDatabaseUrl(urlStr: string): ParsedDatabaseUrl {
     }
 
     // Reject ambiguous destination query parameters that could alter target host, port, or db
-    const ambiguousParams = ["host", "port", "dbname", "database"];
+    const ambiguousParams = ["host", "port", "dbname", "database", "user", "username"];
     for (const param of ambiguousParams) {
         if (parsed.searchParams.has(param)) {
             throw new Error(
@@ -485,6 +488,51 @@ export function resolveTargetEnvironment(env: Record<string, string | undefined>
  * Centralized, pure, fail-closed database configuration resolver.
  * Enforces strict environment boundaries and rejects forbidden databases.
  */
+/**
+ * pg parses connectionString after the explicit pool options. Never allow URL
+ * TLS options to replace the centrally validated SSL object.
+ */
+export function databaseConnectionOptions(parsed: ParsedDatabaseUrl, environment: DatabaseTargetEnv, env: Record<string, string | undefined>): Pick<ResolvedDatabaseConfig, "connectionString" | "ssl"> {
+    const url = new URL(parsed.rawUrl);
+    for (const key of Array.from(url.searchParams.keys())) {
+        if (/^(ssl.*|uselibpqcompat)$/i.test(key)) url.searchParams.delete(key);
+    }
+    const hardened = environment === "production" || environment === "staging";
+    const readBoolean = (name: string, fallback: boolean): boolean => {
+        const value = env[name]?.trim().toLowerCase();
+        if (value === undefined || value === "") return fallback;
+        if (value !== "true" && value !== "false") throw new Error(`Database TLS configuration error: ${name} must be true or false.`);
+        return value === "true";
+    };
+    const local = ["localhost", "127.0.0.1", "::1"].includes(parsed.host);
+    const enabled = readBoolean("DB_SSL", hardened || !local);
+    const verify = readBoolean("DB_SSL_REJECT_UNAUTHORIZED", true);
+    if (hardened && (!enabled || !verify || env.NODE_TLS_REJECT_UNAUTHORIZED === "0")) {
+        throw new Error("Database TLS configuration error: production and staging require TLS with certificate and hostname verification.");
+    }
+    if (!enabled) return { connectionString: url.toString(), ssl: false };
+
+    const caPath = env.DB_SSL_CA_PATH?.trim();
+    if (hardened && !caPath) throw new Error("Database TLS configuration error: DB_SSL_CA_PATH is required in production and staging.");
+    if (!caPath) return { connectionString: url.toString(), ssl: { rejectUnauthorized: verify } };
+
+    let ca: string;
+    try {
+        if (!statSync(caPath).isFile()) throw new Error("Not a regular file");
+        ca = readFileSync(caPath, "utf8");
+        const certificates = ca.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g);
+        if (!certificates?.length || ca.replace(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g, "").trim()) throw new Error("Invalid PEM bundle");
+        for (const pem of certificates) {
+            const certificate = new X509Certificate(pem);
+            if (!certificate.ca || Date.parse(certificate.validFrom) > Date.now() || Date.parse(certificate.validTo) <= Date.now()) throw new Error("Invalid CA");
+        }
+        createSecureContext({ ca });
+    } catch {
+        throw new Error("Database TLS configuration error: DB_SSL_CA_PATH must point to a readable, valid, current PEM CA certificate bundle.");
+    }
+    return { connectionString: url.toString(), ssl: { ca, rejectUnauthorized: verify } };
+}
+
 export function resolveDatabaseConfig(options: ResolveDatabaseOptions = {}): ResolvedDatabaseConfig {
     const env = options.env || process.env;
     const environment = options.targetEnv || resolveTargetEnvironment(env);
@@ -610,9 +658,8 @@ export function resolveDatabaseConfig(options: ResolveDatabaseOptions = {}): Res
 
         return {
             environment: "staging",
-            connectionString: parsed.rawUrl,
+            ...databaseConnectionOptions(parsed, environment, env),
             parsed,
-            ssl: { rejectUnauthorized: false },
             isStaging: true,
             isProduction: false,
             isDevelopment: false,
@@ -650,9 +697,8 @@ export function resolveDatabaseConfig(options: ResolveDatabaseOptions = {}): Res
 
         return {
             environment: "production",
-            connectionString: parsed.rawUrl,
+            ...databaseConnectionOptions(parsed, environment, env),
             parsed,
-            ssl: { rejectUnauthorized: false },
             isStaging: false,
             isProduction: true,
             isDevelopment: false,
@@ -671,9 +717,8 @@ export function resolveDatabaseConfig(options: ResolveDatabaseOptions = {}): Res
 
     return {
         environment: environment === "test" ? "test" : "development",
-        connectionString: parsed.rawUrl,
+        ...databaseConnectionOptions(parsed, environment, env),
         parsed,
-        ssl: parsed.host === "localhost" || parsed.host === "127.0.0.1" ? false : { rejectUnauthorized: false },
         isStaging: false,
         isProduction: false,
         isDevelopment: true,

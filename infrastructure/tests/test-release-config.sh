@@ -20,6 +20,16 @@ if orbix_validate_release_refs production "$commit" "$prod" "$staging" 2>/dev/nu
   exit 1
 fi
 echo 'PASS: Immutable references enforce target isolation and mandatory digests'
+source infrastructure/scripts/database-tls.sh
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$temp/ca.key" -out "$temp/ca.crt" -days 1 -subj '/CN=Orbix test CA' >/dev/null 2>&1
+orbix_validate_certificate_file "$temp/ca.crt"
+printf 'not a certificate' > "$temp/invalid.crt"
+for cert in "$temp/missing.crt" "$temp/invalid.crt" "$temp"; do
+  if orbix_validate_certificate_file "$cert" 2>/dev/null; then
+    echo 'FAIL: Invalid database CA accepted.' >&2; exit 1
+  fi
+done
+echo 'PASS: Host certificate preflight rejects missing and invalid certificates'
 
 validator=Frontend/scripts/validate-release-config.sh
 export VITE_API_BASE_URL=/api VITE_FIREBASE_API_KEY="AIza$(printf '%035d' 0)"
@@ -77,6 +87,13 @@ for target in production staging; do
       ($s.web.environment.STAGING_DATABASE_URL | endswith("/staging")) and
       ($s.web.environment | has("DATABASE_URL") | not) and $s.web.environment.SEO_INDEXING_ENABLED == "false"
      end) and
+    (if $target == "production" then "supabase-ca.crt" else "staging-db-ca.crt" end) as $ca |
+    ([ $s.backend, $s.web, $s.migrate ] | all(
+      .environment.DB_SSL == "true" and .environment.DB_SSL_REJECT_UNAUTHORIZED == "true" and
+      .environment.DB_SSL_CA_PATH == ("/etc/ssl/orbix/" + $ca) and
+      any(.volumes[]; .type == "bind" and .source == ("/etc/orbix/" + $ca) and
+        .target == ("/etc/ssl/orbix/" + $ca) and .read_only == true and .bind.create_host_path == false)
+    )) and
     ($s.backend.depends_on.clamav.condition == "service_healthy") and
     ($s.clamav.ports // [] | length == 0) and
     ($s.clamav.healthcheck.test | index("--stream") != null) and

@@ -19,6 +19,9 @@ done
 
 PREFIX="orbix-$([ "$ORBIX_ENV" = "production" ] && echo "prod" || echo "staging")"
 ENV_FILE="/etc/orbix/${ORBIX_ENV}.env"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/database-tls.sh"
+orbix_validate_database_ca "$ORBIX_ENV"
 
 # 1. Verify Host Nginx service & configuration
 if ! systemctl is-active --quiet nginx; then
@@ -47,6 +50,10 @@ for CTR in "${CORE_CONTAINERS[@]}"; do
     fi
     sleep 3
   done
+done
+
+for CTR in "${PREFIX}-backend" "${PREFIX}-web"; do
+  docker exec "$CTR" node --import tsx --input-type=module -e "$ORBIX_DB_TLS_PROBE"
 done
 
 # 3. Redis split verification (cache + durable)

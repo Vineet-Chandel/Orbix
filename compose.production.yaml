@@ -139,11 +139,21 @@ services:
     env_file:
       - ${ORBIX_PROD_ENV_FILE:-/etc/orbix/production.env}
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/supabase-ca.crt
       NODE_ENV: production
       TARGET_ENV: production
       APP_ENV: production
       CONFIRM_PRODUCTION_MIGRATION: "true"
     command: ["node", "--import", "tsx", "src/database/run_migration.ts", "--startup", "--target=production", "--confirm"]
+    volumes:
+      - type: bind
+        source: /etc/orbix/supabase-ca.crt
+        target: /etc/ssl/orbix/supabase-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -164,6 +174,9 @@ services:
     env_file:
       - ${ORBIX_PROD_ENV_FILE:-/etc/orbix/production.env}
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/supabase-ca.crt
       NODE_ENV: production
       TARGET_ENV: production
       APP_ENV: production
@@ -182,6 +195,13 @@ services:
         condition: service_healthy
       clamav:
         condition: service_healthy
+    volumes:
+      - type: bind
+        source: /etc/orbix/supabase-ca.crt
+        target: /etc/ssl/orbix/supabase-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -215,6 +235,9 @@ services:
     ports:
       - "127.0.0.1:4173:4173"
     environment:
+      DB_SSL: "true"
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_SSL_CA_PATH: /etc/ssl/orbix/supabase-ca.crt
       NODE_ENV: production
       TARGET_ENV: production
       APP_ENV: production
@@ -232,6 +255,13 @@ services:
       DATABASE_URL: ${WEB_DATABASE_URL:-${SUPABASE_DB_URL:-${DATABASE_URL:-}}}
       EXPECTED_PRODUCTION_DB_IDENTITY: ${EXPECTED_PRODUCTION_DB_IDENTITY:-${PRODUCTION_DB_IDENTITY:-${EXPECTED_DATABASE_HOST:-}}}
       NODE_OPTIONS: "--max-old-space-size=256"
+    volumes:
+      - type: bind
+        source: /etc/orbix/supabase-ca.crt
+        target: /etc/ssl/orbix/supabase-ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     security_opt:
       - no-new-privileges:true
     cap_drop:

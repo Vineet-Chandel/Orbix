@@ -170,5 +170,5 @@ jobs:
       - name: Run migration & observability tests + migration sequence dry-run
         working-directory: Backend
         run: |
-          node --import tsx --test src/database/run_migration.test.ts src/services/observability/prometheusMetrics.test.ts
+          node --import tsx --test src/database/config.test.ts src/database/run_migration.test.ts src/services/observability/prometheusMetrics.test.ts
           node --import tsx src/database/run_migration.ts --dry-run

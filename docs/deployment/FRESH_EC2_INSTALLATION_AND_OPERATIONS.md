@@ -147,3 +147,33 @@ sudo /opt/orbix/runtime/infrastructure/scripts/cleanup.sh --env production
 | **Disk Exhaustion (<3 GB free)** | `deploy.sh` runs `cleanup.sh` automatically or aborts cleanly before filling `/` 23 GB disk. | `df -h /` + `cleanup.sh --env production`. |
 | **ClamAV Memory Spike / OOM** | `ConcurrentDatabaseReload no` + `1664M` cap + `2 GiB` swap; `OrbixContainerOOMKilled` alert fires if killed. | Offload via `compose.scanner-external.yaml`. |
 | **Staging Pointing to Production** | `deploy.sh --env staging` aborts immediately on `bhixamqnpcbstfwvmmog`, `rzp_live_`, or `theorbix.world`. | Fix `/etc/orbix/staging.env`. |
+
+### Database TLS prerequisite for hardened releases
+
+Before the first install, manual deployment or rollback to a TLS-hardened
+release, provision the official Supabase CA at `/etc/orbix/supabase-ca.crt`.
+It is a public CA file, not a database credential:
+
+```bash
+sudo chown root:root /etc/orbix/supabase-ca.crt
+sudo chmod 0644 /etc/orbix/supabase-ca.crt
+openssl x509 -in /etc/orbix/supabase-ca.crt -noout -checkend 0
+```
+
+Set the TLS values documented in ENVIRONMENT_VARIABLES.md. A hardened
+deployment first validates the host file, then starts disposable candidate-image
+probes as the container's configured non-root user. Each probe uses its own
+Compose database configuration and executes only `SELECT 1` after a verified
+TLS handshake. A failed probe aborts before migrations or replacement of the
+running application containers. Healthchecking repeats verified connections
+for API and SSR. The migration runner receives the same CA mount.
+
+Rollback retains immutable release references and never downgrades the schema.
+An older image which does not implement verified CA-based TLS cannot pass the
+candidate probe; deliberately rolling back to an insecure pre-hardening image
+is not supported by this guard. Retain at least one prior TLS-hardened image
+for subsequent safe rollback. For CA rotation, replace the host CA with the
+new trusted bundle, then recreate the API and Web containers through the usual
+release workflow (bind-mounted files and in-memory TLS contexts require a fresh
+container). Preserve overlapping trusted certificates during rotation when
+appropriate. No Redis or ClamAV configuration changes are required.

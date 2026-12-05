@@ -38,7 +38,7 @@ Passed only during `Frontend/Dockerfile` build (`orbix-web`):
 - `SEO_ENFORCE_CANONICAL_HOST=true`, `SEO_CANONICAL_HOST=theorbix.world`, `SEO_INDEXING_ENABLED=true`
 
 ### C. External Supabase PostgreSQL & Pool Budget
-- `DATABASE_URL`: `postgresql://postgres.<project-ref>:<url-encoded-password>@aws-0-eu-north-1.pooler.supabase.com:6543/postgres?sslmode=require`
+- `DATABASE_URL`: `postgresql://postgres.<project-ref>:<url-encoded-password>@aws-0-eu-north-1.pooler.supabase.com:6543/postgres`
 - `DB_SSL=true`, `DB_SSL_REJECT_UNAUTHORIZED=true`
 - `DB_POOL_MAX=16` (Backend API) + `4` (`compose.production.yaml` sets `DB_POOL_MAX=4` for Web SSR) + `5` transient (`migrate`).
 
@@ -101,3 +101,33 @@ Production EC2 uses a **dedicated read-only Personal Access Token** stored solel
 | **`ADMIN_PASSWORD_PEPPER`** | Breaks verification of existing admin passwords. | Update env + immediately run `docker exec -it orbix-prod-backend npm run admin:reset-password` & `admin:revoke-sessions`. |
 | **`ADMIN_MFA_ENCRYPTION_KEY`** | Zero-downtime rotation supported if `ADMIN_MFA_KEY_VERSION` increments! | Set `ADMIN_MFA_PREVIOUS_ENCRYPTION_KEY=<old>`, `ADMIN_MFA_ENCRYPTION_KEY=<new>`, bump `ADMIN_MFA_KEY_VERSION=2`. Without keeping previous key, run `admin:reset-mfa`. |
 | **`REDIS_*_PASSWORD`** | Brief Redis reconnect. | Recreate `redis-cache`, `redis-durable`, `backend` together via `deploy.sh`. |
+
+### PostgreSQL TLS trust (production and staging)
+
+The API, Web SSR, migration runner and release preflight use the same verified
+node-postgres TLS policy. In `/etc/orbix/production.env` set:
+
+```dotenv
+DB_SSL=true
+DB_SSL_REJECT_UNAUTHORIZED=true
+DB_SSL_CA_PATH=/etc/ssl/orbix/supabase-ca.crt
+```
+
+The production host must have the official CA downloaded from the Supabase
+project's trusted connection settings at `/etc/orbix/supabase-ca.crt`. Keep it
+root-owned and readable by container UID 10001 (mode 0644 is appropriate for a
+public CA certificate). Compose mounts the file read-only, never creates a
+missing bind source, and passes only the three TLS settings to Web SSR.
+Do not put private keys in this file or embed it in an image.
+
+Prefer a database URL without SSL query parameters. The resolver removes SSL
+query parameters (including `sslmode`, `sslrootcert`, and `uselibpqcompat`)
+before handing the URL to pg, retaining the explicit CA and hostname checks.
+Production/staging refuse disabled verification, missing/unreadable/malformed
+or expired CA bundles. Local loopback development does not require a CA.
+
+Staging uses its own trusted CA at `/etc/orbix/staging-db-ca.crt`, mounted as
+`/etc/ssl/orbix/staging-db-ca.crt`. Its independent hostname, database identity
+and credentials remain mandatory. The staging PostgreSQL server certificate
+must match its configured hostname; do not reuse the production CA merely to
+make staging connect.

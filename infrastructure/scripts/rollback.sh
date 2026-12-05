@@ -96,6 +96,8 @@ orbix_validate_release_refs "$ORBIX_ENV" "$ROLLBACK_SHA" "$B_REF" "$W_REF"
 
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Rolling back ${ORBIX_ENV} to sha=${ROLLBACK_SHA} (backend=${B_REF}, web=${W_REF})..."
 
+source "${SCRIPT_DIR}/database-tls.sh"
+orbix_validate_database_ca "$ORBIX_ENV"
 "${SCRIPT_DIR}/ghcr-login.sh" "$ENV_FILE" || true
 
 COMPOSE_CMD=(
@@ -107,6 +109,7 @@ COMPOSE_CMD=(
 
 "${COMPOSE_CMD[@]}" config -q
 "${COMPOSE_CMD[@]}" pull backend web
+orbix_probe_candidate_database_tls
 "${COMPOSE_CMD[@]}" up -d --remove-orphans backend web
 
 "${SCRIPT_DIR}/healthcheck.sh" --env "$ORBIX_ENV" --wait-seconds 90
