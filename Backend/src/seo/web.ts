@@ -15,6 +15,33 @@ export function createSeoWeb(options: WebOptions = {}) {
     const env = options.env || process.env;
     const site = siteConfig(env);
     const indexNowKey = env.INDEXNOW_KEY;
+    const enforceCanonicalHost = env.SEO_ENFORCE_CANONICAL_HOST === 'true';
+    const publicHost = site.origin ? new URL(site.origin).host.toLowerCase() : undefined;
+    // The only public alias served by the production edge is www. Never derive
+    // trusted destinations from Host or X-Forwarded-Host.
+    const publicAlias = publicHost && !publicHost.startsWith('www.') ? `www.${publicHost}` : undefined;
+    const adminHosts = new Set<string>();
+    for (const value of (env.ADMIN_ALLOWED_ORIGIN || '').split(',').map(value => value.trim()).filter(Boolean)) {
+        try {
+            const url = new URL(value);
+            if ((url.protocol !== 'https:' && !(env.NODE_ENV !== 'production' && url.protocol === 'http:')) ||
+                url.username || url.password || url.pathname !== '/' || url.search || url.hash) continue;
+            // A shared/public origin must not become an isolated admin host.
+            if (url.host !== publicHost && url.host !== publicAlias) adminHosts.add(url.host.toLowerCase());
+        } catch { /* Invalid entries never grant trust. */ }
+    }
+    const adminDocument = (pathname: string) => /^\/admin(?:\/|$)/i.test(pathname);
+    const adminAsset = (pathname: string) => pathname.startsWith('/assets/') || pathname.startsWith('/logos/') ||
+        /^\/(favicon\.(ico|svg)|favicon-(48|96)\.png|apple-touch-icon\.png|icon-(192|512)\.png|icons\.svg|manifest\.json|site\.webmanifest|orbix-intro\.(css|js)|orbix-pixel-loader\.svg)$/.test(pathname);
+    const adminHeaders = (res: express.Response) => {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('X-Frame-Options', 'DENY');
+        res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'");
+        res.setHeader('Referrer-Policy', 'no-referrer');
+        res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    };
     const siteForHost = (host: string | undefined) => ({
         ...site,
         indexable: site.indexable && host?.toLowerCase() === new URL(site.origin!).host,
@@ -26,6 +53,32 @@ export function createSeoWeb(options: WebOptions = {}) {
     let template = options.template;
     const router = express.Router();
     router.use((_req,res,next) => { res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Referrer-Policy','strict-origin-when-cross-origin'); next(); });
+    router.use((req, res, next) => {
+        const host = req.get('host')?.toLowerCase();
+        const trustedAdmin = Boolean(host && adminHosts.has(host));
+        const reject = (status: number) => {
+            adminHeaders(res);
+            res.status(status).type('text/plain').send(status === 421 ? 'Untrusted host' : 'Not found');
+        };
+        // Reject ambiguous paths before static files, route aliases or redirects.
+        // A forwarded host is intentionally ignored; Nginx overwrites Host.
+        let pathname: string;
+        try { pathname = decodeURIComponent(req.path); }
+        catch { reject(404); return; }
+        if (!req.originalUrl.startsWith('/') || pathname.startsWith('//') || /[\\\x00-\x1f\x7f]/.test(pathname) ||
+            pathname.split('/').some(segment => segment === '.' || segment === '..')) { reject(404); return; }
+        pathname = pathname.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
+        if (enforceCanonicalHost && (!host || (host !== publicHost && host !== publicAlias && !trustedAdmin))) { reject(421); return; }
+        const isAdminPath = adminDocument(pathname);
+        if (trustedAdmin) {
+            if (pathname === '/') { adminHeaders(res); res.redirect(302, '/admin/signin'); return; }
+            if (!isAdminPath && !adminAsset(pathname)) { reject(404); return; }
+            if (isAdminPath) adminHeaders(res);
+        } else if (enforceCanonicalHost && (isAdminPath || pathname === '/api/admin' || pathname.startsWith('/api/admin/'))) {
+            reject(404); return;
+        }
+        next();
+    });
     const staticBodies = new Map<string, string>();
     const noindex: RequestHandler = (_req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Cache-Control', 'private, no-store'); next(); };
     if (indexNowKey && /^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)) {
@@ -91,7 +144,7 @@ export function createSeoWeb(options: WebOptions = {}) {
         }
         const rawNormalized = req.path.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
         if (rawNormalized !== req.path) { permanentRedirect(rawNormalized + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')); return; }
-        if (env.SEO_ENFORCE_CANONICAL_HOST === 'true' && site.origin && req.get('host') !== new URL(site.origin).host) { permanentRedirect(site.origin + req.originalUrl); return; }
+        if (enforceCanonicalHost && site.origin && req.get('host')?.toLowerCase() === publicAlias) { permanentRedirect(site.origin + req.originalUrl); return; }
         // A signed-in dynamic document must use the existing per-viewer API authorization,
         // including moderation blocks, instead of rendering an anonymous public representation.
         const sessionDocument = ['club','event','events','clubs'].includes(policy.kind) && Boolean(req.headers.authorization || /(?:^|;\s*)(?:token|refreshToken)=/.test(req.headers.cookie || ''));
@@ -111,16 +164,8 @@ export function createSeoWeb(options: WebOptions = {}) {
         const meta = metadataFor(policy.path, sessionDocument ? { ...requestSite, indexable:false } : requestSite, data, status);
         res.setHeader('X-Robots-Tag', meta.robots);
         // Dynamic publication withdrawal takes effect on the next request; no personalized/shared HTML caching.
-        if (policy.path === '/admin' || policy.path.startsWith('/admin/')) {
-            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-            res.setHeader('Pragma', 'no-cache');
-            res.setHeader('X-Frame-Options', 'DENY');
-            res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'");
-            res.setHeader('Referrer-Policy', 'no-referrer');
-            res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-        } else {
-            res.setHeader('Cache-Control', 'private, no-store');
-        }
+        if (adminDocument(policy.path)) adminHeaders(res);
+        else res.setHeader('Cache-Control', 'private, no-store');
         try {
             template ||= await readFile(path.join(dist, 'index.html'), 'utf8');
             let body = '';

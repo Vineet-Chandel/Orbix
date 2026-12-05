@@ -185,3 +185,67 @@ test('static favicon and manifest assets return HTTP 200 with correct media type
     await checkAsset('/site.webmanifest', /application\/(manifest\+json|json)/);
     await checkAsset('/robots.txt', /^text\/plain/);
 });
+
+const enforcedHostEnv = { ...env, SEO_ENFORCE_CANONICAL_HOST: 'true', ADMIN_ALLOWED_ORIGIN: 'https://admin.theorbix.world' };
+test('canonical enforcement keeps isolated admin documents on the trusted admin host with security headers', async () => {
+    for (const route of ['/admin', '/admin/signin', '/admin/dashboard', '/admin/analytics/overview', '/admin/onboarding/setup-mfa']) {
+        const response = await request(route, { env: enforcedHostEnv, render: () => { throw Error('admin must not render public data'); } }, { host: 'admin.theorbix.world' });
+        assert.equal(response.status, 200, route);
+        assert.equal(response.headers.location, undefined);
+        assert.match(String(response.headers['x-robots-tag']), /noindex,\s*nofollow/);
+        assert.match(String(response.headers['cache-control']), /no-store/);
+        assert.equal(response.headers['x-frame-options'], 'DENY');
+        assert.equal(response.headers['referrer-policy'], 'no-referrer');
+        assert.equal(response.headers['cross-origin-opener-policy'], 'same-origin');
+        assert.match(String(response.headers['content-security-policy']), /frame-ancestors 'none'/);
+        assert.ok(!response.body.includes('rel="canonical"'));
+    }
+    const normalized = await request('/admin/signin/?continue=1', { env: enforcedHostEnv }, { host:'admin.theorbix.world' });
+    assert.equal(normalized.status, 308);
+    assert.equal(normalized.headers.location, '/admin/signin?continue=1');
+});
+test('public canonical host and www alias keep public page behavior without exposing admin documents', async () => {
+    const options = { env: enforcedHostEnv };
+    const canonical = await request('/about', options);
+    assert.equal(canonical.status, 200);
+    assert.match(String(canonical.headers['x-robots-tag']), /^index/);
+    const alias = await request('/about?x=1', options, { host: 'www.theorbix.world' });
+    assert.equal(alias.status, 308);
+    assert.equal(alias.headers.location, 'https://theorbix.world/about?x=1');
+    for (const host of ['theorbix.world', 'www.theorbix.world']) {
+        for (const route of ['/admin/signin','/admin%2fsignin','/ADMIN/signin','/api/admin/auth/csrf']) {
+            const response = await request(route, options, { host, 'x-forwarded-host': 'admin.theorbix.world' });
+            assert.equal(response.status, 404);
+            assert.equal(response.headers.location, undefined);
+        }
+    }
+});
+test('unknown and spoofed hosts cannot redirect or obtain the isolated admin shell', async () => {
+    const options = { env: enforcedHostEnv };
+    for (const host of ['evil.example', 'admin.theorbix.world.evil.example', 'admin.theorbix.world:8080', 'admin.theorbix.world@evil.example']) {
+        const response = await request('/admin/signin', options, { host, 'x-forwarded-host': 'admin.theorbix.world' });
+        assert.equal(response.status, 421);
+        assert.equal(response.headers.location, undefined);
+    }
+    for (const route of ['/about', '/api/seo/page?path=/events', '/robots.txt']) {
+        const response = await request(route, options, { host:'admin.theorbix.world' });
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.location, undefined);
+    }
+    for (const route of ['//evil.example/x', '/%2fexample.com', '/%5cevil.example', '/admin/../about']) {
+        const response = await request(route, options, { host:'www.theorbix.world' });
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.location, undefined);
+    }
+    const absent = await request('/admin/signin', { env: { ...enforcedHostEnv, ADMIN_ALLOWED_ORIGIN: undefined } }, { host:'admin.theorbix.world' });
+    assert.equal(absent.status, 421);
+});
+test('SEO data healthcheck probes a supported dynamic public route, not the static homepage', async () => {
+    const options = { env: enforcedHostEnv, repository: { ...repository(), page: async (pathname: string) => pathname === '/events' ? { events: [], page: 1, hasNext: false } : null } };
+    const root = await request('/api/seo/page?path=/', options);
+    assert.equal(root.status, 404);
+    const events = await request('/api/seo/page?path=/events', options);
+    assert.equal(events.status, 200);
+    assert.equal(JSON.parse(events.body).success, true);
+    assert.match(String(events.headers['cache-control']), /no-store/);
+});

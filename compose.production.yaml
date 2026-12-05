@@ -244,6 +244,7 @@ services:
       WEB_HOST: "0.0.0.0"
       WEB_PORT: "4173"
       DB_POOL_MAX: "4"
+      ADMIN_ALLOWED_ORIGIN: ${ADMIN_ALLOWED_ORIGIN:-https://admin.theorbix.world}
       SITE_URL: ${SITE_URL:-https://theorbix.world}
       SEO_OFFICIAL_PROFILES: ${SEO_OFFICIAL_PROFILES:-}
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}

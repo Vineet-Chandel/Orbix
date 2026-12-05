@@ -8,6 +8,7 @@ require("web"; "immutable web image reference mismatch"; ($s.web.image | endswit
 require("migrate"; "migration image must match backend image"; $s.migrate.image == $s.backend.image) and
 require("backend"; "backend env_file fixture missing"; $s.backend.environment.JWT_SECRET == "fixture-jwt") and
 require("web"; "unrelated backend credentials leaked into SSR"; ($s.web.environment | (has("JWT_SECRET") or has("COOKIE_SECRET") or has("CSRF_SECRET") or has("ADMIN_PASSWORD_PEPPER") or has("RAZORPAY_KEY_SECRET") or has("GHCR_TOKEN") or has("REDIS_CACHE_URL")) | not)) and
+require("web"; "trusted admin origin missing"; ($s.web.environment.ADMIN_ALLOWED_ORIGIN == (if $target == "production" then "https://admin.theorbix.world" else "https://admin-staging.theorbix.world" end))) and
 require("web"; "metrics token missing"; $s.web.environment.METRICS_BEARER_TOKEN == "fixture-metrics") and
 (if $target == "production" then
   require("web"; "production database URL or staging isolation mismatch"; (($s.web.environment.DATABASE_URL | endswith("/production")) and ($s.web.environment | has("STAGING_DATABASE_URL") | not)))

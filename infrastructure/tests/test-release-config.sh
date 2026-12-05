@@ -70,6 +70,11 @@ REDIS_CACHE_URL=redis://invalid.example:6379
 FIXTURE
 
 for target in production staging; do
+  if [ "$target" = production ]; then
+    export ADMIN_ALLOWED_ORIGIN=https://admin.theorbix.world
+  else
+    export ADMIN_ALLOWED_ORIGIN=https://admin-staging.theorbix.world
+  fi
   export BACKEND_IMAGE_REF="${target}-sha-${commit}@${digest}" WEB_IMAGE_REF="${target}-sha-${commit}@${digest}"
   rendered="$temp/$target.json"
   docker compose -f "compose.$target.yaml" --profile '*' config --format json > "$rendered"

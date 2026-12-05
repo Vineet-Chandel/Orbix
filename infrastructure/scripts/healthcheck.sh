@@ -118,12 +118,13 @@ if [ "$ORBIX_ENV" = "production" ] && [ -s "/etc/letsencrypt/live/theorbix.world
     "theorbix.world:/about:200" \
     "theorbix.world:/robots.txt:200" \
     "theorbix.world:/sitemap.xml:200" \
-    "theorbix.world:/api/seo/page?path=/:200" \
+    "theorbix.world:/api/seo/page?path=/events:200" \
     "theorbix.world:/admin/signin:404" \
     "theorbix.world:/api/admin/auth/csrf:404" \
     "theorbix.world:/internal/metrics:404" \
     "admin.theorbix.world:/admin/signin:200" \
     "admin.theorbix.world:/api/admin/auth/csrf:200" \
+    "admin.theorbix.world:/about:404" \
     "admin.theorbix.world:/api/events:404" \
     "admin.theorbix.world:/internal/metrics:404"
   do
@@ -131,6 +132,21 @@ if [ "$ORBIX_ENV" = "production" ] && [ -s "/etc/letsencrypt/live/theorbix.world
     ACTUAL="$(curl_edge "$HOST" "$ROUTE")"
     if [ "$ACTUAL" != "$EXPECTED" ]; then
       echo "  [FAIL] https://${HOST}${ROUTE} returned ${ACTUAL}, expected ${EXPECTED}." >&2
+      exit 1
+    fi
+    echo "  [OK] https://${HOST}${ROUTE} -> ${ACTUAL}"
+  done
+elif [ "$ORBIX_ENV" = "staging" ] && [ -s "/etc/letsencrypt/live/staging.theorbix.world/fullchain.pem" ]; then
+  for SPEC in \
+    "staging.theorbix.world:/health" \
+    "staging.theorbix.world:/about" \
+    "staging.theorbix.world:/api/seo/page?path=/events" \
+    "admin-staging.theorbix.world:/admin/signin"
+  do
+    IFS=':' read -r HOST ROUTE <<< "$SPEC"
+    ACTUAL="$(curl -sS -o /dev/null -w '%{http_code}' -k --resolve "${HOST}:443:127.0.0.1" "https://${HOST}${ROUTE}")"
+    if [ "$ACTUAL" != "200" ]; then
+      echo "  [FAIL] https://${HOST}${ROUTE} returned ${ACTUAL}, expected 200." >&2
       exit 1
     fi
     echo "  [OK] https://${HOST}${ROUTE} -> ${ACTUAL}"
