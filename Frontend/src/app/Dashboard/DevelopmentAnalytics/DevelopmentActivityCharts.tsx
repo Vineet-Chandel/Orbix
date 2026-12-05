@@ -12,6 +12,7 @@ interface DevelopmentActivityChartsProps {
     isLoading?: boolean;
     username?: string;
     githubHandle?: string;
+    managed?: boolean;
 }
 
 export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps> = ({
@@ -21,6 +22,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
     isLoading = false,
     username,
     githubHandle,
+    managed = false,
 }) => {
     const dispatch = useAppDispatch();
     const currentUser = useAppSelector((state) => state.user.user?.username || "");
@@ -33,9 +35,10 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
         effectiveUser ? (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false : false
     );
 
+    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
     // Fetch development analytics for repository highlights if not loaded
     useEffect(() => {
-        if (effectiveUser && !analyticsData && !isAnalyticsLoading) {
+        if (!managed && githubHandle && effectiveUser && !analyticsData && !isAnalyticsLoading && !analyticsError) {
             dispatch(
                 fetchDevelopmentAnalytics({
                     username: effectiveUser,
@@ -43,7 +46,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                 })
             );
         }
-    }, [effectiveUser, githubHandle, analyticsData, isAnalyticsLoading, dispatch]);
+    }, [effectiveUser, githubHandle, analyticsData, isAnalyticsLoading, analyticsError, dispatch, managed]);
 
     const chartsData = useMemo(() => {
         if (

@@ -12,26 +12,26 @@ export const DevelopmentMetricCards: React.FC<DevelopmentMetricCardsProps> = ({
     isLoading = false,
     totalContributionsFallback,
 }) => {
-    const contributions = data?.contributions ?? totalContributionsFallback ?? 0;
-    const repos = data?.repos ?? 0;
-    const stars = data?.stars ?? 0;
-    const followers = data?.followers ?? 0;
+    const contributions = data?.contributions ?? totalContributionsFallback;
+    const repos = data?.repos;
+    const stars = data?.stars;
+    const followers = data?.followers;
 
     const metrics = [
         {
-            value: contributions.toLocaleString(),
+            value: contributions?.toLocaleString() ?? "—",
             label: "Contributions",
         },
         {
-            value: repos.toLocaleString(),
+            value: repos?.toLocaleString() ?? "—",
             label: "Repos",
         },
         {
-            value: stars.toLocaleString(),
+            value: stars?.toLocaleString() ?? "—",
             label: "Stars",
         },
         {
-            value: followers.toLocaleString(),
+            value: followers?.toLocaleString() ?? "—",
             label: "Followers",
         },
     ];
@@ -43,7 +43,7 @@ export const DevelopmentMetricCards: React.FC<DevelopmentMetricCardsProps> = ({
                     key={idx}
                     className="flex flex-col justify-center min-w-0"
                 >
-                    {isLoading && !data && !totalContributionsFallback ? (
+                    {isLoading && !data && totalContributionsFallback === undefined ? (
                         <div className="animate-pulse space-y-2 flex flex-col items-center w-full">
                             <div className="h-8 w-16 bg-neutral-200 rounded-lg border border-black/20" />
                             <div className="h-3.5 w-20 bg-neutral-100 rounded" />

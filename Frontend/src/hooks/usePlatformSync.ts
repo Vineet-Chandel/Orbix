@@ -23,7 +23,7 @@ export interface UsePlatformSyncReturn {
     resyncAll: (options?: { silent?: boolean; force?: boolean }) => Promise<void>;
 }
 
-export function usePlatformSync(): UsePlatformSyncReturn {
+export function usePlatformSync(autoStart = true): UsePlatformSyncReturn {
     const user = useSelector((state: RootState) => state.user.user);
     const toast = useToast();
 
@@ -224,7 +224,7 @@ export function usePlatformSync(): UsePlatformSyncReturn {
 
     // Run automatically once on mount if authenticated or portals exist
     useEffect(() => {
-        if (hasRunInitialSyncRef.current) return;
+        if (!autoStart || hasRunInitialSyncRef.current) return;
         hasRunInitialSyncRef.current = true;
 
         // Small delay to ensure smooth initial dashboard page render first
@@ -233,7 +233,7 @@ export function usePlatformSync(): UsePlatformSyncReturn {
         }, 800);
 
         return () => clearTimeout(timer);
-    }, [resyncAll]);
+    }, [resyncAll, autoStart]);
 
     return {
         isSyncing,

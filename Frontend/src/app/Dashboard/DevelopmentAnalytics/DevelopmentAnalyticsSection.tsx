@@ -11,10 +11,12 @@ import { isDemoProfileUsername, demoDevelopmentAnalytics } from "../../../data/d
 interface DevelopmentAnalyticsSectionProps {
     connectedPortals?: Record<string, any>;
     username?: string;
+    managed?: boolean;
 }
 
 export const DevelopmentAnalyticsSection: React.FC<DevelopmentAnalyticsSectionProps> = ({
     connectedPortals,
+    managed = false,
     username,
 }) => {
     const authUser = useAppSelector((state) => state.user.user);
@@ -26,10 +28,10 @@ export const DevelopmentAnalyticsSection: React.FC<DevelopmentAnalyticsSectionPr
     const githubHandle = useMemo(() => {
         if (typeof gh === "object" && gh) {
             const h = (gh.username || gh.portal_username || gh.handle || "").trim();
-            if (h) return h;
+            if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
         }
         if (typeof gh === "string" && gh.trim()) {
-            return gh.trim();
+            return gh.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
         }
         if (effectiveUser && effectiveUser === authUser?.username) {
             if (authUser?.github) {
@@ -53,7 +55,7 @@ export const DevelopmentAnalyticsSection: React.FC<DevelopmentAnalyticsSectionPr
     const prevHandleRef = useRef<string | null>(null);
 
     useEffect(() => {
-        if (!effectiveUser || isDemo) return;
+        if (managed || !effectiveUser || isDemo) return;
 
         if (prevHandleRef.current === null) {
             prevHandleRef.current = githubHandle;
@@ -76,7 +78,7 @@ export const DevelopmentAnalyticsSection: React.FC<DevelopmentAnalyticsSectionPr
                 })
             );
         }
-    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo]);
+    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo, managed]);
 
     return (
         <section

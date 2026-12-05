@@ -49,13 +49,14 @@ export interface DevelopmentAnalyticsData {
 export interface DevelopmentAnalyticsState {
     dataByUser: Record<string, DevelopmentAnalyticsData>;
     loadingByUser: Record<string, boolean>;
+    requestByUser: Record<string, string>;
     errorByUser: Record<string, string | null>;
     lastFetchedAtByUser: Record<string, number>;
 }
 
 const getStoredDevelopmentAnalytics = (): Record<string, DevelopmentAnalyticsData> => {
     try {
-        const stored = localStorage.getItem("orbix_development_analytics_connected_v2");
+        const stored = localStorage.getItem("orbix_development_analytics_connected_v3");
         return stored ? JSON.parse(stored) : {};
     } catch {
         return {};
@@ -64,7 +65,7 @@ const getStoredDevelopmentAnalytics = (): Record<string, DevelopmentAnalyticsDat
 
 const saveStoredDevelopmentAnalytics = (data: Record<string, DevelopmentAnalyticsData>) => {
     try {
-        localStorage.setItem("orbix_development_analytics_connected_v2", JSON.stringify(data));
+        localStorage.setItem("orbix_development_analytics_connected_v3", JSON.stringify(data));
     } catch {
         // Safe fallback
     }
@@ -75,6 +76,7 @@ const initialData = getStoredDevelopmentAnalytics();
 const initialState: DevelopmentAnalyticsState = {
     dataByUser: initialData,
     loadingByUser: {},
+    requestByUser: {},
     errorByUser: {},
     lastFetchedAtByUser: {},
 };
@@ -85,7 +87,7 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
     { state: { developmentAnalytics: DevelopmentAnalyticsState }; rejectValue: string }
 >(
     "developmentAnalytics/fetch",
-    async ({ username, githubHandle, force = false, portals }, { getState, rejectWithValue }) => {
+    async ({ username, githubHandle, force = false, portals }, { getState, rejectWithValue, signal }) => {
         const effectiveUser = username.trim();
         if (!effectiveUser) {
             return rejectWithValue("Username is required to fetch development analytics");
@@ -105,7 +107,7 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
         const now = Date.now();
 
         // 15-minute client freshness window unless forced
-        if (existing && !force && now - lastFetched < 15 * 60 * 1000) {
+        if (existing && existing.githubHandle.toLowerCase() === (githubHandle || "").toLowerCase() && !force && now - lastFetched < 15 * 60 * 1000) {
             return existing;
         }
 
@@ -123,6 +125,7 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
             }
         }
 
+        if (!ghHandle) return rejectWithValue("GitHub connection required");
         let portalsParam = "";
         if (ghHandle) {
             portalsParam += `&githubHandle=${encodeURIComponent(ghHandle)}`;
@@ -133,11 +136,11 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
         try {
             const res = await fetch(primaryUrl, {
                 headers: reqHeaders,
-                signal: AbortSignal.timeout(10000),
+                signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
             });
             if (res.ok) {
                 const data = await res.json();
-                if (data.success || data.contributions !== undefined) {
+                if (data.success && typeof data.contributions === "number" && typeof data.repos === "number" && typeof data.stars === "number" && typeof data.followers === "number" && String(data.githubHandle).toLowerCase() === ghHandle.toLowerCase()) {
                     return {
                         username: effectiveUser,
                         githubHandle: data.githubHandle || ghHandle || "",
@@ -157,24 +160,7 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
             // fallback to cached or default
         }
 
-        // Return existing cached data if available
-        if (existing) {
-            return existing;
-        }
-
-        return {
-            username: effectiveUser,
-            githubHandle: ghHandle || "",
-            contributions: 0,
-            repos: 0,
-            stars: 0,
-            followers: 0,
-            languages: [],
-            topRepositories: [],
-            mostStarred: null,
-            latestWork: null,
-            timestamp: new Date().toISOString(),
-        };
+        return rejectWithValue("GitHub analytics unavailable. Please retry.");
     }
 );
 
@@ -189,11 +175,13 @@ export const developmentAnalyticsSlice = createSlice({
                 delete state.lastFetchedAtByUser[user];
                 delete state.errorByUser[user];
                 delete state.loadingByUser[user];
+                delete state.requestByUser[user];
             } else {
                 state.dataByUser = {};
                 state.lastFetchedAtByUser = {};
                 state.errorByUser = {};
                 state.loadingByUser = {};
+                state.requestByUser = {};
             }
             saveStoredDevelopmentAnalytics(state.dataByUser);
         },
@@ -203,13 +191,14 @@ export const developmentAnalyticsSlice = createSlice({
             .addCase(fetchDevelopmentAnalytics.pending, (state, action) => {
                 const user = action.meta.arg.username.trim();
                 if (user) {
+                    state.requestByUser[user] = action.meta.requestId;
                     state.loadingByUser[user] = true;
                     state.errorByUser[user] = null;
                 }
             })
             .addCase(fetchDevelopmentAnalytics.fulfilled, (state, action) => {
                 const user = action.meta.arg.username.trim();
-                if (user) {
+                if (user && state.requestByUser[user] === action.meta.requestId) {
                     state.loadingByUser[user] = false;
                     state.dataByUser[user] = action.payload;
                     state.lastFetchedAtByUser[user] = Date.now();
@@ -219,7 +208,7 @@ export const developmentAnalyticsSlice = createSlice({
             })
             .addCase(fetchDevelopmentAnalytics.rejected, (state, action) => {
                 const user = action.meta.arg.username.trim();
-                if (user) {
+                if (user && state.requestByUser[user] === action.meta.requestId) {
                     state.loadingByUser[user] = false;
                     state.errorByUser[user] = action.payload || "Failed to load development analytics";
                 }

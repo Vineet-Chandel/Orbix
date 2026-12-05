@@ -136,11 +136,11 @@ export const invalidateAllUserCaches = async (user: { id?: string | undefined; u
                 promises.push(redis.del(`profile:public:privacy-v2:${keyVar}`));
                 promises.push(redis.del(`user:portals:${keyVar}`));
                 promises.push(redis.del(`user:submissions:unified:connected-v2:${keyVar}`));
-                promises.push(redis.del(`user:development:unified:connected-v2:${keyVar}`));
+                promises.push(redis.del(`user:development:unified:connected-v3:${keyVar}`));
                 promises.push(redis.del(`user:contests:unified:connected-v2:${keyVar}`));
                 promises.push(redis.del(`user:badges:unified:connected-v2:${keyVar}`));
                 promises.push(redis.del(`user:practice:analytics:connected-v2:${keyVar}`));
-                promises.push(redis.del(`user:development:analytics:connected-v2:${keyVar}`));
+                promises.push(redis.del(`user:development:analytics:connected-v3:${keyVar}`));
                 promises.push(redis.del(`resume:private:${keyVar}`));
                 promises.push(redis.del(`resume:public:${keyVar}`));
             }
@@ -150,11 +150,11 @@ export const invalidateAllUserCaches = async (user: { id?: string | undefined; u
             promises.push(redis.del(`profile:private:${user.id}`));
             promises.push(redis.del(`user:portals:${user.id}`));
             promises.push(redis.del(`user:submissions:unified:connected-v2:${user.id}`));
-            promises.push(redis.del(`user:development:unified:connected-v2:${user.id}`));
+            promises.push(redis.del(`user:development:unified:connected-v3:${user.id}`));
             promises.push(redis.del(`user:contests:unified:connected-v2:${user.id}`));
             promises.push(redis.del(`user:badges:unified:connected-v2:${user.id}`));
             promises.push(redis.del(`user:practice:analytics:connected-v2:${user.id}`));
-            promises.push(redis.del(`user:development:analytics:connected-v2:${user.id}`));
+            promises.push(redis.del(`user:development:analytics:connected-v3:${user.id}`));
             promises.push(redis.del(`resume:private:${user.id}`));
         }
 

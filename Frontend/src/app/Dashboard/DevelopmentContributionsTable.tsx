@@ -27,10 +27,12 @@ const DEVELOPMENT_COLORS = ["#FAF6EE", "#a2ff86", "#4ade80", "#22c55e", "#115e24
 interface DevelopmentContributionsTableProps {
     connectedPortals: Record<string, any>;
     username?: string;
+    managed?: boolean;
 }
 
 export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTableProps> = ({
     connectedPortals,
+    managed = false,
     username = "",
 }) => {
     const [selectedPortal, setSelectedPortal] = useState<string>("all");
@@ -51,10 +53,10 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
     const rawGhHandle = useMemo(() => {
         if (typeof gh === "object" && gh) {
             const h = (gh.username || gh.portal_username || gh.handle || "").trim();
-            if (h) return h;
+            if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
         }
         if (typeof gh === "string" && gh.trim()) {
-            return gh.trim();
+            return gh.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
         }
         // Fallback to user.platforms or user.github from Redux
         if (user?.platforms && Array.isArray(user.platforms)) {
@@ -63,7 +65,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
             );
             if (ghPlatform) {
                 const h = (ghPlatform.portalUsername || ghPlatform.portal_username || ghPlatform.username || "").trim();
-                if (h) return h;
+                if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
             }
         }
         if (user?.github) {
@@ -77,6 +79,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
     const reduxAnalyticsLoading = useAppSelector(
         (state) => (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false
     );
+    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
     const analyticsData = isDemo ? demoDevelopmentAnalytics : reduxAnalyticsData;
     const isAnalyticsLoading = isDemo ? false : reduxAnalyticsLoading;
 
@@ -84,7 +87,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
 
     // Fetch unified development contributions dynamically when github connection changes
     useEffect(() => {
-        if (!effectiveUser || isDemo) return;
+        if (managed || !effectiveUser || isDemo) return;
         if (prevGhRef.current === null) {
             prevGhRef.current = githubHandle;
             dispatch(fetchUnifiedDevelopment({ username: effectiveUser, portals: connectedPortals }));
@@ -93,12 +96,12 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
             dispatch(clearDevelopmentCache(effectiveUser));
             dispatch(fetchUnifiedDevelopment({ username: effectiveUser, force: true, portals: connectedPortals }));
         }
-    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo]);
+    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo, managed]);
 
     // Fetch development analytics if not loaded yet
     useEffect(() => {
-        if (!effectiveUser || isDemo) return;
-        if (!analyticsData && !isAnalyticsLoading) {
+        if (managed || !effectiveUser || isDemo) return;
+        if (githubHandle && !analyticsData && !isAnalyticsLoading && !analyticsError) {
             dispatch(
                 fetchDevelopmentAnalytics({
                     username: effectiveUser,
@@ -107,7 +110,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                 })
             );
         }
-    }, [effectiveUser, rawGhHandle, connectedPortals, analyticsData, isAnalyticsLoading, dispatch, isDemo]);
+    }, [effectiveUser, rawGhHandle, connectedPortals, analyticsData, isAnalyticsLoading, analyticsError, githubHandle, dispatch, isDemo, managed]);
 
     // Compute fallback client development aggregation
     const clientAgg = useMemo(() => {
@@ -115,7 +118,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
     }, [connectedPortals, weeksCount]);
 
     // Active combined data
-    const totalContributions = remoteData ? (remoteData.totalContributions || remoteData.totalSubmissions) : clientAgg.totalSubmissions;
+    const totalContributions = remoteData ? (remoteData.totalContributions ?? remoteData.totalSubmissions) : clientAgg.totalSubmissions;
     const activeDays = remoteData ? remoteData.activeDays : clientAgg.activeDays;
     const dayStreak = remoteData ? remoteData.dayStreak : clientAgg.dayStreak;
     const platformBreakdown = remoteData && Object.keys(remoteData.platformBreakdown).length > 0
@@ -125,7 +128,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
     // Build weeks from dailyMerged if remoteData is available, filtered by selected portal
     const { weeks, monthNames } = useMemo(() => {
         const rawMap = remoteData?.dailyMerged || {};
-        if (Object.keys(rawMap).length > 0) {
+        if (remoteData) {
             let filteredMap = rawMap;
             if (selectedPortal !== "all") {
                 filteredMap = {};
@@ -146,7 +149,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
         return Object.values(platformBreakdown)
             .filter((p) => {
                 const count = Math.max(p.submissions || 0, p.solved || 0);
-                return count > 0;
+                return count > 0 || p.portal === "github";
             })
             .sort((a, b) => {
                 const countA = Math.max(a.submissions || 0, a.solved || 0);
@@ -236,7 +239,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                 <div className="flex items-center justify-center gap-2 shrink-0" aria-label="Contribution intensity, less to more"><span>Less</span>{DEVELOPMENT_COLORS.map(color => <span key={color} className="w-3 h-3 rounded-full border border-black/40" style={{ backgroundColor: color }} />)}<span>More</span></div>
             </div>
             <div className="pt-5 mt-5 border-t border-black/15">
-                <DevelopmentActivityCharts dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged} serverCharts={remoteData?.charts || clientAgg.charts} totalContributions={totalContributions} username={effectiveUser} githubHandle={rawGhHandle || effectiveUser} />
+                <DevelopmentActivityCharts dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged} serverCharts={remoteData?.charts || clientAgg.charts} totalContributions={totalContributions} username={effectiveUser} githubHandle={rawGhHandle} managed={managed} />
             </div>
         </section>
     );

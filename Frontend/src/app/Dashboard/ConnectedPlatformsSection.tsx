@@ -371,17 +371,21 @@ interface ConnectedPlatformsSectionProps {
     connectedPortals: Record<string, PortalProfileData>;
     onPortalsChange?: (updated: Record<string, PortalProfileData>) => void;
     syncState?: UsePlatformSyncReturn;
+    connectionOnly?: boolean;
+    onConnectionClose?: () => void;
 }
 
 export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps> = ({
     connectedPortals,
     onPortalsChange,
     syncState,
+    connectionOnly = false,
+    onConnectionClose,
 }) => {
     const toast = useToast();
     const dispatch = useAppDispatch();
     const user = useAppSelector((state) => state.user.user);
-    const internalSync = usePlatformSync();
+    const internalSync = usePlatformSync(!connectionOnly);
     const activeSync = syncState || internalSync;
 
     // Local reactive mirror of connected portals
@@ -398,7 +402,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
     const [filterCategory, setFilterCategory] = useState<"all" | "connected" | "broken" | "unconnected">("all");
 
     // Modal state for Connecting / Updating an account
-    const [connectingPortalId, setConnectingPortalId] = useState<string | null>(null);
+    const [connectingPortalId, setConnectingPortalId] = useState<string | null>(connectionOnly ? "github" : null);
     const [inputValue, setInputValue] = useState("");
     const [isVerifying, setIsVerifying] = useState(false);
     const [connectError, setConnectError] = useState<NormalizedPortalError | null>(null);
@@ -417,7 +421,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
     const { handleBackdropClick: handleConnectBackdropClick } = useModalDismiss({
         isOpen: Boolean(connectingPortalId),
         onClose: () => {
-            if (!isSavingConnect) setConnectingPortalId(null);
+            if (!isSavingConnect) { setConnectingPortalId(null); onConnectionClose?.(); }
         },
         disableEscape: isSavingConnect,
         disableBackdrop: isSavingConnect,
@@ -441,7 +445,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
     }, [portalsState]);
 
     // Save portals helper
-    const persistPortals = (next: Record<string, PortalProfileData>) => {
+    const persistPortals = (next: Record<string, PortalProfileData>, alreadySaved = false) => {
         setPortalsState(next);
         try {
             localStorage.setItem("orbix_connected_portals", JSON.stringify(next));
@@ -474,7 +478,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
             };
 
             const saveUrl = buildApiUrl("/api/portals/save");
-            fetch(saveUrl, {
+            if (!alreadySaved) fetch(saveUrl, {
                 method: "POST",
                 headers,
                 credentials: "include",
@@ -598,15 +602,17 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
     // Handle Confirm Connect or Update with Verified Data
     const handleConfirmVerifiedConnect = async (profileToConnect?: PortalProfileData) => {
         const profile = profileToConnect || verifiedProfile;
-        if (!connectingPortalId || !profile) return;
+        if (!connectingPortalId || !profile || isSavingConnect) return;
         setIsSavingConnect(true);
 
         const config = PORTALS[connectingPortalId];
 
         try {
-            await editPlatformHandle(connectingPortalId, profile.username).catch(() => {});
+            await editPlatformHandle(connectingPortalId, profile.username);
         } catch {
-            // non-fatal
+            setIsSavingConnect(false);
+            toast.error("Could not connect the account. Please try again.");
+            return;
         }
 
         const existingAccount = portalsState[connectingPortalId];
@@ -628,7 +634,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
             },
         };
 
-        persistPortals(next);
+        persistPortals(next, true);
         setIsSavingConnect(false);
         setIsVerifying(false);
         setConnectingPortalId(null);
@@ -637,15 +643,16 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
         toast.success(`Successfully connected ${config?.name || connectingPortalId} account (@${profile.username})!`, {
             title: "Platform Linked",
         });
+        onConnectionClose?.();
     };
 
     // Handle Disconnecting
-    const handleDisconnect = (portalId: string) => {
+    const handleDisconnect = async (portalId: string) => {
         const config = PORTALS[portalId];
-        disconnectPlatform(portalId).catch(() => {});
+        try { await disconnectPlatform(portalId); } catch { toast.error("Could not disconnect the account. Please try again."); return; }
         const next = { ...portalsState };
         delete next[portalId];
-        persistPortals(next);
+        persistPortals(next, true);
         setViewingPortalId(null);
         toast.info(`Disconnected ${config?.name || portalId} account.`, {
             title: "Platform Unlinked",
@@ -725,7 +732,8 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
     const activeViewingConfig = viewingPortalId ? PORTALS[viewingPortalId] : null;
 
     return (
-        <section className="rounded-2xl bg-white border-2 border-black p-4 sm:p-6 shadow-[4px_4px_0px_#000] space-y-4 sm:space-y-5 transition-all">
+        <section className={connectionOnly ? "" : "rounded-2xl bg-white border-2 border-black p-4 sm:p-6 shadow-[4px_4px_0px_#000] space-y-4 sm:space-y-5 transition-all"}>
+            {!connectionOnly && <>
             {/* Header: Title, Counter, and Manage Trigger */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b-2 border-black/10">
                 {/* Left: Icon and Title */}
@@ -1045,6 +1053,7 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                 </div>
             )}
 
+            </>}
             {/* MODAL 1: Connect or Update Platform Procedural Modal */}
             {connectingPortalId && activeConnectingConfig && (
                 <div
@@ -1052,7 +1061,8 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                     onClick={handleConnectBackdropClick}
                 >
                     <div
-                        className="w-full max-w-lg bg-white rounded-2xl border border-neutral-200 shadow-2xl p-5 sm:p-6 space-y-4"
+                        role="dialog" aria-modal="true" aria-label="Connect platform"
+                        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white rounded-2xl border border-neutral-200 shadow-2xl p-5 sm:p-6 space-y-4"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Modal Header */}
@@ -1073,7 +1083,8 @@ export const ConnectedPlatformsSection: React.FC<ConnectedPlatformsSectionProps>
                             <button
                                 type="button"
                                 disabled={isSavingConnect}
-                                onClick={() => setConnectingPortalId(null)}
+                                aria-label="Close connection dialog"
+                                onClick={() => { setConnectingPortalId(null); onConnectionClose?.(); }}
                                 className="w-8 h-8 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <X className="w-4 h-4" />

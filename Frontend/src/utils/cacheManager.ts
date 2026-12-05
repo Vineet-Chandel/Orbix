@@ -21,11 +21,11 @@ export function invalidateConnectedPlatformCaches(dispatch?: any, username?: str
             // Remove specific user entries from localStorage caches
             for (const key of [
                 "orbix_unified_submissions_connected_v2",
-                "orbix_unified_development_connected_v2",
+                "orbix_unified_development_connected_v3",
                 "orbix_unified_contests_connected_v2",
                 "orbix_unified_badges_connected_v2",
                 "orbix_practice_analytics_connected_v2",
-                "orbix_development_analytics_connected_v2",
+                "orbix_development_analytics_connected_v3",
             ]) {
                 try {
                     const raw = localStorage.getItem(key);
@@ -42,11 +42,11 @@ export function invalidateConnectedPlatformCaches(dispatch?: any, username?: str
         } else {
             // Clear entire cache buckets if user is unspecified
             localStorage.removeItem("orbix_unified_submissions_connected_v2");
-            localStorage.removeItem("orbix_unified_development_connected_v2");
+            localStorage.removeItem("orbix_unified_development_connected_v3");
             localStorage.removeItem("orbix_unified_contests_connected_v2");
             localStorage.removeItem("orbix_unified_badges_connected_v2");
             localStorage.removeItem("orbix_practice_analytics_connected_v2");
-            localStorage.removeItem("orbix_development_analytics_connected_v2");
+            localStorage.removeItem("orbix_development_analytics_connected_v3");
         }
     } catch {
         // Safe fallback

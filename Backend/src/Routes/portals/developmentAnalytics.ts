@@ -157,7 +157,7 @@ export async function calculateUserDevelopmentAnalytics(
             githubHandle = (dbRes.rows[0].portal_username || "").trim();
         }
     } catch {
-        // DB non-fatal
+        throw new Error("GitHub connection status unavailable");
     }
 
     // Clean githubHandle if someone provided a full URL
@@ -165,23 +165,14 @@ export async function calculateUserDevelopmentAnalytics(
         githubHandle = githubHandle.replace(/https?:\/\/(www\.)?github\.com\//i, "").replace(/\/.*$/, "").trim();
     }
 
-    if (!githubHandle) {
-        return {
-            success: true,
-            username: cleanUsername,
-            githubHandle: "",
-            contributions: 0,
-            repos: 0,
-            stars: 0,
-            followers: 0,
-            languages: [],
-            topRepositories: [],
-            timestamp: new Date().toISOString(),
-        };
-    }
+    if (!githubHandle) throw new Error("GitHub connection required");
 
     try {
+        const githubToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+        const githubAuth = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
         // Fetch User profile info
+        let profileFetched = false;
+        let contributionsFetched = false;
         let reposCount = 0;
         let followersCount = 0;
         try {
@@ -189,12 +180,14 @@ export async function calculateUserDevelopmentAnalytics(
                 headers: {
                     "User-Agent": "Orbix-App/1.0 (Developer Dashboard; +https://orbix.dev)",
                     Accept: "application/vnd.github.v3+json",
+                    ...githubAuth,
                 },
                 signal: AbortSignal.timeout(5000),
             });
             if (userRes.ok) {
                 const userObj = (await userRes.json()) as any;
-                if (userObj) {
+                if (userObj && typeof userObj.public_repos === "number" && typeof userObj.followers === "number") {
+                    profileFetched = true;
                     reposCount = userObj.public_repos ?? 0;
                     followersCount = userObj.followers ?? 0;
                 }
@@ -217,6 +210,7 @@ export async function calculateUserDevelopmentAnalytics(
                 const m = html.match(/([\d,]+)\s*(?:contributions\s+in\s+the\s+last\s+year|contributions)/i) ||
                           html.match(/([\d,]+)\s*[\r\n\s]+contributions/i);
                 if (m && m[1]) {
+                    contributionsFetched = true;
                     contributions = parseInt(m[1].replace(/,/g, ""), 10) || 0;
                 }
             }
@@ -239,6 +233,7 @@ export async function calculateUserDevelopmentAnalytics(
                     headers: {
                         "User-Agent": "Orbix-App/1.0 (Developer Dashboard; +https://orbix.dev)",
                         Accept: "application/vnd.github.v3+json",
+                    ...githubAuth,
                     },
                     signal: AbortSignal.timeout(6000),
                 }
@@ -246,8 +241,8 @@ export async function calculateUserDevelopmentAnalytics(
 
             if (reposRes.ok) {
                 const reposList = (await reposRes.json()) as any[];
+                if (Array.isArray(reposList)) reposFetched = true;
                 if (Array.isArray(reposList) && reposList.length > 0) {
-                    reposFetched = true;
                     if (reposCount === 0) {
                         reposCount = reposList.length;
                     }
@@ -424,6 +419,7 @@ export async function calculateUserDevelopmentAnalytics(
             }
         }
 
+        if (!profileFetched || !contributionsFetched || !reposFetched) throw new Error("GitHub analytics temporarily unavailable");
         // Calculate language percentage distribution
         const totalBytes = Object.values(languageByteMap).reduce((acc, bytes) => acc + bytes, 0);
         let languages: LanguageItem[] = [];
@@ -463,11 +459,6 @@ export async function calculateUserDevelopmentAnalytics(
         };
     } catch (err) {
         console.error("Error in calculateUserDevelopmentAnalytics:", err);
-        return {
-            ...EMPTY_DEV_STATS,
-            username: cleanUsername,
-            githubHandle: githubHandle || "",
-            timestamp: new Date().toISOString(),
-        };
+        throw err;
     }
 }

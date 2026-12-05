@@ -2871,7 +2871,7 @@ export async function calculateUnifiedSubmissions(
         username,
         totalSubmissions: totalMergedSubmissions,
         totalSolved,
-        activeDays: activeDays || 1,
+        activeDays,
         dayStreak,
         maxStreak,
         platformBreakdown,
@@ -3089,7 +3089,7 @@ export interface DevelopmentChartsData {
  */
 export function computeDevelopmentCharts(
     dailyMap: Record<string, { count: number; platforms?: string[] } | number>,
-    fallbackTotal: number = 0
+    _fallbackTotal: number = 0
 ): DevelopmentChartsData {
     const today = new Date();
 
@@ -3122,11 +3122,9 @@ export function computeDevelopmentCharts(
     }));
 
     // 3. Populate from dailyMap
-    let totalAggregated = 0;
     for (const [dateStr, rawVal] of Object.entries(dailyMap || {})) {
         const count = typeof rawVal === "number" ? rawVal : rawVal?.count || 0;
         if (count <= 0) continue;
-        totalAggregated += count;
 
         // Monthly bucket
         const ym = dateStr.slice(0, 7);
@@ -3147,28 +3145,9 @@ export function computeDevelopmentCharts(
         }
     }
 
-    // If dailyMap has no items or 0 total, but fallbackTotal > 0, generate realistic distribution
-    if (totalAggregated === 0 && fallbackTotal > 0) {
-        const monthWeights = [0.08, 0.09, 0.09, 0.07, 0.11, 0.12, 0.13, 0.09, 0.10, 0.10, 0.09, 0.05];
-        let remaining = fallbackTotal;
-        months.forEach((m, idx) => {
-            const portion = idx === months.length - 1 ? remaining : Math.round(fallbackTotal * (monthWeights[idx] || 0.08));
-            m.count = Math.max(0, portion);
-            remaining -= portion;
-        });
-
-        const dayWeights = [0.18, 0.15, 0.16, 0.14, 0.15, 0.17, 0.16];
-        let dayRem = fallbackTotal;
-        dayStats.forEach((d, idx) => {
-            const portion = idx === dayStats.length - 1 ? dayRem : Math.round(fallbackTotal * (dayWeights[idx] || 0.14));
-            d.count = Math.max(0, portion);
-            dayRem -= portion;
-        });
-    }
-
     // Find max month
-    let maxMonthVal = -1;
-    let maxMonthName = months[0]?.label || "Jan";
+    let maxMonthVal = 0;
+    let maxMonthName = "—";
     for (const m of months) {
         if (m.count > maxMonthVal) {
             maxMonthVal = m.count;
@@ -3184,8 +3163,8 @@ export function computeDevelopmentCharts(
     }
 
     // Find busiest day
-    let maxDayVal = -1;
-    let busiestDayName = "Mon";
+    let maxDayVal = 0;
+    let busiestDayName = "—";
     for (const d of dayStats) {
         if (d.count > maxDayVal) {
             maxDayVal = d.count;
@@ -3211,7 +3190,7 @@ export function computeDevelopmentCharts(
 /**
  * Unified Development Contributions endpoint (GitHub & code versioning platforms):
  * - Live parses full 365-day contributions calendar directly from GitHub
- * - Caches in Redis under user:development:unified:connected-v2:<username>
+ * - Caches in Redis under user:development:unified:connected-v3:<username>
  * - Background revalidates without blocking the UI
  */
 const activeDevelopmentRefreshes = new Set<string>();
@@ -3251,18 +3230,17 @@ export async function calculateUnifiedDevelopmentContributions(
         }
     }
 
+    ghHandle = ghHandle.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\/.*$/, "").trim();
     let profileData: any = null;
     if (ghHandle) {
         try {
-            profileData = await Promise.race([
-                fetchGitHub(ghHandle),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 6000)),
-            ]);
+            profileData = await fetchGitHub(ghHandle);
         } catch {
             profileData = null;
         }
     }
 
+    if (!ghHandle || !profileData || !Object.keys(profileData.submissionCalendar || {}).length) throw new Error("GitHub contribution calendar unavailable");
     const dailyMerged: Record<string, { count: number; platforms: string[] }> = {};
     let totalContributions = profileData?.totalSubmissions || 0;
     let activeDays = profileData?.activeDays || 0;
@@ -3285,6 +3263,7 @@ export async function calculateUnifiedDevelopmentContributions(
         activeDays = Object.keys(dailyMerged).length;
     }
 
+    if (totalContributions > 0 && activeDays === 0) throw new Error("GitHub calendar data incomplete");
     // Streak calculation backwards from today
     let dayStreak = 0;
     const today = new Date();
@@ -3308,7 +3287,7 @@ export async function calculateUnifiedDevelopmentContributions(
             solved: totalContributions,
             submissions: totalContributions,
             contributions: totalContributions,
-            activeDays: activeDays || (totalContributions > 0 ? 1 : 0),
+            activeDays,
             avatar: profileData?.avatar || null,
             profileUrl: profileData?.profileUrl || `https://github.com/${ghHandle}`,
         };
@@ -3321,8 +3300,8 @@ export async function calculateUnifiedDevelopmentContributions(
         username,
         totalContributions,
         totalSubmissions: totalContributions,
-        activeDays: activeDays || 1,
-        dayStreak: Math.max(dayStreak, 1),
+        activeDays,
+        dayStreak,
         platformBreakdown,
         dailyMerged,
         charts,
@@ -3357,7 +3336,7 @@ portalsRouter.get("/development/unified", async (req: Request, res: Response) =>
         }
 
         const cleanUser = username.toLowerCase().trim();
-        const cacheKey = `user:development:unified:connected-v2:${cleanUser}`;
+        const cacheKey = `user:development:unified:connected-v3:${cleanUser}`;
         const forceRefresh = req.query.refresh === "true" || req.query.force === "true";
 
         // Check Redis cache first for sub-millisecond response
@@ -3722,7 +3701,7 @@ const handleDevelopmentAnalytics = async (req: Request, res: Response) => {
         }
 
         const directHandle = String(req.query.githubHandle || req.query.handle || req.body?.githubHandle || req.body?.handle || "").trim();
-        const cacheKey = `user:development:analytics:connected-v2:${username}${directHandle ? `:${directHandle}` : ""}`;
+        const cacheKey = `user:development:analytics:connected-v3:${username}`;
         const forceRefresh = req.query.refresh === "true" || req.query.force === "true" || req.body?.refresh === true || req.body?.force === true;
 
         let clientPortals: Record<string, string> | undefined = undefined;
@@ -3740,6 +3719,7 @@ const handleDevelopmentAnalytics = async (req: Request, res: Response) => {
                 const cached = await redis.get(cacheKey);
                 if (cached) {
                     const parsed = JSON.parse(cached);
+                    if (directHandle && String(parsed.githubHandle).toLowerCase() !== directHandle.toLowerCase()) throw new Error("GitHub cache mismatch");
                     res.status(200).json(parsed);
 
                     // Background revalidation if older than 5 minutes

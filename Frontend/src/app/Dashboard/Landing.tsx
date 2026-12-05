@@ -7,10 +7,10 @@ import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelL
 import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "./personalWorkspaceStyles";
 import { getWorkspaceTab } from "./workspaceTabs";
 const CodingSubmissionsTable = lazyWithRetry(() => import("./CodingSubmissionsTable").then((m) => ({ default: m.CodingSubmissionsTable })));
-const DevelopmentContributionsTable = lazyWithRetry(() => import("./DevelopmentContributionsTable").then((m) => ({ default: m.DevelopmentContributionsTable })));
+const DevelopmentGate = lazyWithRetry(() => import("./DevelopmentGate").then(m => ({default: m.DevelopmentGate})));
 const ContestPerformanceSection = lazyWithRetry(() => import("./ContestPerformanceSection").then((m) => ({ default: m.ContestPerformanceSection })));
 const PracticeAnalyticsSection = lazyWithRetry(() => import("./PracticeAnalytics/PracticeAnalyticsSection").then((m) => ({ default: m.PracticeAnalyticsSection })));
-const DevelopmentAnalyticsSection = lazyWithRetry(() => import("./DevelopmentAnalytics/DevelopmentAnalyticsSection").then((m) => ({ default: m.DevelopmentAnalyticsSection })));
+
 const NotificationsView = lazyWithRetry(() => import("../Notifications/NotificationsView").then((m) => ({ default: m.NotificationsView })));
 const TrendsView = lazyWithRetry(() => import("../Trends/TrendsView").then((m) => ({ default: m.TrendsView })));
 const ResumeManager = lazyWithRetry(() => import("../Resume/ResumeManager").then((m) => ({ default: m.ResumeManager })));
@@ -26,7 +26,15 @@ export default function Dashboard() {
     const location = useLocation();
     const { user } = useAppSelector((state) => state.user);
     const activeTab = getWorkspaceTab(location.pathname);
-    const [activeDashboardField, setActiveDashboardField] = useState<"practice" | "development">("practice");
+    const [activeDashboardField, setActiveDashboardField] = useState<"practice" | "development">(() => new URLSearchParams(location.search).get("dashboard") === "development" ? "development" : "practice");
+
+    const switchDashboard = (field: "practice" | "development") => {
+        setActiveDashboardField(field);
+        const url = new URL(window.location.href);
+        if (field === "development") url.searchParams.set("dashboard", "development");
+        else url.searchParams.delete("dashboard");
+        window.history.replaceState(window.history.state, "", url);
+    };
 
     const displayName = user?.firstName
         ? `${user.firstName} ${user.lastName || ""}`.trim()
@@ -200,7 +208,7 @@ export default function Dashboard() {
                                 <div className="grid grid-cols-2 w-full xl:w-auto p-1 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000]">
                                     <button
                                         type="button"
-                                        onClick={() => setActiveDashboardField("practice")}
+                                        onClick={() => switchDashboard("practice")}
                                         aria-pressed={activeDashboardField === "practice"}
                                         className={`inline-flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-5 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                                             activeDashboardField === "practice"
@@ -214,7 +222,7 @@ export default function Dashboard() {
 
                                     <button
                                         type="button"
-                                        onClick={() => setActiveDashboardField("development")}
+                                        onClick={() => switchDashboard("development")}
                                         aria-pressed={activeDashboardField === "development"}
                                         className={`inline-flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-5 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                                             activeDashboardField === "development"
@@ -251,16 +259,7 @@ export default function Dashboard() {
 
                         {/* DEVELOPMENT VIEW */}
                         {activeDashboardField === "development" && (
-                            <div className="w-full space-y-6 animate-in fade-in duration-200">
-                                <DevelopmentContributionsTable
-                                    connectedPortals={connectedPortals}
-                                    username={user?.username || ""}
-                                />
-                                <DevelopmentAnalyticsSection
-                                    connectedPortals={connectedPortals}
-                                    username={user?.username || ""}
-                                />
-                            </div>
+                            <DevelopmentGate username={user?.username || ""} onPractice={() => switchDashboard("practice")} />
                         )}
                         </Suspense>
                     </div>

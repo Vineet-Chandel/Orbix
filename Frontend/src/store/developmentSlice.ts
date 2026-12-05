@@ -41,6 +41,7 @@ export interface UnifiedDevelopmentData {
 export interface DevelopmentState {
     dataByUser: Record<string, UnifiedDevelopmentData>;
     loadingByUser: Record<string, boolean>;
+    requestByUser: Record<string, string>;
     errorByUser: Record<string, string | null>;
     lastFetchedAtByUser: Record<string, number>;
 }
@@ -48,7 +49,7 @@ export interface DevelopmentState {
 // Local storage caching for zero-flicker instant hydration
 const getStoredDevelopment = (): Record<string, UnifiedDevelopmentData> => {
     try {
-        const stored = localStorage.getItem("orbix_unified_development_connected_v2");
+        const stored = localStorage.getItem("orbix_unified_development_connected_v3");
         return stored ? JSON.parse(stored) : {};
     } catch {
         return {};
@@ -57,7 +58,7 @@ const getStoredDevelopment = (): Record<string, UnifiedDevelopmentData> => {
 
 const saveStoredDevelopment = (data: Record<string, UnifiedDevelopmentData>) => {
     try {
-        localStorage.setItem("orbix_unified_development_connected_v2", JSON.stringify(data));
+        localStorage.setItem("orbix_unified_development_connected_v3", JSON.stringify(data));
     } catch {
         // Safe fallback
     }
@@ -68,17 +69,18 @@ const initialData = getStoredDevelopment();
 const initialState: DevelopmentState = {
     dataByUser: initialData,
     loadingByUser: {},
+    requestByUser: {},
     errorByUser: {},
     lastFetchedAtByUser: {},
 };
 
 export const fetchUnifiedDevelopment = createAsyncThunk<
     UnifiedDevelopmentData,
-    { username: string; force?: boolean; portals?: Record<string, any> },
+    { username: string; force?: boolean; replacePending?: boolean; portals?: Record<string, any> },
     { state: { development: DevelopmentState }; rejectValue: string }
 >(
     "development/fetchUnified",
-    async ({ username, force = false, portals }, { getState, rejectWithValue }) => {
+    async ({ username, force = false, portals }, { getState, rejectWithValue, signal }) => {
         const effectiveUser = username.trim();
         if (!effectiveUser) {
             return rejectWithValue("Username is required to fetch unified development contributions");
@@ -130,10 +132,11 @@ export const fetchUnifiedDevelopment = createAsyncThunk<
             const res = await fetch(primaryUrl, {
                 headers,
                 credentials: "include",
+                signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
             });
             if (res.ok) {
                 const data = await res.json();
-                if (data && data.success) {
+                if (data && data.success && data.platformBreakdown?.github && (!clientGhHandle || String(data.platformBreakdown.github.username).toLowerCase() === clientGhHandle.toLowerCase()) && typeof data.activeDays === "number" && typeof data.dayStreak === "number") {
                     return {
                         username: effectiveUser,
                         totalContributions: data.totalContributions || data.totalSubmissions || 0,
@@ -145,6 +148,7 @@ export const fetchUnifiedDevelopment = createAsyncThunk<
                         connectedPlatformsCount:
                             data.connectedPlatformsCount ||
                             Object.keys(data.platformBreakdown || {}).length,
+                        charts: data.charts,
                         timestamp: data.timestamp || new Date().toISOString(),
                     };
                 }
@@ -157,28 +161,14 @@ export const fetchUnifiedDevelopment = createAsyncThunk<
     },
     {
         // Prevent duplicate network calls
-        condition: ({ username, force = false, portals }, { getState }) => {
+        condition: ({ username, force = false, replacePending = false }, { getState }) => {
             const effectiveUser = username.trim();
             if (!effectiveUser) return false;
             const state = getState().development;
             const isLoading = state?.loadingByUser?.[effectiveUser];
-            if (isLoading) return false;
+            if (isLoading && !force && !replacePending) return false;
             if (force) return true;
 
-            const existing = state.dataByUser[effectiveUser];
-            if (portals && typeof portals === "object") {
-                const gh = portals.github;
-                const clientGhHandle = (typeof gh === "object" ? (gh?.username || gh?.portal_username || "") : String(gh || "")).trim();
-                const existingGh = (existing?.platformBreakdown?.github?.username || "").trim();
-                if (clientGhHandle.toLowerCase() !== existingGh.toLowerCase()) {
-                    return true;
-                }
-            }
-
-            const lastFetched = state.lastFetchedAtByUser[effectiveUser] || 0;
-            if (existing && Date.now() - lastFetched < 15 * 60 * 1000) {
-                return false;
-            }
             return true;
         },
     }
@@ -203,11 +193,13 @@ export const developmentSlice = createSlice({
                 delete state.dataByUser[action.payload];
                 delete state.lastFetchedAtByUser[action.payload];
                 delete state.loadingByUser[action.payload];
+                delete state.requestByUser[action.payload];
                 delete state.errorByUser[action.payload];
             } else {
                 state.dataByUser = {};
                 state.lastFetchedAtByUser = {};
                 state.loadingByUser = {};
+                state.requestByUser = {};
                 state.errorByUser = {};
             }
             saveStoredDevelopment(state.dataByUser);
@@ -218,13 +210,14 @@ export const developmentSlice = createSlice({
             .addCase(fetchUnifiedDevelopment.pending, (state, action) => {
                 const user = (action.meta.arg.username || "").trim();
                 if (user) {
+                    state.requestByUser[user] = action.meta.requestId;
                     state.loadingByUser[user] = true;
                     state.errorByUser[user] = null;
                 }
             })
             .addCase(fetchUnifiedDevelopment.fulfilled, (state, action) => {
                 const user = action.payload.username;
-                if (user) {
+                if (user && state.requestByUser[user] === action.meta.requestId) {
                     state.loadingByUser[user] = false;
                     state.dataByUser[user] = action.payload;
                     state.lastFetchedAtByUser[user] = Date.now();
@@ -234,7 +227,7 @@ export const developmentSlice = createSlice({
             })
             .addCase(fetchUnifiedDevelopment.rejected, (state, action) => {
                 const user = (action.meta.arg.username || "").trim();
-                if (user) {
+                if (user && state.requestByUser[user] === action.meta.requestId) {
                     state.loadingByUser[user] = false;
                     state.errorByUser[user] = action.payload || "Failed to load development contributions";
                 }

@@ -501,7 +501,7 @@ import type {
  */
 export function computeDevelopmentCharts(
     dailyMap: Record<string, { count: number; platforms?: string[] } | number>,
-    fallbackTotal: number = 0
+    _fallbackTotal: number = 0
 ): DevelopmentChartsData {
     const today = new Date();
 
@@ -534,11 +534,9 @@ export function computeDevelopmentCharts(
     }));
 
     // 3. Populate from dailyMap
-    let totalAggregated = 0;
     for (const [dateStr, rawVal] of Object.entries(dailyMap || {})) {
         const count = typeof rawVal === "number" ? rawVal : rawVal?.count || 0;
         if (count <= 0) continue;
-        totalAggregated += count;
 
         // Monthly bucket
         const ym = dateStr.slice(0, 7);
@@ -559,28 +557,9 @@ export function computeDevelopmentCharts(
         }
     }
 
-    // If dailyMap has no items or 0 total, but fallbackTotal > 0, generate realistic distribution
-    if (totalAggregated === 0 && fallbackTotal > 0) {
-        const monthWeights = [0.08, 0.09, 0.09, 0.07, 0.11, 0.12, 0.13, 0.09, 0.10, 0.10, 0.09, 0.05];
-        let remaining = fallbackTotal;
-        months.forEach((m, idx) => {
-            const portion = idx === months.length - 1 ? remaining : Math.round(fallbackTotal * (monthWeights[idx] || 0.08));
-            m.count = Math.max(0, portion);
-            remaining -= portion;
-        });
-
-        const dayWeights = [0.18, 0.15, 0.16, 0.14, 0.15, 0.17, 0.16];
-        let dayRem = fallbackTotal;
-        dayStats.forEach((d, idx) => {
-            const portion = idx === dayStats.length - 1 ? dayRem : Math.round(fallbackTotal * (dayWeights[idx] || 0.14));
-            d.count = Math.max(0, portion);
-            dayRem -= portion;
-        });
-    }
-
     // Find max month
-    let maxMonthVal = -1;
-    let maxMonthName = months[0]?.label || "Jan";
+    let maxMonthVal = 0;
+    let maxMonthName = "—";
     for (const m of months) {
         if (m.count > maxMonthVal) {
             maxMonthVal = m.count;
@@ -596,8 +575,8 @@ export function computeDevelopmentCharts(
     }
 
     // Find busiest day
-    let maxDayVal = -1;
-    let busiestDayName = "Mon";
+    let maxDayVal = 0;
+    let busiestDayName = "—";
     for (const d of dayStats) {
         if (d.count > maxDayVal) {
             maxDayVal = d.count;
