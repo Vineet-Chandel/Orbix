@@ -161,8 +161,8 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
     if (isLoading && !serverCharts && totalContributions === 0) {
         return (
             <div className="flex flex-col gap-4 sm:gap-6 w-full font-sans select-none animate-pulse">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full">
-                    <div className="rounded-2xl bg-white border-2 border-black p-5 sm:p-6 h-56 flex flex-col justify-between shadow-[4px_4px_0px_#000]">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 w-full">
+                    <div className="min-w-0 border-t border-black/10 pt-4 h-56 flex flex-col justify-between">
                         <div className="h-4 w-40 bg-neutral-200 rounded" />
                         <div className="grid grid-cols-12 gap-2 items-end h-36">
                             {Array.from({ length: 12 }).map((_, i) => (
@@ -170,7 +170,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                             ))}
                         </div>
                     </div>
-                    <div className="rounded-2xl bg-white border-2 border-black p-5 sm:p-6 h-56 flex flex-col justify-between shadow-[4px_4px_0px_#000]">
+                    <div className="min-w-0 border-t border-black/10 pt-4 h-56 flex flex-col justify-between">
                         <div className="h-4 w-48 bg-neutral-200 rounded" />
                         <div className="grid grid-cols-7 gap-3 items-end h-36">
                             {Array.from({ length: 7 }).map((_, i) => (
@@ -179,7 +179,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                         </div>
                     </div>
                 </div>
-                <div className="w-full rounded-2xl bg-[#FAF6EE] border-2 border-black p-5 sm:p-6 flex flex-col gap-4 shadow-[4px_4px_0px_#000]">
+                <div className="w-full min-w-0 border-t border-black/15 pt-4 flex flex-col gap-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <div className="h-3 w-20 bg-neutral-200 rounded" />
@@ -198,9 +198,9 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
     return (
         <div className="flex flex-col gap-4 sm:gap-6 w-full font-sans select-none">
             {/* Top Charts: Contributions by month & Your coding days */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 w-full">
                 {/* Card 1: Contributions by month */}
-                <div className="rounded-2xl bg-white border-2 border-black p-4 sm:p-6 shadow-[4px_4px_0px_#000] relative overflow-hidden flex flex-col justify-between transition-all hover:translate-x-0.5 hover:-translate-y-0.5">
+                <div className="min-w-0 border-t border-black/10 pt-4 relative flex flex-col justify-between">
                     {/* Header */}
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] flex-shrink-0">
@@ -255,7 +255,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                 </div>
 
                 {/* Card 2: Your coding days */}
-                <div className="rounded-2xl bg-white border-2 border-black p-4 sm:p-6 shadow-[4px_4px_0px_#000] relative overflow-hidden flex flex-col justify-between transition-all hover:translate-x-0.5 hover:-translate-y-0.5">
+                <div className="min-w-0 border-t border-black/10 pt-4 relative flex flex-col justify-between">
                     {/* Header with dynamic busiest day */}
                     <div className="flex items-center gap-3 mb-4 flex-wrap">
                         <div className="w-9 h-9 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] flex-shrink-0">
@@ -314,7 +314,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
             </div>
 
             {/* Profile Activity Highlights Section: Best month, Best day, Most starred, Latest work */}
-            <div className="w-full rounded-2xl bg-[#FAF6EE] border-2 border-black p-6 sm:p-7 shadow-[4px_4px_0px_#000] select-none">
+            <div className="w-full min-w-0 border-t border-black/15 pt-4 select-none">
                 {/* Row 1: Best month & Best day */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
                     <div>
@@ -360,7 +360,7 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                                     ) : (
                                         mostStarred.name
                                     )}{" "}
-                                    <span className="inline-flex items-center gap-1 text-xs font-mono font-black bg-[#FFE566] px-1.5 py-0.5 rounded border border-black ml-1">
+                                    <span className="inline-flex items-center gap-1 text-xs font-mono font-medium ml-1">
                                         <Star className="w-3 h-3 fill-black text-black" />
                                         <span>{mostStarred.stars}</span>
                                     </span>

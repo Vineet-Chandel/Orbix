@@ -90,7 +90,7 @@ export const TopicStrengthCard: React.FC<TopicStrengthCardProps> = ({ data, isLo
         >
             <div>
                 {/* Header Row */}
-                <div className="flex items-center justify-between pb-4 border-b-2 border-black/15 relative z-10">
+                <div className="flex items-center justify-between pb-2 relative z-10">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <Compass className="w-5 h-5 text-black" />
@@ -102,7 +102,7 @@ export const TopicStrengthCard: React.FC<TopicStrengthCardProps> = ({ data, isLo
                 </div>
 
                 {/* Body: SVG Radar Chart */}
-                <div className="pt-4 pb-2 relative z-10 flex-1 flex items-center justify-center min-h-[360px] sm:min-h-[400px]">
+                <div className="pt-4 pb-2 relative z-10 flex-1 flex items-center justify-center min-h-[240px] sm:min-h-[300px]">
                     {isLoading && !data ? (
                         <div className="w-56 h-56 rounded-full border-2 border-dashed border-black/30 animate-pulse" />
                     ) : (
@@ -167,7 +167,7 @@ export const TopicStrengthCard: React.FC<TopicStrengthCardProps> = ({ data, isLo
                                         y={lbl.y}
                                         textAnchor={lbl.textAnchor}
                                         dominantBaseline="middle"
-                                        className="text-sm sm:text-base font-black fill-black select-none tracking-tight"
+                                        className="text-sm sm:text-base font-semibold fill-black select-none tracking-tight"
                                     >
                                         {lbl.text}
                                     </text>

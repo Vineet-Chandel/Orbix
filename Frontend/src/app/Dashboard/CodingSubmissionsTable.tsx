@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
-    GitCommit,
     Flame,
     Code2,
     Layers,
-    Sparkles,
     CheckCircle2,
     ArrowRight,
     Trophy,
@@ -36,12 +34,15 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
 }) => {
     const [selectedPortal, setSelectedPortal] = useState<string>("all");
     const [hoveredCell, setHoveredCell] = useState<DaySubmissionCell | null>(null);
+    const syncingRef = useRef(false);
+    const [syncing, setSyncing] = useState(false);
 
     const effectiveUser = (username || "").trim();
     const isDemo = isDemoProfileUsername(effectiveUser);
     const dispatch = useAppDispatch();
     const reduxRemoteData = useAppSelector((state) => (effectiveUser ? state.submissions.dataByUser[effectiveUser] : undefined));
-    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.submissions.loadingByUser[effectiveUser] && !state.submissions.dataByUser[effectiveUser]) : false));
+    const reduxLoading = useAppSelector((state) => (effectiveUser ? Boolean(state.submissions.loadingByUser[effectiveUser]) : false));
+    const syncError = useAppSelector(state => effectiveUser ? state.submissions.errorByUser[effectiveUser] : null);
 
     const remoteData = isDemo ? demoUnifiedSubmissions : reduxRemoteData;
     const isLoading = isDemo ? false : reduxLoading;
@@ -84,10 +85,16 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
         return `${s}s`;
     };
 
-    const handleSyncClick = () => {
-        if (isDemo || cooldownSeconds > 0 || isLoading || !effectiveUser) return;
-        dispatch(invalidateSubmissions(effectiveUser));
-        dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
+    const handleSyncClick = async () => {
+        if (isDemo || cooldownSeconds > 0 || isLoading || syncingRef.current || !effectiveUser) return;
+        syncingRef.current = true;
+        setSyncing(true);
+        try {
+            await dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
+        } finally {
+            syncingRef.current = false;
+            setSyncing(false);
+        }
     };
 
     const weeksCount = 52; // Full 1 Year activity heatmap
@@ -424,17 +431,13 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
 
     if (!hasConnectedPlatforms) {
         return (
-            <div className="w-full rounded-2xl bg-white text-neutral-900 p-8 sm:p-12 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
-                <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-lg mx-auto py-8 space-y-5">
+            <div className="w-full rounded-2xl bg-white text-neutral-900 p-4 sm:p-6 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
+                <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-lg mx-auto py-4 space-y-4">
                     <div className="w-16 h-16 rounded-2xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-neutral-900 shadow-[3px_3px_0px_#000]">
                         <Code2 className="w-8 h-8 text-black" />
                     </div>
 
                     <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                            <Sparkles className="w-3.5 h-3.5 text-black" />
-                            <span>Practice Field</span>
-                        </div>
                         <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             No Practice Platforms Connected
                         </h3>
@@ -464,191 +467,66 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
     }
 
     return (
-        <div className="w-full rounded-2xl bg-white text-neutral-900 p-4 sm:p-7 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
-            {/* Top Header Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 relative z-10">
-                <div className="flex items-center gap-3 sm:gap-3.5">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] shrink-0">
-                        <Code2 className="w-5 h-5 text-black" />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                            <h3 className="text-lg sm:text-2xl font-semibold text-black tracking-tight leading-tight">
-                                Practice Activity
-                            </h3>
-                            <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFE566] border-2 border-black text-[10px] sm:text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                <Sparkles className="w-3 h-3 text-black" />
-                                <span>Multi-Platform Practice</span>
-                            </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-neutral-600 font-bold mt-0.5 sm:mt-1">
-                            Merged problem solving and practice submissions from all connected platforms (excluding GitHub)
-                        </p>
+        <section aria-label="Practice Activity" className="w-full min-w-0 rounded-2xl bg-white text-neutral-900 p-3.5 sm:p-6 lg:p-7 border-2 border-black shadow-[4px_4px_0px_#000]">
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+
+                    <div className="min-w-0">
+                        <h3 className="text-lg sm:text-2xl font-semibold text-black tracking-tight leading-tight">Practice Activity</h3>
+                        <p className="hidden sm:block text-sm text-neutral-600 mt-1">Your coding activity across connected platforms.</p>
                     </div>
                 </div>
-
-                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full lg:w-auto flex-wrap">
-                    {/* Sync / Refetch Platforms Button with 1-Hour Cooldown */}
-                    <button
-                        type="button"
-                        onClick={handleSyncClick}
-                        disabled={cooldownSeconds > 0 || isLoading}
-                        title={
-                            cooldownSeconds > 0
-                                ? `Platform sync cooldown active (${formatCooldownTime(cooldownSeconds)} remaining)`
-                                : "Sync and refetch fresh submissions from all connected coding platforms"
-                        }
-                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black border-2 border-black transition-all shadow-[2px_2px_0px_#000] select-none ${
-                            cooldownSeconds > 0
-                                ? "bg-neutral-100 text-neutral-500 border-neutral-400 cursor-not-allowed opacity-80"
-                                : isLoading
-                                ? "bg-[#FFE566] text-black cursor-wait"
-                                : "bg-[#FAF6EE] hover:bg-[#FFE566] text-black active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
-                        }`}
-                    >
-                        <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-                        <span>
-                            {isLoading
-                                ? "Syncing..."
-                                : cooldownSeconds > 0
-                                ? `Cooldown (${formatCooldownTime(cooldownSeconds)})`
-                                : "Sync Platforms"}
-                        </span>
-                    </button>
-
-                    {/* Total Submissions Metric */}
-                    <div className="text-right">
-                        <span className="text-2xl sm:text-4xl font-mono font-black text-black block leading-none">
-                            {totalSubmissions.toLocaleString()}
-                        </span>
-                        <div className="inline-flex items-center justify-end gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider text-black mt-1 bg-[#FAF6EE] border-2 border-black px-2 sm:px-2.5 py-0.5 rounded-lg shadow-[1px_1px_0px_#000]">
-                            <GitCommit className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black" />
-                            <span>Submissions Done</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Platform Filter Chips Row with Smooth Touch Scrolling */}
-            <div
-                style={{ WebkitOverflowScrolling: "touch" }}
-                className="flex items-center gap-2 overflow-x-auto py-3 my-2 border-y-2 border-black/15 relative z-10 scrollbar-none"
-            >
-                <button
-                    type="button"
-                    onClick={() => setSelectedPortal("all")}
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex-shrink-0 border-2 border-black shadow-[2px_2px_0px_#000] ${
-                        selectedPortal === "all"
-                            ? "bg-black text-[#FFE566]"
-                            : "bg-[#FAF6EE] hover:bg-neutral-200 text-black"
-                    }`}
-                >
-                    <Layers className="w-3.5 h-3.5 shrink-0" />
-                    <span className="hidden sm:inline">All Platforms</span>
-                    <span className="sm:hidden">All</span>
-                    <span>({connectedPlatformsList.length})</span>
+                <button type="button" onClick={handleSyncClick}
+                    disabled={isDemo || cooldownSeconds > 0 || isLoading || syncing || !effectiveUser}
+                    aria-label={syncing || isLoading ? "Syncing platforms" : cooldownSeconds > 0 ? `Sync cooldown: ${formatCooldownTime(cooldownSeconds)}` : "Sync platforms"}
+                    title={cooldownSeconds > 0 ? `Cooldown (${formatCooldownTime(cooldownSeconds)})` : "Sync platforms"}
+                    className="shrink-0 inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-2 sm:px-3 rounded-lg border border-black bg-[#FAF6EE] text-black text-xs font-semibold hover:bg-[#FFE566] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    <RotateCw className={`w-4 h-4 ${syncing || isLoading ? "motion-safe:animate-spin" : ""}`} />
+                    <span className="hidden sm:inline">{syncing || isLoading ? "Syncing..." : cooldownSeconds > 0 ? formatCooldownTime(cooldownSeconds) : "Sync Platforms"}</span>
                 </button>
-
-                {connectedPlatformsList.map((plat) => {
-                    const isSelected = selectedPortal === plat.portal;
-                    return (
-                        <button
-                            key={plat.portal}
-                            type="button"
-                            onClick={() => setSelectedPortal(plat.portal)}
-                            title={plat.portal}
-                            aria-label={plat.portal}
-                            className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex-shrink-0 border-2 border-black shadow-[2px_2px_0px_#000] ${
-                                isSelected
-                                    ? "bg-black text-[#FFE566]"
-                                    : "bg-[#FAF6EE] hover:bg-neutral-200 text-black"
-                            }`}
-                        >
-                            <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                                {getPortalIcon(plat.portal, "w-full h-full object-contain")}
-                            </div>
-                            <span className="portal-tab-label hidden sm:inline capitalize">{plat.portal}</span>
-                            <span className={`text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-black ${
-                                isSelected ? "bg-[#FFE566] text-black" : "bg-white text-black"
-                            }`}>
-                                {Math.max(plat.submissions || 0, plat.solved || 0)}
-                            </span>
-                        </button>
-                    );
-                })}
             </div>
-
-            <InteractiveActivityHeatmap
-                weeks={weeks}
-                monthNames={monthNames}
-                colors={activePalette.colors}
-                activity="submissions"
-                onHoverDay={setHoveredCell}
-            />
-
-            {/* Hover Tooltip Info Banner if cell is hovered */}
-            <div className="min-h-[32px] flex items-center text-xs sm:text-sm font-mono text-neutral-800 pt-1">
-                {hoveredCell ? (
-                    <div className="inline-flex items-center gap-2 bg-[#FAF6EE] border-2 border-black rounded-xl px-3 py-1 shadow-[2px_2px_0px_#000]">
-                        <span className="font-black text-black">{hoveredCell.displayDate}:</span>
-                        <span className="text-black font-black bg-[#FFE566] px-2 py-0.5 rounded border border-black shadow-[1px_1px_0px_#000]">
-                            {hoveredCell.count === 0
-                                ? "No submissions"
-                                : `${hoveredCell.count} ${hoveredCell.count === 1 ? "submission" : "submissions"}`}
-                        </span>
-                        {hoveredCell.platforms.length > 0 && (
-                            <span className="text-neutral-700 font-sans font-bold">
-                                via <span className="capitalize text-black font-black">{hoveredCell.platforms.join(", ")}</span>
-                            </span>
-                        )}
-                    </div>
-                ) : (
-                    <span className="text-neutral-600 text-xs font-bold font-sans">Hover or use arrow keys for daily details. Tap the chart to change its view.</span>
-                )}
-            </div>
-
-            {/* Bottom Footer Row with Metrics and Circular Curvy Legend */}
-            <div className="pt-4 mt-2 border-t-2 border-black/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-neutral-800 relative z-10">
-                <div className="flex items-center gap-3 flex-wrap">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF6EE] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] text-xs font-black text-black">
-                        <Flame className={`w-4 h-4 ${streakMetrics.currentStreak > 0 ? "text-orange-500 fill-orange-400" : "text-neutral-400"}`} />
-                        <span>{streakMetrics.currentStreak} day streak</span>
-                        {streakMetrics.isActiveToday ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] text-orange-950 bg-orange-100 px-1.5 py-0.5 rounded border border-orange-400 font-bold ml-0.5 select-none">
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-                                Active today
-                            </span>
-                        ) : streakMetrics.canExtendToday ? (
-                            <span className="inline-flex items-center text-[10px] text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-400 font-bold ml-0.5 select-none">
-                                Extend today
-                            </span>
-                        ) : null}
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF6EE] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] text-xs font-black text-black">
-                        <Trophy className="w-4 h-4 text-amber-500 fill-amber-300" />
-                        <span>{streakMetrics.maxStreak} day best streak</span>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF6EE] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] text-xs font-black text-black">
-                        <CheckCircle2 className="w-4 h-4 text-orange-600" />
-                        <span>
-                            {selectedPortal === "all"
-                                ? `${connectedPlatformsList.length} platform${connectedPlatformsList.length === 1 ? "" : "s"} synced`
-                                : `${selectedPortal.charAt(0).toUpperCase() + selectedPortal.slice(1)} active`}
-                        </span>
-                    </div>
+            {!isDemo && syncError && <p role="alert" className="mt-2 text-xs text-red-700">Could not sync activity. Please try again.</p>}
+            <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 gap-y-4 items-end py-5 sm:py-6 tabular-nums" aria-busy={isLoading}>
+                <div className="col-span-2 sm:col-span-1 min-w-0">
+                    <div className="text-3xl sm:text-4xl font-semibold tracking-tight break-words leading-none">{totalSubmissions.toLocaleString()}</div>
+                    <div className="mt-1 text-xs sm:text-sm text-neutral-600">Total submissions</div>
                 </div>
-
-                {/* Circular Curvy Legend: Less (o)(o)(o)(o)(o) More */}
-                <div className="flex items-center gap-2 flex-shrink-0 bg-[#FAF6EE] border-2 border-black rounded-lg px-3 py-1 shadow-[2px_2px_0px_#000]">
-                    <span className="text-[10px] uppercase font-black text-black tracking-wider">Less</span>
-                    <div className="flex items-center gap-1.5">
-                        {activePalette.legend.map((dotClass, idx) => (
-                            <span key={idx} className={`w-3 h-3 rounded-full ${dotClass}`} />
-                        ))}
-                    </div>
-                    <span className="text-[10px] uppercase font-black text-black tracking-wider">More</span>
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-lg sm:text-xl font-semibold"><Flame className={`w-4 h-4 shrink-0 ${streakMetrics.currentStreak > 0 ? "text-orange-500 fill-orange-400" : "text-neutral-400"}`} /><span>{streakMetrics.currentStreak} {streakMetrics.currentStreak === 1 ? "day" : "days"}</span></div>
+                    <div className="text-xs text-neutral-600 mt-1">Current streak</div>
+                </div>
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-lg sm:text-xl font-semibold"><Trophy className="w-4 h-4 shrink-0 text-amber-500 fill-amber-300" /><span>{streakMetrics.maxStreak} {streakMetrics.maxStreak === 1 ? "day" : "days"}</span></div>
+                    <div className="text-xs text-neutral-600 mt-1">Best streak</div>
                 </div>
             </div>
-        </div>
+            <div role="group" aria-label="Practice platforms" className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-black/15 pt-3">
+                <button type="button" aria-pressed={selectedPortal === "all"} onClick={() => setSelectedPortal("all")}
+                    className={`inline-flex items-center gap-1.5 min-h-11 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold border transition-colors focus-visible:outline focus-visible:outline-2 ${selectedPortal === "all" ? "bg-black text-[#FFE566] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}>
+                    <Layers className="w-3.5 h-3.5 shrink-0" /> <span>All<span className="hidden sm:inline"> Platforms</span> ({connectedPlatformsList.length})</span>
+                </button>
+                {connectedPlatformsList.map(plat => (
+                    <button key={plat.portal} type="button" aria-pressed={selectedPortal === plat.portal} onClick={() => setSelectedPortal(plat.portal)}
+                        className={`inline-flex items-center gap-1.5 min-h-11 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium border transition-colors focus-visible:outline focus-visible:outline-2 ${selectedPortal === plat.portal ? "bg-black text-[#FFE566] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}>
+                        <span className="w-4 h-4 shrink-0">{getPortalIcon(plat.portal, "w-full h-full object-contain")}</span>
+                        <span className="capitalize">{plat.portal}</span>
+                        <span className="tabular-nums opacity-75">{Math.max(plat.submissions || 0, plat.solved || 0).toLocaleString()}</span>
+                    </button>
+                ))}
+            </div>
+            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={activePalette.colors} activity="submissions" onHoverDay={setHoveredCell} />
+            <div className="min-h-8 text-xs text-neutral-600 break-words">
+                {hoveredCell ? <><span className="font-semibold text-black">{hoveredCell.displayDate}: {hoveredCell.count.toLocaleString()} {hoveredCell.count === 1 ? "submission" : "submissions"}</span>{hoveredCell.platforms.length > 0 && <> · <span className="capitalize">{hoveredCell.platforms.join(", ")}</span></>}</> : "Daily details: tap, hover or use arrow keys."}
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-neutral-600">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-orange-600" />{selectedPortal === "all" ? `${connectedPlatformsList.length} platform${connectedPlatformsList.length === 1 ? "" : "s"} synced` : `${selectedPortal} active`}</span>
+                    {streakMetrics.isActiveToday ? <span className="text-orange-700">● Active today</span> : streakMetrics.canExtendToday ? <span className="text-amber-800">Extend today</span> : null}
+                </div>
+                <div className="flex items-center justify-center gap-2 shrink-0" aria-label="Contribution intensity, less to more">
+                    <span>Less</span>{activePalette.legend.map((dotClass, idx) => <span key={idx} className={`w-3 h-3 rounded-full ${dotClass}`} />)}<span>More</span>
+                </div>
+            </div>
+        </section>
     );
 };

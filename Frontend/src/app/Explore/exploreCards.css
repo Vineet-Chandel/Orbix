@@ -1,0 +1,42 @@
+.explore-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: stretch;
+}
+.explore-profile-card { container: explore-card / inline-size; }
+.explore-card-body { min-width: 0; padding: 12px; }
+.explore-identity-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "avatar identity menu" "avatar score menu";
+  gap: 6px 10px;
+  align-items: start;
+  min-width: 0;
+}
+.explore-identity-avatar { grid-area: avatar; width: 48px; }
+.explore-identity-avatar img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.explore-identity-text { grid-area: identity; min-width: 0; overflow-wrap: anywhere; }
+.explore-identity-score { grid-area: score; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.explore-identity-menu { grid-area: menu; }
+.explore-educator-header { display:grid; grid-template-columns: auto minmax(0,1fr); gap:10px; align-items:start; }
+@container explore-card (min-width: 360px) {
+  .explore-card-body { padding: 18px; }
+  .explore-identity-avatar { width: 60px; }
+}
+@container explore-card (min-width: 500px) {
+  .explore-identity-header {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0,auto) auto;
+    grid-template-areas: "avatar identity score menu";
+    align-items: start;
+  }
+  .explore-identity-avatar { width: 72px; }
+  .explore-identity-score { max-width: 9rem; }
+}
+@container explore-card (max-width: 265px) {
+  .explore-identity-header {
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "avatar menu" "identity identity" "score score";
+  }
+}
+
+.explore-profile-card :is(h3,p,span,a) { overflow-wrap: anywhere; }
+.explore-profile-card .explore-educator-header > div { min-width: 0; }

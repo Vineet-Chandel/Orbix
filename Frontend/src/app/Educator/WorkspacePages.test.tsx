@@ -98,7 +98,9 @@ test("Explore renders the creator's primary platform card and keeps its links an
     assert.match(markup, /Primary[\s\S]*Ada&#x27;s channel[\s\S]*href="https:\/\/www.youtube.com\/@ada"[\s\S]*Total subscribers[\s\S]*>0<\/p>[\s\S]*Approximate/);
     const header = markup.match(/<header[^>]*>.*?<\/header>/)?.[0];
     assert.ok(header);
-    assert.match(header, /Ada Teacher.*<button[^>]*aria-label="Subscribe to Ada Teacher"[^>]*>.*Subscribe<span[^>]*>1<\/span><\/button>/);
+    assert.match(header, /Ada Teacher/);
+    assert.doesNotMatch(header, /aria-label="Subscribe to Ada Teacher"/);
+    assert.match(markup, /<button[^>]*aria-label="Subscribe to Ada Teacher"[^>]*>.*?Subscribe<span[^>]*>1<\/span><\/button>/);
     assert.doesNotMatch(markup, /Twitch|Edit platform|Refresh platform/);
 });
 

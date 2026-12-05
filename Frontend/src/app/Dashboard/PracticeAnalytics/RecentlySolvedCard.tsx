@@ -28,7 +28,7 @@ export const RecentlySolvedCard: React.FC<RecentlySolvedCardProps> = ({ data, is
         >
             <div>
                 {/* Header Row */}
-                <div className="flex items-center justify-between pb-4 border-b-2 border-black/15 relative z-10">
+                <div className="flex items-center justify-between pb-2 border-b border-black/15 relative z-10">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <ListOrdered className="w-5 h-5 text-black" />
@@ -40,7 +40,7 @@ export const RecentlySolvedCard: React.FC<RecentlySolvedCardProps> = ({ data, is
                 </div>
 
                 {/* Content: List of solved problems */}
-                <div className="pt-3 relative z-10 min-h-[320px]">
+                <div className="pt-3 relative z-10 min-h-[180px]">
                     {isLoading && list.length === 0 ? (
                         <div className="space-y-4 pt-2">
                             {Array.from({ length: 8 }).map((_, idx) => (
@@ -75,7 +75,7 @@ export const RecentlySolvedCard: React.FC<RecentlySolvedCardProps> = ({ data, is
                                         <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white border-2 border-black shadow-[1px_1px_0px_#000] p-1 flex items-center justify-center shrink-0">
                                             {getPortalIcon(item.portal, "w-full h-full object-contain")}
                                         </div>
-                                        <span className="text-xs sm:text-sm md:text-base font-black text-black group-hover:underline transition-colors truncate min-w-0 flex-1">
+                                        <span className="text-xs sm:text-sm md:text-base font-semibold text-black group-hover:underline transition-colors truncate min-w-0 flex-1">
                                             {item.title}
                                         </span>
                                     </div>
@@ -84,7 +84,7 @@ export const RecentlySolvedCard: React.FC<RecentlySolvedCardProps> = ({ data, is
                                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                         {item.difficulty && (
                                             <span
-                                                className={`text-[9px] sm:text-[10px] font-black uppercase px-1.5 py-0.5 rounded border border-black shadow-[1px_1px_0px_#000] hidden xs:inline-flex ${
+                                                className={`text-[9px] sm:text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded border border-black shadow-[1px_1px_0px_#000] hidden xs:inline-flex ${
                                                     item.difficulty === "Easy"
                                                         ? "bg-[#a2ff86] text-black"
                                                         : item.difficulty === "Medium"

@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
-import { CircleDot, Cuboid } from "lucide-react";
+import { CircleDot, Cuboid, ChevronLeft, ChevronRight } from "lucide-react";
 import type { DaySubmissionCell } from "../../utils/submissionsAggregator";
 import "./InteractiveActivityHeatmap.css";
+import { heatmapRenderWidth, visibleHeatmapWeeks, monthColumns } from "./activityHeatmapViewport";
 
 interface InteractiveActivityHeatmapProps {
     weeks: DaySubmissionCell[][];
@@ -25,19 +26,32 @@ const mix = (from: number, to: number, progress: number) => from + (to - from) *
 
 /** Presentation only: consumes the same days, intensities and palette as the flat heatmap. */
 export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatmap({
-    weeks, monthNames, colors, activity, onHoverDay,
+    weeks, colors, activity, onHoverDay,
 }: InteractiveActivityHeatmapProps) {
     const id = useId().replace(/:/g, "");
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const hostRef = useRef<HTMLDivElement>(null);
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const anchoredToLatest = useRef(true);
+    const [visibleWeeks, setVisibleWeeks] = useState({ first: 0, last: Math.max(0, weeks.length - 1) });
+    const [canScroll, setCanScroll] = useState(false);
+    const months = useMemo(() => monthColumns(weeks), [weeks]);
+    const updateViewport = useCallback(() => {
+        const viewport = viewportRef.current, host = hostRef.current;
+        if (!viewport || !host) return;
+        const width = host.clientWidth;
+        const range = visibleHeatmapWeeks(viewport.scrollLeft, viewport.clientWidth, width, weeks.length);
+        setVisibleWeeks(previous => previous.first === range.first && previous.last === range.last ? previous : range);
+        setCanScroll(viewport.scrollWidth > viewport.clientWidth + 1);
+    }, [weeks.length]);
     const contextRef = useRef<CanvasRenderingContext2D | null>(null);
     const scaleRef = useRef(1);
     const hitsRef = useRef<Array<{ index: number; x: number; top: number; bottom: number; ry: number; radius: number }>>([]);
     const keyboardFocus = useRef(false);
     const statusRef = useRef<HTMLSpanElement>(null);
-    const focusedIndex = useRef(0);
+    const focusedIndex = useRef(Math.max(0, weeks.flat().length - 1));
     const hoveredIndex = useRef<number | null>(null);
-    const gesture = useRef({ x: 0, y: 0, moved: false });
+
     const [raised, setRaised] = useState(false);
     const [focusedDay, setFocusedDay] = useState<number | null>(null);
     const reduceMotion = useReducedMotion();
@@ -137,8 +151,8 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#404040';
         ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-        monthNames.forEach((month, index) => {
-            const fraction = index / Math.max(monthNames.length, 1);
+        months.forEach(({ month, column }) => {
+            const fraction = column / Math.max(weeks.length, 1);
             ctx.save();
             ctx.translate(mix(42 + fraction * 1044, 138 + fraction * 948, p), mix(29, 92 + 6 * ROW_GAP + 28 + fraction * 54, p));
             ctx.rotate(p * 3.3 * Math.PI / 180);
@@ -154,34 +168,38 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
             ctx.fillText(day, 42 + row * 9.5, 95 + row * ROW_GAP);
         });
         ctx.globalAlpha = 1;
-    }, [paintOrder, weeks.length, monthNames, colors, focusedDay]);
+    }, [paintOrder, weeks.length, months, colors, focusedDay]);
 
     useMotionValueEvent(progress, 'change', draw);
     useLayoutEffect(() => {
         const host = hostRef.current;
         const canvas = canvasRef.current;
-        if (!host || !canvas) return;
+        const viewport = viewportRef.current;
+        if (!host || !canvas || !viewport) return;
         contextRef.current = canvas.getContext('2d');
-        let lastWidth = -1;
-        let lastDpr = -1;
+        let lastWidth = -1, lastDpr = -1;
         const resize = () => {
-            const width = host.getBoundingClientRect().width;
+            const width = heatmapRenderWidth(viewport.clientWidth, weeks.length);
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            if (width === lastWidth && dpr === lastDpr) return;
-            lastWidth = width;
-            lastDpr = dpr;
-            const scale = width / WIDTH * dpr;
-            scaleRef.current = scale;
-            canvas.width = Math.ceil(WIDTH * scale);
-            canvas.height = Math.ceil(RAISED_HEIGHT * scale);
-            measuredWidth.set(width);
+            if (width <= 0) return;
+            host.style.width = `${width}px`;
+            if (width !== lastWidth || dpr !== lastDpr) {
+                lastWidth = width; lastDpr = dpr;
+                const scale = width / WIDTH * dpr;
+                scaleRef.current = scale;
+                canvas.width = Math.ceil(WIDTH * scale);
+                canvas.height = Math.ceil(RAISED_HEIGHT * scale);
+                measuredWidth.set(width);
+            }
+            if (anchoredToLatest.current) viewport.scrollLeft = viewport.scrollWidth - viewport.clientWidth;
+            updateViewport();
             draw(progress.get());
         };
         resize();
         const observer = new ResizeObserver(resize);
-        observer.observe(host);
+        observer.observe(viewport);
         return () => observer.disconnect();
-    }, [draw, measuredWidth, progress]);
+    }, [draw, measuredWidth, progress, updateViewport, weeks.length]);
 
     useEffect(() => {
         const target = raised ? 1 : 0;
@@ -203,7 +221,15 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
         const model = days[index];
         if (!model) return;
         focusedIndex.current = index;
-        if (announce) { keyboardFocus.current = true; hoveredIndex.current = null; }
+        if (announce) {
+            keyboardFocus.current = true; hoveredIndex.current = null;
+            const viewport = viewportRef.current, host = hostRef.current;
+            if (viewport && host) {
+                const x = mix(model.flatX, model.raisedX, progress.get()) / WIDTH * host.clientWidth;
+                if (x < viewport.scrollLeft + 12) viewport.scrollLeft = Math.max(0, x - 24);
+                else if (x > viewport.scrollLeft + viewport.clientWidth - 12) viewport.scrollLeft = x - viewport.clientWidth + 24;
+            }
+        }
         if (canvasRef.current) canvasRef.current.title = `${model.day.count} ${activity} on ${model.day.displayDate}`;
         draw(progress.get());
         onHoverDay(model.day);
@@ -227,16 +253,34 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
         }
     };
 
+    const firstDate = weeks[visibleWeeks.first]?.[0]?.dateStr;
+    const lastWeek = weeks[visibleWeeks.last];
+    const lastDate = lastWeek?.[lastWeek.length - 1]?.dateStr;
+    const rangeLabel = firstDate && lastDate
+        ? `${new Date(firstDate + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} – ${new Date(lastDate + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+        : "Activity";
+    const moveViewport = (direction: number) => {
+        const viewport = viewportRef.current;
+        if (viewport) viewport.scrollBy({ left: direction * viewport.clientWidth * .8, behavior: reduceMotion ? "auto" : "smooth" });
+    };
+
     return (
-        <div className="activity-heatmap py-3 relative z-10">
+        <div className="activity-heatmap py-2 relative z-10 min-w-0">
             <div className="flex items-center justify-between gap-3 mb-2 px-0.5">
-                <span className="text-[11px] font-medium text-neutral-500">Tap the chart to {raised ? "return to dots" : "explore in 3D"}</span>
+                <div className="min-w-0 text-xs text-neutral-600">
+                    <span className="block">{raised ? "3D activity" : rangeLabel}</span>
+                    {canScroll && <div className="flex items-center gap-1 mt-1">
+                        <button type="button" aria-label="Earlier activity" disabled={visibleWeeks.first === 0} onClick={() => moveViewport(-1)} className="min-h-10 min-w-10 grid place-items-center rounded-md hover:bg-[#FAF6EE] disabled:opacity-30"><ChevronLeft size={16} /></button>
+                        <button type="button" aria-label="Later activity" disabled={visibleWeeks.last >= weeks.length - 1} onClick={() => moveViewport(1)} className="min-h-10 min-w-10 grid place-items-center rounded-md hover:bg-[#FAF6EE] disabled:opacity-30"><ChevronRight size={16} /></button>
+                        <span>Scroll for yearly history</span>
+                    </div>}
+                </div>
                 <button
                     type="button"
                     aria-label={`${raised ? "Flatten" : "Raise"} ${activity} chart`}
                     aria-pressed={raised}
                     onClick={() => setRaised(value => !value)}
-                    className="activity-heatmap-toggle inline-flex items-center gap-1.5 shrink-0 rounded-lg border border-black bg-[#FAF6EE] px-2.5 py-1.5 text-[11px] font-black text-black shadow-[1px_1px_0px_#000] hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    className="activity-heatmap-toggle inline-flex items-center gap-1.5 shrink-0 min-h-11 rounded-lg border border-black bg-[#FAF6EE] px-2.5 py-1.5 text-[11px] font-black text-black shadow-[1px_1px_0px_#000] hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                 >
                     {raised ? <CircleDot size={13} /> : <Cuboid size={13} />}
                     {raised ? "Flat view" : "3D view"}
@@ -266,29 +310,24 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
                     <span className="ml-auto text-[10px] text-neutral-500">Separated rows · height shows daily activity</span>
                 </div>
             )}
-            <div className="overflow-x-auto overscroll-x-contain scrollbar-none" style={{ WebkitOverflowScrolling: "touch" }}>
-                <div ref={hostRef} className="min-w-[700px] w-full">
+            <div ref={viewportRef} onScroll={event => {
+                const viewport = event.currentTarget;
+                anchoredToLatest.current = viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft < 4;
+                updateViewport();
+            }} className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain" style={{ WebkitOverflowScrolling: "touch" }}>
+                <div ref={hostRef} className="w-full">
                     <motion.canvas
                         ref={canvasRef}
                         className="activity-heatmap-scene block w-full rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black"
                         style={{ height: canvasHeight }}
-                        role="button"
+                        role="group"
                         tabIndex={0}
                         aria-label={`${activity === "submissions" ? "Practice submissions" : "Development contributions"} activity chart`}
-                        aria-pressed={raised}
                         aria-describedby={`${id}-instructions ${id}-status`}
                         data-view={raised ? "raised" : "flat"}
-                        onClick={event => { if (event.detail === 0 || !gesture.current.moved) setRaised(value => !value); }}
-                        onPointerDown={event => {
-                            gesture.current = { x: event.clientX, y: event.clientY, moved: false };
-                            inspectPointer(event.clientX, event.clientY, event.currentTarget);
-                        }}
-                        onPointerMove={event => {
-                            if (Math.hypot(event.clientX - gesture.current.x, event.clientY - gesture.current.y) > 8) gesture.current.moved = true;
-                            inspectPointer(event.clientX, event.clientY, event.currentTarget);
-                        }}
-                        onPointerCancel={() => { gesture.current.moved = true; }}
-                        onPointerLeave={() => { hoveredIndex.current = null; if (canvasRef.current) canvasRef.current.title = ""; onHoverDay(null); draw(progress.get()); }}
+                        onPointerDown={event => inspectPointer(event.clientX, event.clientY, event.currentTarget)}
+                        onPointerMove={event => { if (event.pointerType === "mouse") inspectPointer(event.clientX, event.clientY, event.currentTarget); }}
+                        onPointerLeave={event => { if (event.pointerType === "mouse") { hoveredIndex.current = null; if (canvasRef.current) canvasRef.current.title = ""; onHoverDay(null); draw(progress.get()); } }}
                         onFocus={() => inspectDay(focusedIndex.current, true)}
                         onBlur={() => { keyboardFocus.current = false; if (canvasRef.current) canvasRef.current.title = ""; onHoverDay(null); draw(progress.get()); }}
                         onKeyDown={event => {
@@ -310,7 +349,7 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
                     </motion.canvas>
                 </div>
             </div>
-            <span id={`${id}-instructions`} className="sr-only">Press Enter or Space to toggle the raised view. Use arrow keys to inspect days. Escape returns to the flat view. In the raised view, separated weekday rows keep all cylinders visible. Weekday buttons highlight one row without changing the data.</span>
+            <span id={`${id}-instructions`} className="sr-only">Use the 3D view button or press Enter or Space to toggle the raised view. Use arrow keys to inspect days. Escape returns to the flat view. In the raised view, separated weekday rows keep all cylinders visible. Weekday buttons highlight one row without changing the data.</span>
             <span id={`${id}-status`} ref={statusRef} role="status" aria-live="polite" className="sr-only" />
         </div>
     );

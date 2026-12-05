@@ -68,7 +68,7 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
         >
             <div>
                 {/* Header Row */}
-                <div className="flex items-center justify-between pb-4 border-b-2 border-black/15 relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/15 relative z-10">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <Target className="w-5 h-5 text-black" />
@@ -79,7 +79,7 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <span className="px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black font-black text-xs text-black shadow-[1px_1px_0px_#000]">
+                        <span className="text-xs font-medium text-neutral-600">
                             {totalSolved > 0 ? `${totalSolved.toLocaleString()} total` : "0 total"}
                         </span>
                     </div>
@@ -92,7 +92,7 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
                             <div className="w-36 h-36 rounded-full border-4 border-neutral-200" />
                         </div>
                     ) : (
-                        <div className="flex flex-col xs:flex-row items-center justify-center sm:justify-start gap-6 sm:gap-14">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4 sm:gap-6">
                             {/* Circular Donut */}
                             <div className="relative w-40 h-40 sm:w-44 sm:h-44 flex-shrink-0 flex items-center justify-center">
                                 <svg
@@ -160,38 +160,38 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
 
                                 {/* Center Count */}
                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                                    <span className="text-3xl sm:text-4xl font-black text-black tracking-tight font-sans">
+                                    <span className="text-3xl sm:text-4xl font-semibold text-black tracking-tight font-sans">
                                         {donutTotal > 0 ? donutTotal.toLocaleString() : totalSolved.toLocaleString()}
                                     </span>
                                 </div>
                             </div>
 
                             {/* Difficulty Stats List */}
-                            <div className="space-y-4 min-w-[160px]">
+                            <div className="space-y-3 w-full sm:w-auto min-w-0">
                                 <div className="flex items-center justify-between gap-5">
-                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-black text-black">
+                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-semibold text-black">
                                         <span className="w-3.5 h-3.5 rounded-full bg-[#38BDF8] border border-black shadow-[1px_1px_0px_#000]" />
                                         <span>Easy</span>
                                     </span>
-                                    <span className="text-sm sm:text-base font-black text-black font-mono">
+                                    <span className="text-sm sm:text-base font-semibold text-black font-mono">
                                         {easy.toLocaleString()}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between gap-5">
-                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-black text-black">
+                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-semibold text-black">
                                         <span className="w-3.5 h-3.5 rounded-full bg-[#F59E0B] border border-black shadow-[1px_1px_0px_#000]" />
                                         <span>Medium</span>
                                     </span>
-                                    <span className="text-sm sm:text-base font-black text-black font-mono">
+                                    <span className="text-sm sm:text-base font-semibold text-black font-mono">
                                         {medium.toLocaleString()}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between gap-5">
-                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-black text-black">
+                                    <span className="flex items-center gap-2.5 text-sm sm:text-base font-semibold text-black">
                                         <span className="w-3.5 h-3.5 rounded-full bg-[#EF4444] border border-black shadow-[1px_1px_0px_#000]" />
                                         <span>Hard</span>
                                     </span>
-                                    <span className="text-sm sm:text-base font-black text-black font-mono">
+                                    <span className="text-sm sm:text-base font-semibold text-black font-mono">
                                         {hard.toLocaleString()}
                                     </span>
                                 </div>
@@ -222,7 +222,7 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
                                         title={`${p.platformName}: ${p.count.toLocaleString()} problems solved`}
                                     >
                                         {/* Value directly above bar */}
-                                        <span className="text-xs sm:text-sm font-black text-black font-mono text-center mb-1.5 transition-transform group-hover:scale-110">
+                                        <span className="text-xs sm:text-sm font-semibold text-black font-mono text-center mb-1.5 transition-transform group-hover:scale-110">
                                             {p.count.toLocaleString()}
                                         </span>
 
@@ -243,7 +243,7 @@ export const ProblemsSolvedCard: React.FC<ProblemsSolvedCardProps> = ({ data, is
                                             <div className="w-7 h-7 rounded-lg bg-white border-2 border-black shadow-[1px_1px_0px_#000] p-1 flex items-center justify-center flex-shrink-0">
                                                 {getPortalIcon(p.portal, "w-full h-full object-contain")}
                                             </div>
-                                            <span className="text-xs font-black text-black text-center truncate w-full">
+                                            <span className="text-xs font-semibold text-black text-center truncate w-full">
                                                 {p.platformName}
                                             </span>
                                         </div>

@@ -2,12 +2,12 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import {
     ChevronLeft,
     ChevronRight,
-    ShieldCheck,
-    Trophy,
     GraduationCap,
     MapPin,
 } from "lucide-react";
 import { ConnectButton } from "../../components/ConnectButton";
+import { DeveloperIdentityHeader } from "./DeveloperIdentityHeader";
+import { exploreCardClass } from "./exploreCardStyles";
 import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
 import { getPlatformIcon } from "../../utils/platformLinks";
@@ -29,6 +29,7 @@ interface RecentDevelopersCarouselProps {
         }
     ) => React.ReactNode;
     fallbackDevelopers?: ExploreDeveloper[];
+    actionMenuOpen?: boolean;
 }
 
 export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> = ({
@@ -38,6 +39,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     connectingIds,
     renderCardActionMenu,
     fallbackDevelopers = [],
+    actionMenuOpen = false,
 }) => {
     // Use only real developers already returned by Explore.
     const initialCandidates = useMemo(() => {
@@ -52,43 +54,26 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     const [isPaused, setIsPaused] = useState<boolean>(false);
     const [requestedUsernames, setRequestedUsernames] = useState<Set<string>>(new Set());
 
-    // Responsive detection: Desktop (>= 768px / md) shows 2 cards per slide; Mobile (< 768px) shows 1 card per slide
-    const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-        if (typeof window !== "undefined") {
-            return window.innerWidth >= 768;
-        }
-        return true;
-    });
-
+    // Measure the carousel itself, including space reserved for its navigation.
+    const carouselRef = useRef<HTMLElement>(null);
+    const previousWide = useRef(false);
+    const [isDesktop, setIsDesktop] = useState(false);
     useEffect(() => {
-        if (typeof window === "undefined") return;
-        const mq = window.matchMedia("(min-width: 768px)");
-        const onChange = (e: MediaQueryListEvent) => {
-            setIsDesktop(e.matches);
-        };
-        setIsDesktop(mq.matches);
-        mq.addEventListener("change", onChange);
-        return () => mq.removeEventListener("change", onChange);
-    }, []);
-
-    // Track previous isDesktop to seamlessly map carousel index across resize
-    const prevIsDesktopRef = useRef(isDesktop);
+        const element = carouselRef.current;
+        if (!element) return;
+        const observer = new ResizeObserver(() => {
+            const wide = element.clientWidth >= 800;
+            if (wide === previousWide.current) return;
+            previousWide.current = wide;
+            setIsDesktop(wide);
+            setCurrentIndex(prev => wide ? Math.floor(prev / 2) : Math.min(prev * 2, Math.max(0, developers.length - 1)));
+        });
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [developers.length]);
     const cardsPerPage = isDesktop ? 2 : 1;
     const totalPages = Math.max(1, Math.ceil(developers.length / cardsPerPage));
     const activeIndex = Math.min(currentIndex, totalPages - 1);
-
-    useEffect(() => {
-        if (prevIsDesktopRef.current !== isDesktop) {
-            if (isDesktop) {
-                // Mobile -> Desktop: convert single index to pair index
-                setCurrentIndex((prev) => Math.floor(prev / 2));
-            } else {
-                // Desktop -> Mobile: convert pair index to single dev index
-                setCurrentIndex((prev) => Math.min(prev * 2, Math.max(0, developers.length - 1)));
-            }
-            prevIsDesktopRef.current = isDesktop;
-        }
-    }, [isDesktop, developers.length]);
 
     // Fetch up to 10 recent developers excluding current candidate and authenticated user
     useEffect(() => {
@@ -128,14 +113,14 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
 
     // 4-second auto-advancing carousel
     useEffect(() => {
-        if (isPaused || totalPages <= 1) return;
+        if (isPaused || actionMenuOpen || totalPages <= 1) return;
 
         const interval = setInterval(() => {
             handleNext();
         }, 4000);
 
         return () => clearInterval(interval);
-    }, [isPaused, totalPages, handleNext]);
+    }, [isPaused, actionMenuOpen, totalPages, handleNext]);
 
     // Mobile touch gestures: tap pauses, swipe left/right navigates
     const touchStartX = useRef<number | null>(null);
@@ -174,21 +159,24 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
 
     return (
         <section
+            ref={carouselRef}
             aria-label="Recently Active Developers Carousel"
             className="space-y-3.5 sm:space-y-4 transition-all"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            onFocus={() => setIsPaused(true)}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false); }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
             {/* Carousel Body: Flanked by Side Buttons on Desktop, Full-Width on Mobile */}
-            <div className="relative flex items-center gap-2  mt-[50px]gap-4 sm:mt-[100px]">
+            <div className="relative flex items-center gap-2 sm:gap-4 min-w-0">
                 {/* Left Moving Button (Desktop md+ only; hidden on mobile to give card 100% width) */}
                 <button
                     type="button"
                     onClick={handlePrev}
                     disabled={totalPages <= 1}
-                    className="hidden md:flex shrink-0 p-2 sm:p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-[#FFE566] hover:shadow-[4px_4px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed z-10 items-center justify-center"
+                    className={`${isDesktop ? "flex" : "hidden"} shrink-0 p-2 sm:p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-[#FFE566] hover:shadow-[4px_4px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed z-10 items-center justify-center`}
                     title="Previous Developers"
                     aria-label="Previous Developers"
                 >
@@ -196,7 +184,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                 </button>
 
                 {/* Cards Container: 1 full-width card on mobile (< md), 2 confronting cards on desktop (md+) */}
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+                <div className={`flex-1 grid ${isDesktop ? "grid-cols-2" : "grid-cols-1"} gap-4 min-w-0`}>
                     {currentCards.map((candidate) => {
                         const avatar =
                             candidate.photoUrl && candidate.photoUrl !== DEFAULT_AVATAR_URL
@@ -210,62 +198,17 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                         return (
                             <article
                                 key={candidate.id || candidate.username}
-                                className="relative isolate rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all flex flex-col justify-between overflow-hidden group animate-in fade-in duration-300 w-full min-w-0"
+                                className={`${exploreCardClass} group animate-in fade-in duration-300 w-full`}
                             >
                                 <DeveloperCardProfileButton candidate={candidate} onSelect={onSelectCandidate} />
-                                <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
-                                    {/* Top Row: Avatar + Name + Verification + Score */}
-                                    <div className="flex items-start justify-between gap-2.5 sm:gap-3 min-w-0">
-                                        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                                            <div className="relative shrink-0">
-                                                <img
-                                                    src={avatar}
-                                                    alt="" referrerPolicy="no-referrer"
-                                                    onError={({ currentTarget }) => {
-                                                        if (currentTarget.getAttribute("src") !== DEFAULT_AVATAR_URL) currentTarget.src = DEFAULT_AVATAR_URL;
-                                                    }}
-                                                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-black shadow-[2.5px_2.5px_0px_#000]"
-                                                />
-                                                {candidate.isOpenToWork && (
-                                                    <span
-                                                        className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-emerald-400 rounded-full border-2 border-black"
-                                                        title="Open to Work"
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-1.5 min-w-0">
-                                                    <h3 className="font-semibold text-sm sm:text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                        {candidate.displayName}
-                                                    </h3>
-                                                    {Boolean(candidate.isVerifiedCoder) && (
-                                                        <span title="Verified Developer (Email OTP Verified)" className="shrink-0">
-                                                            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <p className="text-xs font-mono font-bold text-neutral-500 truncate">
-                                                    @{candidate.username}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* Score Pill & 3-Dot Menu */}
-                                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-[#FFE566] text-black font-black text-xs border border-black shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                                                <Trophy className="w-3 h-3 shrink-0" />
-                                                <span>{candidate.orbixScore.toLocaleString()}</span>
-                                            </span>
-                                            {renderCardActionMenu(`recent-${candidate.id || candidate.username}`, {
-                                                userId: candidate.id || candidate.username,
-                                                username: candidate.username,
-                                                displayName: candidate.displayName,
-                                                avatarUrl: candidate.avatarUrl || candidate.photoUrl || null,
-                                                headline: candidate.headline || null,
-                                            })}
-                                        </div>
-                                    </div>
+                                <div className="explore-card-body space-y-3.5 sm:space-y-4">
+                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} menu={renderCardActionMenu(`recent-${candidate.id || candidate.username}`, {
+                                        userId: candidate.id || candidate.username,
+                                        username: candidate.username,
+                                        displayName: candidate.displayName,
+                                        avatarUrl: candidate.avatarUrl || candidate.photoUrl || null,
+                                        headline: candidate.headline || null,
+                                    })} />
 
                                     {/* Headline */}
                                     {candidate.headline ? (
@@ -281,15 +224,15 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                     {/* Meta: College & Location */}
                                     <div className="space-y-1 text-[11px] font-bold text-neutral-600">
                                         {candidate.college && (
-                                            <div className="flex items-center gap-1.5 min-w-0">
+                                            <div className="flex items-start gap-1.5 min-w-0">
                                                 <GraduationCap className="w-3.5 h-3.5 text-black shrink-0" />
-                                                <span className="truncate">{candidate.college}</span>
+                                                <span className="min-w-0 [overflow-wrap:anywhere]">{candidate.college}</span>
                                             </div>
                                         )}
                                         {candidate.location && (
-                                            <div className="flex items-center gap-1.5 min-w-0">
+                                            <div className="flex items-start gap-1.5 min-w-0">
                                                 <MapPin className="w-3.5 h-3.5 text-black shrink-0" />
-                                                <span className="truncate">{candidate.location}</span>
+                                                <span className="min-w-0 [overflow-wrap:anywhere]">{candidate.location}</span>
                                             </div>
                                         )}
                                     </div>
@@ -300,7 +243,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                             {candidate.skills.slice(0, 3).map((skill, sIdx) => (
                                                 <span
                                                     key={sIdx}
-                                                    className="px-2 py-0.5 rounded-lg bg-[#FAF6EE] border border-black text-[11px] font-mono font-bold text-black"
+                                                    className="max-w-full [overflow-wrap:anywhere] px-2 py-0.5 rounded-lg bg-[#FAF6EE] border border-black text-[11px] font-mono font-bold text-black"
                                                 >
                                                     {skill}
                                                 </span>
@@ -362,7 +305,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                     type="button"
                     onClick={handleNext}
                     disabled={totalPages <= 1}
-                    className="hidden md:flex shrink-0 p-2 sm:p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-[#FFE566] hover:shadow-[4px_4px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed z-10 items-center justify-center"
+                    className={`${isDesktop ? "flex" : "hidden"} shrink-0 p-2 sm:p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-[#FFE566] hover:shadow-[4px_4px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed z-10 items-center justify-center`}
                     title="Next Developers"
                     aria-label="Next Developers"
                 >
@@ -371,13 +314,13 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
             </div>
 
             {/* Centered Pagination Blocks at the very bottom */}
-            <div className="flex items-center justify-center gap-2.5 sm:gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-2">
                 {/* Mobile Previous Developer Button (visible on mobile where side arrows are hidden) */}
                 <button
                     type="button"
                     onClick={handlePrev}
                     disabled={totalPages <= 1}
-                    className="flex md:hidden shrink-0 p-2 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-[#FFE566] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed items-center justify-center"
+                    className={`${isDesktop ? "hidden" : "flex"} shrink-0 p-2 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-[#FFE566] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed items-center justify-center`}
                     title="Previous Developer"
                     aria-label="Previous Developer"
                 >
@@ -413,7 +356,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                     type="button"
                     onClick={handleNext}
                     disabled={totalPages <= 1}
-                    className="flex md:hidden shrink-0 p-2 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-[#FFE566] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed items-center justify-center"
+                    className={`${isDesktop ? "hidden" : "flex"} shrink-0 p-2 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-[#FFE566] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed items-center justify-center`}
                     title="Next Developer"
                     aria-label="Next Developer"
                 >

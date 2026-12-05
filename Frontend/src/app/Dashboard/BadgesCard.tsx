@@ -132,7 +132,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black font-black text-xs text-black shadow-[1px_1px_0px_#000]">
+                        <span className="text-xs font-medium text-neutral-600">
                             {totalCount > 0 ? `${totalCount.toLocaleString()} earned` : "0 earned"}
                         </span>
                     </div>
@@ -144,7 +144,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                         <button
                             type="button"
                             onClick={() => setSelectedPlatform("all")}
-                            className={`px-3 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer border-2 border-black shadow-[2px_2px_0px_#000] shrink-0 ${
+                            className={`px-3 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer border border-black shrink-0 ${
                                 selectedPlatform === "all"
                                     ? "bg-black text-[#a2ff86]"
                                     : "bg-[#FAF6EE] text-black hover:bg-neutral-200"
@@ -159,7 +159,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                                 onClick={() => setSelectedPlatform(p)}
                                 title={p}
                                 aria-label={p}
-                                className={`px-2.5 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm capitalize transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 border-2 border-black shadow-[2px_2px_0px_#000] shrink-0 ${
+                                className={`px-2.5 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm capitalize transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 border border-black shrink-0 ${
                                     selectedPlatform === p
                                         ? "bg-black text-[#a2ff86]"
                                         : "bg-[#FAF6EE] text-black hover:bg-neutral-200"
@@ -176,10 +176,10 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                 )}
 
                 {/* Content Area */}
-                <div className="pt-5 relative z-10 min-h-[460px]">
+                <div className="pt-4 relative z-10 min-h-0">
                     {isLoading && badges.length === 0 ? (
                         /* Skeleton Loading Grid */
-                        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
+                        <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
                             {Array.from({ length: 16 }).map((_, idx) => (
                                 <div key={idx} className="flex flex-col items-center space-y-2 animate-pulse">
                                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-neutral-200 border-2 border-black/20" />
@@ -189,7 +189,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                         </div>
                     ) : filteredBadges.length === 0 ? (
                         /* Empty State */
-                        <div className="py-16 text-center max-w-xs mx-auto space-y-3">
+                        <div className="py-8 text-center max-w-xs mx-auto space-y-3">
                             <div className="w-14 h-14 rounded-2xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center mx-auto text-black shadow-[2px_2px_0px_#000]">
                                 <Award className="w-7 h-7 text-black" />
                             </div>

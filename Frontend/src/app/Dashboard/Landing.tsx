@@ -1,9 +1,10 @@
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Code2, GitBranch, GraduationCap, Sparkles } from "lucide-react";
 import { useAppSelector } from "../../store";
-import { NotificationBell } from "../../components/NotificationBell";
+import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
+import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "./personalWorkspaceStyles";
 import { getWorkspaceTab } from "./workspaceTabs";
 const CodingSubmissionsTable = lazyWithRetry(() => import("./CodingSubmissionsTable").then((m) => ({ default: m.CodingSubmissionsTable })));
 const DevelopmentContributionsTable = lazyWithRetry(() => import("./DevelopmentContributionsTable").then((m) => ({ default: m.DevelopmentContributionsTable })));
@@ -100,13 +101,13 @@ export default function Dashboard() {
 
     // Formatting date matching the Prodexa screenshot ("Today, 20 January 2029")
     const formattedDate = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
         day: "numeric",
         month: "long",
-        year: "numeric",
     }).format(new Date());
 
     return (
-        <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 w-full max-w-full p-2 sm:p-3 lg:p-3">
+        <div className={`flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 w-full max-w-full ${personalWorkspaceInsetClass}`}>
             {activeTab === "college-events" ? (
                 <div className="flex-1 w-full min-h-0 flex flex-col animate-in fade-in duration-200">
                     <CollegeEventsView />
@@ -130,7 +131,7 @@ export default function Dashboard() {
             ) : activeTab === "notifications" ? (
                 <section
                     aria-label="Orbix Inbox"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
                     <div className="p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 lg:pb-8 flex-1 space-y-6">
                         <NotificationsView />
@@ -140,7 +141,7 @@ export default function Dashboard() {
             ) : activeTab === "trends" ? (
                 <section
                     aria-label="Orbix Trends"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
                     <div className="p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 lg:pb-8 flex-1 space-y-6">
                         <TrendsView
@@ -162,45 +163,46 @@ export default function Dashboard() {
                 /* Default Dashboard View (Practice vs Development) */
                 <section
                     aria-label="Orbix Developer Dashboard"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 lg:pb-8 flex-1 space-y-6">
+                    <div className="min-w-0 px-3 sm:px-5 lg:px-6 pt-4 sm:pt-6 pb-[calc(var(--mobile-dock-clearance)+24px)] flex-1 space-y-5 sm:space-y-6 w-full max-w-[1800px] mx-auto">
                         {/* Dashboard Header Bar */}
-                        <div className="pb-5 border-b-2 border-black/55 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 min-w-0">
                             {/* Left: Welcome Greeting */}
-                            <div className="space-y-1">
+                            <div className="space-y-1 min-w-0">
                                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                                     <div className="orbix-page-heading-icon p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                                         <Sparkles className="w-5 h-5 text-black stroke-[2.5]" />
                                     </div>
-                                    <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight truncate">
+                                    <h1 className="text-xl sm:text-3xl font-semibold text-black tracking-tight break-words min-w-0">
                                         Welcome, {displayName}!
                                     </h1>
                                 </div>
                                 <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                        Today, {formattedDate}
+                                    <span className="text-xs sm:text-sm font-medium text-neutral-600">
+                                        {formattedDate}
                                     </span>
                                     {user?.college?.officialName && (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#a2ff86] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 min-w-0 break-words">
                                             <GraduationCap className="w-3.5 h-3.5 text-black stroke-[2.5]" />
                                             <span>{user.college.officialName}</span>
                                         </span>
                                     )}
-                                    <span className="text-xs font-bold text-neutral-700 hidden sm:inline">
-                                        · Unified Developer Command Center
+                                    <span className="text-xs font-medium text-neutral-600 hidden sm:inline">
+                                        · Developer Workspace
                                     </span>
                                 </div>
                             </div>
 
                             {/* Right: Practice/Development Switcher + Search + Profile/Bell */}
-                            <div className="flex items-center gap-3 flex-wrap">
+                            <div className="w-full xl:w-auto shrink-0">
                                 {/* Practice & Development Segmented Switcher */}
-                                <div className="inline-flex items-center p-1 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
+                                <div className="grid grid-cols-2 w-full xl:w-auto p-1 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000]">
                                     <button
                                         type="button"
                                         onClick={() => setActiveDashboardField("practice")}
-                                        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                                        aria-pressed={activeDashboardField === "practice"}
+                                        className={`inline-flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-5 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                                             activeDashboardField === "practice"
                                                 ? "bg-black text-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000]"
                                                 : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE] border-2 border-transparent"
@@ -213,7 +215,8 @@ export default function Dashboard() {
                                     <button
                                         type="button"
                                         onClick={() => setActiveDashboardField("development")}
-                                        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                                        aria-pressed={activeDashboardField === "development"}
+                                        className={`inline-flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-5 min-h-11 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                                             activeDashboardField === "development"
                                                 ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
                                                 : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE] border-2 border-transparent"
@@ -224,11 +227,10 @@ export default function Dashboard() {
                                     </button>
                                 </div>
 
-                                {/* Notification Bell */}
-                                <NotificationBell variant="neo" />
                             </div>
                         </div>
 
+                        <Suspense fallback={<div className="min-h-[360px] rounded-2xl bg-white border-2 border-black flex items-center justify-center"><WorkspacePanelLoader /></div>}>
                         {/* PRACTICE VIEW */}
                         {activeDashboardField === "practice" && (
                             <div className="w-full space-y-6 animate-in fade-in duration-200">
@@ -260,6 +262,7 @@ export default function Dashboard() {
                                 />
                             </div>
                         )}
+                        </Suspense>
                     </div>
 
                     {/* Bottom Illustration Banner */}

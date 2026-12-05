@@ -5,7 +5,6 @@ import {
     Flame,
     Calendar,
     Layers,
-    Sparkles,
     CheckCircle2,
     ArrowRight,
     ExternalLink,
@@ -170,17 +169,13 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
 
     if (!isGitHubConnected) {
         return (
-            <div className="w-full rounded-2xl bg-white text-black p-8 sm:p-12 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
-                <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-lg mx-auto py-8 space-y-5">
+            <div className="w-full rounded-2xl bg-white text-black p-4 sm:p-6 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
+                <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-lg mx-auto py-4 space-y-4">
                     <div className="w-16 h-16 rounded-2xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[3px_3px_0px_#000]">
                         <GitBranch className="w-8 h-8 text-black" />
                     </div>
 
                     <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[2px_2px_0px_#000]">
-                            <Sparkles className="w-3.5 h-3.5 text-black" />
-                            <span>Development Field</span>
-                        </div>
                         <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                             GitHub Profile Not Connected
                         </h3>
@@ -210,174 +205,39 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
     }
 
     return (
-        <div className="w-full rounded-2xl bg-white text-black p-4 sm:p-8 border-2 border-black shadow-[4px_4px_0px_#000] relative overflow-hidden select-none">
-            {/* Top Header Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000] flex-shrink-0">
-                        <GitBranch className="w-5 h-5 text-black" />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                            <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
-                                Development Activity
-                            </h3>
-                            <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF6EE] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                <Sparkles className="w-3 h-3 text-black" />
-                                <span>GitHub Development</span>
-                            </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1">
-                            Merged development contributions, repositories & commits from GitHub
-                        </p>
+        <section aria-label="Development Activity" className="w-full min-w-0 rounded-2xl bg-white text-black p-3.5 sm:p-6 lg:p-7 border-2 border-black shadow-[4px_4px_0px_#000]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <GitBranch className="w-5 h-5 shrink-0" />
+                    <div className="min-w-0">
+                        <h3 className="text-lg sm:text-2xl font-semibold tracking-tight">Development Activity</h3>
+                        <p className="hidden sm:block text-sm text-neutral-600 mt-1">Contributions across your connected GitHub profile.</p>
                     </div>
                 </div>
-
-                {rawGhHandle && (
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                        <a
-                            href={`https://github.com/${rawGhHandle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF6EE] hover:bg-[#FFE566] border-2 border-black text-xs sm:text-sm font-mono font-black text-black transition-all cursor-pointer shadow-[2px_2px_0px_#000] hover:translate-x-0.5 hover:-translate-y-0.5 group"
-                            title={`View ${rawGhHandle} on GitHub`}
-                        >
-                            <span className="w-2.5 h-2.5 rounded-full bg-black" />
-                            <span>@{rawGhHandle}</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-black group-hover:translate-x-0.5 transition-transform" />
-                        </a>
-                    </div>
-                )}
+                {rawGhHandle && <a href={`https://github.com/${rawGhHandle}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-xs font-medium hover:underline focus-visible:outline focus-visible:outline-2" title={rawGhHandle}><span className="truncate">@{rawGhHandle}</span><ExternalLink className="w-3.5 h-3.5 shrink-0" /></a>}
             </div>
-
-            {/* 4 Metric Stats: Contributions, Repositories, Stars, Followers */}
-            <div className="py-5 my-2 border-t-2 border-black/10 relative z-10">
-                <DevelopmentMetricCards
-                    data={analyticsData}
-                    isLoading={isAnalyticsLoading}
-                    totalContributionsFallback={totalContributions}
-                />
+            <div className="py-5 sm:py-6">
+                <DevelopmentMetricCards data={analyticsData} isLoading={isAnalyticsLoading} totalContributionsFallback={totalContributions} />
             </div>
-
-            {/* Platform Filter Chips Row */}
-            <div
-                style={{ WebkitOverflowScrolling: "touch" }}
-                className="flex items-center gap-2 overflow-x-auto py-3 my-2 border-y-2 border-black/10 relative z-10 scrollbar-none"
-            >
-                <button
-                    type="button"
-                    onClick={() => setSelectedPortal("all")}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm transition-all cursor-pointer flex-shrink-0 ${
-                        selectedPortal === "all"
-                            ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] font-black"
-                            : "bg-[#FAF6EE] hover:bg-white text-black border-2 border-black shadow-[1px_1px_0px_#000] font-bold"
-                    }`}
-                >
-                    <Layers className="w-3.5 h-3.5 shrink-0" />
-                    <span className="hidden sm:inline">All Platforms</span>
-                    <span className="sm:hidden">All</span>
-                    <span>({connectedPlatformsList.length})</span>
-                </button>
-
-                {connectedPlatformsList.map((plat) => {
-                    const isSelected = selectedPortal === plat.portal;
-                    return (
-                        <button
-                            key={plat.portal}
-                            type="button"
-                            onClick={() => setSelectedPortal(plat.portal)}
-                            title={plat.portal}
-                            aria-label={plat.portal}
-                            className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm transition-all cursor-pointer flex-shrink-0 ${
-                                isSelected
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] font-black"
-                                    : "bg-[#FAF6EE] hover:bg-white text-black border-2 border-black shadow-[1px_1px_0px_#000] font-bold"
-                            }`}
-                        >
-                            <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                                {getPortalIcon(plat.portal, "w-full h-full object-contain")}
-                            </div>
-                            <span className="portal-tab-label hidden sm:inline capitalize">{plat.portal}</span>
-                            <span className={`text-xs font-mono font-black px-1.5 py-0.5 rounded-md border border-black ${
-                                isSelected ? "bg-[#a2ff86] text-black" : "bg-black/5 text-black"
-                            }`}>
-                                {Math.max(plat.submissions || 0, plat.solved || 0)}
-                            </span>
-                        </button>
-                    );
-                })}
+            <div role="group" aria-label="Development platforms" className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-black/15 pt-3">
+                <button type="button" aria-pressed={selectedPortal === "all"} onClick={() => setSelectedPortal("all")} className={`inline-flex items-center gap-1.5 min-h-11 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold border focus-visible:outline focus-visible:outline-2 ${selectedPortal === "all" ? "bg-black text-[#a2ff86] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}><Layers className="w-3.5 h-3.5 shrink-0" />All<span className="hidden sm:inline"> platforms</span> ({connectedPlatformsList.length})</button>
+                {connectedPlatformsList.map(plat => <button key={plat.portal} type="button" aria-pressed={selectedPortal === plat.portal} onClick={() => setSelectedPortal(plat.portal)} className={`inline-flex items-center gap-1.5 min-h-11 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium border focus-visible:outline focus-visible:outline-2 ${selectedPortal === plat.portal ? "bg-black text-[#a2ff86] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}><span className="w-4 h-4 shrink-0">{getPortalIcon(plat.portal, "w-full h-full object-contain")}</span><span className="capitalize">{plat.portal}</span><span className="tabular-nums opacity-75">{Math.max(plat.submissions || 0, plat.solved || 0).toLocaleString()}</span></button>)}
             </div>
-
-            <InteractiveActivityHeatmap
-                weeks={weeks}
-                monthNames={monthNames}
-                colors={DEVELOPMENT_COLORS}
-                activity="contributions"
-                onHoverDay={setHoveredCell}
-            />
-
-            {/* Hover Tooltip Info Banner if cell is hovered */}
-            <div className="min-h-[36px] flex items-center text-xs sm:text-sm font-mono text-black pt-1">
-                {hoveredCell ? (
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000]">
-                        <span className="font-black text-black">{hoveredCell.displayDate}:</span>
-                        <span className="text-black font-black bg-[#a2ff86] px-2 py-0.5 rounded-md border border-black">
-                            {hoveredCell.count === 0
-                                ? "No contributions"
-                                : `${hoveredCell.count} ${hoveredCell.count === 1 ? "contribution" : "contributions"}`}
-                        </span>
-                        {hoveredCell.platforms.length > 0 && (
-                            <span className="text-neutral-700 font-sans font-medium text-xs">
-                                via <span className="capitalize text-black font-black">{hoveredCell.platforms.join(", ")}</span>
-                            </span>
-                        )}
-                    </div>
-                ) : (
-                    <span className="text-neutral-500 text-xs font-sans font-medium">Hover or use arrow keys for daily details. Tap the chart to change its view.</span>
-                )}
+            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={DEVELOPMENT_COLORS} activity="contributions" onHoverDay={setHoveredCell} />
+            <div className="min-h-8 text-xs text-neutral-600 break-words">
+                {hoveredCell ? <><span className="font-semibold text-black">{hoveredCell.displayDate}: {hoveredCell.count.toLocaleString()} {hoveredCell.count === 1 ? "contribution" : "contributions"}</span>{hoveredCell.platforms.length > 0 && <> · <span className="capitalize">{hoveredCell.platforms.join(", ")}</span></>}</> : "Daily details: tap, hover or use arrow keys."}
             </div>
-
-            {/* Bottom Footer Row with Metrics and Circular Curvy Legend */}
-            <div className="pt-4 mt-2 border-t-2 border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-neutral-600 relative z-10">
-                <div className="flex items-center gap-3 flex-wrap">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-black">
-                        <Flame className="w-3.5 h-3.5 text-black" />
-                        <span>{dayStreak} day streak</span>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-black">
-                        <Calendar className="w-3.5 h-3.5 text-black" />
-                        <span>{activeDays} active days</span>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] text-black font-black">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-black" />
-                        <span>{connectedPlatformsList.length} platform{connectedPlatformsList.length === 1 ? "" : "s"}</span>
-                    </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-neutral-600">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="inline-flex items-center gap-1"><Flame className="w-3.5 h-3.5" />{dayStreak} day streak</span>
+                    <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{activeDays} active days</span>
+                    <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" />{connectedPlatformsList.length} platform{connectedPlatformsList.length === 1 ? "" : "s"}</span>
                 </div>
-
-                {/* Circular Curvy Legend: Less (o)(o)(o)(o)(o) More */}
-                <div className="flex items-center gap-2 flex-shrink-0 bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] px-3 py-1 rounded-full">
-                    <span className="text-[10px] uppercase font-black text-black tracking-wider">Less</span>
-                    <div className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-[#FAF6EE] border border-black/30" />
-                        <span className="w-3 h-3 rounded-full bg-[#a2ff86] border border-black" />
-                        <span className="w-3 h-3 rounded-full bg-[#4ade80] border border-black" />
-                        <span className="w-3 h-3 rounded-full bg-[#22c55e] border border-black" />
-                        <span className="w-3 h-3 rounded-full bg-[#115e24] border border-black shadow-xs" />
-                    </div>
-                    <span className="text-[10px] uppercase font-black text-black tracking-wider">More</span>
-                </div>
+                <div className="flex items-center justify-center gap-2 shrink-0" aria-label="Contribution intensity, less to more"><span>Less</span>{DEVELOPMENT_COLORS.map(color => <span key={color} className="w-3 h-3 rounded-full border border-black/40" style={{ backgroundColor: color }} />)}<span>More</span></div>
             </div>
-
-            {/* Dynamic Development Activity Charts: Contributions by month & Coding days */}
-            <div className="pt-6 mt-6 border-t-2 border-black/10 relative z-10">
-                <DevelopmentActivityCharts
-                    dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged}
-                    serverCharts={remoteData?.charts || clientAgg.charts}
-                    totalContributions={totalContributions}
-                    username={effectiveUser}
-                    githubHandle={rawGhHandle || effectiveUser}
-                />
+            <div className="pt-5 mt-5 border-t border-black/15">
+                <DevelopmentActivityCharts dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged} serverCharts={remoteData?.charts || clientAgg.charts} totalContributions={totalContributions} username={effectiveUser} githubHandle={rawGhHandle || effectiveUser} />
             </div>
-        </div>
+        </section>
     );
 };

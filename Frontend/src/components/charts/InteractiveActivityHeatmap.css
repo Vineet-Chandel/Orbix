@@ -1,5 +1,5 @@
 .activity-heatmap-scene {
-  cursor: pointer;
+  cursor: crosshair;
   touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
 }

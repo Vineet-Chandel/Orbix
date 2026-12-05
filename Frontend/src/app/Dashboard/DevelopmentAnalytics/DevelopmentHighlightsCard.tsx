@@ -38,7 +38,7 @@ export const DevelopmentHighlightsCard: React.FC<DevelopmentHighlightsCardProps>
                         href={`https://github.com/${githubHandle}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FAF6EE] border-2 border-black hover:bg-[#FFE566] text-xs font-mono font-black text-black transition-all shadow-[2px_2px_0px_#000] hover:translate-x-0.5 hover:-translate-y-0.5"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FAF6EE] border-2 border-black hover:bg-[#FFE566] text-xs font-mono font-semibold text-black transition-all shadow-[2px_2px_0px_#000] hover:translate-x-0.5 hover:-translate-y-0.5"
                     >
                         <span>@{githubHandle}</span>
                         <ExternalLink className="w-3.5 h-3.5 text-black" />
@@ -72,7 +72,7 @@ export const DevelopmentHighlightsCard: React.FC<DevelopmentHighlightsCardProps>
                     {repos.map((repo, idx) => (
                         <div
                             key={idx}
-                            className="p-3 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-white transition-all flex items-center justify-between gap-3 group"
+                            className="py-3 border-b border-black/10 flex flex-wrap items-center justify-between gap-2 group"
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export const DevelopmentHighlightsCard: React.FC<DevelopmentHighlightsCardProps>
                                         href={repo.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-sm font-black text-black hover:underline transition-colors truncate"
+                                        className="text-sm font-semibold text-black hover:underline transition-colors truncate"
                                     >
                                         {repo.name}
                                     </a>
@@ -98,12 +98,12 @@ export const DevelopmentHighlightsCard: React.FC<DevelopmentHighlightsCardProps>
                             </div>
 
                             <div className="flex items-center gap-2 flex-shrink-0 text-xs font-mono">
-                                <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFE566] border border-black font-black text-black">
+                                <span className="flex items-center gap-1  font-semibold text-black">
                                     <Star className="w-3 h-3 fill-black text-black" />
                                     <span>{repo.stars}</span>
                                 </span>
                                 {repo.forks > 0 && (
-                                    <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-black font-black text-black">
+                                    <span className="flex items-center gap-1  font-semibold text-black">
                                         <GitFork className="w-3 h-3 text-black" />
                                         <span>{repo.forks}</span>
                                     </span>

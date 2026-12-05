@@ -19,7 +19,7 @@ export const DsaTopicAnalysisCard: React.FC<DsaTopicAnalysisCardProps> = ({ data
         >
             <div>
                 {/* Header Row */}
-                <div className="flex items-center justify-between pb-4 border-b-2 border-black/15 relative z-10">
+                <div className="flex items-center justify-between pb-2 border-b border-black/15 relative z-10">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
                             <ListFilter className="w-5 h-5 text-black" />
@@ -54,12 +54,12 @@ export const DsaTopicAnalysisCard: React.FC<DsaTopicAnalysisCardProps> = ({ data
                             return (
                                 <div key={item.topic} className="flex items-center gap-2.5 sm:gap-3.5">
                                     {/* Responsive Topic Label: fits down to 280px without squeezing the bar */}
-                                    <span className="w-24 xs:w-32 sm:w-44 text-[11px] sm:text-xs md:text-sm font-black text-black text-right truncate shrink-0">
+                                    <span className="w-20 sm:w-28 text-[11px] sm:text-xs md:text-sm font-semibold text-black text-right truncate shrink-0">
                                         {item.topic}
                                     </span>
 
                                     {/* Bar Track */}
-                                    <div className="flex-1 min-w-[90px] h-9 sm:h-11 bg-[#FAF6EE] border-2 border-black rounded-xl overflow-hidden relative flex items-center shadow-[2px_2px_0px_#000]">
+                                    <div className="flex-1 min-w-0 h-8 sm:h-10 bg-[#FAF6EE] border border-black rounded-lg overflow-hidden relative flex items-center">
                                         {/* Filled Bar with Smooth Width Transition */}
                                         <motion.div
                                             initial={{ width: 0 }}
@@ -67,7 +67,7 @@ export const DsaTopicAnalysisCard: React.FC<DsaTopicAnalysisCardProps> = ({ data
                                             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                                             className="h-full bg-black rounded-lg flex items-center justify-end px-2.5 sm:px-3.5 select-none shadow-xs"
                                         >
-                                            <span className="text-[11px] sm:text-xs md:text-sm font-black text-[#a2ff86] font-mono leading-none tracking-tight">
+                                            <span className="text-[11px] sm:text-xs md:text-sm font-semibold text-[#a2ff86] font-mono leading-none tracking-tight">
                                                 {item.count.toLocaleString()}
                                             </span>
                                         </motion.div>

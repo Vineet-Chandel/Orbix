@@ -4,9 +4,7 @@ import { ProfileCardActionMenu } from "../../components/media/ProfileCardActionM
 import {
     Compass,
     Search,
-    ShieldCheck,
     SlidersHorizontal,
-    Trophy,
     GraduationCap,
     MapPin,
     ChevronDown,
@@ -23,6 +21,9 @@ const PublicProfilePage = lazyWithRetry(() => import("../Profile/PublicProfilePa
 import { EducatorDirectory } from "./EducatorDirectory";
 import { ConnectButton } from "../../components/ConnectButton";
 import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
+import { personalWorkspaceFrameClass } from "../Dashboard/personalWorkspaceStyles";
+import "./exploreCards.css";
+import { DeveloperIdentityHeader } from "./DeveloperIdentityHeader";
 import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
 import { RecentDevelopersCarousel } from "./RecentDevelopersCarousel";
 import { useToast } from "../../context/ToastContext";
@@ -409,6 +410,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         <div className="relative z-20 shrink-0">
             <ProfileCardActionMenu
                 username={target.username}
+                floating
                 open={openMenuId === menuKey}
                 onOpenChange={(open) => setOpenMenuId(open ? menuKey : null)}
                 onBlock={() => setBlockTarget(target)}
@@ -491,9 +493,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
         <section
             ref={containerRef}
             aria-label="Orbix Explore"
-            className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+            className={personalWorkspaceFrameClass}
         >
-            <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+            <div className="min-w-0 p-3 sm:p-6 lg:p-8 pb-[calc(var(--mobile-dock-clearance)+24px)] flex-1 space-y-6">
                 {/* ========================================================================= */}
                 {/* EXPLORE TOP HEADER BAR                                                    */}
                 {/* ========================================================================= */}
@@ -532,7 +534,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                         </p>
                     </div>
                     {!selectedUsername && (
-                        <div className="relative ml-auto min-w-[8rem] flex-[1_1_8rem] sm:flex-[0_1_20rem]">
+                        <div className="relative ml-auto min-w-0 w-full flex-[1_1_15rem] sm:flex-[0_1_20rem]">
                             <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-400 stroke-[2.5]" aria-hidden="true" />
                             <input
                                 type="search"
@@ -625,6 +627,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                             onConnect={handleConnect}
                             connectingIds={connectingIds}
                             renderCardActionMenu={renderCardActionMenu}
+                            actionMenuOpen={Boolean(openMenuId)}
                             fallbackDevelopers={filteredDevelopers}
                         />
                     </>
@@ -635,7 +638,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                 ) : (
                     <div className="space-y-8">
                         <section aria-labelledby="explore-developers" className="space-y-6">
-                            <div className="relative flex items-center justify-between gap-3">
+                            <div className="relative flex flex-wrap items-center justify-between gap-3">
                                 <h2 id="explore-developers" className="min-w-0 text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                                     Developers,
                                 </h2>
@@ -688,7 +691,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                 </details>
                             </div>
                             {(!isOnline || explore.error) && filteredDevelopers.length === 0 ? (
-                                <div className="p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4 animate-in fade-in">
+                                <div className="p-5 sm:p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4 animate-in fade-in">
                                     <div className="w-14 h-14 rounded-2xl bg-[#FFE566] border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                                         <WifiOff className="w-7 h-7 text-black stroke-[2.5]" />
                                     </div>
@@ -716,7 +719,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                     </button>
                                 </div>
                             ) : filteredDevelopers.length === 0 ? (
-                                <div className="p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
+                                <div className="p-5 sm:p-12 text-center rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
                                     <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center mx-auto shadow-[2px_2px_0px_#000]">
                                         <Users className="w-6 h-6 text-neutral-400 stroke-[2.5]" />
                                     </div>
@@ -740,66 +743,21 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                         return (
                                             <article
                                                 key={candidate.id || candidate.username}
-                                                className={`${exploreCardClass} group max-md:snap-start`}
+                                                className={`${exploreCardClass} group`}
                                             >
                                                 <DeveloperCardProfileButton candidate={candidate} onSelect={selectCandidate} />
-                                                <div className="p-3 md:p-5 space-y-4">
-                                                    {/* Top Row: Avatar + Name + Verification + Score */}
-                                                    <div className="flex items-start justify-between gap-3">
-                                                        <div className="flex items-center gap-3 min-w-0">
-                                                            <div className="relative shrink-0">
-                                                                <img
-                                                                    src={avatar}
-                                                                    alt="" referrerPolicy="no-referrer"
-                                                                    onError={({ currentTarget }) => {
-                                                                        if (currentTarget.getAttribute("src") !== DEFAULT_AVATAR_URL) currentTarget.src = DEFAULT_AVATAR_URL;
-                                                                    }}
-                                                                    className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl object-cover border-2 border-black shadow-[2.5px_2.5px_0px_#000]"
-                                                                />
-                                                                {candidate.isOpenToWork && (
-                                                                    <span
-                                                                        className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-black"
-                                                                        title="Open to Work"
-                                                                    />
-                                                                )}
-                                                            </div>
-
-                                                            <div className="min-w-0">
-                                                                <div className="flex items-center gap-1.5">
-                                                                    <h3 className="font-semibold text-base text-black tracking-tight truncate group-hover:text-emerald-700 transition-colors">
-                                                                        {candidate.displayName}
-                                                                    </h3>
-                                                                    {Boolean(candidate.isVerifiedCoder) && (
-                                                                        <span title="Verified Developer (Email OTP Verified)">
-                                                                            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <p className="text-xs font-mono font-bold text-neutral-500 truncate">
-                                                                    @{candidate.username}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Score Pill & 3-Dot Menu */}
-                                                        <div className="flex items-center gap-2 shrink-0">
-                                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFE566] text-black font-black text-xs border border-black shadow-[1.5px_1.5px_0px_#000]">
-                                                                <Trophy className="w-3 h-3" />
-                                                                <span>{candidate.orbixScore.toLocaleString()}</span>
-                                                            </span>
-                                                            {renderCardActionMenu(`explore-${candidate.id || candidate.username}`, {
-                                                                userId: candidate.id || candidate.username,
-                                                                username: candidate.username,
-                                                                displayName: candidate.displayName,
-                                                                avatarUrl: candidate.avatarUrl || candidate.photoUrl || null,
-                                                                headline: candidate.headline || null,
-                                                            })}
-                                                        </div>
-                                                    </div>
+                                                <div className="explore-card-body space-y-4">
+                                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} menu={renderCardActionMenu(`explore-${candidate.id || candidate.username}`, {
+                                                        userId: candidate.id || candidate.username,
+                                                        username: candidate.username,
+                                                        displayName: candidate.displayName,
+                                                        avatarUrl: candidate.avatarUrl || candidate.photoUrl || null,
+                                                        headline: candidate.headline || null,
+                                                    })} />
 
                                                     {/* Headline */}
                                                     {candidate.headline ? (
-                                                        <p className="text-xs font-bold text-neutral-800 line-clamp-2 leading-relaxed">
+                                                        <p className="text-xs font-bold text-neutral-800 line-clamp-2 leading-relaxed [overflow-wrap:anywhere]">
                                                             {candidate.headline}
                                                         </p>
                                                     ) : (
@@ -811,15 +769,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                     {/* Meta: College & Location */}
                                                     <div className="space-y-1 text-[11px] font-bold text-neutral-600">
                                                         {candidate.college && (
-                                                            <div className="flex items-center gap-1.5 truncate">
+                                                            <div className="flex items-start gap-1.5 min-w-0">
                                                                 <GraduationCap className="w-3.5 h-3.5 text-black shrink-0" />
-                                                                <span className="truncate">{candidate.college}</span>
+                                                                <span className="min-w-0 [overflow-wrap:anywhere]">{candidate.college}</span>
                                                             </div>
                                                         )}
                                                         {candidate.location && (
-                                                            <div className="flex items-center gap-1.5 truncate">
+                                                            <div className="flex items-start gap-1.5 min-w-0">
                                                                 <MapPin className="w-3.5 h-3.5 text-black shrink-0" />
-                                                                <span className="truncate">{candidate.location}</span>
+                                                                <span className="min-w-0 [overflow-wrap:anywhere]">{candidate.location}</span>
                                                             </div>
                                                         )}
                                                     </div>
@@ -830,7 +788,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                             {candidate.skills.slice(0, 4).map((skill, sIdx) => (
                                                                 <span
                                                                     key={sIdx}
-                                                                    className="px-2 py-0.5 rounded-md bg-[#FAF6EE] border border-black text-[10px] font-mono font-bold text-black"
+                                                                    className="max-w-full [overflow-wrap:anywhere] px-2 py-0.5 rounded-md bg-[#FAF6EE] border border-black text-[10px] font-mono font-bold text-black"
                                                                 >
                                                                     {skill}
                                                                 </span>
@@ -845,8 +803,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
 
                                                     {/* Connected Portals Icons */}
                                                     {candidate.connectedPortals.length > 0 && (
-                                                        <div className="pt-2 border-t border-black/10 flex items-center justify-between text-[11px] font-mono font-bold text-neutral-600">
-                                                            <div className="flex items-center gap-1.5">
+                                                        <div className="pt-2 border-t border-black/10 flex flex-wrap gap-2 items-center justify-between text-[11px] font-mono font-bold text-neutral-600">
+                                                            <div className="flex flex-wrap items-center gap-1.5">
                                                                 {candidate.connectedPortals.map((p, pIdx) => {
                                                                     const icon = getPlatformIcon(p.portal, "w-4 h-4");
                                                                     return (

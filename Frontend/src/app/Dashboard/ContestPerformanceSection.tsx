@@ -458,7 +458,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
 
     return (
         <section
-            className="w-full rounded-2xl bg-white border-2 border-black text-neutral-900 p-4 sm:p-8 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
+            className="w-full rounded-2xl bg-white border-2 border-black text-neutral-900 p-3.5 sm:p-6 lg:p-7 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
             aria-label="Contest Performance Module"
         >
             {/* ========================================================================= */}
@@ -1225,7 +1225,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
 
                             {/* 4th slot: Multi-Platform Standing Summary to fill gap if odd number of platforms */}
                             {platformsList.length % 2 === 1 && (
-                                <div className="flex flex-col justify-between p-4 sm:p-5 rounded-2xl border-2 border-black bg-[#FAF6EE] text-neutral-900 shadow-[4px_4px_0px_#000]">
+                                <div className="flex flex-col justify-between p-3 sm:p-4 rounded-xl border border-black/20 bg-[#FAF6EE] text-neutral-900 min-w-0">
                                     <div className="space-y-2.5">
                                         <div className="flex items-center gap-2">
                                             <div className="w-7 h-7 rounded-lg bg-white border-2 border-black shadow-[1px_1px_0px_#000] flex items-center justify-center">

@@ -81,15 +81,15 @@ export const DevelopmentAnalyticsSection: React.FC<DevelopmentAnalyticsSectionPr
     return (
         <section
             aria-label="Development Analytics"
-            className="w-full rounded-2xl bg-white border-2 border-black text-black p-6 sm:p-8 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
+            className="w-full rounded-2xl bg-white border-2 border-black text-black p-3.5 sm:p-6 lg:p-7 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
         >
             <div className="relative z-10">
                 {/* Languages (left) & Top Repositories (right) */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-                    <div className="flex flex-col justify-between h-full">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+                    <div className="flex flex-col min-w-0 h-full">
                         <LanguagesCard languages={data?.languages} isLoading={isLoading} />
                     </div>
-                    <div className="flex flex-col justify-between h-full lg:border-l-2 lg:border-black/15 lg:pl-8 pt-6 lg:pt-0 border-t-2 lg:border-t-0 border-black/15">
+                    <div className="flex flex-col min-w-0 h-full xl:border-l xl:border-black/15 xl:pl-6 pt-5 xl:pt-0 border-t xl:border-t-0 border-black/15">
                         <DevelopmentHighlightsCard
                             repositories={data?.topRepositories}
                             githubHandle={data?.githubHandle || githubHandle}

@@ -89,7 +89,7 @@ export const LanguagesCard: React.FC<LanguagesCardProps> = ({
                     </div>
 
                     {/* Two Column Legend */}
-                    <div className="grid grid-cols-2 gap-x-6 sm:gap-x-10 gap-y-3.5 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 pt-1">
                         {/* Column 1 */}
                         <div className="space-y-3.5">
                             {leftColumn.map((lang, idx) => (
@@ -107,7 +107,7 @@ export const LanguagesCard: React.FC<LanguagesCardProps> = ({
                                             {formatName(lang.name)}
                                         </span>
                                     </div>
-                                    <span className="text-xs sm:text-sm font-mono font-black text-black px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black/30 tabular-nums ml-2 flex-shrink-0">
+                                    <span className="text-xs sm:text-sm font-mono font-medium text-black tabular-nums ml-2 flex-shrink-0">
                                         {lang.percentage.toFixed(1)}%
                                     </span>
                                 </div>
@@ -131,7 +131,7 @@ export const LanguagesCard: React.FC<LanguagesCardProps> = ({
                                             {formatName(lang.name)}
                                         </span>
                                     </div>
-                                    <span className="text-xs sm:text-sm font-mono font-black text-black px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black/30 tabular-nums ml-2 flex-shrink-0">
+                                    <span className="text-xs sm:text-sm font-mono font-medium text-black tabular-nums ml-2 flex-shrink-0">
                                         {lang.percentage.toFixed(1)}%
                                     </span>
                                 </div>

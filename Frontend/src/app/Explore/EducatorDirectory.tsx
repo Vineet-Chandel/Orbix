@@ -32,7 +32,7 @@ export function EducatorDirectory({ isOnline, search, directory, following, onFo
             <h2 id="explore-educators" className="text-2xl sm:text-3xl font-semibold text-black tracking-tight"> Educators,</h2>
             <Link to="/notes" className={action}>Notes Marketplace</Link>
         </div>
-        {onFollowingChange && <div role="group" aria-label="Educator directory view" className="inline-flex gap-1 rounded-xl border-2 border-black bg-white p-1">
+        {onFollowingChange && <div role="group" aria-label="Educator directory view" className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border-2 border-black bg-white p-1">
             {[{ label: "All educators", active: false }, { label: "Subscriptions", active: true }].map(option =>
                 <button type="button" key={option.label} aria-pressed={following === option.active}
                     className={`rounded-lg px-3 py-2 text-sm font-black focus-visible:outline ${following === option.active ? "bg-[#a2ff86]" : "hover:bg-[#FAF6EE]"}`}
@@ -49,28 +49,28 @@ export function EducatorDirectory({ isOnline, search, directory, following, onFo
             {profiles.map(profile => {
                 const primary = profile.platforms?.find(platform => platform.isPrimary && platform.verifiedAt);
 
-                return <li key={profile.publicId} className="min-w-0 max-md:snap-start">
+                return <li key={profile.publicId} className="min-w-0">
                     <article className={`${exploreCardClass} group h-full`}>
-                        <div className="flex flex-1 flex-col gap-4 p-3 md:p-5">
-                            <header className="flex min-w-0 items-center gap-2 sm:gap-3">
-                                <GraduationCap className="h-auto w-[clamp(2rem,16%,5rem)] shrink-0 rounded-xl border-2 border-black bg-[#EDE3FF] p-1.5 shadow-[2.5px_2.5px_0px_#000] sm:p-2" aria-hidden="true" />
+                        <div className="explore-card-body flex flex-1 flex-col gap-4">
+                            <header className="explore-educator-header min-w-0">
+                                <GraduationCap className="h-12 w-12 shrink-0 rounded-xl border-2 border-black bg-[#EDE3FF] p-1.5 shadow-[2.5px_2.5px_0px_#000] sm:p-2" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
-                                    <h3 className="truncate text-sm font-semibold tracking-tight transition-colors group-hover:text-emerald-700 sm:text-base">
-                                        <Link to={educatorPublicPath(profile.publicId)} className="block truncate after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
+                                    <h3 className="min-w-0 [overflow-wrap:anywhere] text-sm font-semibold tracking-tight transition-colors group-hover:text-emerald-700 sm:text-base">
+                                        <Link to={educatorPublicPath(profile.publicId)} className="block [overflow-wrap:anywhere] after:absolute after:inset-0 after:z-[1] after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-700">
                                             {profile.creatorName}
                                         </Link>
                                     </h3>
-                                    {profile.username && <p className="truncate font-mono text-xs font-bold text-neutral-500">@{profile.username}</p>}
+                                    {profile.username && <p className="[overflow-wrap:anywhere] font-mono text-xs font-bold text-neutral-500">@{profile.username}</p>}
                                     {profile.category && <PublicEducatorTags profile={{ ...profile, platform: null }} />}
-                                </div>
-                                <div className="relative z-10 shrink-0">
-                                    <EducatorSubscribeButton id={profile.publicId} name={profile.creatorName} initial={profile.subscription} />
                                 </div>
                             </header>
                             {profile.bio && <p className="line-clamp-2 break-words text-xs font-bold leading-relaxed text-neutral-800">{plainText(profile.bio, 220)}</p>}
-                            {primary ? <div className="relative z-10 mt-auto">
+                            {primary ? <div className="relative z-10 min-w-0">
                                 <EducatorPlatformDisplayCard account={primary} profile={primary.profile} />
                             </div> : profile.platform && <PublicEducatorTags profile={{ ...profile, category: undefined }} />}
+                            <div className="relative z-10 mt-auto">
+                                <EducatorSubscribeButton id={profile.publicId} name={profile.creatorName} initial={profile.subscription} />
+                            </div>
                         </div>
                     </article>
                 </li>;

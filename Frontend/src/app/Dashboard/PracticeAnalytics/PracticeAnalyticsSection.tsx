@@ -37,34 +37,34 @@ export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> =
     return (
         <section
             aria-label="Practice Analytics Section"
-            className="w-full rounded-2xl bg-white border-2 border-black text-neutral-900 p-4 sm:p-8 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
+            className="w-full rounded-2xl bg-white border-2 border-black text-neutral-900 p-3.5 sm:p-6 lg:p-7 shadow-[4px_4px_0px_#000] relative overflow-hidden select-none font-sans"
         >
-            <div className="relative z-10 space-y-6 sm:space-y-8">
+            <div className="relative z-10 space-y-5 sm:space-y-6">
                 {/* Row 1: Topic strength (left) & Recently solved (right) */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-                    <div className="flex flex-col justify-between h-full">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+                    <div className="flex flex-col min-w-0 h-full">
                         <TopicStrengthCard data={data} isLoading={isLoading} />
                     </div>
-                    <div className="flex flex-col justify-between h-full lg:border-l-2 lg:border-black/15 lg:pl-8 pt-6 lg:pt-0 border-t-2 lg:border-t-0 border-black/15">
+                    <div className="flex flex-col min-w-0 h-full xl:border-l xl:border-black/15 xl:pl-6 pt-5 xl:pt-0 border-t xl:border-t-0 border-black/15">
                         <RecentlySolvedCard data={data} isLoading={isLoading} />
                     </div>
                 </div>
 
                 {/* Horizontal divider between Row 1 and Row 2 */}
-                <div className="w-full h-[2px] bg-black/15" />
+                <div className="w-full h-px bg-black/15" />
 
                 {/* Row 2: DSA topic analysis (left) & Problems solved (right) */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-                    <div className="flex flex-col justify-between h-full">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+                    <div className="flex flex-col min-w-0 h-full">
                         <DsaTopicAnalysisCard data={data} isLoading={isLoading} />
                     </div>
-                    <div className="flex flex-col justify-between h-full lg:border-l-2 lg:border-black/15 lg:pl-8 pt-6 lg:pt-0 border-t-2 lg:border-t-0 border-black/15">
+                    <div className="flex flex-col min-w-0 h-full xl:border-l xl:border-black/15 xl:pl-6 pt-5 xl:pt-0 border-t xl:border-t-0 border-black/15">
                         <ProblemsSolvedCard data={data} isLoading={isLoading} />
                     </div>
                 </div>
 
                 {/* Horizontal divider between Row 2 and Row 3 (Badges) */}
-                <div className="w-full h-[2px] bg-black/15" />
+                <div className="w-full h-px bg-black/15" />
 
                 {/* Row 3: Badges Trophy Grid */}
                 <div className="w-full pt-1">
