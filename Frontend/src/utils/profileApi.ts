@@ -1,4 +1,4 @@
-import { demoPublicProfile, isDemoProfileUsername } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 import type { ProjectItem } from "../types/project";
 import type { OwnershipStatus } from "../types/platformVerification";
 import { connectionErrorMessage, publicErrorMessage, safePublicErrorText } from "../../../shared/publicErrors.js";
@@ -175,7 +175,7 @@ export async function fetchPublicProfile(username: string, force = false): Promi
 
     // Instant return for verified demo showcase profile
     if (isDemoProfileUsername(key)) {
-        return demoPublicProfile;
+        return (await import("../data/demoProfileData")).demoPublicProfile;
     }
 
     // Check client-side memory cache if not forced

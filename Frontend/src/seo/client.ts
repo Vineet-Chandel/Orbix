@@ -1,3 +1,4 @@
+import { createNavigationRequestCache } from "./navigationRequestCache";
 import { educatorPageData } from "../../../shared/seo/metadata";
 import type { PublicEducator } from "../../../shared/educatorWorkspace";
 import { buildApiUrl } from "../api/apiClient";
@@ -21,23 +22,33 @@ export const initialSeoStatus = (path: string) => initialSeoPage(path)?.status;
 
 interface PublicDataResult { status: number; data?: PageData }
 const pending = new Map<string, Promise<PublicDataResult>>();
+const navigationCache = createNavigationRequestCache<PublicDataResult>();
+export const beginPublicNavigation = navigationCache.begin;
 /** Deduplicate metadata/content requests without retaining withdrawn publication data. */
-export function loadPublicData(path: string, page = 1): Promise<PublicDataResult> {
-    const key = `${path}?page=${page}`;
-    const existing = pending.get(key);
-    if (existing) return existing;
+function requestPublicData(path: string, page: number, navigationSignal?: AbortSignal): Promise<PublicDataResult> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
+    const signal = navigationSignal ? AbortSignal.any([controller.signal, navigationSignal]) : controller.signal;
     const publicId = path.startsWith("/educators/") ? path.slice("/educators/".length) : null;
     const endpoint = publicId ? buildApiUrl(`/educators/public/${encodeURIComponent(publicId)}`) : `/api/seo/page?path=${encodeURIComponent(path)}&page=${page}`;
-    const request = fetch(endpoint, { credentials: 'omit', signal: controller.signal })
+    return fetch(endpoint, { credentials: 'omit', signal })
         .then(async response => {
             const payload = await response.json();
             const data = publicId ? response.ok ? educatorPageData(payload as PublicEducator) : undefined : payload.data as PageData | undefined;
             return data ? { status: response.status, data } : { status: response.status };
         })
-        .finally(() => { clearTimeout(timeout); pending.delete(key); });
-    pending.set(key,request);
+        .finally(() => clearTimeout(timeout));
+}
+
+export function loadPublicData(path: string, page = 1, navigation?: string): Promise<PublicDataResult> {
+    const key = `${path}?page=${page}`;
+    if (navigation !== undefined) {
+        return navigationCache.request(navigation, key, signal => requestPublicData(path, page, signal), result => result.status === 200);
+    }
+    const existing = pending.get(key);
+    if (existing) return existing;
+    const request = requestPublicData(path, page).finally(() => pending.delete(key));
+    pending.set(key, request);
     return request;
 }
 

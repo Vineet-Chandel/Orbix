@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import { isDemoProfileUsername, demoBadgesData, DEMO_USERNAME } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 
 export interface UnifiedBadgeRecord {
     id: string;
@@ -60,22 +60,11 @@ const saveStoredBadges = (data: Record<string, UnifiedBadgesData>) => {
     }
 };
 
-const initialData: Record<string, UnifiedBadgesData> = {
-    [DEMO_USERNAME]: demoBadgesData,
-    "vineet-chandel": demoBadgesData,
-    "demo": demoBadgesData,
-    ...getStoredBadges(),
-};
-
 const initialState: BadgesState = {
-    dataByUser: initialData,
+    dataByUser: getStoredBadges(),
     loadingByUser: {},
     errorByUser: {},
-    lastFetchedAtByUser: {
-        [DEMO_USERNAME]: Date.now(),
-        "vineet-chandel": Date.now(),
-        "demo": Date.now(),
-    },
+    lastFetchedAtByUser: {},
 };
 
 export const fetchUnifiedBadges = createAsyncThunk<
@@ -111,6 +100,7 @@ export const fetchUnifiedBadges = createAsyncThunk<
                 // fallback to demoBadgesData
             }
 
+            const { demoBadgesData } = await import("../data/demoProfileData");
             return {
                 ...demoBadgesData,
                 username: effectiveUser,

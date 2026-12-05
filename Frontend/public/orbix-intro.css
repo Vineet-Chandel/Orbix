@@ -64,7 +64,7 @@
 .orbix-intro__word > span:nth-child(5) { animation-delay: .24s; }
 .orbix-intro.is-leaving {
   pointer-events: none;
-  animation: orbix-intro-out .55s cubic-bezier(.76, 0, .24, 1) forwards;
+  animation: orbix-intro-out .18s cubic-bezier(.76, 0, .24, 1) forwards;
 }
 .orbix-intro--contained { position: relative; min-height: 100svh; }
 .orbix-intro__recovery { position: absolute; top: 50%; left: var(--intro-gutter); display: flex; gap: 24px; font-size: 13px; }

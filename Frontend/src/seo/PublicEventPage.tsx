@@ -4,18 +4,18 @@ import { Link, useLocation } from 'react-router-dom';
 import type { PageData, PublicEntity } from '../../../shared/seo/metadata';
 import { initialSeoData, loadPublicData } from './client';
 export function PublicEventPage({ initialData, embedded = false }: { initialData?: PageData; embedded?: boolean }) {
-    const { pathname, search } = useLocation();
+    const { pathname, search, key } = useLocation();
     const [data, setData] = useState<PageData | undefined>(() => initialData || initialSeoData(pathname));
     const [status, setStatus] = useState(data ? 200 : 0);
     const page = Number(new URLSearchParams(search).get('page')) || 1;
     useEffect(() => {
         const controller = new AbortController();
         if (hasPublicPageData(initialData || initialSeoData(pathname),pathname,page)) return () => controller.abort();
-        loadPublicData(pathname,page)
+        loadPublicData(pathname,page,key)
             .then(payload => { if (!controller.signal.aborted) { setStatus(payload.status); setData(payload.data); } })
             .catch(() => { if (!controller.signal.aborted) setStatus(503); });
         return () => controller.abort();
-    }, [pathname, page, initialData]);
+    }, [pathname, page, initialData, key]);
     const entity = data?.entity;
     const event = (item: PublicEntity) => <article key={item.path} className="rounded-2xl border-2 border-black p-5 space-y-3">
         <h2 className="text-xl font-bold"><Link className="underline" to={item.path}>{item.title}</Link></h2><p>{item.description}</p>

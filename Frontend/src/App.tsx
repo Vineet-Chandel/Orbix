@@ -3,7 +3,18 @@ import { StandaloneShowcase } from "./seo/StandaloneShowcase";
 import { RouteSeo } from "./seo/RouteSeo";
 import { useEffect, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
-import MainLanding from "./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Landing";
+const loadMainLanding = () => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Landing");
+const LazyMainLanding = lazyWithRetry(loadMainLanding);
+let initialMainLanding: Awaited<ReturnType<typeof loadMainLanding>>["default"] | undefined;
+
+// The anonymous SSR document and the browser app are deliberately different
+// trees. Keep the initial home HTML visible until its real component is ready.
+export async function prepareInitialHome(pathname: string) {
+  if (pathname === "/") {
+    try { initialMainLanding = (await loadMainLanding()).default; }
+    catch { /* The normal lazy retry/error boundary handles a failed chunk. */ }
+  }
+}
 
 import ProtectedRoute, { ClubProtectedRoute } from "./ProtectedRoute";
 import { ToastProvider } from "./context/ToastContext";
@@ -73,14 +84,12 @@ const PublicCertificateVerifyPage = lazyWithRetry(() => import("./app/Certificat
 const JoinClubPage = lazyWithRetry(() => import("./app/Club/JoinClubPage"));
 
 // Isolated Phase 1 Administration Console (independent of Personal, Club & Creator auth)
-import {
-  AdminRootLayout,
-  AdminGuestOnlyGuard,
-  AdminOnboardingGuard,
-  AdminProtectedRouteGuard,
-} from "./admin/AdminRouteGuards";
-import { AdminConsoleLoader } from "./admin/AdminConsoleShell";
-import { AdminWorkspaceLayout } from "./admin/AdminWorkspaceLayout";
+const AdminRootLayout = lazyWithRetry(() => import("./admin/AdminRouteEntry").then(m => ({ default: m.AdminRootLayout })));
+const AdminGuestOnlyGuard = lazyWithRetry(() => import("./admin/AdminRouteEntry").then(m => ({ default: m.AdminGuestOnlyGuard })));
+const AdminOnboardingGuard = lazyWithRetry(() => import("./admin/AdminRouteEntry").then(m => ({ default: m.AdminOnboardingGuard })));
+const AdminProtectedRouteGuard = lazyWithRetry(() => import("./admin/AdminRouteEntry").then(m => ({ default: m.AdminProtectedRouteGuard })));
+import { AdminConsoleLoader } from "./admin/AdminConsoleLoader";
+const AdminWorkspaceLayout = lazyWithRetry(() => import("./admin/AdminWorkspaceLayout").then(m => ({ default: m.AdminWorkspaceLayout })));
 import { MANAGEMENT_WORKSPACES } from "./admin/managementWorkspaces";
 const AdminSigninPage = lazyWithRetry(() => import("./admin/AdminSigninPage"));
 const AdminChangePasswordPage = lazyWithRetry(() => import("./admin/AdminChangePasswordPage"));
@@ -134,6 +143,7 @@ function LegacyAuthRedirect({ recovery = false }: { recovery?: boolean }) {
 }
 
 const App = () => {
+  const MainLanding = initialMainLanding || LazyMainLanding;
   const dispatch = useAppDispatch();
 
   // Fetch /profile/me on app load/refresh to sync Redux with active session (never run on isolated /admin portal)

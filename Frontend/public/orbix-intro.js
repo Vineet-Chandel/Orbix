@@ -4,52 +4,64 @@
   var counter = intro.querySelector('.orbix-intro__counter');
   var start = performance.now();
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var readyAt = null;
-  var completionStart = null;
-  var completionFrom = 0;
-  var value = 0;
   var frame;
+  var watchdog;
+  var exitTimer;
   var exiting = false;
+  var recovering = false;
 
-  function ready() {
-    if (readyAt === null) readyAt = performance.now();
-  }
   function remove() {
     cancelAnimationFrame(frame);
+    clearTimeout(watchdog);
+    clearTimeout(exitTimer);
     window.removeEventListener('orbix:ready', ready);
+    document.removeEventListener('visibilitychange', visibilityChanged);
     intro.remove();
   }
-  function exit() {
+  function ready() {
     if (exiting) return;
     exiting = true;
-    counter.textContent = '100';
+    cancelAnimationFrame(frame);
+    clearTimeout(watchdog);
+    if (counter) counter.textContent = '100';
+    if (reducedMotion || document.hidden) { remove(); return; }
     intro.classList.add('is-leaving');
     intro.addEventListener('animationend', function (event) {
       if (event.target === intro) remove();
     });
-    // Fallback covers reduced motion and backgrounded tabs.
-    window.setTimeout(remove, reducedMotion ? 0 : 650);
+    // Only the short exit animation remains; readiness has no minimum delay.
+    exitTimer = window.setTimeout(remove, 240);
   }
   function tick(now) {
-    if (exiting) return;
+    if (exiting || recovering || document.hidden || reducedMotion) return;
     var elapsed = now - start;
-    // Intro progress, not a measure of downloaded bytes. Only a committed
-    // React render can advance the counter to 100.
-    if (readyAt !== null && (reducedMotion || elapsed >= 850)) {
-      if (completionStart === null) {
-        completionStart = now;
-        completionFrom = value;
-      }
-      var progress = reducedMotion ? 1 : Math.min(1, (now - completionStart) / 160);
-      value = Math.round(completionFrom + (100 - completionFrom) * progress);
-      if (progress === 1) { exit(); return; }
-    } else {
-      value = Math.min(94, Math.round(94 * (1 - Math.exp(-elapsed / 650))));
-    }
-    var next = String(value).padStart(3, '0');
-    if (counter.textContent !== next) counter.textContent = next;
+    var next = String(Math.min(94, Math.round(94 * (1 - Math.exp(-elapsed / 650))))).padStart(3, '0');
+    if (counter && counter.textContent !== next) counter.textContent = next;
     frame = requestAnimationFrame(tick);
   }
+  function visibilityChanged() {
+    cancelAnimationFrame(frame);
+    if (document.hidden && exiting) { remove(); return; }
+    if (!document.hidden && !exiting && !recovering && !reducedMotion) frame = requestAnimationFrame(tick);
+  }
+  function recover() {
+    if (exiting) return;
+    recovering = true;
+    cancelAnimationFrame(frame);
+    var recovery = document.createElement('div');
+    recovery.className = 'orbix-intro__recovery';
+    recovery.setAttribute('role', 'alert');
+    var message = document.createElement('span');
+    message.textContent = 'Orbix is taking longer than expected.';
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Reload page';
+    retry.addEventListener('click', function () { window.location.reload(); });
+    recovery.append(message, retry);
+    intro.appendChild(recovery);
+  }
   window.addEventListener('orbix:ready', ready);
-  frame = requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange', visibilityChanged);
+  watchdog = window.setTimeout(recover, 15000);
+  visibilityChanged();
 }());

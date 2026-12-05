@@ -1,6 +1,4 @@
 @import "katex/dist/katex.min.css";
-@import "./app/common/sidebarIconMotion.css";
-@import "./admin/adminAuthExperience.css";
 
 @tailwind base;
 @tailwind components;

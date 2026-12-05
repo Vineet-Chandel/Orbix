@@ -1,3 +1,4 @@
+import "../common/sidebarIconMotion.css";
 import { Suspense, useState } from "react";
 import { preload } from "react-dom";
 import { Outlet, useLocation } from "react-router-dom";

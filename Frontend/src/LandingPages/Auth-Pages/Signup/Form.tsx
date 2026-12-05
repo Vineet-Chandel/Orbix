@@ -20,7 +20,7 @@ import { NeoCheckbox } from "../../../components/NeoCheckbox";
 import { CollegeAutocomplete } from "../../../components/CollegeAutocomplete";
 import type { InstitutionItem } from "../../../utils/profileApi";
 import { buildApiUrl } from "../../../api/apiClient";
-import { isDemoProfileUsername } from "../../../data/demoProfileData";
+import { isDemoProfileUsername } from "../../../data/demoIdentity";
 import { isDemoClubSlug } from "../../../data/demoClubProfileData";
 import { OrbixInitialLoader } from "../../../components/ui/loader";
 

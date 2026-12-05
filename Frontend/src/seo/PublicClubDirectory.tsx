@@ -4,18 +4,18 @@ import { Link, useLocation } from 'react-router-dom';
 import type { PageData } from '../../../shared/seo/metadata';
 import { initialSeoData, loadPublicData } from './client';
 export function PublicClubDirectory({ initialData }: { initialData?: PageData }) {
-    const { search } = useLocation();
+    const { search, key } = useLocation();
     const page = Math.max(1, Number(new URLSearchParams(search).get('page')) || 1);
     const [data,setData] = useState(() => initialData || initialSeoData('/clubs'));
     const [unavailable,setUnavailable] = useState(false);
     useEffect(() => {
         const controller = new AbortController();
         if (hasPublicPageData(initialData || initialSeoData('/clubs'),'/clubs',page)) return () => controller.abort();
-        loadPublicData('/clubs',page).then(payload => {
+        loadPublicData('/clubs',page,key).then(payload => {
             if (!controller.signal.aborted) { setData(payload.data); setUnavailable(payload.status !== 200); }
         }).catch(() => { if (!controller.signal.aborted) setUnavailable(true); });
         return () => controller.abort();
-    },[page,initialData]);
+    },[page,initialData,key]);
     if (unavailable || !data?.clubs || data.clubs.length === 0) {
         return null;
     }

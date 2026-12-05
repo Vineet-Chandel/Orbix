@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { buildApiUrl } from "../../../api/apiClient";
-import { isDemoProfileUsername } from "../../../data/demoProfileData";
+import { isDemoProfileUsername } from "../../../data/demoIdentity";
 import { isDemoClubSlug } from "../../../data/demoClubProfileData";
 import {
     Building2,

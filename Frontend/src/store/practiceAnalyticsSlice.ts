@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import { isDemoProfileUsername, demoPracticeAnalytics } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 
 export interface DifficultyBreakdown {
     easy: number;
@@ -139,6 +139,7 @@ export const fetchPracticeAnalytics = createAsyncThunk<
 
         // Instantly return enhanced mock data for demo profile
         if (isDemoProfileUsername(effectiveUser)) {
+            const { demoPracticeAnalytics } = await import("../data/demoProfileData");
             return {
                 ...demoPracticeAnalytics,
                 username: effectiveUser,

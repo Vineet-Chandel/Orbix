@@ -12,7 +12,7 @@ import AdminSetupMfaPage from "./AdminSetupMfaPage";
 import AdminVerifyMfaPage from "./AdminVerifyMfaPage";
 import AdminConsoleLandingPage from "./AdminConsoleLandingPage";
 import { AdminAuthProvider } from "./AdminAuthContext";
-import { pathForPendingStep } from "./adminAuthState";
+import { adminReturnDestination, pathForPendingStep } from "./adminAuthState";
 import { AdminConsoleLoader } from "./AdminConsoleShell";
 
 type GlobalWithStorage = typeof globalThis & { localStorage?: Storage };
@@ -186,7 +186,9 @@ test("Protected /admin guards redirect authenticated sessions to /admin/dashboar
     const guardsSource = readFileSync(new URL("./AdminRouteGuards.tsx", import.meta.url), "utf8");
     assert.match(guardsSource, /Navigate to="\/admin\/signin" replace/);
     assert.match(guardsSource, /Navigate to=\{pathForPendingStep\(pendingStep\)\} replace/);
-    assert.match(guardsSource, /Navigate to="\/admin\/dashboard" replace/);
+    assert.match(guardsSource, /Navigate to=\{adminReturnDestination\(state\)\} replace/);
+    assert.equal(adminReturnDestination(undefined), "/admin/dashboard");
+    assert.equal(adminReturnDestination({ adminDestination: "https://evil.example" }), "/admin/dashboard");
 });
 
 test("Admin workspace suspends only its content, retaining navigation and initial session verification", () => {

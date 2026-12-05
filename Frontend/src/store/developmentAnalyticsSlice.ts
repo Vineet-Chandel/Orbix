@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import { isDemoProfileUsername, demoDevelopmentAnalytics } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 
 export interface LanguageItem {
     name: string;
@@ -95,6 +95,7 @@ export const fetchDevelopmentAnalytics = createAsyncThunk<
 
         // Instantly return enhanced mock data for demo profile
         if (isDemoProfileUsername(effectiveUser)) {
+            const { demoDevelopmentAnalytics } = await import("../data/demoProfileData");
             return {
                 ...demoDevelopmentAnalytics,
                 username: effectiveUser,

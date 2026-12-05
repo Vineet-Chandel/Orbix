@@ -45,3 +45,25 @@ describe("formatYouTubeSubscriberCount", () => {
         assert.equal(formatYouTubeSubscriberCount(1500000000), "1.5B");
     });
 });
+
+describe("Create New Event scope dialog layout regression", () => {
+    it("loads the scope dialog eagerly and renders it in a portal, not an in-flow dashboard skeleton", async () => {
+        const { readFileSync } = await import("node:fs");
+        const dashboard = readFileSync(new URL("./ClubDashboardPage.tsx", import.meta.url), "utf8");
+        assert.match(dashboard, /import\s*\{\s*EventScopeSelectionModal\s*\}\s*from\s*["']\.\/EventScopeSelectionModal["']/);
+        assert.doesNotMatch(dashboard, /const EventScopeSelectionModal\s*=\s*lazyWithRetry/);
+        const dialog = dashboard.match(/\{isScopeModalOpen && createPortal\([\s\S]*?document\.body\s*\)\}/);
+        assert.ok(dialog, "The scope modal must mount outside the dashboard flex layout");
+        assert.match(dialog[0], /<EventScopeSelectionModal/);
+        assert.doesNotMatch(dialog[0], /DashboardRouteSkeleton|Suspense/);
+    });
+
+    it("does not navigate again when creating an event from the existing events page", async () => {
+        const { readFileSync } = await import("node:fs");
+        const dashboard = readFileSync(new URL("./ClubDashboardPage.tsx", import.meta.url), "utf8");
+        const open = dashboard.match(/const openCreateEventModal = [\s\S]*?\n    \};/);
+        assert.ok(open);
+        assert.match(open[0], /if \(location\.pathname !== "\/club\/events"\) navigate\("\/club\/events"\)/);
+        assert.match(open[0], /setIsScopeModalOpen\(true\)/);
+    });
+});

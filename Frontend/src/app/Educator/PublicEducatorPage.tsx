@@ -1,6 +1,6 @@
 import { OrbixRouteErrorCard } from "../../components/ui/error/OrbixErrorBoundary";
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { EDUCATOR_PUBLIC_ID, educatorPublicPath } from "../../../../shared/educatorWorkspace";
 import type { PublicCreatorCatalogue } from "../../../../shared/educatorNotes";
 import { PublicEducatorIdentity, type CreatorCatalogueState } from "./PublicEducatorIdentity";
@@ -12,6 +12,7 @@ import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelL
 
 function PublicProfile({ id }: { id: string }) {
     const path = educatorPublicPath(id);
+    const { key } = useLocation();
     const [searchParams] = useSearchParams();
     const demo = import.meta.env?.DEV && searchParams.get("demo") === "notes";
     const [profile, setProfile] = useState(() => initialSeoData(path)?.entity?.educator);
@@ -23,13 +24,15 @@ function PublicProfile({ id }: { id: string }) {
     const viewer = useAppSelector(state => state.user.isAuthenticated && state.user.user?.accountType !== "club" ? state.user.user?.id : undefined);
     useEffect(() => {
         let live = true;
-        loadPublicData(path).then(result => {
+        const initial = attempt === 0 ? initialSeoData(path)?.entity?.educator : undefined;
+        if (initial) { setProfile(initial); setStatus(200); return () => { live = false; }; }
+        loadPublicData(path, 1, attempt === 0 ? key : undefined).then(result => {
             if (!live) return;
             setProfile(result.data?.entity?.educator);
             setStatus(result.status);
         }).catch(() => { if (live) { setProfile(undefined); setStatus(503); } });
         return () => { live = false; };
-    }, [path, attempt]);
+    }, [path, attempt, key]);
 
     useEffect(() => {
         if (!profileId) return;

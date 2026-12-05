@@ -118,6 +118,19 @@ jobs:
           SITE_URL: https://theorbix.world
         run: npm run build --prefix Frontend
 
+      - name: Test readiness-driven startup intro
+        run: node --test Frontend/scripts/intro.test.mjs
+
+      - name: Enforce production route bundle budgets
+        run: node Frontend/scripts/performance-bundle-report.mjs Frontend/dist --graph --budget > /tmp/orbix-route-bundles.json
+
+      - name: Upload route dependency and bundle report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-route-bundles-${{ github.sha }}
+          path: /tmp/orbix-route-bundles.json
+          retention-days: 7
+
       - name: Upload Frontend client + SSR artifacts for SEO render tests
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
 import type { PlatformSubmissionStat } from "../utils/submissionsAggregator";
-import { isDemoProfileUsername, demoDevelopmentData } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 
 export interface MonthlyContributionStat {
     monthKey: string;
@@ -88,6 +88,7 @@ export const fetchUnifiedDevelopment = createAsyncThunk<
 
         // Instantly return enhanced mock data for demo profile
         if (isDemoProfileUsername(effectiveUser)) {
+            const { demoDevelopmentData } = await import("../data/demoProfileData");
             return {
                 ...demoDevelopmentData,
                 username: effectiveUser,

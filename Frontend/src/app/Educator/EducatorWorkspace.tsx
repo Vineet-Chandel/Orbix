@@ -1,3 +1,4 @@
+import "../common/sidebarIconMotion.css";
 import { ToastFeedback } from "../../context/ToastContext";
 import { EducatorNavigation, educatorDestinations } from "./EducatorNavigation";
 import { Suspense, useEffect, useRef } from "react";

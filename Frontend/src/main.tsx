@@ -3,8 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { store } from './store/index.ts'
 import './index.css'
-import './LandingPages/Auth-Pages/authShowcase.css'
-import App from './App.tsx'
+import App, { prepareInitialHome } from './App.tsx'
 import { OrbixErrorBoundary } from './components/ui/error/OrbixErrorBoundary.tsx'
 
 function StartupHandoff() {
@@ -15,7 +14,10 @@ function StartupHandoff() {
   return null
 }
 
-createRoot(document.getElementById('root')!).render(
+// SSR renders an anonymous public projection, not the complete BrowserRouter/
+// authentication tree, so direct hydration would be incorrect. Preserve the home
+// document until the matching landing component is available.
+void prepareInitialHome(window.location.pathname).then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <StartupHandoff />
     <OrbixErrorBoundary level="app">
@@ -24,4 +26,4 @@ createRoot(document.getElementById('root')!).render(
       </Provider>
     </OrbixErrorBoundary>
   </StrictMode>,
-)
+))

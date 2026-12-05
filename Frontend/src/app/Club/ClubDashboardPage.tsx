@@ -1,4 +1,5 @@
-import { preload } from "react-dom";
+import "../common/sidebarIconMotion.css";
+import { createPortal, preload } from "react-dom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 import { beginSignOut } from "../../api/authRequests";
 import { useEffect, useState, useMemo, useRef, Suspense } from "react";
@@ -51,7 +52,7 @@ const OtherClubsSection = lazyWithRetry(() => import("./OtherClubsSection").then
 const ClubEventDetailWorkspace = lazyWithRetry(() => import("./ClubEventDetailPage").then((m) => ({ default: m.ClubEventDetailWorkspace })));
 const ClubCertificateStudioModal = lazyWithRetry(() => import("./ClubCertificateStudioModal").then((m) => ({ default: m.ClubCertificateStudioModal })));
 const CertificateStudioWorkspace = lazyWithRetry(() => import("./CertificateStudio/CertificateStudioWorkspace").then((m) => ({ default: m.CertificateStudioWorkspace })));
-const EventScopeSelectionModal = lazyWithRetry(() => import("./EventScopeSelectionModal").then((m) => ({ default: m.EventScopeSelectionModal })));
+import { EventScopeSelectionModal } from "./EventScopeSelectionModal";
 const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityWorkspace })));
 import { ClubEventCard } from "./ClubEventCard";
 import { DashboardRouteSkeleton } from "../../components/ui/loader";
@@ -330,7 +331,7 @@ export default function ClubDashboardPage() {
     const openCreateEventModal = (initialStatus: ClubEventStatus = "published") => {
         setEditingEvent(null);
         setInitialModalStatus(initialStatus);
-        navigate("/club/events");
+        if (location.pathname !== "/club/events") navigate("/club/events");
         setIsScopeModalOpen(true);
     };
 
@@ -1139,16 +1140,18 @@ export default function ClubDashboardPage() {
                 </section>
             </div>
 
-            {/* Event Scope Selection Modal (Pan India vs Campus-Only) */}
-            {isScopeModalOpen && <Suspense fallback={<DashboardRouteSkeleton />}>
-<EventScopeSelectionModal
-                isOpen={isScopeModalOpen}
-                onClose={() => setIsScopeModalOpen(false)}
-                onSelectScope={handleSelectScope}
-                collegeName={club?.college_name}
-                collegeId={(club as any)?.college_id || (club as any)?.collegeId}
-            />
-            </Suspense>}
+            {/* The scope dialog is ready immediately and lives outside the dashboard
+                flex row. Its own eligibility loading UI never participates in layout. */}
+            {isScopeModalOpen && createPortal(
+                <EventScopeSelectionModal
+                    isOpen={isScopeModalOpen}
+                    onClose={() => setIsScopeModalOpen(false)}
+                    onSelectScope={handleSelectScope}
+                    collegeName={club?.college_name}
+                    collegeId={(club as any)?.college_id || (club as any)?.collegeId}
+                />,
+                document.body
+            )}
 
             {/* Club Inbox Modal */}
             {isInboxModalOpen && <Suspense fallback={<DashboardRouteSkeleton />}>

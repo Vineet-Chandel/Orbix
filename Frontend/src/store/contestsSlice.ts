@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import { isDemoProfileUsername, demoContestsData } from "../data/demoProfileData";
+import { isDemoProfileUsername } from "../data/demoIdentity";
 
 export interface ContestHistoryPoint {
     contestId: string | number;
@@ -123,6 +123,7 @@ export const fetchContestPerformance = createAsyncThunk<
 
         // Instantly return enhanced mock data for demo profile
         if (isDemoProfileUsername(effectiveUser)) {
+            const { demoContestsData } = await import("../data/demoProfileData");
             return {
                 ...demoContestsData,
                 username: effectiveUser,

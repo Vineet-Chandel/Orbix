@@ -349,7 +349,7 @@ export function AdminEChart({
         let chart: { setOption: (opt: unknown) => void; resize: () => void; dispose: () => void } | null = null;
         let ro: ResizeObserver | null = null;
 
-        void Promise.all([import("echarts"), document.fonts.ready]).then(([echarts]) => {
+        void Promise.all([import("./adminEchartsRuntime"), document.fonts.ready]).then(([echarts]) => {
             if (disposed || !containerRef.current) return;
             chart = echarts.init(containerRef.current, undefined, { renderer: "canvas" });
             chart.setOption({ ...buildChartOption(spec, dark, reducedMotion), textStyle: { fontFamily: getComputedStyle(el).fontFamily } });
