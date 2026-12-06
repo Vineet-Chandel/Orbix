@@ -2,8 +2,9 @@
 # Non-publishing Linux/AMD64 benchmark. No production credentials or hosts.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-baseline=${1:?usage: measure-release-images.sh BASELINE_COMMIT OUTPUT_DIR}
+baseline=${1:?usage: measure-release-images.sh BASELINE_COMMIT OUTPUT_DIR [CANDIDATE_COMMIT]}
 output=${2:?output directory required}
+candidate=${3:-HEAD}
 mkdir -p "$output"
 output="$(cd "$output" && pwd)"
 scratch="$(mktemp -d)"
@@ -13,11 +14,16 @@ cleanup() {
     rm -rf "$scratch"
 }
 trap cleanup EXIT
-git -C "$root" archive "$baseline" | tar -x -C "$scratch"
+baseline=$(git -C "$root" rev-parse --verify "$baseline^{commit}")
+candidate=$(git -C "$root" rev-parse --verify "$candidate^{commit}")
+printf 'baseline=%s\ncandidate=%s\n' "$baseline" "$candidate" | tee "$output/revisions.txt"
+mkdir -p "$scratch/baseline" "$scratch/candidate"
+git -C "$root" archive "$baseline" | tar -x -C "$scratch/baseline"
+git -C "$root" archive "$candidate" | tar -x -C "$scratch/candidate"
 printf 'revision\tcomponent\timage_bytes\tgzip_archive_bytes\tbuild_ms\n' >"$output/sizes.tsv"
+smoke_failed=0
 for revision in baseline candidate; do
-    context="$root"
-    [[ "$revision" != baseline ]] || context="$scratch"
+    context="$scratch/$revision"
     for component in backend web; do
         dockerfile=Backend/Dockerfile
         args=()
@@ -48,7 +54,7 @@ for revision in baseline candidate; do
         builder=''
         size="$(docker image inspect --format '{{.Size}}' "$image")"
         compressed="$(docker image save "$image" | gzip -n | wc -c | tr -d ' ')"
-        printf '%s\t%s\t%s\t%s\t%s\n' "$revision" "$component" "$size" "$compressed" "$duration" >>"$output/sizes.tsv"
+        printf '%s\t%s\t%s\t%s\t%s\n' "$revision" "$component" "$size" "$compressed" "$duration" | tee -a "$output/sizes.tsv"
         docker history --no-trunc "$image" >"$prefix-layers.txt"
         docker run --rm --network none --entrypoint sh "$image" -c '
             for dir in /app/Backend/node_modules /app/Frontend/node_modules /app/Backend/src /app/Frontend/dist /app/Frontend/dist-server /app/shared; do
@@ -63,11 +69,37 @@ for revision in baseline candidate; do
             done
         ' >"$prefix-npm.json"
         grep 'transferring context:' "$prefix-build.log" >"$prefix-context.txt"
-        if [[ "$component" == web ]]; then
-            bash "$root/infrastructure/tests/test-web-runtime-image.sh" "$image" | tee "$prefix-startup.log"
-        else
-            bash "$root/infrastructure/tests/test-backend-runtime-image.sh" "$image" | tee "$prefix-startup.log"
+        # Preserve subsequent image measurements after a smoke failure, but fail
+        # the overall benchmark after all checks have been attempted.
+        if ! bash "$root/infrastructure/tests/test-${component}-runtime-image.sh" "$image" 2>&1 | tee "$prefix-startup.log"; then
+            smoke_failed=1
+            printf '%s %s smoke test failed\n' "$revision" "$component" | tee -a "$output/failures.txt" >&2
         fi
     done
 done
 cat "$output/sizes.tsv"
+# Compare observed values only. Missing health/memory measurements stay blank.
+python3 - "$output" <<'PY' | tee "$output/comparison.tsv"
+import csv, pathlib, re, sys
+output = pathlib.Path(sys.argv[1])
+rows = {(r['revision'], r['component']): r for r in csv.DictReader((output / 'sizes.tsv').open(), delimiter='\t')}
+def startup(revision, component):
+    path = output / f'{revision}-{component}-startup.log'
+    text = path.read_text(errors='replace') if path.exists() else ''
+    ready = re.search(r'health-ready duration \(ms\): (\d+)', text)
+    memory = re.search(r'memory at [^:\n]+: ([\d.]+)\s*(B|KiB|MiB|GiB|kB|MB|GB)\s*/', text)
+    units = {'B':1, 'KiB':1024, 'MiB':1024**2, 'GiB':1024**3, 'kB':1000, 'MB':1000**2, 'GB':1000**3}
+    return {'startup_ms': int(ready[1]) if ready else None,
+            'memory_bytes': round(float(memory[1])*units[memory[2]]) if memory else None}
+print('component\tmetric\tbaseline\tcandidate\treduction_percent')
+for component in ('backend', 'web'):
+    values = []
+    for revision in ('baseline', 'candidate'):
+        row = rows.get((revision, component), {})
+        values.append({**{k: int(row[k]) if row.get(k) else None for k in ('image_bytes','gzip_archive_bytes','build_ms')}, **startup(revision, component)})
+    for metric in values[0]:
+        before, after = (v[metric] for v in values)
+        delta = f'{(before-after)/before*100:.2f}' if before and after is not None else ''
+        print(component, metric, '' if before is None else before, '' if after is None else after, delta, sep='\t')
+PY
+exit "$smoke_failed"
