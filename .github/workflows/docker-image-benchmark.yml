@@ -1,6 +1,11 @@
 name: Docker Image Benchmark (no publishing)
 on:
   workflow_dispatch:
+    inputs:
+      candidate_commit:
+        description: 'Optional immutable candidate SHA (defaults to the workflow revision)'
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -12,7 +17,11 @@ jobs:
         with:
           fetch-depth: 0
       - name: Compare immutable pre-optimization baseline with current revision
-        run: bash infrastructure/tests/measure-release-images.sh 844b5ab2f2b459ea7147d3468865e0155c90386a "$RUNNER_TEMP/orbix-image-benchmark"
+        env:
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit || github.sha }}
+        run: |
+          [[ "$CANDIDATE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          bash infrastructure/tests/measure-release-images.sh 844b5ab2f2b459ea7147d3468865e0155c90386a "$RUNNER_TEMP/orbix-image-benchmark" "$CANDIDATE_COMMIT"
       - name: Scan candidate Backend image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
