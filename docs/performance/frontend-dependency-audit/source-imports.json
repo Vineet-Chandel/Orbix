@@ -1,0 +1,6714 @@
+{
+  "react": [
+    {
+      "file": "Frontend/src/App.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AccountChoice.test.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AuthLayout.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/CollegeOnboarding/CollegeOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorAuthForms.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorAuthForms.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorFields.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorFields.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorStatusPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/FormInput.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/FormInput.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/OAuthCallbackPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/OtpSegmentedInput.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/PortalProfileCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/PortalProfileInput.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/ProfilesOnboarding/ProfilesOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Right.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ClubSigninForm.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ForgotPasswordFlow.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/Form.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/ClubSignupForm.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/Form.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/PartnerRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/portalProfileIdentity.test.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/useAuthChoice.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/Landing.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/BackToTop.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentRenderer.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentSearch.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/Header.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ReadingProgress.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/Sidebar.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/AwsNetworkDiagram.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/Breadcrumbs.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/ChapterHeader.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/ChapterPagination.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DebuggingFlowchart.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFilesDiagram.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFlow.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentVerificationFlow.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/FinishLineCallout.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/LearningPhases.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/NetworkFlow.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/NextLessonNav.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/ScreenshotTargetsGrid.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/TerminalPanel.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/TroubleshootingTable.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/WorkshopComparison.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/WorkshopTimeline.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/AppHeader.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/FullWidthBottomBanner.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/RightTableOfContents.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/Sidebar.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ui/BlogLikeButton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ui/NeoButton.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ui/NeoCard.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/hooks/useActiveHeading.js",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/hooks/useBlogLikes.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/hooks/useHeadings.js",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/hooks/useTheme.js",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/AwsServicesPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/CostAwarenessAndCleanupPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/DeploymentOverviewPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/Ec2ArchitecturePage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/FurtherLearningResourcesPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/InstructorOrganiserChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/IntroductionPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/PlaceholderPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/PreflightPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/SecurityAndPermissionsPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/VerificationChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/IndependentChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/ProjectTwoPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/ConnectAndInstallPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/DeployAndVerifyPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/InspectAndLaunchPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/NetworkingPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/troubleshooting/CommonErrorsPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/troubleshooting/DebuggingToolkitPage.jsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsHubPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsViewerPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuideAuthPreview.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePage.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePreviews.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePreviews.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubCredibilityDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubVerificationDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/CollegeChaptersDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/LikesEventSharingDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/PlatformRegistryDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ProfilePrivacyDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ResumeIntelligenceDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/GuardianConsentPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/PrivacyPolicyPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/TermsConditionsPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/ClubEcosystem/ClubEcosystemShowcase.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/DeferredSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Footer/Footer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Hero/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Card/Card.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Events/Events.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Leaderboard/LeaderboardShowcase.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Platform/Platform.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Projects/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/clubs/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/clubs/MobilePinnedHorizontalCards.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/NavBar/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Pricing/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAnalyticsPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAuthContext.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAuthFlows.test.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminChangePasswordPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminConsoleLandingPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminConsoleShell.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminFilterContext.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminLiveActivityPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminManagementPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminOrbitalModel.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminOrbitalPanel.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminPhase2Flows.test.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSetupMfaPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSigninPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminVerifyMfaPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/adminAuthState.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/adminFilterState.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminAnnouncementsPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminFinancePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminReportsPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminSupportPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/BusinessChartCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/business/BusinessSharedUi.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminDataTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminDetailDrawer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminEChart.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementDirectory.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementRecord.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/admin/management/useManagementRequest.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/PublicCertificateVerifyPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/UserCertificateWalletView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementComposer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementMedia.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementPermalinkPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementRichText.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/announcementRendering.test.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/useAnnouncementFeed.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ActiveFiltersBar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ApplicationDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ApplicationsRosterTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/BatchActionModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ColumnFilterPopover.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/useApplicationsFilterSort.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/BatchesAndRegistryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateDesignEditor.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateTemplateGallery.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateTemplateGallery.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateThumbnailPreview.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/IssuanceConsoleView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/IssuanceHistoryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/ManualIssuanceView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/PreviewAndValidationStudio.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/RecipientRosterTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/TemplateSelectionView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/useCertificateCanvasZoom.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/useCertificateCanvasZoom.ts",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubAnnouncementsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubCertificateStudioModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardIntelligence.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventAnalyticsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventCheckinTerminal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventDetailPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubInboxModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubReviewerQueuePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubSidebar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubStatusPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CollegeClubs/StudentCampusClubsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Credibility/ClubCredibilityOverviewCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Credibility/ClubCredibilityWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventAnalyticsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventApplicationsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventCooldownWarningModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventScopeSelectionModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventSecurityConfirmModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventSponsorsStep.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/EventRegistrantsTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/IndividualEventAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/EventFormBuilderWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormResponsesAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormSettingsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormSettingsTab.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormThemeDrawer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/QuestionCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/SectionCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/StudentFormRenderer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/MessageClubModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/OtherClubsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubAchievementsManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubCoordinatorsManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownEditor.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubProfileManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/DynamicLinksManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/MarkdownErrorBoundary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ProfilePreviewModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/PublishValidationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepBrandStory.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepIdentity.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepLinksAchievements.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepPeopleContact.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepRecruitmentPublishing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/markdownUtils.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/PublicClubProfilePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubAccountCenterView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubAccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingsHub.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubYourActivityView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/types.ts",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Stages/ClubEventStagesConsole.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/AddMemberModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/ClubTeamWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/CreateTeamModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditMemberModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditTeamModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Channels/ChannelView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Dashboard/WorkspaceOverviewView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/CreateDepartmentModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/DepartmentDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/DepartmentOverviewView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/AttachmentList.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/FileUploadZone.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/MediaPreviewModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/PdfPreviewModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/ResourceLibraryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Invitations/InvitationsOverviewView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Manager/WorkspaceManagerModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/MemberWorkspaceView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/ChangeRoleModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/InviteMemberModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/MemberDirectoryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/ChannelSettingsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/CreateCategoryModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/CreateChannelModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/EditCategoryModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Navigation/WorkspaceSectionSwitcher.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Notifications/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Notifications/NotificationPreferencesModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardBudgetsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardHistoryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardOrbitsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/DepartmentRecognitionView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/MemberIndividualAnalyticsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/MemberRecognitionProfileModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/RecognitionOverviewView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/RecognitionPolicyView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/ReverseAwardModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/ThreeLeaderboardsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Roles/CreateEditRoleModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Roles/RolesPermissionsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Search/WorkspaceSearchModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Settings/WorkspaceSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Sidebar/WorkspaceSidebar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/CreateTaskModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/MyTasksView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/TaskDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/TasksBoardView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Threads/ThreadSidebar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/WorkspaceHistoryView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryExportMenu.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryFilterToolbar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryHeader.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryInspectModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryPagination.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryTimelineItem.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/hooks/useWorkspaceHistory.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/utils/historyEventRegistry.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceShell.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/useWorkspaceCapabilities.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TimelineBuilder/EventTimelineBuilder.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TimelineBuilder/EventWizardReviewStep.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/BadgesCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/CodingSubmissionsTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ConnectedPlatformsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ContestPerformanceSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentActivityCharts.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentAnalyticsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentHighlightsCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentMetricCards.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/LanguagesCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentContributionsTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentGate.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Landing.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/MobileBottomNav.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PersonalWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PlatformDifficultyGauge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/DsaTopicAnalysisCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/PracticeAnalyticsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/ProblemsSolvedCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/RecentlySolvedCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/TopicStrengthCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/RecentContestsCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Sidebar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/CatalogueEditorSteps.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorDataArchive.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNavigation.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNotes.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNotes.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorPlatformCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorProfile.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorProfile.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSettings.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSubscribeButton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorUsernameSettings.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/FolderEditorFields.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceDiscovery.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceProducts.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteBuyerView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCatalogueTiles.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCheckout.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCreationDialog.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteDeleteDialog.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteDocumentViewer.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteFolderActions.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteFolderSettings.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteReaderPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesCatalogue.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesMarketplacePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesMarketplaceRoute.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesWorkspaceFrame.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PersonalNotesView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PublicEducatorIdentity.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PublicEducatorPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/marketplaceNavigation.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/DynamicEventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventPublicTimelineView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTeamManagementModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerCalendar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/PublicEventRegistrationPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentActivityView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentApplicationsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/DeveloperIdentityHeader.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/ExploreView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/RecentDevelopersCarousel.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/AlgorithmModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/CollegeSelector.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardHeader.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPagination.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPodium.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardVerificationPrompt.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/verificationConnections.test.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Notifications/NotificationsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/CardBannerSVG.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/CardCustomizerToolbar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/CodingSubmissionsChart.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/GitHubContributionTable.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/InstagramStoryCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/LinkedInCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/OrbixCardQR.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/ProfileCardStudio.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/GetTheCardModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/HireMeModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfileManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfilePhotoFrame.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfilePhotoViewerModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/PublicProfilePage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Projects/ProjectModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Projects/ProjectsManagementView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ExplainScoreModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ProfileSyncModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ResumeAnalyzerView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ResumeUploadModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/ResumeManager.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/AccountCenterView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/AccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/BlockedSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionRequestsPanel.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionsSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/DataArchiveSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/EmailVerificationSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/HelpCenterView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ManageAccountView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PasswordSecurityView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PrimaryEmailCard.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingsHub.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingsPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/YourActivityView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/types.ts",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/DevelopmentTrendsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PlatformRatingHistoryCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PracticeActivityOverview.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PracticeTrendsSection.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/RecentlySolvedTrendsCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/TrendsView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/common/CertificateModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/common/MobileNavigationDock.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/common/SectionBottomIllustration.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/app/common/WorkspaceAvatar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/AtCoderBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/AtCoderRatingLadder.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ClubCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ClubDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CodeChefBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CodeChefRatingLadder.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CodeforcesBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CodeforcesRatingLadder.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CollegeAutocomplete.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CollegeRestrictionModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ConfirmationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/CopyCodeButton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventInvitationStudio.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventPosterFront.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventRegistrationBack.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/EventLiveListingCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/InviteCampusLeadsModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/LeetCodeBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/LeetCodeRatingLadder.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoCheckbox.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoColorPicker.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoDateTimePicker.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoImageDropzone.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoSelect.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NeoToggle.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/OfficialAnnouncementsHost.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/OrbixLogo.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/RelationshipActionButton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/RequestCollegeModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ScopeBackdrops.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ScrollToTop.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/VerifiedBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/charts/InteractiveActivityHeatmap.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/credibility/CredibilityImpactModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/events/EventActionRow.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/events/EventShareModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/events/TeamRosterConfigurator.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageAdjustmentPanel.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageCropper.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageDropzone.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageEditorModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImagePreview.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/EnlargeableAvatar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/media/ProfileCardActionMenu.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ExtractionScorecardView.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/InitialReviewScreen.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/MediaUploadDropzone.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectCard.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectSyncDiffModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/projects/TechnologyStackEditor.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/button/OrbixButton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/error/OrbixErrorBoundary.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/error/OrbixErrorState.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixInitialLoader.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoader.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoaderIcon.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoaderOverlay.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoadingContext.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoadingProvider.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixPageSkeletons.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixProgressBar.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixSectionLoader.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixSkeleton.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/loader.types.ts",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/network/OrbixOfflineBanner.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/ui/network/useNetworkStatus.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/verification/OwnershipStatusBadge.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/components/verification/OwnershipVerificationModal.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/context/ToastContext.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/context/ToastContext.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/useEventEngagement.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/useModalDismiss.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/usePlatformSync.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/usePlatformVerification.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/useRelationship.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/hooks/useVisibleMotion.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/main.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/pages/NotFoundPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/seo/PublicClubDirectory.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/seo/PublicEventPage.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/seo/RouteSeo.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/seo/StandaloneShowcase.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/seo/entry-server.tsx",
+      "kind": "type",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/utils/lazyWithRetry.ts",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/utils/platformLinks.tsx",
+      "kind": "static",
+      "specifier": "react"
+    },
+    {
+      "file": "Frontend/src/utils/portalIcons.tsx",
+      "kind": "type",
+      "specifier": "react"
+    }
+  ],
+  "react-router-dom": [
+    {
+      "file": "Frontend/src/App.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AccountChoice.test.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AuthLayout.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/CollegeOnboarding/CollegeOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorAuthForms.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorStatusPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/OAuthCallbackPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/ProfilesOnboarding/ProfilesOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ClubSigninForm.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/Form.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/ClubSignupForm.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/Form.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/useAuthChoice.ts",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/BlogCollectionPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/Landing.jsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/hooks/useBlogLikes.ts",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Customers/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsHubPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsViewerPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuideAuthPreview.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePreviews.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubCredibilityDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubVerificationDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/CollegeChaptersDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/LikesEventSharingDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/PlatformRegistryDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ProfilePrivacyDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ResumeIntelligenceDocumentary.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/GuardianConsentPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/PrivacyPolicyPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/TermsConditionsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/ClubEcosystem/ClubEcosystemShowcase.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Footer/Footer.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Hero/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Leaderboard/LeaderboardShowcase.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Platform/Platform.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Projects/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/clubs/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/NavBar/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Platform/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Pricing/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/ProtectedRoute.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAnalyticsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAuthFlows.test.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminChangePasswordPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminConsoleLandingPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminLiveActivityPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminManagementPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminRouteGuards.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSetupMfaPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSigninPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminVerifyMfaPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/AdminWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminAnnouncementsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminFinancePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminReportsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminSupportPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementDirectory.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementRecord.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/PublicCertificateVerifyPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/UserCertificateWalletView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementCard.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementPermalinkPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/MemberAnnouncementsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/announcementRendering.test.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardIntelligence.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventAnalyticsSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventDetailPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubInboxModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubReviewerQueuePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubSidebar.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubStatusPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/CollegeClubs/StudentCampusClubsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Credibility/ClubCredibilityWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/EventRegistrantsTable.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/IndividualEventAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/StudentFormRenderer.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/MessageClubModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/OtherClubsSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepIdentity.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/PublicClubProfilePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubAccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/ClubTeamWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/MemberWorkspaceView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/CodingSubmissionsTable.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ConnectedPlatformsSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ContestPerformanceSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentContributionsTable.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Landing.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/MobileBottomNav.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PersonalWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Sidebar.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNavigation.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNotes.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorProfile.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSettings.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSignOut.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSubscribeButton.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/FolderEditorFields.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceCreatorsSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceDiscovery.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceProducts.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteBuyerView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCatalogueTiles.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCheckout.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteFolderActions.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteReaderPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesMarketplacePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesMarketplaceRoute.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesWorkspaceFrame.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PersonalNotesView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PublicEducatorIdentity.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PublicEducatorPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.test.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/marketplaceNavigation.ts",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/DynamicEventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/PublicEventRegistrationPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentActivityView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentApplicationsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Explore/EducatorDirectory.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPodium.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardTable.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardVerificationPrompt.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Notifications/NotificationsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfileManager.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Profile/PublicProfilePage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Resume/ResumeManager.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/AccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionRequestsPanel.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionsSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingsPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/YourActivityView.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PracticeTrendsSection.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/app/common/MobileNavigationDock.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/components/ClubCard.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/components/InviteCampusLeadsModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/components/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/components/ScrollToTop.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/components/events/EventShareModal.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/hooks/useEventEngagement.ts",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/pages/NotFoundPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/PublicAnswers.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/PublicClubDirectory.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/PublicEventPage.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/RouteSeo.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/StandaloneShowcase.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    },
+    {
+      "file": "Frontend/src/seo/entry-server.tsx",
+      "kind": "static",
+      "specifier": "react-router-dom"
+    }
+  ],
+  "react-dom": [
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AccountChoice.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/PartnerRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/portalProfileIdentity.test.ts",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAuthFlows.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/admin/AdminManagementFlows.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/admin/AdminPhase2Flows.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/announcementRendering.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/BatchActionModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/certificatePresentation.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubCertificateStudioModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubInboxModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventAnalyticsModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventApplicationsModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventSecurityConfirmModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/EventFormBuilderWorkspace.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormSettingsModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormThemeDrawer.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/MessageClubModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubAchievementsManager.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubCoordinatorsManager.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ProfilePreviewModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/PublishValidationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/AddMemberModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/CreateTeamModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditMemberModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditTeamModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ContestPerformanceSection.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentGate.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PersonalWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesCatalogue.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/DynamicEventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerCalendar.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Explore/exploreResponsive.test.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/AlgorithmModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardVerificationPrompt.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/verificationConnections.test.ts",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    },
+    {
+      "file": "Frontend/src/app/Profile/GetTheCardModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Profile/HireMeModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfilePhotoViewerModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Profile/PublicProfilePage.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ExplainScoreModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ProfileSyncModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ResumeUploadModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Resume/ResumeManager.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionsSettingsView.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/DataArchiveSection.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ManageAccountView.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/Settings/YourActivityView.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/common/CertificateModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/app/common/MobileNavigationDock.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/ClubDetailModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/CollegeChangeWarningModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/CollegeRestrictionModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/ConfirmationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/InviteCampusLeadsModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/NeoSelect.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/RequestCollegeModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/credibility/CredibilityImpactModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/events/EventShareModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageEditorModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/media/ProfileCardActionMenu.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixInitialLoader.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoaderOverlay.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/components/verification/OwnershipVerificationModal.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/context/ToastContext.tsx",
+      "kind": "static",
+      "specifier": "react-dom"
+    },
+    {
+      "file": "Frontend/src/main.tsx",
+      "kind": "static",
+      "specifier": "react-dom/client"
+    },
+    {
+      "file": "Frontend/src/seo/entry-server.tsx",
+      "kind": "static",
+      "specifier": "react-dom/server"
+    }
+  ],
+  "react-redux": [
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AccountChoice.test.tsx",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAuthFlows.test.tsx",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.test.tsx",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/hooks/usePlatformSync.ts",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/main.tsx",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/seo/entry-server.tsx",
+      "kind": "static",
+      "specifier": "react-redux"
+    },
+    {
+      "file": "Frontend/src/store/index.ts",
+      "kind": "static",
+      "specifier": "react-redux"
+    }
+  ],
+  "lucide-react": [
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/AccountChoice.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/CollegeOnboarding/CollegeOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorFields.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Educator/EducatorStatusPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/FormInput.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/PortalProfileInput.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/ProfilesOnboarding/ProfilesOnboardingPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ClubSigninForm.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ForgotPasswordFlow.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/Form.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/ClubSignupForm.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/Form.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signup/PartnerRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/UsernameRulesIndicator.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/BlogCollectionPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/BackToTop.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentRenderer.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentSearch.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/Header.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/Sidebar.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/AwsNetworkDiagram.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/Breadcrumbs.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/ChapterPagination.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DebuggingFlowchart.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFilesDiagram.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFlow.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentVerificationFlow.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/FinishLineCallout.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/NetworkFlow.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/NextLessonNav.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/ScreenshotTargetsGrid.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/TerminalPanel.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/WorkshopComparison.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/AppHeader.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/FullWidthBottomBanner.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/RightTableOfContents.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/Sidebar.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ui/BlogLikeButton.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/AwsServicesPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/CostAwarenessAndCleanupPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/DeploymentOverviewPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/Ec2ArchitecturePage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/FurtherLearningResourcesPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/InstructorOrganiserChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/IntroductionPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/PlaceholderPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/PreflightPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/SecurityAndPermissionsPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/VerificationChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/IndependentChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/ProjectTwoPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/ConnectAndInstallPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/DeployAndVerifyPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/InspectAndLaunchPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/step-by-step-deployment/NetworkingPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/troubleshooting/CommonErrorsPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/troubleshooting/DebuggingToolkitPage.jsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Customers/Landing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsHubPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/DocsViewerPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuideAuthPreview.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/OrbixGuidePreviews.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/AlgorithmDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubCredibilityDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ClubVerificationDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/CollegeChaptersDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/LikesEventSharingDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/PlatformRegistryDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ProfilePrivacyDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/ResumeIntelligenceDocumentary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/GuardianConsentPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/PrivacyPolicyPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Legal/TermsConditionsPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/ClubEcosystem/ClubEcosystemShowcase.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Footer/Footer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Card/Card.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Events/Events.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Leaderboard/LeaderboardShowcase.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Platform/Platform.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Projects/Landing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/clubs/Landing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/clubs/MobilePinnedHorizontalCards.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/LandingPages/NavBar/Landing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/ProtectedRoute.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminAnalyticsPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminChangePasswordPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminConsoleLandingPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminConsoleShell.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminLiveActivityPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSetupMfaPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminSigninPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminVerifyMfaPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/AdminWorkspaceLayout.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminAnnouncementsPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminFinancePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminReportsPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/AdminSupportPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/BusinessChartCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/business/BusinessSharedUi.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminDataTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminDetailDrawer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/components/AdminEChart.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementDirectory.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/management/ManagementRecord.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/admin/managementWorkspaces.ts",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/PublicCertificateVerifyPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Certificates/UserCertificateWalletView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementComposer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementMedia.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementPermalinkPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ActiveFiltersBar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ApplicationDetailModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ApplicationsRosterTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/BatchActionModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ApplicationsRoster/ColumnFilterPopover.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/BatchesAndRegistryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateDesignEditor.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateSettingsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateStudioWorkspace.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/CertificateTemplateGallery.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/EligibilityRecipientsStep.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/IssuanceConsoleView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/IssuanceHistoryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/ManualIssuanceView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/PreviewAndValidationStudio.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/RecipientRosterTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CertificateStudio/TemplateSelectionView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubAnnouncementsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubCertificateStudioModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardIntelligence.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubDashboardPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventAnalyticsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventCheckinTerminal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventDetailPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubEventModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubInboxModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubReviewerQueuePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubSidebar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubStatusPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/CollegeClubs/StudentCampusClubsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Credibility/ClubCredibilityOverviewCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Credibility/ClubCredibilityWorkspace.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventAnalyticsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventApplicationsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventCooldownWarningModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventScopeSelectionModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventSecurityConfirmModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventSponsorsStep.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/EventRegistrantsTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/EventTracking/IndividualEventAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/EventFormBuilderWorkspace.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormResponsesAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormSettingsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormSettingsTab.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/FormThemeDrawer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/QuestionCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/SectionCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/FormBuilder/StudentFormRenderer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/JoinClubPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/MessageClubModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/OtherClubsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubAchievementsManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubCoordinatorsManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownEditor.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubProfileManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/DynamicLinksManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/MarkdownErrorBoundary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ProfilePreviewModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/PublishValidationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepBrandStory.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepIdentity.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepPeopleContact.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/StepRecruitmentPublishing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/PublicClubProfilePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubAccountCenterView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubAccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingsHub.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubSettingsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Settings/ClubYourActivityView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Stages/ClubEventStagesConsole.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/AddMemberModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/ClubTeamWorkspace.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/CreateTeamModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditMemberModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/Team/EditTeamModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Channels/ChannelView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Dashboard/WorkspaceOverviewView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/CreateDepartmentModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/DepartmentDetailModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Departments/DepartmentOverviewView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/AttachmentList.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/FileUploadZone.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/MediaPreviewModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/PdfPreviewModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Files/ResourceLibraryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Invitations/InvitationsOverviewView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Manager/WorkspaceManagerModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/MemberWorkspaceView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/ChangeRoleModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/InviteMemberModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Members/MemberDirectoryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/ChannelSettingsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/CreateCategoryModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/CreateChannelModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Modals/EditCategoryModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Navigation/WorkspaceSectionSwitcher.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Notifications/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Notifications/NotificationPreferencesModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardAnalyticsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardBudgetsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardHistoryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/AwardOrbitsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/DepartmentRecognitionView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/MemberIndividualAnalyticsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/MemberRecognitionProfileModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/RecognitionOverviewView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/RecognitionPolicyView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/ReverseAwardModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Recognition/ThreeLeaderboardsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Roles/CreateEditRoleModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Roles/RolesPermissionsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Search/WorkspaceSearchModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Settings/WorkspaceSettingsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Sidebar/WorkspaceSidebar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/CreateTaskModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/MyTasksView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/TaskDetailModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Tasks/TasksBoardView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Threads/ThreadSidebar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/WorkspaceHistoryView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryExportMenu.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryFilterToolbar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryHeader.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryInspectModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryPagination.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/components/HistoryTimelineItem.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceHistory/utils/historyEventRegistry.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/WorkspaceShell.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TimelineBuilder/EventTimelineBuilder.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TimelineBuilder/EventWizardReviewStep.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Club/TimelineBuilder/EventWizardReviewStep.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/BadgesCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/CodingSubmissionsTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ConnectedPlatformsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/ContestPerformanceSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentActivityCharts.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/DevelopmentHighlightsCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentAnalytics/LanguagesCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentContributionsTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentGate.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Landing.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/MobileBottomNav.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/DsaTopicAnalysisCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/ProblemsSolvedCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/RecentlySolvedCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/TopicStrengthCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/RecentContestsCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Sidebar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/CatalogueEditorSteps.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorDataArchive.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNavigation.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNotes.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorPlatformCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorProfile.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSettings.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSignOut.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorSubscribeButton.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/FolderEditorFields.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceCreatorsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceDiscovery.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceProducts.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteBuyerView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCatalogueTiles.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCreationDialog.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteDeleteDialog.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteDocumentViewer.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteFolderSettings.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteReaderPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesCatalogue.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesMarketplacePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesWorkspaceFrame.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PersonalNotesView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/PublicEducatorIdentity.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Educator/WorkspacePages.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventDetailView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/CollegeEventsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/DynamicEventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventPublicTimelineView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventRegistrationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTeamManagementModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerCalendar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventTrackerPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/PublicEventRegistrationPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentActivityView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Events/StudentApplicationsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/DeveloperIdentityHeader.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/EducatorDirectory.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/ExploreView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Explore/RecentDevelopersCarousel.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/AlgorithmModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/CollegeSelector.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardHeader.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPagination.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardPodium.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Leaderboard/LeaderboardVerificationPrompt.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Notifications/NotificationsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/CardCustomizerToolbar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/GitHubContributionTable.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/InstagramStoryCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/LinkedInCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/GetTheCardModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/HireMeModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfileManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfilePhotoFrame.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/ProfilePhotoViewerModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Profile/PublicProfilePage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Projects/ProjectModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Projects/ProjectsManagementView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ExplainScoreModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ProfileSyncModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ResumeAnalyzerView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/Intelligence/ResumeUploadModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Resume/ResumeManager.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/AccountCenterView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/AccountPrivacyView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/BlockedSettingsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionRequestsPanel.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ConnectionsSettingsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/DataArchiveSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/EmailVerificationSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/HelpCenterView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/ManageAccountView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PasswordSecurityView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PrimaryEmailCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PrimaryEmailVerificationCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingDetailView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingsHub.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/SettingsNavigation.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/UsernameManagementCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Settings/YourActivityView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/DevelopmentTrendsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PlatformRatingHistoryCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PracticeActivityOverview.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/PracticeTrendsSection.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/RecentlySolvedTrendsCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/Trends/TrendsView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/common/CertificateModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/common/MobileNavigationDock.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/common/ProfileSaveNotice.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/app/common/WorkspaceAvatar.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ClubCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/CollegeAutocomplete.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/CollegeChangeWarningModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/CollegeRestrictionModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ConfirmationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ConnectButton.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/CopyCodeButton.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventInvitationStudio.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventPosterFront.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventRegistrationBack.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/InviteCampusLeadsModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/NeoCheckbox.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/NeoColorPicker.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/NeoDateTimePicker.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/NeoSelect.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/NotificationBell.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/OfficialAnnouncementsHost.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/RelationshipActionButton.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/RequestCollegeModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/charts/InteractiveActivityHeatmap.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/credibility/CredibilityImpactModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/events/EventActionRow.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/events/EventShareModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/events/TeamRosterConfigurator.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageAdjustmentPanel.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageCropper.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageDropzone.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImageEditorModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/AdaptiveImagePreview.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/media/ProfileCardActionMenu.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ExtractionScorecardView.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/InitialReviewScreen.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/MediaUploadDropzone.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectCard.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectDetailModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/ProjectSyncDiffModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/projects/TechnologyStackEditor.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ui/error/OrbixErrorBoundary.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ui/error/OrbixErrorState.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixInitialLoader.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/ui/network/OrbixOfflineBanner.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/verification/OwnershipStatusBadge.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/components/verification/OwnershipVerificationModal.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/context/ToastContext.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/pages/NotFoundPage.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    },
+    {
+      "file": "Frontend/src/utils/platformLinks.tsx",
+      "kind": "static",
+      "specifier": "lucide-react"
+    }
+  ],
+  "framer-motion": [
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/PasswordStrengthIndicator.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Right.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/Signin/ForgotPasswordFlow.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Auth-Pages/UsernameRulesIndicator.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/BackToTop.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/AwsNetworkDiagram.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DebuggingFlowchart.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFilesDiagram.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentFlow.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/DeploymentVerificationFlow.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/LearningPhases.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/NetworkFlow.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/WorkshopComparison.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/documentation/WorkshopTimeline.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/AppHeader.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/layout/Sidebar.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/ui/BlogLikeButton.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/AwsServicesPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/CostAwarenessAndCleanupPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/FurtherLearningResourcesPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/InstructorOrganiserChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/PreflightPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/SecurityAndPermissionsPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/VerificationChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/IndependentChecklistPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/independent-challenge/ProjectTwoPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/pages/troubleshooting/DebuggingToolkitPage.jsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Docs/documentaries/LikesEventSharingDocumentary.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Hero/Landing.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Card/Card.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/LandingPages/NavBar/Landing.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Club/ClubStatusPage.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Club/TeamWorkspace/Navigation/WorkspaceSectionSwitcher.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/BadgesCard.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/DevelopmentGate.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/DsaTopicAnalysisCard.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/PracticeAnalytics/RecentlySolvedCard.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/Sidebar.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/CatalogueEditorSteps.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/EducatorNotes.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/FolderEditorFields.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceDiscovery.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/MarketplaceProducts.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteBuyerView.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteCreationDialog.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NoteDocumentViewer.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Educator/NotesCatalogue.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Events/EventPublicTimelineView.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/CardCustomizerToolbar.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/InstagramStoryCard.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/LinkedInCard.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/ProfileCardStudio.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/GetTheCardModal.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Profile/PublicProfilePage.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/Settings/PasswordSecurityView.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/app/common/MobileNavigationDock.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/NeoToggle.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/charts/InteractiveActivityHeatmap.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/events/EventActionRow.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/events/EventShareModal.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/button/SquarePressAction.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoader.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoaderIcon.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoaderOverlay.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixLoadingProvider.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/loader/OrbixProgressBar.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/components/ui/network/OrbixOfflineBanner.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/context/ToastContext.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    },
+    {
+      "file": "Frontend/src/pages/NotFoundPage.tsx",
+      "kind": "static",
+      "specifier": "framer-motion"
+    }
+  ],
+  "prismjs": [
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-bash"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-json"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-yaml"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-python"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-docker"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-sql"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-markdown"
+    },
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/CodeBlock.jsx",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-javascript"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-javascript"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-typescript"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-jsx"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-tsx"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-python"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-c"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-cpp"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-java"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-markup"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-css"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-json"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-bash"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-sql"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-yaml"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-markdown"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-docker"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-go"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-rust"
+    },
+    {
+      "file": "Frontend/src/utils/prismHelper.ts",
+      "kind": "static",
+      "specifier": "prismjs/components/prism-diff"
+    }
+  ],
+  "react-markdown": [
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentRenderer.jsx",
+      "kind": "static",
+      "specifier": "react-markdown"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "react-markdown"
+    }
+  ],
+  "remark-gfm": [
+    {
+      "file": "Frontend/src/LandingPages/Blog/components/DocumentRenderer.jsx",
+      "kind": "static",
+      "specifier": "remark-gfm"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "remark-gfm"
+    }
+  ],
+  "dompurify": [
+    {
+      "file": "Frontend/src/admin/business/BusinessSharedUi.tsx",
+      "kind": "static",
+      "specifier": "dompurify"
+    },
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "dompurify"
+    },
+    {
+      "file": "Frontend/src/app/Club/Profile/markdownUtils.ts",
+      "kind": "static",
+      "specifier": "dompurify"
+    },
+    {
+      "file": "Frontend/src/components/OfficialAnnouncementsHost.tsx",
+      "kind": "static",
+      "specifier": "dompurify"
+    }
+  ],
+  "echarts": [
+    {
+      "file": "Frontend/src/admin/components/adminEchartsRuntime.ts",
+      "kind": "static",
+      "specifier": "echarts/core"
+    },
+    {
+      "file": "Frontend/src/admin/components/adminEchartsRuntime.ts",
+      "kind": "static",
+      "specifier": "echarts/charts"
+    },
+    {
+      "file": "Frontend/src/admin/components/adminEchartsRuntime.ts",
+      "kind": "static",
+      "specifier": "echarts/components"
+    },
+    {
+      "file": "Frontend/src/admin/components/adminEchartsRuntime.ts",
+      "kind": "static",
+      "specifier": "echarts/renderers"
+    }
+  ],
+  "@tiptap/react": [
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "@tiptap/react"
+    }
+  ],
+  "@tiptap/starter-kit": [
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "@tiptap/starter-kit"
+    }
+  ],
+  "@tiptap/extension-text-style": [
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "@tiptap/extension-text-style"
+    }
+  ],
+  "@tiptap/extension-text-align": [
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "@tiptap/extension-text-align"
+    }
+  ],
+  "@tiptap/extension-highlight": [
+    {
+      "file": "Frontend/src/app/Club/Announcements/AnnouncementEditor.tsx",
+      "kind": "static",
+      "specifier": "@tiptap/extension-highlight"
+    }
+  ],
+  "jsqr": [
+    {
+      "file": "Frontend/src/app/Club/ClubEventCheckinTerminal.tsx",
+      "kind": "static",
+      "specifier": "jsqr"
+    }
+  ],
+  "remark-math": [
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "remark-math"
+    }
+  ],
+  "remark-emoji": [
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "remark-emoji"
+    }
+  ],
+  "rehype-raw": [
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "rehype-raw"
+    }
+  ],
+  "rehype-katex": [
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "static",
+      "specifier": "rehype-katex"
+    }
+  ],
+  "mermaid": [
+    {
+      "file": "Frontend/src/app/Club/Profile/ClubMarkdownRenderer.tsx",
+      "kind": "dynamic",
+      "specifier": "mermaid"
+    }
+  ],
+  "@reduxjs/toolkit": [
+    {
+      "file": "Frontend/src/app/Dashboard/githubConnection.test.ts",
+      "kind": "dynamic",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/app/Dashboard/githubConnection.test.ts",
+      "kind": "dynamic",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/seo/entry-server.tsx",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/authExploreRequests.test.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/badgesSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/clubEventsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/clubSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/contestsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/developmentAnalyticsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/developmentSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/educatorApi.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit/query/react"
+    },
+    {
+      "file": "Frontend/src/store/educatorApi.ts",
+      "kind": "type",
+      "specifier": "@reduxjs/toolkit/query"
+    },
+    {
+      "file": "Frontend/src/store/eventsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/index.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit/query"
+    },
+    {
+      "file": "Frontend/src/store/index.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/leaderboardSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/networkSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/personalDataApi.test.ts",
+      "kind": "dynamic",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/personalDataApi.test.ts",
+      "kind": "dynamic",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/personalDataApi.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit/query/react"
+    },
+    {
+      "file": "Frontend/src/store/practiceAnalyticsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/sessionRefresh.test.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/submissionsSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    },
+    {
+      "file": "Frontend/src/store/userSlice.ts",
+      "kind": "static",
+      "specifier": "@reduxjs/toolkit"
+    }
+  ],
+  "qrcode": [
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/OrbixCardQR.tsx",
+      "kind": "static",
+      "specifier": "qrcode"
+    }
+  ],
+  "html-to-image": [
+    {
+      "file": "Frontend/src/app/Profile/CardStudio/ProfileCardStudio.tsx",
+      "kind": "static",
+      "specifier": "html-to-image"
+    },
+    {
+      "file": "Frontend/src/app/Profile/GetTheCardModal.tsx",
+      "kind": "static",
+      "specifier": "html-to-image"
+    },
+    {
+      "file": "Frontend/src/components/EventInvitation/EventInvitationStudio.tsx",
+      "kind": "static",
+      "specifier": "html-to-image"
+    },
+    {
+      "file": "Frontend/src/utils/passPdfGenerator.ts",
+      "kind": "static",
+      "specifier": "html-to-image"
+    }
+  ],
+  "katex": [
+    {
+      "file": "Frontend/src/index.css",
+      "kind": "css",
+      "specifier": "katex/dist/katex.min.css"
+    }
+  ],
+  "typescript": [
+    {
+      "file": "Frontend/src/utils/adminStorageScan.ts",
+      "kind": "static",
+      "specifier": "typescript"
+    },
+    {
+      "file": "Frontend/scripts/audit-dependencies.mjs",
+      "kind": "static",
+      "specifier": "typescript"
+    },
+    {
+      "file": "Frontend/scripts/check-source-boundary.mjs",
+      "kind": "static",
+      "specifier": "typescript"
+    },
+    {
+      "file": "Frontend/scripts/check-ssr-runtime-deps.mjs",
+      "kind": "static",
+      "specifier": "typescript"
+    }
+  ],
+  "pdf-lib": [
+    {
+      "file": "Frontend/src/utils/passPdfGenerator.ts",
+      "kind": "static",
+      "specifier": "pdf-lib"
+    }
+  ],
+  "vite": [
+    {
+      "file": "Frontend/scripts/audit-dependencies.mjs",
+      "kind": "static",
+      "specifier": "vite"
+    },
+    {
+      "file": "Frontend/scripts/dev/creatorNotesDemo.ts",
+      "kind": "type",
+      "specifier": "vite"
+    },
+    {
+      "file": "Frontend/vite.config.ts",
+      "kind": "static",
+      "specifier": "vite"
+    }
+  ],
+  "@eslint/js": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "@eslint/js"
+    }
+  ],
+  "globals": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "globals"
+    }
+  ],
+  "eslint-plugin-react-hooks": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "eslint-plugin-react-hooks"
+    }
+  ],
+  "eslint-plugin-react-refresh": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "eslint-plugin-react-refresh"
+    }
+  ],
+  "typescript-eslint": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "typescript-eslint"
+    }
+  ],
+  "eslint": [
+    {
+      "file": "Frontend/eslint.config.js",
+      "kind": "static",
+      "specifier": "eslint/config"
+    }
+  ],
+  "@vitejs/plugin-react": [
+    {
+      "file": "Frontend/vite.config.ts",
+      "kind": "static",
+      "specifier": "@vitejs/plugin-react"
+    }
+  ]
+}

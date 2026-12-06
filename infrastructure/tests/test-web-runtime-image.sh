@@ -45,9 +45,23 @@ if [[ "$ready" != true ]]; then docker logs "$container"; exit 1; fi
 printf 'Web health-ready duration (ms): %s\n' "$(( ($(date +%s%N)-start)/1000000 ))"
 docker exec "$container" node --input-type=module -e '
   import assert from "node:assert/strict";
-  const get=(path,host,authorization)=>fetch("http://127.0.0.1:4173"+path,{headers:{host,...(authorization?{authorization}: {})},redirect:"manual"});
-  const home=await get("/","theorbix.world"); assert.equal(home.status,200); assert.match(await home.text(),/<h1\b/);
-  const admin=await get("/admin/signin","admin.theorbix.world"); assert.equal(admin.status,200); assert.match(admin.headers.get("x-robots-tag"),/noindex/);
+  import { request } from "node:http";
+  // Node 22 fetch/Undici can replace a supplied Host header with the URL host.
+  // Dial loopback but send the exact virtual host, as the reverse proxy does.
+  const get=(path,host,authorization)=>new Promise((resolve,reject)=>{
+    const req=request({hostname:"127.0.0.1",port:4173,path,method:"GET",headers:{Host:host,...(authorization?{Authorization:authorization}:{})}},res=>{
+      res.setEncoding("utf8");
+      let body="";
+      res.on("data",chunk=>body+=chunk);
+      res.on("end",()=>resolve({status:res.statusCode,headers:res.headers,body}));
+      res.on("error",reject);
+    });
+    req.on("error",reject);
+    req.setTimeout(10000,()=>req.destroy(new Error("Web smoke HTTP request timed out")));
+    req.end();
+  });
+  const home=await get("/","theorbix.world"); assert.equal(home.status,200); assert.match(home.body,/<h1\b/);
+  const admin=await get("/admin/signin","admin.theorbix.world"); assert.equal(admin.status,200); assert.match(admin.headers["x-robots-tag"],/noindex/);
   assert.equal((await get("/admin/signin","theorbix.world")).status,404);
   assert.equal((await get("/","untrusted.invalid")).status,421);
   assert.equal((await get("/internal/metrics","theorbix.world")).status,401);

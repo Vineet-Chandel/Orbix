@@ -1,0 +1,1800 @@
+[
+  {
+    "name": "mermaid",
+    "renderedBytes": 2881916,
+    "chunks": [
+      "assets/abnfDiagram-WEYOIA3C-CAd0SjKh.js",
+      "assets/architectureDiagram-ZHVYKT53-CvCUQv6a.js",
+      "assets/blockDiagram-RJAE7QA3-DS7wto_5.js",
+      "assets/c4Diagram-XDPPPE54-CbDNDA9n.js",
+      "assets/chunk-2E7WHVMD-DUrXSw7K.js",
+      "assets/chunk-2Q5K7J3B-C1jixKkw.js",
+      "assets/chunk-4EMNKR2T-DXt0l7Oy.js",
+      "assets/chunk-55XCU76K-2oubv4pA.js",
+      "assets/chunk-5VM5RSS4-ZNzvKenW.js",
+      "assets/chunk-7S6XSTFO-DEHVOHA1.js",
+      "assets/chunk-AQDTSKZB-D-Hbir_4.js",
+      "assets/chunk-DSNLSHJZ-DDimzFlx.js",
+      "assets/chunk-DUW6YSOI-Dgx8z5s3.js",
+      "assets/chunk-HAGFOTED-B0lgEfV0.js",
+      "assets/chunk-HNE4Q36P-78IKxfAA.js",
+      "assets/chunk-J5ZVWO5B-oDCd-gWO.js",
+      "assets/chunk-JWPE2WC7-DVXcaiue.js",
+      "assets/chunk-NQOKRVIF-Bb0AA4H-.js",
+      "assets/chunk-UHW7PFBP-fqLhqtTH.js",
+      "assets/chunk-VQ5W62QI-BRe1kdV0.js",
+      "assets/chunk-WQQL4CDK-CtNpRWQe.js",
+      "assets/chunk-XXDRQBXY-CazVBYiP.js",
+      "assets/chunk-Y2CYZVJY-DsF7k-Jl.js",
+      "assets/chunk-YZO67HFG-tubhJUyN.js",
+      "assets/chunk-ZAUX2LTX-DDQ4hZ7L.js",
+      "assets/chunk-ZCHMQSOR-49qxujXe.js",
+      "assets/classDiagram-v2-4MYWR3UA-CIcnQXF1.js",
+      "assets/cose-bilkent-JH36ORCC-CAm9kvAs.js",
+      "assets/cynefinDiagram-WF24UDRP-C3TDPwaw.js",
+      "assets/dagre-NK4GIZVX-Bz2_E7-h.js",
+      "assets/diagram-CBK3MWTC-qQOwUan1.js",
+      "assets/diagram-I5XIIV2D-BAP9-CMr.js",
+      "assets/diagram-ODIL2UCW-BkLP_AzR.js",
+      "assets/diagram-PFBEJUXE-CI9c7BWF.js",
+      "assets/diagram-RJA3I4VV-CPLvLD-E.js",
+      "assets/diagram-TYUNFSNR-CvwNIqJo.js",
+      "assets/ebnfDiagram-V4P3TTPT-BZUbh2mI.js",
+      "assets/elk-QONTBCTQ-YpS2HywJ.js",
+      "assets/erDiagram-KYQIGQAA-C0hZHLHX.js",
+      "assets/flowDiagram-IUGLLWBU-Bu-4wXvF.js",
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/gitGraphDiagram-PDYL7XHY-B7LUNvqh.js",
+      "assets/infoDiagram-MVDRKAX5-Bacc8kHu.js",
+      "assets/ishikawaDiagram-HPEHV2GE-Qlb8p89w.js",
+      "assets/journeyDiagram-BOSHW7O7-CuTEnDHV.js",
+      "assets/kanban-definition-FNSA4HC5-DW7YV6wG.js",
+      "assets/mermaid.core-GRbudNqy.js",
+      "assets/mindmap-definition-6OY57UG3-BeAVL1xO.js",
+      "assets/pegDiagram-ECIUJNBX-y4lfa46a.js",
+      "assets/pieDiagram-GNMPY74T-Dj7VKC3w.js",
+      "assets/quadrantDiagram-D57K4MC3-P-ROmtHA.js",
+      "assets/railroadDiagram-Y72NRBL7-D355EaOi.js",
+      "assets/requirementDiagram-EQYSW5RA-B3Rq4T_K.js",
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js",
+      "assets/sequenceDiagram-BLEHNHQU-CMq6UmOn.js",
+      "assets/sizeCapture-INFHLROL-3uHXrFqA.js",
+      "assets/src-CllyRBe0.js",
+      "assets/stateDiagram-v2-A6IESKWZ-DPUvaSkq.js",
+      "assets/swimlanes-B3ENRKFQ-YoBxVboy.js",
+      "assets/swimlanesDiagram-AYQRV4AK-wMYyUZrp.js",
+      "assets/timeline-definition-JXYKGLGB-lWuVKvMZ.js",
+      "assets/usecaseDiagram-WPOLBNNX-DpOje7Mg.js",
+      "assets/vennDiagram-Q3Y3IDCW-B9ioU4JF.js",
+      "assets/wardleyDiagram-IVAIDKWA-DAqU8jTG.js",
+      "assets/xychartDiagram-4URNHDU4-DYBlEZY9.js"
+    ]
+  },
+  {
+    "name": "elkjs",
+    "renderedBytes": 2544818,
+    "chunks": [
+      "assets/elk-QONTBCTQ-YpS2HywJ.js"
+    ]
+  },
+  {
+    "name": "echarts",
+    "renderedBytes": 1136643,
+    "chunks": [
+      "assets/adminEchartsRuntime-BO_GeQIB.js"
+    ]
+  },
+  {
+    "name": "@mermaid-js/parser",
+    "renderedBytes": 1082643,
+    "chunks": [
+      "assets/architecture-WOLXFQ4H-DdgJb8t_.js",
+      "assets/chunk-NGNAAXSQ-DqoPQk1a.js",
+      "assets/cynefin-EF2NZ3EQ-Ca1d1yoJ.js",
+      "assets/eventmodeling-K75KTNOO-CQzZsUjL.js",
+      "assets/gitGraph-VSP46ZUC-B_Ck69Z5.js",
+      "assets/info-OHQRW6UA-CLNU3tF4.js",
+      "assets/mermaid-parser.core-DLLeR5aF.js",
+      "assets/packet-JDAUHWVQ-BIEM488X.js",
+      "assets/pie-XZMESJXO-BB51wrN1.js",
+      "assets/radar-ABXABTNO-D_NWdl9-.js",
+      "assets/railroad-I3PHUGI6-D9UtJaVK.js",
+      "assets/railroad-abnf-LNEFI6M7-EncvvGDa.js",
+      "assets/railroad-ebnf-DWYD2UWJ-AekRNdyZ.js",
+      "assets/railroad-peg-JR7BVNR7-BYZr7cPI.js",
+      "assets/treeView-D4JQ5SDB-gOm_OprU.js",
+      "assets/treemap-SAJKECNS-DuLPY-Xx.js",
+      "assets/wardley-7MLQ67FV-wyfC_9TB.js"
+    ]
+  },
+  {
+    "name": "katex",
+    "renderedBytes": 913426,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js",
+      "assets/katex-BXIx1Jgr.js"
+    ]
+  },
+  {
+    "name": "cytoscape",
+    "renderedBytes": 835985,
+    "chunks": [
+      "assets/cytoscape.esm-ZKjJ8woK.js"
+    ]
+  },
+  {
+    "name": "react-dom",
+    "renderedBytes": 536767,
+    "chunks": [
+      "assets/index-DX19X7O9.js"
+    ]
+  },
+  {
+    "name": "pdf-lib",
+    "renderedBytes": 436043,
+    "chunks": [
+      "assets/passPdfGenerator-7LR2Gnqt.js"
+    ]
+  },
+  {
+    "name": "emojilib",
+    "renderedBytes": 370375,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "zrender",
+    "renderedBytes": 364463,
+    "chunks": [
+      "assets/adminEchartsRuntime-BO_GeQIB.js"
+    ]
+  },
+  {
+    "name": "jsqr",
+    "renderedBytes": 233019,
+    "chunks": [
+      "assets/ClubEventDetailPage-COK8XiSb.js"
+    ]
+  },
+  {
+    "name": "motion-dom",
+    "renderedBytes": 221281,
+    "chunks": [
+      "assets/AuthLayout-DxYUEkXW.js",
+      "assets/InteractiveActivityHeatmap-BvHNXRXv.js",
+      "assets/WorkspaceShell-CiI1CeI9.js",
+      "assets/proxy-vnONN_TZ.js",
+      "assets/use-transform-CczPBh8M.js"
+    ]
+  },
+  {
+    "name": "layout-base",
+    "renderedBytes": 218678,
+    "chunks": [
+      "assets/architectureDiagram-ZHVYKT53-CvCUQv6a.js",
+      "assets/cose-bilkent-JH36ORCC-CAm9kvAs.js"
+    ]
+  },
+  {
+    "name": "parse5",
+    "renderedBytes": 194567,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "chevrotain",
+    "renderedBytes": 182307,
+    "chunks": [
+      "assets/usecaseDiagram-WPOLBNNX-DpOje7Mg.js"
+    ]
+  },
+  {
+    "name": "@tiptap/core",
+    "renderedBytes": 181639,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "prosemirror-view",
+    "renderedBytes": 171791,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "lucide-react",
+    "renderedBytes": 143464,
+    "chunks": [
+      "assets/index-DX19X7O9.js",
+      "assets/AdaptiveImageEditorModal-BLs2Z0xM.js",
+      "assets/AdminAnalyticsPage-7rSCTaFj.js",
+      "assets/AdminDashboardPage-NQQR-TcQ.js",
+      "assets/AdminEChart-BFgQLIcA.js",
+      "assets/AdminManagementPage-9hNH00oT.js",
+      "assets/AdminReportsPage-CGccZZXq.js",
+      "assets/AdminVerifyMfaPage-CxlVG7kc.js",
+      "assets/AdminWorkspaceLayout-DgJyfNng.js",
+      "assets/AnnouncementComposer-D_ovx2w6.js",
+      "assets/CertificateStudioWorkspace-6oQvKqQP.js",
+      "assets/ClubDashboardPage-DKExZpgK.js",
+      "assets/ClubEventDetailPage-COK8XiSb.js",
+      "assets/ClubEventModal-CDYg5wAr.js",
+      "assets/ClubInboxModal-DOEHuWqA.js",
+      "assets/ClubMarkdownEditor-kTiS9qet.js",
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js",
+      "assets/CollegeAutocomplete-C960vAi3.js",
+      "assets/ContestPerformanceSection-CEpCIIwT.js",
+      "assets/CopyCodeButton-C-RAAOno.js",
+      "assets/DevelopmentAnalyticsSection-DutAxb98.js",
+      "assets/EducatorFields-DGam3_p1.js",
+      "assets/EducatorNavigation-DI7xJKK6.js",
+      "assets/EducatorPlatformCard-D5IjpGYh.js",
+      "assets/EducatorStatusPage-B__Dldfa.js",
+      "assets/InteractiveActivityHeatmap-BvHNXRXv.js",
+      "assets/JoinClubPage-D1LaP36g.js",
+      "assets/Landing-Crsf2nMf.js",
+      "assets/LinkedInCard-DgxXp3qY.js",
+      "assets/NeoColorPicker-CRr4YoEH.js",
+      "assets/OrbixGuidePage-ChfbBiCi.js",
+      "assets/PasswordSecurityView-BQbS_Y7E.js",
+      "assets/ProjectsManagementView-DsoiGDVN.js",
+      "assets/PublicProfilePage-nkbxT09q.js",
+      "assets/RouteEntry-Co2nzLVq.js",
+      "assets/Sidebar-DGQduP0k.js",
+      "assets/StudentActivityView-zwuZZ06K.js",
+      "assets/StudentFormRenderer-CgSvnSE-.js",
+      "assets/WorkspaceAvatar-D4YrGCqs.js",
+      "assets/WorkspaceShell-CiI1CeI9.js",
+      "assets/activity-Afs7E0Tb.js",
+      "assets/archive-CB9Kci3w.js",
+      "assets/arrow-down-DPVqYDyi.js",
+      "assets/arrow-up-B6mTjKW-.js",
+      "assets/arrow-up-down-B4cJ-YfR.js",
+      "assets/badge-check-C40ay_Wo.js",
+      "assets/ban-CycqTD0d.js",
+      "assets/bell-CoKhWUHV.js",
+      "assets/book-open-C-Sl9L3H.js",
+      "assets/bookmark-CnpiwlTZ.js",
+      "assets/brain-DgwI8fDh.js",
+      "assets/briefcase-DgNQIDW6.js",
+      "assets/calendar-DjEG_NQX.js",
+      "assets/calendar-plus-DtimszQi.js",
+      "assets/camera-CpSwgI66.js",
+      "assets/chart-column-Dx2M3R9v.js",
+      "assets/check-990sN_qJ.js",
+      "assets/check-check-mL0SFVj4.js",
+      "assets/chevron-down-CBZCDaJN.js",
+      "assets/chevron-left-Cu-H-ec9.js",
+      "assets/chevron-right-BwEq03ie.js",
+      "assets/chevron-up-BUstYpkE.js",
+      "assets/circle-plus-BE482PDt.js",
+      "assets/circle-question-mark-DBebpduL.js",
+      "assets/circle-x-Dx9oUXye.js",
+      "assets/clock-D5GgmIL-.js",
+      "assets/cloud-upload-BWOZ441C.js",
+      "assets/cloudinaryDelivery-DqrSe2Ll.js",
+      "assets/code-CCQQVdCr.js",
+      "assets/code-xml-6U9BKYi0.js",
+      "assets/compass-C7KzEJwi.js",
+      "assets/copy-CH7UhexQ.js",
+      "assets/cpu-Bxlhgs7g.js",
+      "assets/createLucideIcon-DedaSA2S.js",
+      "assets/credit-card-CVKLMfOD.js",
+      "assets/crown-CXJMCbW4.js",
+      "assets/database-Cw4jhUGp.js",
+      "assets/download-JFaGlOl-.js",
+      "assets/earth-DLUYIQG0.js",
+      "assets/ellipsis-vertical-D-KfnzSn.js",
+      "assets/external-link-BBv4GPEA.js",
+      "assets/eye-B84lD785.js",
+      "assets/eye-off-CAv0nC95.js",
+      "assets/file-archive-pM3qw6SX.js",
+      "assets/file-check-Co7TmZUg.js",
+      "assets/file-check-corner-BeGI-7I3.js",
+      "assets/file-spreadsheet-1LIOYTjj.js",
+      "assets/file-text-DsKkoCq2.js",
+      "assets/flame-BdN9TgxR.js",
+      "assets/folder-CyLKM0MM.js",
+      "assets/folder-git-2-Bm08yQhh.js",
+      "assets/folder-kanban-zBrsPGdz.js",
+      "assets/funnel-DDvorgi1.js",
+      "assets/git-branch-8tCTQZuY.js",
+      "assets/git-fork-AQ2qKmn5.js",
+      "assets/git-pull-request-BCTLfLwf.js",
+      "assets/globe-CuD_vRJs.js",
+      "assets/graduation-cap-Db0TEMub.js",
+      "assets/grip-vertical-B-lx_P3q.js",
+      "assets/hard-drive-Bwz6G8Bb.js",
+      "assets/hash-DfAf_eUM.js",
+      "assets/heart-CqYq6BJ8.js",
+      "assets/image-cdCyzZ9b.js",
+      "assets/inbox-JtvSI6Ki.js",
+      "assets/key-round-BagMthLX.js",
+      "assets/laptop-C1p_iQHx.js",
+      "assets/layers-D9hMOKRE.js",
+      "assets/layout-dashboard-Bsom_sr5.js",
+      "assets/lightbulb-cF3oNuU4.js",
+      "assets/link-D_DVcgAn.js",
+      "assets/list-DHLt2LAb.js",
+      "assets/list-checks-rB89WMhm.js",
+      "assets/list-filter-COllzEYr.js",
+      "assets/list-ordered-DQ3w_RBm.js",
+      "assets/loader-circle-DZdZSY_E.js",
+      "assets/log-out-CZHib7Os.js",
+      "assets/mail-m4j_Fz32.js",
+      "assets/mail-open-C68NoeHs.js",
+      "assets/map-pin-CLe2LfB4.js",
+      "assets/maximize-CKovJniy.js",
+      "assets/medal-R-Ug5EEB.js",
+      "assets/megaphone-Bj2MSPHi.js",
+      "assets/menu-V6YuVT6u.js",
+      "assets/message-circle-CzfcGCYb.js",
+      "assets/message-square-BTEyxKNt.js",
+      "assets/minus-C5WVCECo.js",
+      "assets/monitor-DWUSx8sU.js",
+      "assets/moon-yPm5C5pL.js",
+      "assets/move-up-pG9oDtmF.js",
+      "assets/newspaper-Dkq65C1R.js",
+      "assets/paperclip-B_CN3NL3.js",
+      "assets/pause-BponfhX5.js",
+      "assets/pen-Dnl4V6Vj.js",
+      "assets/pen-line-Du86roDO.js",
+      "assets/pencil-Dntd8KyO.js",
+      "assets/phone-B0PYyNzj.js",
+      "assets/pin-ucBSmtaC.js",
+      "assets/play-BqZP_HFF.js",
+      "assets/plus-B8vSMlfT.js",
+      "assets/printer-DKXW-5vV.js",
+      "assets/qr-code--o3ar5s9.js",
+      "assets/quote-Barz0N8D.js",
+      "assets/radio-DE6ief4r.js",
+      "assets/rocket-C49w4boa.js",
+      "assets/rotate-ccw-clock-DfoI06eo.js",
+      "assets/rotate-cw-DCzNpPxh.js",
+      "assets/save-dXV8Mtpz.js",
+      "assets/scale-B7b10BoF.js",
+      "assets/scan-line-HdVYVJ6A.js",
+      "assets/search-_oTvPN1C.js",
+      "assets/send-D4g7YaJf.js",
+      "assets/settings-CMHgiEe4.js",
+      "assets/share-2-D1wIsto7.js",
+      "assets/shield-CRQWdk4D.js",
+      "assets/shield-alert-rVc7Oko5.js",
+      "assets/shield-check-BEe4Ms_n.js",
+      "assets/sliders-horizontal-DgTe52u7.js",
+      "assets/sliders-vertical-DQCu9BFs.js",
+      "assets/smartphone-Cu_iFfLy.js",
+      "assets/sparkles-DGaOidjf.js",
+      "assets/square-Dl3e-4rn.js",
+      "assets/square-centerline-dashed-horizontal-DNtH6GvY.js",
+      "assets/square-check-big-CRNopGzP.js",
+      "assets/star-CLKYARBi.js",
+      "assets/strikethrough-DJ9Py2ZJ.js",
+      "assets/sun-DZDQA510.js",
+      "assets/tablet-CrTzzGQp.js",
+      "assets/tag-COgHzKnz.js",
+      "assets/target-D5yzrDOo.js",
+      "assets/terminal-DGFb-SRx.js",
+      "assets/text-align-end-gBZIlJjx.js",
+      "assets/text-align-start-BgpmJtM7.js",
+      "assets/ticket-CrwXb6YC.js",
+      "assets/trash-DYDMZD0X.js",
+      "assets/trending-down-DGIdiZ2I.js",
+      "assets/trending-up-CJu5m5m9.js",
+      "assets/type-BAEVfESk.js",
+      "assets/undo-2-Cgj1lBqe.js",
+      "assets/upload-7FI-Ocou.js",
+      "assets/user-DkK_gcXh.js",
+      "assets/user-check-DDi4ZkH8.js",
+      "assets/user-cog-DgYMMRrZ.js",
+      "assets/user-minus-Bqka-Hzj.js",
+      "assets/user-plus-H2yb-Rz6.js",
+      "assets/user-x-DqT8hojH.js",
+      "assets/video-CY5RLlkO.js",
+      "assets/volume-2-Bz1yKYWP.js",
+      "assets/wrench-BqYLgg3R.js",
+      "assets/zap-CbGPHKWn.js",
+      "assets/zoom-in-SaSeUTo3.js",
+      "assets/zoom-out-BC9qu0oa.js"
+    ]
+  },
+  {
+    "name": "cose-base",
+    "renderedBytes": 142406,
+    "chunks": [
+      "assets/architectureDiagram-ZHVYKT53-CvCUQv6a.js",
+      "assets/cose-bilkent-JH36ORCC-CAm9kvAs.js"
+    ]
+  },
+  {
+    "name": "@pdf-lib/standard-fonts",
+    "renderedBytes": 134954,
+    "chunks": [
+      "assets/passPdfGenerator-7LR2Gnqt.js"
+    ]
+  },
+  {
+    "name": "@reduxjs/toolkit",
+    "renderedBytes": 116400,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "framer-motion",
+    "renderedBytes": 108676,
+    "chunks": [
+      "assets/index-DX19X7O9.js",
+      "assets/AuthLayout-DxYUEkXW.js",
+      "assets/InteractiveActivityHeatmap-BvHNXRXv.js",
+      "assets/Landing-C_SduJQT.js",
+      "assets/WorkspaceShell-CiI1CeI9.js",
+      "assets/proxy-vnONN_TZ.js",
+      "assets/use-motion-value-CbxVgmG0.js",
+      "assets/use-reduced-motion-Ddu5XED_.js",
+      "assets/use-transform-CczPBh8M.js"
+    ]
+  },
+  {
+    "name": "pako",
+    "renderedBytes": 96454,
+    "chunks": [
+      "assets/passPdfGenerator-7LR2Gnqt.js"
+    ]
+  },
+  {
+    "name": "react-router",
+    "renderedBytes": 95282,
+    "chunks": [
+      "assets/index-DX19X7O9.js"
+    ]
+  },
+  {
+    "name": "prismjs",
+    "renderedBytes": 88388,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "lodash-es",
+    "renderedBytes": 80398,
+    "chunks": [
+      "assets/dagre-NK4GIZVX-Bz2_E7-h.js",
+      "assets/graphlib-DS17s2tU.js"
+    ]
+  },
+  {
+    "name": "prosemirror-model",
+    "renderedBytes": 73931,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "dompurify",
+    "renderedBytes": 65327,
+    "chunks": [
+      "assets/purify.es-XimrAcss.js"
+    ]
+  },
+  {
+    "name": "dagre-d3-es",
+    "renderedBytes": 60765,
+    "chunks": [
+      "assets/dagre-NK4GIZVX-Bz2_E7-h.js",
+      "assets/graphlib-DS17s2tU.js"
+    ]
+  },
+  {
+    "name": "micromark-core-commonmark",
+    "renderedBytes": 60673,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "prosemirror-transform",
+    "renderedBytes": 55721,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "qrcode",
+    "renderedBytes": 49508,
+    "chunks": [
+      "assets/OrbixCardQR-DGS3DL8P.js"
+    ]
+  },
+  {
+    "name": "marked",
+    "renderedBytes": 49306,
+    "chunks": [
+      "assets/chunk-AQDTSKZB-D-Hbir_4.js"
+    ]
+  },
+  {
+    "name": "cytoscape-fcose",
+    "renderedBytes": 48057,
+    "chunks": [
+      "assets/architectureDiagram-ZHVYKT53-CvCUQv6a.js"
+    ]
+  },
+  {
+    "name": "@pdf-lib/upng",
+    "renderedBytes": 45129,
+    "chunks": [
+      "assets/passPdfGenerator-7LR2Gnqt.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-list",
+    "renderedBytes": 43492,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@upsetjs/venn.js",
+    "renderedBytes": 41477,
+    "chunks": [
+      "assets/vennDiagram-Q3Y3IDCW-B9ioU4JF.js"
+    ]
+  },
+  {
+    "name": "roughjs",
+    "renderedBytes": 38317,
+    "chunks": [
+      "assets/rough.esm-Dy-Kn_BL.js"
+    ]
+  },
+  {
+    "name": "d3-shape",
+    "renderedBytes": 36531,
+    "chunks": [
+      "assets/arc-SXJSVd7o.js",
+      "assets/array-BifhSqXX.js",
+      "assets/chunk-7S6XSTFO-DEHVOHA1.js",
+      "assets/dist-Cz2MTljl.js",
+      "assets/line-CO7C4eBg.js",
+      "assets/path-fybaL0A-.js",
+      "assets/pieDiagram-GNMPY74T-Dj7VKC3w.js",
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js"
+    ]
+  },
+  {
+    "name": "linkifyjs",
+    "renderedBytes": 32159,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "immer",
+    "renderedBytes": 27856,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "property-information",
+    "renderedBytes": 27262,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "html-to-image",
+    "renderedBytes": 25486,
+    "chunks": [
+      "assets/es-CWlpaUqq.js"
+    ]
+  },
+  {
+    "name": "entities",
+    "renderedBytes": 25314,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "dayjs",
+    "renderedBytes": 25261,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "d3-selection",
+    "renderedBytes": 24848,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "d3-transition",
+    "renderedBytes": 22580,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "mdast-util-to-markdown",
+    "renderedBytes": 22232,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-to-hast",
+    "renderedBytes": 22129,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark",
+    "renderedBytes": 21705,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-from-markdown",
+    "renderedBytes": 19880,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "es-toolkit",
+    "renderedBytes": 19744,
+    "chunks": [
+      "assets/blockDiagram-RJAE7QA3-DS7wto_5.js",
+      "assets/chunk-7S6XSTFO-DEHVOHA1.js",
+      "assets/mermaid.core-GRbudNqy.js"
+    ]
+  },
+  {
+    "name": "prosemirror-state",
+    "renderedBytes": 19734,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/react",
+    "renderedBytes": 19400,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-link",
+    "renderedBytes": 19274,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@sindresorhus/is",
+    "renderedBytes": 18170,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "prosemirror-commands",
+    "renderedBytes": 17952,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "khroma",
+    "renderedBytes": 17828,
+    "chunks": [
+      "assets/channel-J7_0RYsA.js",
+      "assets/chunk-DSNLSHJZ-DDimzFlx.js",
+      "assets/vennDiagram-Q3Y3IDCW-B9ioU4JF.js"
+    ]
+  },
+  {
+    "name": "@chevrotain/regexp-to-ast",
+    "renderedBytes": 17780,
+    "chunks": [
+      "assets/usecaseDiagram-WPOLBNNX-DpOje7Mg.js"
+    ]
+  },
+  {
+    "name": "d3-time-format",
+    "renderedBytes": 17759,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js"
+    ]
+  },
+  {
+    "name": "react",
+    "renderedBytes": 17246,
+    "chunks": [
+      "assets/jsx-runtime-D3F0h15I.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extensions",
+    "renderedBytes": 17115,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "fast-equals",
+    "renderedBytes": 14749,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "d3-color",
+    "renderedBytes": 13538,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm-table",
+    "renderedBytes": 13340,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "cytoscape-cose-bilkent",
+    "renderedBytes": 12292,
+    "chunks": [
+      "assets/cose-bilkent-JH36ORCC-CAm9kvAs.js"
+    ]
+  },
+  {
+    "name": "prosemirror-history",
+    "renderedBytes": 11917,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "d3-time",
+    "renderedBytes": 11252,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js"
+    ]
+  },
+  {
+    "name": "hast-util-to-jsx-runtime",
+    "renderedBytes": 11083,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-scale",
+    "renderedBytes": 10946,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/init-C-OQMol4.js",
+      "assets/linear-Mfk4bOQu.js",
+      "assets/ordinal-BDEzSJ7C.js",
+      "assets/xychartDiagram-4URNHDU4-DYBlEZY9.js"
+    ]
+  },
+  {
+    "name": "d3-hierarchy",
+    "renderedBytes": 10925,
+    "chunks": [
+      "assets/diagram-CBK3MWTC-qQOwUan1.js"
+    ]
+  },
+  {
+    "name": "d3-format",
+    "renderedBytes": 10408,
+    "chunks": [
+      "assets/defaultLocale-BFoDCU3G.js",
+      "assets/linear-Mfk4bOQu.js"
+    ]
+  },
+  {
+    "name": "vfile",
+    "renderedBytes": 10313,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@iconify/utils",
+    "renderedBytes": 10278,
+    "chunks": [
+      "assets/chunk-YZO67HFG-tubhJUyN.js"
+    ]
+  },
+  {
+    "name": "d3-sankey",
+    "renderedBytes": 10249,
+    "chunks": [
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js"
+    ]
+  },
+  {
+    "name": "d3-interpolate",
+    "renderedBytes": 9903,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/linear-Mfk4bOQu.js",
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "stylis",
+    "renderedBytes": 9458,
+    "chunks": [
+      "assets/mermaid.core-GRbudNqy.js"
+    ]
+  },
+  {
+    "name": "scheduler",
+    "renderedBytes": 9252,
+    "chunks": [
+      "assets/index-DX19X7O9.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-code-block",
+    "renderedBytes": 9155,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm-autolink-literal",
+    "renderedBytes": 8924,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-raw",
+    "renderedBytes": 8821,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@chevrotain/gast",
+    "renderedBytes": 8334,
+    "chunks": [
+      "assets/usecaseDiagram-WPOLBNNX-DpOje7Mg.js"
+    ]
+  },
+  {
+    "name": "unified",
+    "renderedBytes": 8293,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text-style",
+    "renderedBytes": 7901,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "react-redux",
+    "renderedBytes": 7520,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm-footnote",
+    "renderedBytes": 7378,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-to-text",
+    "renderedBytes": 7257,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "use-sync-external-store",
+    "renderedBytes": 7204,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js",
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-math",
+    "renderedBytes": 6970,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "emoticon",
+    "renderedBytes": 6959,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "reselect",
+    "renderedBytes": 6954,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "motion-utils",
+    "renderedBytes": 6766,
+    "chunks": [
+      "assets/InteractiveActivityHeatmap-BvHNXRXv.js",
+      "assets/proxy-vnONN_TZ.js"
+    ]
+  },
+  {
+    "name": "redux",
+    "renderedBytes": 6665,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "micromark-util-subtokenize",
+    "renderedBytes": 6660,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-path",
+    "renderedBytes": 6248,
+    "chunks": [
+      "assets/path-fybaL0A-.js",
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js"
+    ]
+  },
+  {
+    "name": "d3-array",
+    "renderedBytes": 6170,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js",
+      "assets/linear-Mfk4bOQu.js",
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js",
+      "assets/xychartDiagram-4URNHDU4-DYBlEZY9.js"
+    ]
+  },
+  {
+    "name": "prosemirror-gapcursor",
+    "renderedBytes": 5999,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@ungap/structured-clone",
+    "renderedBytes": 5970,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "rope-sequence",
+    "renderedBytes": 5789,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "prosemirror-schema-list",
+    "renderedBytes": 5577,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "react-markdown",
+    "renderedBytes": 5298,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "tslib",
+    "renderedBytes": 5258,
+    "chunks": [
+      "assets/adminEchartsRuntime-BO_GeQIB.js",
+      "assets/passPdfGenerator-7LR2Gnqt.js"
+    ]
+  },
+  {
+    "name": "prosemirror-dropcursor",
+    "renderedBytes": 5203,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "d3-axis",
+    "renderedBytes": 4950,
+    "chunks": [
+      "assets/ganttDiagram-R7GPNTJY-B09Us52K.js"
+    ]
+  },
+  {
+    "name": "hastscript",
+    "renderedBytes": 4796,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-from-parse5",
+    "renderedBytes": 4578,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-math",
+    "renderedBytes": 4351,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm-autolink-literal",
+    "renderedBytes": 3982,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "markdown-table",
+    "renderedBytes": 3947,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-to-parse5",
+    "renderedBytes": 3792,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm-table",
+    "renderedBytes": 3593,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "unist-util-visit-parents",
+    "renderedBytes": 3488,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "inline-style-parser",
+    "renderedBytes": 3487,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm-strikethrough",
+    "renderedBytes": 3331,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@braintree/sanitize-url",
+    "renderedBytes": 3300,
+    "chunks": [
+      "assets/dist-Cz2MTljl.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm-footnote",
+    "renderedBytes": 3287,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-blockquote",
+    "renderedBytes": 3187,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/starter-kit",
+    "renderedBytes": 2880,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "vfile-message",
+    "renderedBytes": 2775,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-timer",
+    "renderedBytes": 2729,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "mdast-util-find-and-replace",
+    "renderedBytes": 2578,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "extend",
+    "renderedBytes": 2522,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "orderedmap",
+    "renderedBytes": 2496,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-code",
+    "renderedBytes": 2466,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "dijkstrajs",
+    "renderedBytes": 2431,
+    "chunks": [
+      "assets/OrbixCardQR-DGS3DL8P.js"
+    ]
+  },
+  {
+    "name": "d3-dispatch",
+    "renderedBytes": 2380,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "micromark-factory-destination",
+    "renderedBytes": 2285,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-highlight",
+    "renderedBytes": 2283,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "prosemirror-keymap",
+    "renderedBytes": 2259,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm-task-list-item",
+    "renderedBytes": 2214,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-heading",
+    "renderedBytes": 2211,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "rehype-katex",
+    "renderedBytes": 2154,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-bold",
+    "renderedBytes": 2137,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "w3c-keyname",
+    "renderedBytes": 2120,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-paragraph",
+    "renderedBytes": 2102,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "remark-emoji",
+    "renderedBytes": 2092,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-underline",
+    "renderedBytes": 2015,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-horizontal-rule",
+    "renderedBytes": 1982,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-italic",
+    "renderedBytes": 1962,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text-align",
+    "renderedBytes": 1941,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "style-to-js",
+    "renderedBytes": 1875,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-from-dom",
+    "renderedBytes": 1791,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "trough",
+    "renderedBytes": 1720,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "uuid",
+    "renderedBytes": 1616,
+    "chunks": [
+      "assets/mindmap-definition-6OY57UG3-BeAVL1xO.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm-task-list-item",
+    "renderedBytes": 1613,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-hard-break",
+    "renderedBytes": 1578,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "unist-util-is",
+    "renderedBytes": 1513,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-factory-label",
+    "renderedBytes": 1503,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-strike",
+    "renderedBytes": 1492,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "micromark-factory-title",
+    "renderedBytes": 1446,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "char-regex",
+    "renderedBytes": 1437,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "vfile-location",
+    "renderedBytes": 1435,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "ts-dedent",
+    "renderedBytes": 1417,
+    "chunks": [
+      "assets/chunk-AQDTSKZB-D-Hbir_4.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm-strikethrough",
+    "renderedBytes": 1412,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-zoom",
+    "renderedBytes": 1373,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "micromark-util-edit-map",
+    "renderedBytes": 1327,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "internmap",
+    "renderedBytes": 1171,
+    "chunks": [
+      "assets/ordinal-BDEzSJ7C.js"
+    ]
+  },
+  {
+    "name": "unist-util-visit",
+    "renderedBytes": 1109,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-to-string",
+    "renderedBytes": 1071,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "unicode-emoji-modifier-base",
+    "renderedBytes": 1040,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-sanitize-uri",
+    "renderedBytes": 1034,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@chevrotain/utils",
+    "renderedBytes": 1016,
+    "chunks": [
+      "assets/usecaseDiagram-WPOLBNNX-DpOje7Mg.js"
+    ]
+  },
+  {
+    "name": "style-to-object",
+    "renderedBytes": 1015,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "node-emoji",
+    "renderedBytes": 1001,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "trim-lines",
+    "renderedBytes": 997,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-factory-space",
+    "renderedBytes": 964,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-character",
+    "renderedBytes": 934,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-combine-extensions",
+    "renderedBytes": 925,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-brush",
+    "renderedBytes": 895,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "hast-util-parse-selector",
+    "renderedBytes": 843,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-chunked",
+    "renderedBytes": 826,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-html-tag-name",
+    "renderedBytes": 768,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "comma-separated-tokens",
+    "renderedBytes": 707,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "skin-tone",
+    "renderedBytes": 676,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "unist-util-stringify-position",
+    "renderedBytes": 674,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "unist-util-position",
+    "renderedBytes": 672,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "remark-math",
+    "renderedBytes": 642,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "remark-gfm",
+    "renderedBytes": 635,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "zwitch",
+    "renderedBytes": 564,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-decode-string",
+    "renderedBytes": 560,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "longest-streak",
+    "renderedBytes": 517,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-gfm",
+    "renderedBytes": 493,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "html-url-attributes",
+    "renderedBytes": 477,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-decode-numeric-character-reference",
+    "renderedBytes": 467,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "decode-named-character-reference",
+    "renderedBytes": 461,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-factory-whitespace",
+    "renderedBytes": 456,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "is-plain-obj",
+    "renderedBytes": 445,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-scale-chromatic",
+    "renderedBytes": 443,
+    "chunks": [
+      "assets/sankeyDiagram-SY24JHO5-Dyos35sI.js"
+    ]
+  },
+  {
+    "name": "hast-util-from-html-isomorphic",
+    "renderedBytes": 427,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "redux-thunk",
+    "renderedBytes": 408,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "remark-rehype",
+    "renderedBytes": 400,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-resolve-all",
+    "renderedBytes": 381,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "ccount",
+    "renderedBytes": 372,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "remark-parse",
+    "renderedBytes": 362,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "estree-util-is-identifier-name",
+    "renderedBytes": 361,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "mdast-util-phrasing",
+    "renderedBytes": 334,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "web-namespaces",
+    "renderedBytes": 333,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "escape-string-regexp",
+    "renderedBytes": 300,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "hast-util-whitespace",
+    "renderedBytes": 299,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "html-void-elements",
+    "renderedBytes": 284,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-document",
+    "renderedBytes": 276,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "@tiptap/extension-text",
+    "renderedBytes": 270,
+    "chunks": [
+      "assets/AnnouncementComposer-D_ovx2w6.js"
+    ]
+  },
+  {
+    "name": "space-separated-tokens",
+    "renderedBytes": 254,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-util-classify-character",
+    "renderedBytes": 249,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "micromark-extension-gfm",
+    "renderedBytes": 232,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "@standard-schema/utils",
+    "renderedBytes": 232,
+    "chunks": [
+      "assets/personalDataApi-PUOWpecp.js"
+    ]
+  },
+  {
+    "name": "micromark-util-normalize-identifier",
+    "renderedBytes": 214,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "rehype-raw",
+    "renderedBytes": 177,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3-ease",
+    "renderedBytes": 148,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  },
+  {
+    "name": "devlop",
+    "renderedBytes": 103,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "bail",
+    "renderedBytes": 100,
+    "chunks": [
+      "assets/ClubMarkdownRenderer-h5i-pT2S.js"
+    ]
+  },
+  {
+    "name": "d3",
+    "renderedBytes": 0,
+    "chunks": [
+      "assets/src-CllyRBe0.js"
+    ]
+  }
+]
