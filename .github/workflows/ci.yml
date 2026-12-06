@@ -274,6 +274,17 @@ jobs:
       - name: Run SSR SEO rendered route tests
         run: npm run test:seo --prefix Backend
 
+      # The marketplace integration exercises real PDF page counting and JPEG
+      # preview rendering. Match the Backend image's Poppler/font prerequisites.
+      - name: Install and verify marketplace document rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils fonts-liberation fonts-dejavu-core fontconfig
+          command -v pdfinfo
+          command -v pdftoppm
+          pdfinfo -v
+          pdftoppm -v
+
       - name: Run Educator marketplace unit and isolated integration tests
         env:
           EDUCATOR_TEST_DATABASE_URL: postgresql://orbix:orbix_ci_fixture_only@127.0.0.1:15432/orbix_educator_test
