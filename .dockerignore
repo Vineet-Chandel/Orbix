@@ -20,6 +20,7 @@ Frontend/.env.*
 
 # Host dependencies and build outputs (always built deterministically inside Docker)
 node_modules
+**/node_modules
 Backend/node_modules
 Frontend/node_modules
 Frontend/dist
@@ -46,5 +47,7 @@ Backend/compose*.yml
 # Tests and local developer seed scripts (excluded from production images)
 **/*.test.ts
 **/*.test.tsx
+**/*.test.mjs
+shared/testing
 Backend/data
 Backend/scripts/seed_*

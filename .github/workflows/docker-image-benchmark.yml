@@ -1,0 +1,40 @@
+name: Docker Image Benchmark (no publishing)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Compare immutable pre-optimization baseline with current revision
+        run: bash infrastructure/tests/measure-release-images.sh 844b5ab2f2b459ea7147d3468865e0155c90386a "$RUNNER_TEMP/orbix-image-benchmark"
+      - name: Scan candidate Backend image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: orbix-backend:benchmark-candidate
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL
+      - name: Scan candidate Web image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: orbix-web:benchmark-candidate
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL
+      - name: Upload image benchmark measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: orbix-image-benchmark-${{ github.sha }}
+          path: ${{ runner.temp }}/orbix-image-benchmark
+          retention-days: 7

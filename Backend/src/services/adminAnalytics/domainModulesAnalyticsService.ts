@@ -195,8 +195,7 @@ export async function getCollegesSection(window: AnalyticsQueryWindow): Promise<
         safeQuery(`
             SELECT
                 COUNT(*) AS total_institutions,
-                COUNT(*) FILTER (WHERE verification_status = 'verified') AS verified_institutions,
-                COUNT(*) FILTER (WHERE sheerid_organization_id IS NOT NULL) AS sheerid_mapped
+                COUNT(*) FILTER (WHERE verification_status = 'verified') AS verified_institutions
             FROM public.institutions
         `),
         safeQuery(`
@@ -231,7 +230,7 @@ export async function getCollegesSection(window: AnalyticsQueryWindow): Promise<
     return {
         section: "colleges",
         title: meta.title,
-        summary: "AISHE institution directory, SheerID/student verification pipeline outcomes, and state coverage.",
+        summary: "AISHE institution directory, student verification outcomes, and state coverage.",
         status: meta.status,
         statusNote: meta.notes,
         authoritativeSources: meta.authoritativeSources,
@@ -239,7 +238,7 @@ export async function getCollegesSection(window: AnalyticsQueryWindow): Promise<
         window,
         kpis: [
             buildKpi({ id: "col-inst", metricId: "total_accounts", label: "Directory institutions", current: Number(i.total_institutions ?? 0), unit: "integer" }),
-            buildKpi({ id: "col-sheerid-org", metricId: "total_accounts", label: "SheerID-mapped colleges", current: Number(i.sheerid_mapped ?? 0), unit: "integer" }),
+            buildKpi({ id: "col-verified-inst", metricId: "total_accounts", label: "Verified institutions", current: Number(i.verified_institutions ?? 0), unit: "integer" }),
             buildKpi({ id: "col-approved", metricId: "total_accounts", label: "Approved student verifications", current: approved, unit: "integer" }),
             buildKpi({ id: "col-pending", metricId: "total_accounts", label: "Pending / processing", current: pending, unit: "integer", higherIsBetter: false }),
             buildKpi({ id: "col-rejected", metricId: "total_accounts", label: "Rejected / invalidated", current: rejectedOrInvalid, unit: "integer", higherIsBetter: false }),

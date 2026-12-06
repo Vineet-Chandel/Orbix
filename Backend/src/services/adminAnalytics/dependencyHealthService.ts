@@ -489,14 +489,6 @@ export async function runLiveDependencyProbes(forceRefresh = false): Promise<{
             summaryUnconfigured: "RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET not configured.",
         }),
         probeConfiguredIntegration({
-            id: "sheerid",
-            name: "SheerID Student Verification",
-            category: "verification",
-            configured: isConfiguredValue(process.env.SHEERID_PROGRAM_ID) && isConfiguredValue(process.env.SHEERID_API_TOKEN),
-            summaryConfigured: "SheerID program & API token configured",
-            summaryUnconfigured: "SHEERID_PROGRAM_ID / SHEERID_API_TOKEN not configured.",
-        }),
-        probeConfiguredIntegration({
             id: "cloudinary",
             name: "Cloudinary Media & Docs",
             category: "storage",
@@ -519,14 +511,6 @@ export async function runLiveDependencyProbes(forceRefresh = false): Promise<{
             configured: isConfiguredValue(process.env.GOOGLE_CLIENT_ID, ["your_google"]) && isConfiguredValue(process.env.GOOGLE_CLIENT_SECRET, ["your_google"]),
             summaryConfigured: "Google OAuth client configured",
             summaryUnconfigured: "Google OAuth credentials not configured.",
-        }),
-        probeConfiguredIntegration({
-            id: "twilio_sms",
-            name: "Twilio SMS OTP",
-            category: "verification",
-            configured: isConfiguredValue(process.env.TWILIO_ACCOUNT_SID, ["your_twilio"]) && isConfiguredValue(process.env.TWILIO_AUTH_TOKEN, ["your_twilio"]),
-            summaryConfigured: "Twilio SMS credentials configured",
-            summaryUnconfigured: "Twilio SMS credentials not configured.",
         }),
         probeConfiguredIntegration({
             id: "gemini_resume",

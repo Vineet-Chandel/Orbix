@@ -84,18 +84,11 @@ jobs:
         id: web-config
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
           SITE_URL: ${{ inputs.target_env == 'production' && 'https://theorbix.world' || 'https://staging.theorbix.world' }}
           SEO_INDEXING_ENABLED: ${{ inputs.target_env == 'production' && 'true' || 'false' }}
         run: |
           bash Frontend/scripts/validate-release-config.sh
-          fingerprint="$(printf '%s\0' "$VITE_API_BASE_URL" "$VITE_FIREBASE_API_KEY" "$VITE_FIREBASE_AUTH_DOMAIN" "$VITE_FIREBASE_PROJECT_ID" "$VITE_FIREBASE_STORAGE_BUCKET" "$VITE_FIREBASE_MESSAGING_SENDER_ID" "$VITE_FIREBASE_APP_ID" "$VITE_FIREBASE_MEASUREMENT_ID" "$SITE_URL" "$SEO_INDEXING_ENABLED" | sha256sum | cut -d' ' -f1)"
+          fingerprint="$(printf '%s\0' "$VITE_API_BASE_URL" "$SITE_URL" "$SEO_INDEXING_ENABLED" | sha256sum | cut -d' ' -f1)"
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
 
       - name: Detect modified components (Backend vs Web)
@@ -114,7 +107,8 @@ jobs:
           else
             echo "build_backend=false" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$CHANGED" | grep -qE '^(\.github/workflows/|Frontend/|Backend/|shared/|\.dockerignore)'; then
+          # Web only contains the Backend SEO source closure, not the API or workers.
+          if echo "$CHANGED" | grep -qE '^(\.github/workflows/|Frontend/|WebRuntime/|shared/|\.dockerignore|Backend/package(-lock)?\.json|Backend/src/(seo/|config/loadEnv\.ts|database/(client|config)\.ts|middlewares/apiPerformance\.middleware\.ts|services/adminAnalytics/telemetryCollector\.ts|services/educators/(errors|identity|publicProfiles)\.ts|services/observability/webMetrics\.ts|utils/serviceLog\.ts|validators/usernamePolicy\.ts))'; then
             echo "build_web=true" >> "$GITHUB_OUTPUT"
           else
             echo "build_web=false" >> "$GITHUB_OUTPUT"
@@ -226,13 +220,6 @@ jobs:
             VCS_REF=${{ steps.meta.outputs.release_sha }}
             VERSION=${{ steps.meta.outputs.tag }}
             VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
-            ORBIX_PUBLIC_FIREBASE_WEB_CONFIG=${{ vars.VITE_FIREBASE_API_KEY }}
-            ORBIX_PUBLIC_FIREBASE_LOGIN_HOST=${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-            VITE_FIREBASE_PROJECT_ID=${{ vars.VITE_FIREBASE_PROJECT_ID }}
-            VITE_FIREBASE_STORAGE_BUCKET=${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-            VITE_FIREBASE_MESSAGING_SENDER_ID=${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-            VITE_FIREBASE_APP_ID=${{ vars.VITE_FIREBASE_APP_ID }}
-            VITE_FIREBASE_MEASUREMENT_ID=${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
             SITE_URL=${{ inputs.target_env == 'production' && 'https://theorbix.world' || 'https://staging.theorbix.world' }}
             SEO_INDEXING_ENABLED=${{ inputs.target_env == 'production' && 'true' || 'false' }}
           labels: org.orbix.web-config-sha256=${{ steps.web-config.outputs.fingerprint }}

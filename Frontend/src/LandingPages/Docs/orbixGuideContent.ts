@@ -141,7 +141,7 @@ export const guideChapters: readonly GuideChapter[] = [
                     {
                         title: "Link your AISHE college & verify student status",
                         tag: "Step 3",
-                        detail: "Select your university from the verified directory of 45,000+ campuses. When an event or campus leaderboard requires proof of enrollment, complete the student ID OCR + institutional email/phone OTP verification.",
+                        detail: "Select your university from the verified directory of 45,000+ campuses. When an event or campus leaderboard requires proof of enrollment, complete the student ID OCR + institutional email OTP verification.",
                     },
                 ],
                 links: [
@@ -572,7 +572,7 @@ export const guideChapters: readonly GuideChapter[] = [
                 title: "Student identity OCR & 72-hour campus safeguard",
                 badge: "Institutional Trust",
                 summary:
-                    "Campus-exclusive events and college leaderboards rely on verified enrollment. Orbix combines automated document OCR, dual institutional email and phone OTPs, human audit, and cooldown locks.",
+                    "Campus-exclusive events and college leaderboards rely on verified enrollment. Orbix combines automated document OCR, institutional email OTPs, human audit, and cooldown locks.",
                 points: [
                     {
                         title: "7-step student verification workflow",

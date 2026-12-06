@@ -1141,7 +1141,7 @@ export default function ClubSignupForm({ onSwitchToPersonal: _onSwitchToPersonal
                     </div>
                 </>
             ) : (
-                /* STEP 2: EMAIL & PHONE VERIFICATION VIEW (ON SAME PAGE) */
+                /* STEP 2: EMAIL VERIFICATION VIEW (ON SAME PAGE) */
                 <div className="space-y-5 animate-in fade-in slide-in-from-right duration-250">
                     {/* Stepper Navigation */}
                     <div className="p-3.5 sm:p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-between gap-3">

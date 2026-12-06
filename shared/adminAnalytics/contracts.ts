@@ -7,7 +7,7 @@ export const ANALYTICS_SECTIONS = [
 
     { slug: "personal", label: "Orbix Score & Personal", group: "domain_modules", summary: "Orbix Score v2.0.0 distributions, 6 pillar averages, leaderboards, and privacy posture." },
     { slug: "developer", label: "Developer Platforms", group: "domain_modules", summary: "16 coding platform adapters, ownership verification, sync health, and errors." },
-    { slug: "colleges", label: "Colleges & Verification", group: "domain_modules", summary: "AISHE institution directory, SheerID verification funnel, and college chapters." },
+    { slug: "colleges", label: "Colleges & Verification", group: "domain_modules", summary: "AISHE institution directory, student verification records, and college chapters." },
     { slug: "clubs", label: "Clubs & Credibility", group: "domain_modules", summary: "Club onboarding, Bayesian credibility snapshots, scopes, and announcements." },
     { slug: "events", label: "Events & Lifecycle", group: "domain_modules", summary: "Publishing, registrations, stage funnels, evaluations, likes, and internal/external shares." },
     { slug: "certificates", label: "Certificates & Credentials", group: "domain_modules", summary: "Batch rendering throughput, issuance, revocations, and public verifications." },
@@ -20,7 +20,7 @@ export const ANALYTICS_SECTIONS = [
     { slug: "api", label: "API Performance", group: "technical_ops", summary: "Endpoint throughput, status codes, error rate, and p50/p95/p99 latency distributions." },
     { slug: "infrastructure", label: "Infrastructure & Runtime", group: "technical_ops", summary: "Node.js heap, event loop lag, OS CPU/memory, disk headroom, and cache hit ratio." },
     { slug: "database", label: "Database & Pool Health", group: "technical_ops", summary: "PostgreSQL pool saturation, query timing histograms, slow statements, and table growth." },
-    { slug: "integrations", label: "External Integrations", group: "technical_ops", summary: "Probed dependency states across Redis, Razorpay, Resend/SMTP, SheerID, and providers." },
+    { slug: "integrations", label: "External Integrations", group: "technical_ops", summary: "Probed dependency states across Redis, Razorpay, Resend/SMTP, and other providers." },
     { slug: "security", label: "Security & Abuse", group: "technical_ops", summary: "Auth failure spikes, rate-limit triggers, admin session audit logs, and risk flags." },
     { slug: "notifications", label: "Notifications & Messaging", group: "technical_ops", summary: "In-app notifications, read rates, club/workspace messaging, and help tickets." },
     { slug: "jobs", label: "Queues & Background Jobs", group: "technical_ops", summary: "BullMQ queues, outbox campaigns, email DLQ, and analytics rollup watermarks." },

@@ -88,8 +88,6 @@ Every mounted API request now has completion timing. Enable API_PERFORMANCE_LOG_
 | GET | clubRouter | /check-availability | Backend/src/Routes/club/club.ts:353 | optionalAuthenticate | 6 / 5 / 0 |
 | POST | clubRouter | /verify/send-email-otp | Backend/src/Routes/club/club.ts:495 | optionalAuthenticate | 4 / 3 / 0 |
 | POST | clubRouter | /verify/verify-email-otp | Backend/src/Routes/club/club.ts:573 | — | 1 / 0 / 0 |
-| POST | clubRouter | /verify/send-phone-otp | Backend/src/Routes/club/club.ts:605 | optionalAuthenticate | 1 / 0 / 0 |
-| POST | clubRouter | /verify/verify-phone-otp | Backend/src/Routes/club/club.ts:674 | handleVerifyPhoneRequest | 0 / 0 / 0 |
 | POST | clubRouter | /register | Backend/src/Routes/club/club.ts:683 | optionalAuthenticate | 15 / 9 / 0 |
 | GET | clubRouter | /application-status | Backend/src/Routes/club/club.ts:1160 | authenticate, requireClubAccount | 2 / 2 / 0 |
 | GET | clubRouter | /reviewer/check-access | Backend/src/Routes/club/club.ts:1267 | authenticate | 0 / 0 / 0 |
@@ -486,7 +484,6 @@ Every mounted API request now has completion timing. Enable API_PERFORMANCE_LOG_
 | GET | verificationRouter | /status | Backend/src/Routes/verification/verificationRoutes.ts:12 | authenticate | 1 / 0 / 0 |
 | POST | verificationRouter | /send-otp | Backend/src/Routes/verification/verificationRoutes.ts:39 | authenticate | 1 / 0 / 0 |
 | POST | verificationRouter | /verify-otp | Backend/src/Routes/verification/verificationRoutes.ts:84 | authenticate | 1 / 0 / 0 |
-| POST | verificationRouter | /phone/verify-firebase | Backend/src/Routes/verification/verificationRoutes.ts:120 | authenticate | 0 / 0 / 0 |
 | GET | workspaceRouter | /health | Backend/src/Routes/workspace/workspaceRoutes.ts:93 | — | 1 / 0 / 0 |
 | GET | workspaceRouter | / | Backend/src/Routes/workspace/workspaceRoutes.ts:123 | authenticate | 6 / 0 / 0 |
 | GET | workspaceRouter | /capabilities | Backend/src/Routes/workspace/workspaceRoutes.ts:170 | authenticate | 3 / 0 / 0 |

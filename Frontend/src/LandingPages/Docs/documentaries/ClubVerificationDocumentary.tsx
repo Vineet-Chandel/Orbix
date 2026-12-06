@@ -880,9 +880,9 @@ export const ClubVerificationDocumentary: React.FC = () => {
                             <Phone className="w-4 h-4 text-[#FFE566]" />
                         </div>
                         <div>
-                            <h4 className="text-xs sm:text-sm font-semibold text-black">Responsive Phone & OTP Contact</h4>
+                            <h4 className="text-xs sm:text-sm font-semibold text-black">Responsive Phone Contact</h4>
                             <p className="text-xs text-neutral-600 font-medium leading-relaxed mt-0.5">
-                                Keep the registered phone number available for Firebase / SMS two-factor verification and staff outreach confirmation.
+                                Keep the registered phone number available for staff outreach confirmation.
                             </p>
                         </div>
                     </div>

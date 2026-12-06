@@ -290,7 +290,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
                     <h3 className="font-semibold text-xs uppercase text-black mb-1">A. Account & Identity Information</h3>
                     <p className="text-xs text-zinc-600">
-                      Full name, unique username, verified primary email address, encrypted password hash (bcrypt), college affiliation (from our directory of verified institutions), primary mobile phone number (for club representatives and SMS-verified accounts), and avatar photo URL.
+                      Full name, unique username, verified primary email address, encrypted password hash (bcrypt), college affiliation (from our directory of verified institutions), optional contact phone number (for club representatives), and avatar photo URL.
                     </p>
                   </div>
 
@@ -325,7 +325,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                   <div className="border-2 border-black p-3.5 rounded bg-[#FAF6EE]">
                     <h3 className="font-semibold text-xs uppercase text-black mb-1">F. Student College Verification Documents & OCR Metadata</h3>
                     <p className="text-xs text-zinc-600">
-                      Physical student ID card images (front and back), official institutional ERP profile screenshots, institutional email addresses, phone verification records, and structured text extracted via automated Optical Character Recognition (OCR) (including student name, enrollment/registration number, branch/degree, and academic validity). Verification documents are encrypted and maintained in authenticated private cloud storage, accessible strictly to authorized Orbix founders for human identity verification, and are never made public, indexed, or shared with third parties.
+                      Physical student ID card images (front and back), official institutional ERP profile screenshots, institutional email addresses, historical phone verification records, and structured text extracted via automated Optical Character Recognition (OCR) (including student name, enrollment/registration number, branch/degree, and academic validity). Verification documents are encrypted and maintained in authenticated private cloud storage, accessible strictly to authorized Orbix founders for human identity verification, and are never made public, indexed, or shared with third parties.
                     </p>
                   </div>
                 </div>
@@ -346,7 +346,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                 </p>
                 <ul className="list-disc list-inside space-y-1.5 font-medium">
                   <li><strong>Contractual Performance:</strong> Providing core Platform services, authenticating access tokens, computing the Orbix Score, and maintaining developer portfolio links.</li>
-                  <li><strong>Explicit Consent:</strong> Voluntary connection of third-party coding portals, email/phone OTP verification, and parental/guardian approval for minor attendees.</li>
+                  <li><strong>Explicit Consent:</strong> Voluntary connection of third-party coding portals, email OTP verification, and parental/guardian approval for minor attendees.</li>
                   <li><strong>Legitimate Interests:</strong> Preventing fraud, mitigating denial-of-service attempts, preserving platform integrity, and enforcing campus-restricted event boundaries.</li>
                   <li><strong>Legal Compliance:</strong> Maintaining audit records of terms acceptance, data export requests, and compliance with statutory law enforcement directives.</li>
                 </ul>

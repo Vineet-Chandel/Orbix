@@ -1,7 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { authenticate } from "../../middlewares/auth.middleware.js";
 import { EmailVerificationService } from "../../services/email/emailVerificationService.js";
-import { PhoneVerificationService } from "../../services/sms/phoneVerificationService.js";
 
 const verificationRouter = Router();
 
@@ -110,18 +109,6 @@ verificationRouter.post("/verify-otp", authenticate, async (req: Request, res: R
             message: err.message || "Failed to verify code",
         });
     }
-});
-
-/**
- * POST /phone/verify-firebase
- * Securely associates a verified Firebase phone number with the authenticated Supabase user account.
- * Requires caller authentication and server-side cryptographic token validation.
- */
-verificationRouter.post("/phone/verify-firebase", authenticate, async (_req: Request, res: Response) => {
-    return res.status(400).json({
-        success: false,
-        message: "Firebase phone verification has been removed.",
-    });
 });
 
 export default verificationRouter;
