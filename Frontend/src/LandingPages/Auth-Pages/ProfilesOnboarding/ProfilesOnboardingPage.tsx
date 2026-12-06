@@ -1,13 +1,13 @@
 import { persistCodingProfiles } from "./saveCodingProfiles";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronUp, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Link2, Search, ShieldCheck, X } from "lucide-react";
 import { PORTALS, judgePortalInput, type JudgmentResult } from "../../../utils/portalParser";
 import { getPortalIcon } from "../../../utils/portalIcons";
 import { PortalProfileInput } from "../PortalProfileInput";
 import type { PortalProfileData } from "../PortalProfileCard";
 import { useAppDispatch, useAppSelector, setPortalProfiles, fetchUserProfile } from "../../../store";
-import { useToast } from "../../../context/ToastContext";
+import { ToastActionNotice, useToast } from "../../../context/ToastContext";
 import { Sidebar } from "../../../app/Dashboard/Sidebar";
 import { invalidateConnectedPlatformCaches } from "../../../utils/cacheManager";
 import { SectionBottomIllustration } from "../../../app/common/SectionBottomIllustration";
@@ -28,6 +28,22 @@ interface CodingProfilesOAuthDraft {
 const OAUTH_DRAFT_KEY = "orbix_coding_profiles_oauth_draft";
 
 type CategoryFilter = "all" | "cp" | "practice" | "dev";
+
+const ALL_PORTALS = Object.values(PORTALS);
+const TOTAL_PORTALS = ALL_PORTALS.length;
+const CATEGORY_COUNTS: Record<CategoryFilter, number> = {
+    all: TOTAL_PORTALS,
+    cp: ALL_PORTALS.filter((p) => p.category === "cp").length,
+    practice: ALL_PORTALS.filter((p) => p.category === "practice").length,
+    dev: ALL_PORTALS.filter((p) => p.category === "dev").length,
+};
+
+const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string }> = [
+    { id: "all", label: `All (${CATEGORY_COUNTS.all})` },
+    { id: "cp", label: `CP (${CATEGORY_COUNTS.cp})` },
+    { id: "practice", label: `Practice (${CATEGORY_COUNTS.practice})` },
+    { id: "dev", label: `Dev (${CATEGORY_COUNTS.dev})` },
+];
 
 // Dedicated Platform Avatar Component with Automatic Fallback to Real Platform SVG Icon
 const ConnectedPlatformAvatar = ({
@@ -468,8 +484,8 @@ export default function ProfilesOnboardingPage() {
             return next;
         });
 
-        toast.success(`Connected ${data.name}'s ${PORTALS[portalId]?.name || portalId} account!`, {
-            title: "Added to Bucket",
+        toast.success(`Added ${PORTALS[portalId]?.name || portalId} (@${data.username}) — click Save to Dashboard when ready.`, {
+            title: "Profile Added",
         });
     };
 
@@ -536,25 +552,26 @@ export default function ProfilesOnboardingPage() {
         return Object.keys(connectedProfiles).length;
     }, [connectedProfiles]);
 
-    // Robust Dirty State Tracking:
-    // Returns true ONLY when an addition, edit, or deletion actually occurred
-    const isDirty = useMemo(() => {
-        // 1. Pending deletions
+    // Track whether the user has staged connection/removal changes (to avoid showing the bottom save bar mid-typing over the preview card)
+    const hasBucketChanges = useMemo(() => {
         if (deletedPortalsRef.current.size > 0) return true;
-
-        // 2. Compare connected profiles against initial snapshot
         const initial = initialConnectedProfilesRef.current;
         const currentKeys = Object.keys(connectedProfiles);
         const initialKeys = Object.keys(initial);
-
         if (currentKeys.length !== initialKeys.length) return true;
-
         for (const key of currentKeys) {
-            if (!initial[key]) return true;
-            if (initial[key].username !== connectedProfiles[key].username) return true;
+            if (!initial[key] || initial[key].username !== connectedProfiles[key].username) return true;
         }
+        return false;
+    }, [connectedProfiles, savedRevision]);
 
-        // 3. New valid unconnected inputs that differ from initial
+    // Robust Dirty State Tracking:
+    // Returns true ONLY when an addition, edit, or deletion actually occurred
+    const isDirty = useMemo(() => {
+        // 1. Pending deletions & connected profile changes
+        if (hasBucketChanges) return true;
+
+        // 2. New valid unconnected inputs that differ from initial
         for (const [key, val] of Object.entries(portalValues)) {
             if (connectedProfiles[key]) continue;
             const initialVal = initialPortalValuesRef.current[key] || "";
@@ -565,7 +582,7 @@ export default function ProfilesOnboardingPage() {
         }
 
         return false;
-    }, [connectedProfiles, portalValues, judgments, savedRevision]);
+    }, [hasBucketChanges, connectedProfiles, portalValues, judgments]);
 
     const handleSave = async () => {
         if (!isDirty || isSaving) return;
@@ -666,153 +683,212 @@ export default function ProfilesOnboardingPage() {
             />
 
             {/* Right Main Content Workspace */}
-            <div className="flex-1 min-w-0 flex flex-col min-h-screen p-2 sm:p-3 lg:p-3">
+            <div className="flex-1 min-w-0 flex flex-col min-h-screen p-0 sm:p-3">
                 {/* Main Scrollable Content Card */}
-                <div className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between">
-                    <div className={`p-4 sm:p-6 lg:p-8 flex-1 ${isDirty || isSaving ? "pb-48 sm:pb-52 lg:pb-28" : "pb-32 sm:pb-36 lg:pb-8"}`}>
+                <div className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] sm:rounded-2xl sm:border-2 sm:border-black sm:shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between">
+                    <div
+                        className={`px-3.5 pt-4 sm:p-6 lg:p-8 flex-1 ${
+                            isDirty || isSaving
+                                ? "pb-[calc(var(--mobile-dock-clearance)+6.5rem)] lg:pb-24"
+                                : "pb-[calc(var(--mobile-dock-clearance)+1.5rem)] lg:pb-8"
+                        }`}
+                    >
                         <div className="mx-auto w-full max-w-7xl my-1">
                             {/* Page Header */}
-                            <div className="mb-6 lg:mb-8 pb-5 border-b-2 border-black/55 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                                <div className="flex items-start gap-3">
+                            <div className="mb-5 lg:mb-7 pb-4 lg:pb-5 border-b-2 border-black/20 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black uppercase tracking-wider text-black shadow-[1.5px_1.5px_0px_#000]">
+                                            <Link2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                                            Step 2 of 2
+                                        </span>
+                                        <span className="text-xs font-bold text-neutral-600">
+                                            Coding profiles • Optional
+                                        </span>
+                                    </div>
+                                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
+                                        Connect your coding profiles
+                                    </h1>
+                                    <p className="text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed max-w-2xl">
+                                        {user?.firstName ? `Hi ${user.firstName}! ` : ""}
+                                        Add your username or profile link for any platform you use, tap Connect Account, and save to sync your stats to your Orbix dashboard.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-2.5 flex-wrap self-start lg:self-end">
+                                    <span
+                                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] ${
+                                            connectedCount > 0 ? "bg-[#a2ff86] text-black" : "bg-white text-black"
+                                        }`}
+                                    >
+                                        <span className={`w-2 h-2 rounded-full ${connectedCount > 0 ? "bg-black" : "bg-neutral-400"}`} />
+                                        <span>{connectedCount} of {TOTAL_PORTALS} connected</span>
+                                    </span>
+
                                     <button
                                         type="button"
-                                        onClick={() => setIsMobileSidebarOpen(true)}
-                                        className="hidden p-2 bg-white text-black rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-100 cursor-pointer flex-shrink-0"
-                                        aria-label="Open sidebar"
+                                        onClick={() => navigate("/dashboard")}
+                                        className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all cursor-pointer"
                                     >
-                                        <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <line x1="3" y1="12" x2="21" y2="12" />
-                                            <line x1="3" y1="6" x2="21" y2="6" />
-                                            <line x1="3" y1="18" x2="21" y2="18" />
-                                        </svg>
+                                        <span>{connectedCount > 0 && !isDirty ? "Go to Dashboard" : "Skip to Dashboard"}</span>
+                                        <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                                     </button>
-                                    <div>
-                                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
-                                            Connect your coding profiles
-                                        </h1>
-                                        <p className="mt-1.5 text-xs sm:text-sm font-medium text-neutral-700 leading-relaxed max-w-2xl">
-                                            {user?.firstName ? `Hi ${user.firstName}! ` : ""}
-                                            Paste your profile link or handle on the left. As soon as you tap connect, profiles are gathered in your bucket on the right ready to save to your dashboard.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2.5 flex-shrink-0 self-start md:self-center flex-wrap">
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-black uppercase border-2 border-black bg-white text-black shadow-[3px_3px_0px_#000]">
-                                        <span>{availablePortalList.length} unlinked</span>
-                                    </span>
-                                    <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-black uppercase border-2 border-black shadow-[3px_3px_0px_#000] ${connectedCount > 0
-                                        ? "bg-[#a2ff86] text-black"
-                                        : "bg-white text-black"
-                                        }`}>
-                                        <span className={`w-2 h-2 rounded-full ${connectedCount > 0 ? "bg-black animate-pulse" : "bg-neutral-400"}`} />
-                                        <span>{connectedCount} of 13 platforms connected</span>
-                                    </span>
                                 </div>
                             </div>
 
-                            {/* Parallel 2-Column Grid Layout:
-                                - Left: Input fields for required platforms
-                                - Right: Connected Accounts Bucket (Sticky on desktop) */}
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                {/* Left Column: Input of required fields (7 cols) */}
-                                <div className="lg:col-span-7 space-y-5">
-                                    {/* Search and Filter Control Bar */}
-                                    <div className="bg-white border-2 border-black rounded-xl p-4 sm:p-5 space-y-3.5 shadow-[4px_4px_0px_#000]">
-                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                            <div>
-                                                <h2 className="text-xs sm:text-sm font-semibold text-black tracking-tight uppercase">
-                                                    Available Platforms
-                                                </h2>
-                                                <p className="text-[11px] font-medium text-neutral-600 mt-0.5">
-                                                    Select a platform, enter your username or link, and verify
-                                                </p>
+                            {/* Mobile Connected Profiles Summary Strip (keeps workflow visible above platforms without floating clutter) */}
+                            <div className="lg:hidden mb-4">
+                                {connectedCount === 0 ? (
+                                    <div className="rounded-xl border-2 border-black bg-white px-3.5 py-3 shadow-[2px_2px_0px_#000] flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-lg border border-black bg-[#FAF6EE] flex items-center justify-center shrink-0">
+                                            <Link2 className="w-4 h-4 text-black stroke-[2.5]" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-black text-black leading-tight">
+                                                No profiles added yet
+                                            </p>
+                                            <p className="text-[11px] font-medium text-neutral-600 leading-snug mt-0.5">
+                                                Enter a handle below and tap Connect Account to stage it for saving.
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="rounded-xl border-2 border-black bg-white p-3.5 shadow-[3px_3px_0px_#000] space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="flex -space-x-1.5 overflow-hidden shrink-0">
+                                                    {Object.entries(connectedProfiles).slice(0, 3).map(([pId, p]) => (
+                                                        <MobilePillAvatar
+                                                            key={pId}
+                                                            portalId={pId}
+                                                            avatarUrl={p.avatar || (p as any).avatarUrl || (p as any).avatar_url}
+                                                            name={p.name}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-black text-black leading-tight">
+                                                        {connectedCount} {connectedCount === 1 ? "profile" : "profiles"} connected
+                                                    </p>
+                                                    <p className="text-[11px] font-medium text-neutral-600 truncate">
+                                                        {isDirty ? "Tap Save to Dashboard below to sync" : "Saved to your Orbix dashboard"}
+                                                    </p>
+                                                </div>
                                             </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsMobileBucketOpen(true)}
+                                                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-xs font-black text-black shadow-[2px_2px_0px_#000] shrink-0 cursor-pointer"
+                                            >
+                                                <span>Manage</span>
+                                                <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                                            </button>
+                                        </div>
 
-                                            {/* Category Tabs */}
-                                            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#FAF6EE] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000]">
+                                        {/* Quick connected chips */}
+                                        <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-black/10">
+                                            {Object.entries(connectedProfiles).slice(0, 3).map(([pId, profile]) => (
+                                                <span
+                                                    key={pId}
+                                                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#FAF6EE] border border-black/30 text-[11px] font-bold text-black max-w-full"
+                                                >
+                                                    {getPortalIcon(pId, "w-3.5 h-3.5 shrink-0")}
+                                                    <span className="truncate max-w-[140px]">@{profile.username}</span>
+                                                </span>
+                                            ))}
+                                            {connectedCount > 3 && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => setActiveCategory("all")}
-                                                    className={`px-3 py-1 rounded-md text-xs font-black transition-all cursor-pointer ${activeCategory === "all"
-                                                        ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                                                        : "text-neutral-700 hover:text-black border-2 border-transparent"
-                                                        }`}
+                                                    onClick={() => setIsMobileBucketOpen(true)}
+                                                    className="px-2 py-1 rounded-md bg-neutral-100 border border-black/30 text-[11px] font-black text-black cursor-pointer"
                                                 >
-                                                    All (13)
+                                                    +{connectedCount - 3} more
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setActiveCategory("cp")}
-                                                    className={`px-3 py-1 rounded-md text-xs font-black transition-all cursor-pointer ${activeCategory === "cp"
-                                                        ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                                                        : "text-neutral-700 hover:text-black border-2 border-transparent"
-                                                        }`}
-                                                >
-                                                    CP (6)
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setActiveCategory("practice")}
-                                                    className={`px-3 py-1 rounded-md text-xs font-black transition-all cursor-pointer ${activeCategory === "practice"
-                                                        ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                                                        : "text-neutral-700 hover:text-black border-2 border-transparent"
-                                                        }`}
-                                                >
-                                                    Practice (6)
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setActiveCategory("dev")}
-                                                    className={`px-3 py-1 rounded-md text-xs font-black transition-all cursor-pointer ${activeCategory === "dev"
-                                                        ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2px_2px_0px_#000]"
-                                                        : "text-neutral-700 hover:text-black border-2 border-transparent"
-                                                        }`}
-                                                >
-                                                    Dev (1)
-                                                </button>
-                                            </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* 2-Column Responsive Layout:
+                                - Left: Platforms & handle inputs (7 cols)
+                                - Right: Connected Profiles staging panel (5 cols, sticky on desktop) */}
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                                {/* Left Column: Platform search, filters & inputs */}
+                                <div className="lg:col-span-7 space-y-4">
+                                    {/* Search and Filter Control Bar */}
+                                    <div className="bg-white border-2 border-black rounded-xl p-3.5 sm:p-4 space-y-3 shadow-[3px_3px_0px_#000]">
+                                        <div>
+                                            <h2 className="text-xs sm:text-sm font-black text-black tracking-tight uppercase">
+                                                Available Platforms
+                                            </h2>
+                                            <p className="text-xs font-medium text-neutral-600 mt-0.5">
+                                                Enter your username or paste a profile link, then connect your account.
+                                            </p>
                                         </div>
 
                                         {/* Search input with clear button */}
                                         <div className="relative w-full">
-                                            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black">
-                                                <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <circle cx="11" cy="11" r="8" />
-                                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                                </svg>
+                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-700">
+                                                <Search className="w-4 h-4 stroke-[2.5]" />
                                             </div>
                                             <input
                                                 type="text"
                                                 value={searchQuery}
                                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                                placeholder="Filter platforms by name (e.g. LeetCode, GitHub, Codeforces)..."
+                                                placeholder="Search platforms (e.g. LeetCode, GitHub)"
                                                 autoCorrect="off"
                                                 autoCapitalize="off"
                                                 spellCheck={false}
-                                                className="w-full pl-10 pr-10 py-2.5 bg-white text-xs font-bold text-black placeholder:text-neutral-400 placeholder:font-normal rounded-lg border-2 border-black focus:outline-none shadow-[2px_2px_0px_#000] focus:shadow-[3px_3px_0px_#000] transition-all"
+                                                className="w-full min-h-[44px] pl-9 pr-10 py-2 bg-[#FAF6EE] focus:bg-white text-base sm:text-sm font-semibold text-black placeholder:text-neutral-500 placeholder:font-normal rounded-lg border-2 border-black focus:outline-none shadow-[2px_2px_0px_#000] transition-all"
                                             />
                                             {searchQuery && (
                                                 <button
                                                     type="button"
                                                     onClick={() => setSearchQuery("")}
-                                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-black hover:text-neutral-600 cursor-pointer"
+                                                    className="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-700 hover:text-black cursor-pointer"
                                                     title="Clear search"
+                                                    aria-label="Clear platform search"
                                                 >
-                                                    <svg className="w-3.5 h-3.5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <line x1="18" y1="6" x2="6" y2="18" />
-                                                        <line x1="6" y1="6" x2="18" y2="18" />
-                                                    </svg>
+                                                    <X className="w-4 h-4 stroke-[2.5]" />
                                                 </button>
                                             )}
+                                        </div>
+
+                                        {/* Single-row Category Filter Pills */}
+                                        <div
+                                            role="tablist"
+                                            aria-label="Platform categories"
+                                            className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
+                                        >
+                                            {CATEGORY_TABS.map((tab) => {
+                                                const active = activeCategory === tab.id;
+                                                return (
+                                                    <button
+                                                        key={tab.id}
+                                                        type="button"
+                                                        role="tab"
+                                                        aria-selected={active}
+                                                        onClick={() => setActiveCategory(tab.id)}
+                                                        className={`min-h-[36px] px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black whitespace-nowrap shrink-0 border-2 transition-all cursor-pointer ${
+                                                            active
+                                                                ? "bg-[#a2ff86] text-black border-black shadow-[2px_2px_0px_#000]"
+                                                                : "bg-[#FAF6EE] text-neutral-700 border-black/25 hover:border-black hover:text-black"
+                                                        }`}
+                                                    >
+                                                        {tab.label}
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
                                     </div>
 
                                     {/* Portal Inputs List (Available portals) */}
-                                    <div className="space-y-4">
+                                    <div className="space-y-3">
                                         {availablePortalList.map((portal) => (
                                             <div
                                                 key={portal.id}
-                                                className="bg-white border-2 border-black rounded-xl p-4 sm:p-5 shadow-[4px_4px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_#000]"
+                                                className="bg-white border-2 border-black rounded-xl p-3.5 sm:p-4 shadow-[3px_3px_0px_#000] transition-all"
                                             >
                                                 <PortalProfileInput
                                                     portalId={portal.id}
@@ -828,47 +904,65 @@ export default function ProfilesOnboardingPage() {
                                             </div>
                                         ))}
 
-                                        {/* Empty state when all portals in category or search are connected */}
+                                        {/* Empty state when all portals in category or search are connected or filtered out */}
                                         {availablePortalList.length === 0 && (
-                                            <div className="py-12 text-center space-y-3 bg-white border-2 border-dashed border-black rounded-xl p-6 shadow-[4px_4px_0px_#000]">
-                                                <div className="w-12 h-12 mx-auto rounded-lg border-2 border-black bg-[#a2ff86] text-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
-                                                    <svg className="w-6 h-6 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <polyline points="20 6 9 17 4 12" />
-                                                    </svg>
+                                            <div className="py-8 px-5 text-center space-y-3 bg-white border-2 border-dashed border-black rounded-xl shadow-[3px_3px_0px_#000]">
+                                                <div className="w-10 h-10 mx-auto rounded-lg border-2 border-black bg-[#a2ff86] text-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+                                                    <Check className="w-5 h-5 stroke-[3]" />
                                                 </div>
-                                                <h4 className="text-sm font-semibold uppercase text-black">
-                                                    {connectedCount === 13
-                                                        ? "All 13 Platforms Connected!"
-                                                        : connectedCount > 0
-                                                            ? "All Filtered Platforms Connected!"
-                                                            : "No Platforms Match Your Search"}
+                                                <h4 className="text-sm font-black text-black">
+                                                    {connectedCount === TOTAL_PORTALS
+                                                        ? `All ${TOTAL_PORTALS} platforms connected!`
+                                                        : searchQuery.trim()
+                                                            ? `No platforms match "${searchQuery.trim()}"`
+                                                            : "All platforms in this category are connected"}
                                                 </h4>
                                                 <p className="text-xs font-medium text-neutral-600 max-w-sm mx-auto leading-relaxed">
-                                                    {connectedCount === 13
-                                                        ? "Every supported platform is already gathered in your bucket on the right. Use Save Changes below to save your updates."
-                                                        : connectedCount > 0
-                                                            ? `You have connected ${connectedCount} ${connectedCount === 1 ? "platform" : "platforms"} in your bucket. Adjust your filter or search above to link more.`
-                                                            : `No platform matches '${searchQuery}'. Try clearing your search query.`}
+                                                    {connectedCount === TOTAL_PORTALS
+                                                        ? "Every supported platform is in your Connected Profiles list. Click Save to Dashboard to sync."
+                                                        : searchQuery.trim()
+                                                            ? "Try clearing your search or switching to All platforms."
+                                                            : `You have connected ${connectedCount} ${connectedCount === 1 ? "platform" : "platforms"}. Switch tabs above to connect more.`}
                                                 </p>
+                                                {(searchQuery.trim() || activeCategory !== "all") && connectedCount < TOTAL_PORTALS && (
+                                                    <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
+                                                        {searchQuery.trim() && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setSearchQuery("")}
+                                                                className="min-h-[36px] px-3 py-1.5 rounded-lg border-2 border-black bg-[#FAF6EE] hover:bg-neutral-100 text-xs font-black text-black cursor-pointer"
+                                                            >
+                                                                Clear search
+                                                            </button>
+                                                        )}
+                                                        {activeCategory !== "all" && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setActiveCategory("all")}
+                                                                className="min-h-[36px] px-3 py-1.5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-xs font-black text-black cursor-pointer"
+                                                            >
+                                                                Show all ({TOTAL_PORTALS})
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>
                                 </div>
 
-                                {/* Right Column: Connected Accounts Bucket (5 cols, sticky on desktop) */}
-                                <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
-                                    <div className="rounded-xl border-2 border-black bg-white p-4 sm:p-5 shadow-[6px_6px_0px_#000] transition-all">
-                                        {/* Bucket Header */}
-                                        <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b-2 border-black">
-                                            <div className="flex items-center gap-2.5">
-                                                <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]">
-                                                    <svg className="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                                    </svg>
+                                {/* Right Column: Connected Profiles Staging Panel (Desktop only; mobile uses top summary + drawer) */}
+                                <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+                                    <div className="rounded-xl border-2 border-black bg-white p-5 shadow-[4px_4px_0px_#000] transition-all space-y-4">
+                                        {/* Panel Header */}
+                                        <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-black/15">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-black bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000] shrink-0">
+                                                    <Link2 className="w-4 h-4 stroke-[2.5]" />
                                                 </div>
-                                                <div>
-                                                    <h3 className="text-sm font-semibold text-black uppercase tracking-wide leading-tight">
-                                                        Connected Accounts Bucket
+                                                <div className="min-w-0">
+                                                    <h3 className="text-sm font-black text-black uppercase tracking-wide leading-tight">
+                                                        Connected Profiles
                                                     </h3>
                                                     <p className="text-[11px] font-medium text-neutral-600 mt-0.5">
                                                         Accounts ready to save to your dashboard
@@ -876,27 +970,27 @@ export default function ProfilesOnboardingPage() {
                                                 </div>
                                             </div>
 
-                                            <span className={`text-xs font-black px-3 py-1 rounded-md border-2 border-black transition-all flex items-center gap-1.5 shadow-[2px_2px_0px_#000] ${connectedCount > 0
-                                                ? "text-black bg-[#a2ff86]"
-                                                : "text-neutral-700 bg-neutral-100"
-                                                }`}>
-                                                {connectedCount > 0 && <span className="w-2 h-2 rounded-full bg-black animate-pulse" />}
-                                                {connectedCount} {connectedCount === 1 ? "account" : "accounts"}
+                                            <span
+                                                className={`text-xs font-black px-2.5 py-1 rounded-md border-2 border-black transition-all flex items-center gap-1.5 shrink-0 ${
+                                                    connectedCount > 0 ? "text-black bg-[#a2ff86]" : "text-neutral-700 bg-[#FAF6EE]"
+                                                }`}
+                                            >
+                                                {connectedCount} added
                                             </span>
                                         </div>
 
-                                        {/* Connected Cards List */}
+                                        {/* Connected Cards List or Purposeful Empty Guide */}
                                         {connectedCount > 0 ? (
-                                            <div className="space-y-2.5 max-h-[calc(100vh-320px)] min-h-[160px] overflow-y-auto pr-1 scrollbar-none">
+                                            <div className="space-y-2.5 max-h-[calc(100vh-360px)] overflow-y-auto pr-1 scrollbar-none">
                                                 {Object.entries(connectedProfiles).map(([pId, profile]) => {
                                                     const portalConf = PORTALS[pId];
                                                     const brandColor = portalConf?.brandColor || "#0D8BD9";
                                                     return (
                                                         <div
                                                             key={pId}
-                                                            className="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-lg border-2 border-black bg-white shadow-[3px_3px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#000] transition-all group"
+                                                            className="flex items-center justify-between gap-3 p-2.5 rounded-lg border-2 border-black bg-[#FAF6EE] hover:bg-white transition-all group"
                                                         >
-                                                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                                            <div className="flex items-center gap-2.5 min-w-0">
                                                                 <ConnectedPlatformAvatar
                                                                     portalId={pId}
                                                                     avatarUrl={profile.avatar || (profile as any).avatarUrl || (profile as any).avatar_url}
@@ -918,7 +1012,7 @@ export default function ProfilesOnboardingPage() {
                                                                             showBox={false}
                                                                         />
                                                                     </div>
-                                                                    <p className="text-[11px] text-neutral-600 font-mono font-bold truncate">
+                                                                    <p className="text-[11px] text-neutral-700 font-mono font-bold truncate">
                                                                         @{profile.username}
                                                                     </p>
                                                                 </div>
@@ -929,7 +1023,7 @@ export default function ProfilesOnboardingPage() {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => setVerificationModalState({ isOpen: true, portalId: pId, username: profile.username })}
-                                                                        className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-black uppercase text-black bg-[#FFE566] hover:bg-[#ffd93d] border-2 border-black rounded-md shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none transition-all cursor-pointer"
+                                                                        className="min-h-[32px] inline-flex items-center gap-1 px-2 py-1 text-[10px] font-black uppercase text-black bg-[#FFE566] hover:bg-[#ffd93d] border-2 border-black rounded-md shadow-[1.5px_1.5px_0px_#000] cursor-pointer"
                                                                         title={`Verify ownership of ${portalConf?.name || pId}`}
                                                                     >
                                                                         <ShieldCheck className="w-3 h-3 stroke-[2.5]" />
@@ -939,13 +1033,11 @@ export default function ProfilesOnboardingPage() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleDisconnectProfile(pId)}
-                                                                    className="p-1.5 text-black hover:bg-rose-100 rounded-md border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none transition-all cursor-pointer"
-                                                                    title={`Disconnect ${portalConf?.name || pId}`}
-                                                                    aria-label={`Disconnect ${portalConf?.name || pId}`}
+                                                                    className="min-h-[32px] min-w-[32px] flex items-center justify-center p-1.5 text-black bg-white hover:bg-rose-100 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] cursor-pointer"
+                                                                    title={`Remove ${portalConf?.name || pId}`}
+                                                                    aria-label={`Remove ${portalConf?.name || pId}`}
                                                                 >
-                                                                    <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                                                    </svg>
+                                                                    <X className="w-3.5 h-3.5 stroke-[2.5]" />
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -953,28 +1045,52 @@ export default function ProfilesOnboardingPage() {
                                                 })}
                                             </div>
                                         ) : (
-                                            <div className="py-10 px-4 text-center border-2 border-dashed border-black rounded-lg bg-[#FAF6EE] space-y-2.5">
-                                                <div className="w-12 h-12 mx-auto rounded-lg border-2 border-black bg-white flex items-center justify-center text-black shadow-[2px_2px_0px_#000]">
-                                                    <svg className="w-6 h-6 stroke-[2]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                                    </svg>
-                                                </div>
-                                                <h4 className="text-xs font-semibold uppercase tracking-wide text-black">Your bucket is empty</h4>
-                                                <p className="text-[11px] font-medium text-neutral-600 max-w-sm mx-auto leading-relaxed">
-                                                    Enter your profile link or handle on the left and tap{" "}
-                                                    <span className="whitespace-nowrap inline-block font-black text-black bg-[#a2ff86] px-1.5 py-0.5 border border-black rounded shadow-[1px_1px_0px_#000]">
-                                                        "Yes, connect"
-                                                    </span>{" "}
-                                                    to gather accounts here.
-                                                </p>
+                                            <div className="rounded-xl border border-black/25 bg-[#FAF6EE] p-4 space-y-2.5">
+                                                <h4 className="text-xs font-black uppercase tracking-wide text-black">
+                                                    How it works
+                                                </h4>
+                                                <ol className="space-y-1.5 text-xs text-neutral-700 font-medium leading-relaxed list-decimal list-inside">
+                                                    <li>Enter your handle or profile URL on any platform.</li>
+                                                    <li>
+                                                        Tap <strong className="font-black text-black">Connect Account</strong> on your preview card to add it here.
+                                                    </li>
+                                                    <li>
+                                                        Click <strong className="font-black text-black">Save to Dashboard</strong> to sync your coding stats.
+                                                    </li>
+                                                </ol>
                                             </div>
                                         )}
 
-                                        <div className="pt-4 mt-4 border-t-2 border-black">
-                                            <p className="text-[11px] text-center font-medium text-neutral-500">
-                                                You can edit or update your public profile handles anytime from your Orbix Dashboard settings.
-                                            </p>
-                                        </div>
+                                        {/* Explicit Save / Next Action inside Desktop Panel */}
+                                        {(isDirty || isSaving) ? (
+                                            <button
+                                                type="button"
+                                                onClick={handleSave}
+                                                disabled={isSaving}
+                                                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-black font-black text-sm shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                                            >
+                                                {isSaving && <span aria-hidden="true" className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />}
+                                                <span>{isSaving ? "Saving to Dashboard…" : "Save to Dashboard"}</span>
+                                            </button>
+                                        ) : connectedCount > 0 ? (
+                                            <div className="pt-3 border-t border-black/15 flex items-center justify-between gap-2 text-xs">
+                                                <span className="font-bold text-emerald-700 flex items-center gap-1">
+                                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                                    Synced to dashboard
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate("/dashboard")}
+                                                    className="font-black text-black underline underline-offset-2 hover:text-emerald-700 cursor-pointer"
+                                                >
+                                                    Open Dashboard →
+                                                </button>
+                                            </div>
+                                        ) : null}
+
+                                        <p className="text-[11px] text-neutral-500 font-medium leading-relaxed pt-1 border-t border-black/10">
+                                            Optional ownership verification (yellow Verify badge) can be done now or anytime from Dashboard settings.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -986,46 +1102,29 @@ export default function ProfilesOnboardingPage() {
                 </div>
             </div>
 
-            {(isDirty || isSaving) && !isMobileBucketOpen && (
-                <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-5 left-4 right-4 lg:left-32 z-40 flex justify-center pointer-events-none animate-slideUp motion-reduce:animate-none">
-                    <div className="pointer-events-auto w-full max-w-xl rounded-xl border-2 border-black bg-white shadow-[4px_4px_0px_#000] p-3 flex items-center justify-between gap-3">
-                        <span className="text-xs font-bold text-neutral-600">Coding profiles</span>
-                        <button type="button" onClick={handleSave} disabled={isSaving}
-                            className="min-h-11 px-5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] font-black text-xs shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-                            aria-busy={isSaving}>
-                            {isSaving && <span aria-hidden="true" className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />}
-                            {isSaving ? "Saving Changes…" : "Save Changes"}
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {/* Mobile Floating Bucket Trigger Button for small screens */}
-            {connectedCount > 0 && !isMobileBucketOpen && (
-                <div className={`fixed ${isDirty || isSaving ? "bottom-[calc(9.75rem+env(safe-area-inset-bottom,0px))] sm:bottom-40" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:bottom-24"} right-4 z-40 lg:hidden animate-fadeIn`}>
+            {/* Unified Toast-Safe Save Action Bar (never overlaps toasts, preview cards, or MobileBottomNav) */}
+            <ToastActionNotice
+                open={(hasBucketChanges || isSaving) && !isMobileBucketOpen}
+                title={
+                    isSaving
+                        ? "Saving to your dashboard…"
+                        : `${connectedCount} ${connectedCount === 1 ? "profile" : "profiles"} ready to save`
+                }
+                actions={
                     <button
                         type="button"
-                        onClick={() => setIsMobileBucketOpen(true)}
-                        className="flex items-center gap-2 rounded-lg bg-[#a2ff86] text-black border-2 border-black pl-3.5 pr-4 py-2.5 shadow-[4px_4px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all text-xs font-black uppercase cursor-pointer"
+                        onClick={handleSave}
+                        disabled={isSaving}
+                        className="min-h-[40px] px-4 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] font-black text-xs sm:text-sm text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                        aria-busy={isSaving}
                     >
-                        <span className="flex h-2 w-2 rounded-full bg-black animate-pulse" />
-                        <div className="flex -space-x-1.5 overflow-hidden">
-                            {Object.entries(connectedProfiles).slice(0, 3).map(([pId, p]) => (
-                                <MobilePillAvatar
-                                    key={pId}
-                                    portalId={pId}
-                                    avatarUrl={p.avatar || (p as any).avatarUrl || (p as any).avatar_url}
-                                    name={p.name}
-                                />
-                            ))}
-                        </div>
-                        <span>Bucket ({connectedCount})</span>
-                        <ChevronUp className="w-3.5 h-3.5 text-black stroke-[2.5]" />
+                        {isSaving && <span aria-hidden="true" className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />}
+                        <span>{isSaving ? "Saving…" : "Save to Dashboard"}</span>
                     </button>
-                </div>
-            )}
+                }
+            />
 
-            {/* Mobile Responsive Bucket Drawer / Modal */}
+            {/* Mobile Responsive Connected Profiles Drawer / Modal */}
             {isMobileBucketOpen && (
                 <div
                     className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-fadeIn"
@@ -1039,37 +1138,37 @@ export default function ProfilesOnboardingPage() {
                         <div className="w-12 h-1.5 bg-black rounded-full mx-auto mb-4 sm:hidden" />
 
                         {/* Drawer Header */}
-                        <div className="flex items-center justify-between pb-3 border-b-2 border-black">
-                            <div>
-                                <h3 className="text-base font-semibold text-black flex items-center gap-2 uppercase tracking-wide">
-                                    <span>Connected Accounts Bucket</span>
-                                    <span className="text-xs font-black text-black bg-[#a2ff86] border-2 border-black px-2 py-0.5 rounded-md shadow-[1px_1px_0px_#000]">
-                                        {connectedCount} connected
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-black/15">
+                            <div className="min-w-0">
+                                <h3 className="text-base font-black text-black flex items-center gap-2 uppercase tracking-wide flex-wrap">
+                                    <span>Connected Profiles</span>
+                                    <span className="text-xs font-black text-black bg-[#a2ff86] border-2 border-black px-2 py-0.5 rounded-md">
+                                        {connectedCount}
                                     </span>
                                 </h3>
                                 <p className="text-xs font-medium text-neutral-600 mt-0.5">
-                                    Tap disconnect to remove an account back to its input state.
+                                    Verify ownership or remove an account back to edit mode.
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsMobileBucketOpen(false)}
-                                className="p-1.5 text-black hover:bg-neutral-100 rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer"
-                                aria-label="Close connected accounts bucket"
+                                className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 text-black hover:bg-neutral-100 rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer shrink-0"
+                                aria-label="Close connected profiles drawer"
                             >
                                 <X className="w-5 h-5 stroke-[2.5]" />
                             </button>
                         </div>
 
                         {/* Connected Accounts List */}
-                        <div className="overflow-y-auto scrollbar-none py-3 space-y-3 flex-1 pr-1">
+                        <div className="overflow-y-auto scrollbar-none py-3 space-y-2.5 flex-1 pr-0.5">
                             {Object.entries(connectedProfiles).map(([pId, profile]) => {
                                 const portalConf = PORTALS[pId];
                                 const brandColor = portalConf?.brandColor || "#0D8BD9";
                                 return (
                                     <div
                                         key={pId}
-                                        className="flex items-center justify-between gap-3 p-3 rounded-lg border-2 border-black bg-white shadow-[3px_3px_0px_#000]"
+                                        className="flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 p-3 rounded-xl border-2 border-black bg-[#FAF6EE] shadow-[2px_2px_0px_#000]"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <ConnectedPlatformAvatar
@@ -1080,9 +1179,9 @@ export default function ProfilesOnboardingPage() {
                                                 brandColor={brandColor}
                                                 size="md"
                                             />
-                                            <div className="min-w-0">
+                                            <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="text-xs font-black text-black uppercase truncate">
+                                                    <span className="text-xs font-black text-black uppercase">
                                                         {portalConf?.name || pId}
                                                     </span>
                                                     <OwnershipStatusBadge
@@ -1096,13 +1195,13 @@ export default function ProfilesOnboardingPage() {
                                                 <p className="text-xs text-neutral-900 font-bold truncate">
                                                     {profile.name}
                                                 </p>
-                                                <p className="text-[11px] text-neutral-600 font-mono font-bold truncate">
+                                                <p className="text-[11px] text-neutral-600 font-mono font-bold break-all">
                                                     @{profile.username}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                                        <div className="flex items-center justify-end gap-1.5 flex-shrink-0 pt-2 xs:pt-0 border-t border-black/10 xs:border-t-0">
                                             {isPlatformVerificationSupported(pId) && (profile.ownershipStatus !== "VERIFIED" && !profile.verified) && (
                                                 <button
                                                     type="button"
@@ -1110,20 +1209,20 @@ export default function ProfilesOnboardingPage() {
                                                         setIsMobileBucketOpen(false);
                                                         setVerificationModalState({ isOpen: true, portalId: pId, username: profile.username });
                                                     }}
-                                                    className="px-2.5 py-1 text-[11px] font-black uppercase text-black bg-[#FFE566] hover:bg-[#ffd93d] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1"
+                                                    className="min-h-[36px] px-2.5 py-1 text-[11px] font-black uppercase text-black bg-[#FFE566] hover:bg-[#ffd93d] border-2 border-black rounded-lg shadow-[1.5px_1.5px_0px_#000] cursor-pointer flex items-center gap-1"
                                                     title={`Verify ownership of ${portalConf?.name || pId}`}
                                                 >
-                                                    <ShieldCheck className="w-3 h-3 stroke-[2.5]" />
+                                                    <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                                                     <span>Verify</span>
                                                 </button>
                                             )}
                                             <button
                                                 type="button"
                                                 onClick={() => handleDisconnectProfile(pId)}
-                                                className="px-3 py-1.5 text-xs font-black text-black bg-white hover:bg-rose-100 border-2 border-black rounded-lg shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] transition-all cursor-pointer flex items-center gap-1.5"
+                                                className="min-h-[36px] px-3 py-1.5 text-xs font-black text-black bg-white hover:bg-rose-100 border-2 border-black rounded-lg shadow-[1.5px_1.5px_0px_#000] transition-all cursor-pointer flex items-center gap-1"
                                             >
                                                 <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                                <span>Disconnect</span>
+                                                <span>Remove</span>
                                             </button>
                                         </div>
                                     </div>
@@ -1132,14 +1231,28 @@ export default function ProfilesOnboardingPage() {
                         </div>
 
                         {/* Modal Action Buttons */}
-                        <div className="pt-3 border-t-2 border-black flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setIsMobileBucketOpen(false)}
-                                className="w-full h-11 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-black font-black text-xs shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] transition-all cursor-pointer flex items-center justify-center"
-                            >
-                                Done
-                            </button>
+                        <div className="pt-3 border-t-2 border-black/15 flex items-center gap-2">
+                            {isDirty ? (
+                                <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => {
+                                        setIsMobileBucketOpen(false);
+                                        handleSave();
+                                    }}
+                                    className="w-full h-11 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-black font-black text-xs sm:text-sm shadow-[2px_2px_0px_#000] transition-all cursor-pointer flex items-center justify-center gap-2"
+                                >
+                                    <span>Save to Dashboard</span>
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsMobileBucketOpen(false)}
+                                    className="w-full h-11 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] text-black font-black text-xs sm:text-sm shadow-[2px_2px_0px_#000] transition-all cursor-pointer flex items-center justify-center"
+                                >
+                                    Done
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

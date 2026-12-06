@@ -1,5 +1,5 @@
 import { useState, useId, useEffect } from "react";
-import { AlertCircle, Check, ShieldCheck } from "lucide-react";
+import { AlertCircle, AtSign, Check, RotateCw, ShieldCheck } from "lucide-react";
 import { PORTALS, judgePortalInput, type JudgmentResult } from "../../utils/portalParser";
 import { getPortalIcon } from "../../utils/portalIcons";
 import { PortalProfileCard, type PortalProfileData, type PortalFetchState } from "./PortalProfileCard";
@@ -90,6 +90,7 @@ export const PortalProfileInput = ({
     const config = PORTALS[portalId];
     const isSupported = isPlatformVerificationSupported(portalId);
     const [isFocused, setIsFocused] = useState(false);
+    const [retryNonce, setRetryNonce] = useState(0);
     const [fetchState, setFetchState] = useState<PortalFetchState>({
         loading: false,
         error: null,
@@ -99,6 +100,7 @@ export const PortalProfileInput = ({
 
     // Reset transient fetch errors and loading states immediately when switching platform tab
     useEffect(() => {
+        setRetryNonce(0);
         setFetchState({ loading: false, error: null, errorState: null, profile: null });
     }, [portalId]);
 
@@ -226,27 +228,27 @@ export const PortalProfileInput = ({
     return (
         <div className="w-full space-y-2 transition-all">
             {/* Label Row with Real Portal Logo */}
-            <div className="flex items-center justify-between px-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <label
                     htmlFor={inputId}
-                    className="flex items-center gap-2.5 text-xs font-black text-black cursor-pointer uppercase tracking-wide"
+                    className="flex items-center gap-2 text-xs font-black text-black cursor-pointer tracking-tight min-w-0"
                 >
                     <div className="flex h-6 w-6 items-center justify-center flex-shrink-0">
                         {getPortalIcon(portalId, "w-6 h-6")}
                     </div>
-                    <span className="text-sm font-black text-black">{config.name}</span>
+                    <span className="text-sm font-black text-black truncate">{config.name}</span>
                 </label>
 
                 {/* Live Status Indicator Pill */}
                 {judgment.type !== "empty" && (
                     <div className="flex items-center gap-1.5 animate-fadeIn">
                         {fetchState.loading ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] animate-pulse">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black uppercase bg-white text-black border border-black animate-pulse">
                                 <span className="w-2.5 h-2.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                                Loading...
+                                Looking up…
                             </span>
                         ) : fetchState.error ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase bg-rose-100 text-rose-900 border-2 border-black shadow-[2px_2px_0px_#000]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black uppercase bg-rose-100 text-rose-900 border border-rose-700">
                                 <AlertCircle className="w-3 h-3 stroke-[2.5]" />
                                 {fetchState.errorState?.badgeLabel || (
                                     fetchState.error.toLowerCase().includes("anti-bot") || fetchState.error.toLowerCase().includes("unavailable")
@@ -263,23 +265,23 @@ export const PortalProfileInput = ({
                                 )}
                             </span>
                         ) : judgment.badgeVariant === "error" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase bg-rose-100 text-rose-900 border-2 border-black shadow-[2px_2px_0px_#000]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black uppercase bg-rose-100 text-rose-900 border border-rose-700">
                                 <AlertCircle className="w-3 h-3 stroke-[2.5]" />
                                 {judgment.badgeLabel}
                             </span>
                         ) : judgment.badgeVariant === "username" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase bg-[#a2ff86] text-black border-2 border-black shadow-[2px_2px_0px_#000]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black uppercase bg-[#a2ff86] text-black border border-black">
                                 <svg className="w-3 h-3 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
-                                Username detected
+                                Handle ready
                             </span>
                         ) : judgment.badgeVariant === "link" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase bg-sky-200 text-black border-2 border-black shadow-[2px_2px_0px_#000]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black uppercase bg-sky-200 text-black border border-black">
                                 <svg className="w-3 h-3 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                                 </svg>
-                                Full Link detected
+                                Link parsed
                             </span>
                         ) : null}
                     </div>
@@ -288,20 +290,17 @@ export const PortalProfileInput = ({
 
             {/* Neo-brutalist Input Container */}
             <div
-                className={`relative flex items-center rounded-lg border-2 border-black transition-all px-4 bg-white ${
+                className={`relative flex items-center rounded-lg border-2 border-black transition-all px-3 sm:px-3.5 bg-[#FAF6EE] ${
                     hasError
-                        ? "border-rose-600 bg-rose-50/40 shadow-[3px_3px_0px_#dc2626]"
+                        ? "border-rose-600 bg-rose-50/40 shadow-[2px_2px_0px_#dc2626]"
                         : isFocused
-                        ? "shadow-[4px_4px_0px_#000] translate-x-[-1px] translate-y-[-1px]"
-                        : "shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000]"
+                        ? "bg-white shadow-[3px_3px_0px_#000]"
+                        : "shadow-[2px_2px_0px_#000] hover:bg-white"
                 }`}
             >
-                {/* Search prefix icon */}
-                <div className="mr-2.5 flex-shrink-0 text-black">
-                    <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <circle cx="11" cy="11" r="7" />
-                        <line x1="21" y1="21" x2="16.5" y2="16.5" />
-                    </svg>
+                {/* Handle prefix icon (distinct from platform search) */}
+                <div className="mr-2 flex-shrink-0 text-neutral-600">
+                    <AtSign className="w-4 h-4 stroke-[2.5]" />
                 </div>
 
                 {/* Input element */}
@@ -316,16 +315,16 @@ export const PortalProfileInput = ({
                     autoCorrect="off"
                     autoCapitalize="off"
                     spellCheck={false}
-                    className="h-12 w-full bg-transparent text-sm text-black font-semibold placeholder:text-neutral-400 placeholder:font-normal focus:outline-none pr-2"
+                    className="min-h-[44px] h-11 w-full bg-transparent text-base sm:text-sm text-black font-semibold placeholder:text-neutral-400 placeholder:font-normal focus:outline-none pr-1.5"
                 />
 
                 {/* Action buttons on the right: Clear & External Link */}
-                <div className="flex items-center gap-1.5 flex-shrink-0">
+                <div className="flex items-center gap-1 flex-shrink-0">
                     {value && (
                         <button
                             type="button"
                             onClick={handleClear}
-                            className="p-1 text-black hover:bg-neutral-100 rounded-md transition-colors cursor-pointer"
+                            className="p-1.5 text-neutral-700 hover:text-black hover:bg-neutral-200/70 rounded-md transition-colors cursor-pointer"
                             aria-label="Clear input"
                             title="Clear"
                         >
@@ -341,8 +340,9 @@ export const PortalProfileInput = ({
                             href={judgment.normalizedUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1 text-black hover:bg-[#a2ff86] rounded-md border border-black/20 hover:border-black transition-colors"
+                            className="p-1.5 text-black hover:bg-[#a2ff86] rounded-md border border-black/20 hover:border-black transition-colors"
                             title={`Open ${judgment.normalizedUrl}`}
+                            aria-label={`Open ${config.name} profile in new tab`}
                         >
                             <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                 <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
@@ -354,25 +354,42 @@ export const PortalProfileInput = ({
                 </div>
             </div>
 
-            {/* Helper status text when not connected yet */}
+            {/* Helper status text & recovery guidance when not connected yet */}
             {!isConnected && (
-                <div className="px-1 pt-1">
+                <div className="px-0.5 pt-0.5">
                     {fetchState.error ? (
-                        <p className="text-[11px] text-rose-700 font-bold flex items-center gap-1.5 animate-fadeIn">
-                            <AlertCircle className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0" />
-                            <span>{fetchState.errorState?.message || fetchState.error}</span>
-                        </p>
+                        <div className="rounded-lg border border-rose-300 bg-rose-50/80 p-2.5 space-y-1.5 animate-fadeIn">
+                            <p className="text-xs text-rose-800 font-bold flex items-start gap-1.5">
+                                <AlertCircle className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0 mt-0.5" />
+                                <span>{fetchState.errorState?.message || fetchState.error}</span>
+                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 pl-5">
+                                <p className="text-[11px] text-rose-900/80 font-medium leading-snug">
+                                    Double-check the spelling or ensure your profile is public. You can also skip this platform for now.
+                                </p>
+                                {judgment.isValid && judgment.username && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setRetryNonce((n) => n + 1)}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-black bg-white hover:bg-neutral-100 text-[11px] font-black text-black cursor-pointer shrink-0"
+                                    >
+                                        <RotateCw className="w-3 h-3 stroke-[2.5]" />
+                                        <span>Retry</span>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     ) : judgment.message ? (
                         judgment.isValid ? (
-                            <p className="text-[11px] text-neutral-800 font-bold flex items-center gap-1">
-                                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#a2ff86] border border-black text-black">
+                            <p className="text-[11px] text-neutral-700 font-semibold flex items-center gap-1.5 break-all">
+                                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#a2ff86] border border-black text-black shrink-0">
                                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                                 </span>
                                 <span>{judgment.message}</span>
                             </p>
                         ) : (
-                            <p className="text-[11px] text-rose-700 font-bold flex items-center gap-1.5 animate-fadeIn">
-                                <AlertCircle className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0" />
+                            <p className="text-[11px] text-rose-700 font-bold flex items-start gap-1.5 animate-fadeIn">
+                                <AlertCircle className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0 mt-0.5" />
                                 <span>{judgment.message}</span>
                             </p>
                         )
@@ -383,7 +400,7 @@ export const PortalProfileInput = ({
             {/* Interactive Profile Reaction Card when handle is valid */}
             {judgment.isValid && judgment.username && (
                 <PortalProfileCard
-                    key={`${portalId}:${judgment.username.trim().toLowerCase()}`}
+                    key={`${portalId}:${judgment.username.trim().toLowerCase()}:${retryNonce}`}
                     portalId={portalId}
                     username={judgment.username}
                     isConnected={isConnected}

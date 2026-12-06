@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { GraduationCap, ArrowRight, Building, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building, Clock, PlusCircle, ShieldCheck } from "lucide-react";
 import { AuthLayout } from "../AuthLayout";
 import { CollegeAutocomplete } from "../../../components/CollegeAutocomplete";
 import { updateProfile, type InstitutionItem } from "../../../utils/profileApi";
@@ -86,76 +86,111 @@ export default function CollegeOnboardingPage() {
 
     return (
         <AuthLayout
-            title="Link Your College"
-            subtitle="Connect your campus to unlock university leaderboards, official campus chapters, and student hackathons."
+            title="Link your college"
+            subtitle="Connect your campus to join university leaderboards, official student chapters, and campus hackathons."
             mode="signup"
-            switchText="Prefer to do this later?"
-            switchLinkText="Skip to developer profiles"
+            switchText=""
+            switchLinkText=""
             switchLinkHref={redirectTarget}
             showSocialAuth={false}
-        >
-            <form onSubmit={handleSaveAndContinue} className="space-y-4">
-                {/* Step Indicator Badge */}
-                <div className="flex items-center gap-2">
+            showSwitchLink={false}
+            compactHeader={true}
+            headerSlot={
+                <div className="flex items-center gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black uppercase tracking-wider text-black shadow-[1.5px_1.5px_0px_#000]">
-                        <Building className="w-3.5 h-3.5" />
-                        Campus Setup
+                        <Building className="w-3.5 h-3.5 stroke-[2.5]" />
+                        Step 1 of 2
                     </span>
-                    <span className="text-xs font-bold text-neutral-500">
-                        Fast 1-minute onboarding
+                    <span className="text-xs font-bold text-neutral-600">
+                        Campus setup • Optional
                     </span>
                 </div>
+            }
+        >
+            <form onSubmit={handleSaveAndContinue} className="space-y-4">
+                <div className="rounded-2xl border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <label
+                            htmlFor="onboarding-college-search"
+                            className="text-xs sm:text-[13px] font-black uppercase tracking-wide text-black"
+                        >
+                            {selectedCollege?.id ? "Selected institution" : "Find your college"}
+                        </label>
+                        {selectedCollege?.id ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#a2ff86] border border-black text-[10px] font-black uppercase tracking-wide text-black">
+                                Ready to link
+                            </span>
+                        ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF6EE] border border-black/30 text-[10px] font-bold text-neutral-700">
+                                Verified directory
+                            </span>
+                        )}
+                    </div>
 
-                {/* College / University Autocomplete Input */}
-                <div className="space-y-1.5">
-                    <label className="block text-xs font-black uppercase tracking-wider text-black">
-                        College / University (Verified Directory)
-                    </label>
                     <CollegeAutocomplete
+                        inputId="onboarding-college-search"
                         value={selectedCollege?.id || null}
                         selectedCollege={selectedCollege}
                         onChange={(college) => setSelectedCollege(college)}
                         disabled={saving}
-                        showChangeWarningModal={false}
+                        canChangeCollege={user?.canChangeCollege}
+                        showChangeWarningModal={user?.canChangeCollege === false}
+                        collegeUpdatedAt={user?.collegeUpdatedAt}
+                        collegeLockRemainingMs={user?.collegeLockRemainingMs}
+                        nextAllowedCollegeChangeAt={user?.nextAllowedCollegeChangeAt}
+                        hideFooterNote={true}
+                        selectedCardVariant="inline"
+                        renderUnselectedFooter={(openRequestModal) => (
+                            <div className="mt-2.5 space-y-2.5">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs text-neutral-600 font-medium leading-relaxed">
+                                    <span>Type at least 2 characters (name, IIT/NIT, or city).</span>
+                                    <button
+                                        type="button"
+                                        onClick={openRequestModal}
+                                        className="inline-flex items-center gap-1 text-black font-black underline underline-offset-2 hover:text-emerald-700 transition-colors cursor-pointer self-start sm:self-auto shrink-0 py-0.5"
+                                    >
+                                        <PlusCircle className="w-3.5 h-3.5 stroke-[2.5]" />
+                                        <span>College not listed?</span>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     />
 
-                    {/* Selected Institution Card */}
-                    {selectedCollege?.id && (
-                        <div className="mt-3 p-3.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 animate-in fade-in duration-200">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
-                                    <GraduationCap className="w-4 h-4 text-black stroke-[2.5]" />
-                                </div>
-                                <div className="min-w-0">
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
-                                        Selected Institution
-                                    </span>
-                                    <h4 className="text-xs font-semibold text-black truncate">
-                                        {selectedCollege.officialName}
-                                    </h4>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-1.5 text-[11px] text-neutral-600 font-semibold leading-relaxed">
-                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5 stroke-[2.5]" />
-                                <span>
-                                    Your Orbix profile will be verified under {selectedCollege.officialName}. You can compete in campus-wide leaderboards and join student clubs.
-                                </span>
-                            </div>
+                    {/* Verification & 3-day lock context (always clear before and after selection) */}
+                    <div className="pt-3 border-t border-black/15 space-y-2 text-xs text-neutral-700 leading-relaxed">
+                        <div className="flex items-start gap-2">
+                            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5 stroke-[2.5]" />
+                            <span className="font-medium">
+                                {selectedCollege?.id
+                                    ? `Cross-checked with official AISHE & UGC registers. Saving links your profile and campus rank to ${selectedCollege.officialName}.`
+                                    : "Orbix matches against official AISHE & UGC directories so campus leaderboards and chapters stay authentic."}
+                            </span>
                         </div>
-                    )}
+                        <div className="flex items-start gap-2 text-neutral-600">
+                            <Clock className="w-4 h-4 text-neutral-700 shrink-0 mt-0.5 stroke-[2.25]" />
+                            <span className="font-medium">
+                                <strong className="font-bold text-black">3-day identity lock:</strong> Once saved, you can switch or remove your college again after 72 hours.
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Submit and Action Buttons */}
-                <div className="space-y-2.5 pt-2">
+                {/* Primary & Secondary Actions */}
+                <div className="space-y-2.5 pt-1">
                     <button
                         type="submit"
                         disabled={saving}
-                        className="w-full bg-black text-white hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed font-black rounded-xl py-3 px-4 flex items-center justify-center gap-2 border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all text-sm cursor-pointer"
+                        className={`w-full min-h-[48px] font-black rounded-xl py-3 px-4 flex items-center justify-center gap-2 border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                            selectedCollege?.id
+                                ? "bg-black text-white hover:bg-neutral-800"
+                                : "bg-neutral-900 text-white hover:bg-black"
+                        }`}
                     >
                         {saving ? (
                             <>
                                 <OrbixLoader size="sm" variant="inline" />
-                                <span>Saving Campus Affiliation...</span>
+                                <span>Linking your college…</span>
                             </>
                         ) : (
                             <>
@@ -169,10 +204,14 @@ export default function CollegeOnboardingPage() {
                         type="button"
                         onClick={handleSkip}
                         disabled={saving}
-                        className="w-full bg-transparent hover:bg-black/5 text-neutral-600 hover:text-black font-bold text-xs py-2 px-3 rounded-lg text-center transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] bg-white hover:bg-neutral-100 text-black font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all text-center cursor-pointer disabled:opacity-50"
                     >
-                        Skip for now & continue →
+                        Skip for now — go to coding profiles
                     </button>
+
+                    <p className="text-[11px] text-center font-medium text-neutral-600 pt-0.5">
+                        You can link or update your college later in Profile settings.
+                    </p>
                 </div>
             </form>
         </AuthLayout>

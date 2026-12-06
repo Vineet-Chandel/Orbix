@@ -162,16 +162,16 @@ export const PortalProfileCard = ({
     // Loading State
     if (loading) {
         return (
-            <div className="mt-3 rounded-xl border-2 border-black bg-white p-4 text-black shadow-[4px_4px_0px_#000] animate-pulse">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="h-12 w-12 rounded-lg border-2 border-black bg-neutral-200" />
-                        <div className="space-y-2">
-                            <div className="h-3.5 w-32 rounded bg-neutral-300" />
-                            <div className="h-2.5 w-24 rounded bg-neutral-200" />
+            <div className="mt-3 rounded-xl border-2 border-black bg-[#FAF6EE] p-3.5 text-black shadow-[2px_2px_0px_#000] animate-pulse">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-11 w-11 rounded-lg border-2 border-black bg-neutral-200 shrink-0" />
+                        <div className="space-y-2 min-w-0">
+                            <div className="h-3.5 w-28 rounded bg-neutral-300" />
+                            <div className="h-2.5 w-20 rounded bg-neutral-200" />
                         </div>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-black uppercase text-black border-2 border-black bg-[#FAF6EE] px-3 py-1.5 rounded-md shadow-[2px_2px_0px_#000]">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase text-black border-2 border-black bg-white px-3 py-1.5 rounded-lg shadow-[1.5px_1.5px_0px_#000]">
                         <span className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
                         <span>Loading account...</span>
                     </div>
@@ -186,14 +186,14 @@ export const PortalProfileCard = ({
     }
 
     return (
-        <div className="mt-3 rounded-xl border-2 border-black bg-[#FAF6EE] p-4 text-black shadow-[4px_4px_0px_#000] transition-all duration-200 animate-fadeIn">
+        <div className="mt-3 rounded-xl border-2 border-black bg-[#FAF6EE] p-3.5 sm:p-4 text-black shadow-[3px_3px_0px_#000] transition-all duration-200 animate-fadeIn">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                 {/* Left: Avatar with Portal Badge + User Details + Stats */}
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
                     {/* Avatar with Platform Mini Badge at bottom-right */}
                     <div className="relative flex-shrink-0">
                         <div
-                            className="h-12 w-12 sm:h-14 sm:w-14 rounded-lg border-2 border-black p-0.5 bg-white shadow-[2px_2px_0px_#000] flex items-center justify-center overflow-hidden"
+                            className="h-11 w-11 sm:h-12 sm:w-12 rounded-lg border-2 border-black p-0.5 bg-white shadow-[2px_2px_0px_#000] flex items-center justify-center overflow-hidden"
                         >
                             {!avatarFailed && profile.avatar && profile.avatar.trim().length > 5 && !profile.avatar.includes("ui-avatars.com") ? (
                                 <img
@@ -221,35 +221,37 @@ export const PortalProfileCard = ({
 
                     {/* Info and Stats Pills */}
                     <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="truncate text-sm sm:text-base font-semibold text-black tracking-tight leading-tight">
+                        <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
+                            <h4 className="text-sm sm:text-base font-semibold text-black tracking-tight leading-tight break-words">
                                 {profile.name}
                             </h4>
-                            <span className="text-xs font-mono font-bold text-neutral-600 truncate">
+                            <span className="text-xs font-mono font-bold text-neutral-600 break-all">
                                 @{profile.username}
                             </span>
                         </div>
 
                         {/* Stats Tags Row */}
-                        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                            {profile.stats.map((st, idx) => (
-                                <span
-                                    key={idx}
-                                    className="inline-flex items-center rounded-md bg-white px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-black border-2 border-black shadow-[1px_1px_0px_#000]"
-                                >
-                                    {st.value}
-                                </span>
-                            ))}
-                        </div>
+                        {profile.stats && profile.stats.length > 0 && (
+                            <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                {profile.stats.map((st, idx) => (
+                                    <span
+                                        key={idx}
+                                        className="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-black border border-black/40"
+                                    >
+                                        {st.value}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {/* Right: Confirmation Prompt & Action Button */}
-                <div className="flex items-center justify-end gap-2.5 sm:gap-3 flex-shrink-0 pt-2 sm:pt-0 border-t-2 border-black/10 sm:border-t-0">
+                {/* Right: Clear Confirmation Action */}
+                <div className="flex flex-col sm:items-end gap-1.5 flex-shrink-0 pt-2.5 sm:pt-0 border-t border-black/15 sm:border-t-0">
                     {!isConnected ? (
                         <>
-                            <span className="text-xs font-black uppercase tracking-wide text-neutral-700 hidden sm:inline-block">
-                                Is this you?
+                            <span className="text-[11px] font-bold text-neutral-600 sm:text-right">
+                                Confirm this is your profile
                             </span>
                             <button
                                 type="button"
@@ -260,16 +262,16 @@ export const PortalProfileCard = ({
                                         ownershipStatus: "CONNECTED_UNVERIFIED",
                                     })
                                 }
-                                className="flex items-center gap-1.5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black uppercase tracking-wide text-black shadow-[3px_3px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none cursor-pointer transition-all"
+                                className="w-full sm:w-auto min-h-[42px] flex items-center justify-center gap-1.5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#92f574] px-4 py-2 text-xs sm:text-sm font-black uppercase tracking-wide text-black shadow-[2.5px_2.5px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none cursor-pointer transition-all"
                             >
                                 <svg className="h-4 w-4 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
-                                <span>Yes, connect</span>
+                                <span>Connect Account</span>
                             </button>
                         </>
                     ) : (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-end gap-2">
                             <div className="flex items-center gap-1.5 rounded-lg bg-[#a2ff86] border-2 border-black px-3 py-1.5 text-xs font-black uppercase text-black shadow-[2px_2px_0px_#000]">
                                 <svg className="h-3.5 w-3.5 stroke-[3] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <polyline points="20 6 9 17 4 12" />
@@ -279,7 +281,7 @@ export const PortalProfileCard = ({
                             <button
                                 type="button"
                                 onClick={onDisconnect}
-                                className="text-xs font-bold text-black border-2 border-black bg-white hover:bg-rose-100 rounded-lg px-2.5 py-1.5 shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none transition-all cursor-pointer"
+                                className="min-h-[38px] text-xs font-bold text-black border-2 border-black bg-white hover:bg-rose-100 rounded-lg px-2.5 py-1.5 shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:shadow-none transition-all cursor-pointer"
                                 title="Disconnect account"
                             >
                                 Disconnect

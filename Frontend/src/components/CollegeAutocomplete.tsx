@@ -30,6 +30,9 @@ export interface CollegeAutocompleteProps {
     collegeUpdatedAt?: string | null;
     collegeLockRemainingMs?: number;
     nextAllowedCollegeChangeAt?: string | null;
+    hideFooterNote?: boolean;
+    selectedCardVariant?: "card" | "inline";
+    renderUnselectedFooter?: (openRequestModal: () => void) => React.ReactNode;
 }
 
 export function CollegeAutocomplete({
@@ -37,13 +40,16 @@ export function CollegeAutocomplete({
     value: _value,
     selectedCollege,
     onChange,
-    placeholder = "Search verified Indian colleges, IITs, NITs, universities...",
+    placeholder = "Search by college name, acronym (IIT, NIT), or city",
     disabled = false,
     canChangeCollege = true,
     showChangeWarningModal = true,
     collegeUpdatedAt: _collegeUpdatedAt,
     collegeLockRemainingMs = 0,
     nextAllowedCollegeChangeAt,
+    hideFooterNote = false,
+    selectedCardVariant = "card",
+    renderUnselectedFooter,
 }: CollegeAutocompleteProps) {
     const [queryText, setQueryText] = useState("");
     const [results, setResults] = useState<InstitutionItem[]>([]);
@@ -203,37 +209,44 @@ export function CollegeAutocomplete({
 
     // If an institution is currently selected, display the verified selection badge card
     if (selectedCollege) {
+        const isInline = selectedCardVariant === "inline";
         return (
             <div className="w-full space-y-2">
-                <div className="p-4 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3 group transition-all">
-                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center flex-shrink-0 text-black shadow-[1px_1px_0px_#000]">
-                            <GraduationCap className="w-5 h-5 stroke-[2.5]" />
+                <div
+                    className={
+                        isInline
+                            ? "p-3.5 rounded-xl bg-[#FAF6EE] border-2 border-black flex flex-col gap-3 transition-all"
+                            : "p-3.5 sm:p-4 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3 group transition-all"
+                    }
+                >
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center flex-shrink-0 text-black shadow-[1px_1px_0px_#000] mt-0.5">
+                            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                         </div>
-                        <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="text-xs sm:text-sm font-semibold text-black truncate tracking-tight">
-                                    {selectedCollege.officialName}
-                                </h4>
+                        <div className="min-w-0 flex-1">
+                            <h4 className="text-sm font-semibold text-black leading-snug break-words tracking-tight">
+                                {selectedCollege.officialName}
                                 {selectedCollege.verificationStatus === "verified" && (
-                                    <VerifiedBadge size="sm" title="Verified Institution" />
+                                    <span className="inline-flex align-middle ml-1.5">
+                                        <VerifiedBadge size="sm" title="Verified Institution" />
+                                    </span>
                                 )}
-                            </div>
-                            <div className="flex items-center gap-3 text-[11px] text-neutral-600 font-semibold mt-0.5 flex-wrap">
+                            </h4>
+                            <div className="flex items-center gap-x-2.5 gap-y-1 text-[11px] text-neutral-700 font-semibold mt-1.5 flex-wrap">
                                 {(selectedCollege.city || selectedCollege.state) && (
                                     <span className="inline-flex items-center gap-1">
-                                        <MapPin className="w-3 h-3 text-neutral-500" />
+                                        <MapPin className="w-3 h-3 text-neutral-500 shrink-0" />
                                         <span>{[selectedCollege.city, selectedCollege.state].filter(Boolean).join(", ")}</span>
                                     </span>
                                 )}
                                 {selectedCollege.institutionType && (
                                     <span className="inline-flex items-center gap-1 text-black font-bold">
-                                        <Building className="w-3 h-3 text-neutral-500" />
+                                        <Building className="w-3 h-3 text-neutral-500 shrink-0" />
                                         <span>{selectedCollege.institutionType}</span>
                                     </span>
                                 )}
                                 {selectedCollege.aisheCode && (
-                                    <span className="font-mono text-[10px] bg-neutral-100 border border-black/40 px-1.5 py-0.2 rounded font-bold text-black">
+                                    <span className="font-mono text-[10px] bg-white border border-black/40 px-1.5 py-0.5 rounded font-bold text-black">
                                         AISHE: {selectedCollege.aisheCode}
                                     </span>
                                 )}
@@ -242,7 +255,7 @@ export function CollegeAutocomplete({
                     </div>
 
                     {!disabled && (
-                        <div className="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
+                        <div className={`flex items-center ${isInline ? "justify-end pt-2 border-t border-black/15" : "justify-end sm:self-center"} flex-shrink-0`}>
                             <button
                                 type="button"
                                 onClick={() => {
@@ -254,7 +267,7 @@ export function CollegeAutocomplete({
                                         setIsWarningModalOpen(true);
                                     }
                                 }}
-                                className={`px-3 py-1.5 rounded-lg text-black border-2 border-black text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-[1px_1px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px] ${canChangeCollege === false ? "bg-amber-100 hover:bg-amber-200" : "hover:bg-neutral-100"
+                                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-black border-2 border-black text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[1.5px_1.5px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px] ${canChangeCollege === false ? "bg-amber-100 hover:bg-amber-200" : "bg-white hover:bg-neutral-100"
                                     }`}
                                 title={canChangeCollege === false ? "College affiliation is locked for 3 days" : "Change or remove selected institution"}
                             >
@@ -266,7 +279,7 @@ export function CollegeAutocomplete({
                                 ) : (
                                     <>
                                         <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                        <span>Change</span>
+                                        <span>Change college</span>
                                     </>
                                 )}
                             </button>
@@ -274,16 +287,18 @@ export function CollegeAutocomplete({
                     )}
                 </div>
 
-                {canChangeCollege === false ? (
-                    <div className="flex items-center gap-1.5 px-1 text-[11px] text-amber-800 font-bold">
-                        <Clock className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 stroke-[2.5]" />
-                        <span>College identity locked (3-day cooldown active). Click Locked button to view status.</span>
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-1.5 px-1 text-[11px] text-neutral-600 font-semibold">
-                        <ShieldCheck className="w-3.5 h-3.5 text-black flex-shrink-0 stroke-[2.5]" />
-                        <span>Cross-referenced against official AISHE directory & UGC gazette registers.</span>
-                    </div>
+                {!hideFooterNote && (
+                    canChangeCollege === false ? (
+                        <div className="flex items-center gap-1.5 px-1 text-[11px] text-amber-800 font-bold">
+                            <Clock className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 stroke-[2.5]" />
+                            <span>College identity locked (3-day cooldown active). Click Locked button to view status.</span>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-1.5 px-1 text-[11px] text-neutral-600 font-semibold">
+                            <ShieldCheck className="w-3.5 h-3.5 text-black flex-shrink-0 stroke-[2.5]" />
+                            <span>Cross-referenced against official AISHE directory & UGC gazette registers.</span>
+                        </div>
+                    )
                 )}
 
                 {/* College Change / Deletion Warning & Cooldown Modal */}
@@ -376,19 +391,23 @@ export function CollegeAutocomplete({
                 {isOpen && queryText.trim().length >= 2 && (
                     <div className="absolute z-50 left-0 right-0 top-full mt-2 rounded-2xl bg-white border-2 border-black shadow-[6px_6px_0px_#000] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
                         {/* Dropdown Header */}
-                        <div className="px-3.5 py-2.5 bg-[#FAF6EE] border-b-2 border-black flex items-center justify-between text-xs font-black text-black">
-                            <div className="flex items-center gap-1.5">
-                                <Building className="w-4 h-4 text-black stroke-[2.5]" />
-                                <span>Institutions matching "{queryText}" {results.length > 0 && `(${results.length})`}</span>
+                        <div className="px-3.5 py-2.5 bg-[#FAF6EE] border-b-2 border-black flex items-center justify-between gap-2 text-xs font-black text-black">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                                <Building className="w-4 h-4 text-black stroke-[2.5] shrink-0" />
+                                <span className="truncate">
+                                    {results.length > 0
+                                        ? `${results.length} verified ${results.length === 1 ? "match" : "matches"}`
+                                        : `Results for "${queryText}"`}
+                                </span>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="text-neutral-500 hover:text-black font-black text-xs px-2 py-0.5 rounded-md hover:bg-black/10 transition-colors cursor-pointer flex items-center gap-1"
+                                className="min-h-[32px] text-neutral-700 hover:text-black font-black text-xs px-2.5 py-1 rounded-md hover:bg-black/10 transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                                 aria-label="Close search dropdown"
                             >
                                 <span>Close</span>
-                                <span className="font-mono text-[10px] bg-neutral-200 px-1 py-0.5 rounded">Esc</span>
+                                <span className="hidden sm:inline font-mono text-[10px] bg-neutral-200 px-1 py-0.5 rounded">Esc</span>
                             </button>
                         </div>
 
@@ -418,29 +437,29 @@ export function CollegeAutocomplete({
                                             aria-selected={isHighlighted}
                                             onMouseEnter={() => setHighlightedIndex(idx)}
                                             onClick={() => handleSelect(item)}
-                                            className={`group px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition-all ${isHighlighted
-                                                ? "bg-[#FFE566]/25 border-l-4 border-l-black pl-3"
-                                                : "hover:bg-neutral-50 border-l-4 border-l-transparent pl-3"
+                                            className={`group px-3.5 py-3 flex items-start sm:items-center justify-between gap-2.5 cursor-pointer transition-all ${isHighlighted
+                                                ? "bg-[#FFE566]/25 border-l-4 border-l-black pl-2.5"
+                                                : "hover:bg-neutral-50 border-l-4 border-l-transparent pl-2.5"
                                                 }`}
                                         >
                                             <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="text-xs font-black text-black tracking-tight leading-snug">
-                                                        {item.officialName}
-                                                    </span>
+                                                <span className="text-xs sm:text-[13px] font-black text-black tracking-tight leading-snug break-words">
+                                                    {item.officialName}
                                                     {item.verificationStatus === "verified" && (
-                                                        <VerifiedBadge size="xs" title="Verified Institution" />
+                                                        <span className="inline-flex align-middle ml-1.5">
+                                                            <VerifiedBadge size="xs" title="Verified Institution" />
+                                                        </span>
                                                     )}
-                                                </div>
-                                                <div className="flex items-center gap-2.5 text-[11px] text-neutral-600 font-semibold mt-1 flex-wrap">
+                                                </span>
+                                                <div className="flex items-center gap-x-2 gap-y-1 text-[11px] text-neutral-600 font-semibold mt-1 flex-wrap">
                                                     {(item.city || item.state) && (
                                                         <span className="inline-flex items-center gap-1">
-                                                            <MapPin className="w-3 h-3 text-neutral-500" />
+                                                            <MapPin className="w-3 h-3 text-neutral-500 shrink-0" />
                                                             <span>{[item.city, item.state].filter(Boolean).join(", ")}</span>
                                                         </span>
                                                     )}
                                                     {item.institutionType && (
-                                                        <span className="text-neutral-500">• {item.institutionType}</span>
+                                                        <span className="text-neutral-600">• {item.institutionType}</span>
                                                     )}
                                                     {item.aisheCode && (
                                                         <span className="font-mono text-[9px] bg-neutral-100 border border-black/30 px-1 rounded font-bold text-neutral-800">
@@ -456,7 +475,7 @@ export function CollegeAutocomplete({
                                                     e.stopPropagation();
                                                     handleSelect(item);
                                                 }}
-                                                className="px-3.5 py-1.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:translate-x-[1.5px] active:translate-y-[1.5px] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer select-none"
+                                                className="min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] active:translate-x-[1.5px] active:translate-y-[1.5px] text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all flex-shrink-0 cursor-pointer select-none mt-0.5 sm:mt-0"
                                             >
                                                 <span>Select</span>
                                                 <CheckCircle2 className="w-3.5 h-3.5 text-black stroke-[2.5]" />
@@ -517,21 +536,29 @@ export function CollegeAutocomplete({
             </div>
 
             {/* Helper label below input */}
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-neutral-600 font-semibold mt-2 px-0.5">
-                <span>Type at least 2 characters to search by official name, short form (e.g. IIT, NIT, BITS), or city.</span>
-                <button
-                    type="button"
-                    onClick={() => setIsRequestModalOpen(true)}
-                    className="text-black underline hover:text-neutral-700 font-black transition-colors cursor-pointer shrink-0"
-                >
-                    Can't find your college?
-                </button>
-            </div>
+            {renderUnselectedFooter ? (
+                renderUnselectedFooter(() => setIsRequestModalOpen(true))
+            ) : (
+                <>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-neutral-600 font-semibold mt-2 px-0.5">
+                        <span>Type at least 2 characters to search by official name, short form (e.g. IIT, NIT, BITS), or city.</span>
+                        <button
+                            type="button"
+                            onClick={() => setIsRequestModalOpen(true)}
+                            className="text-black underline hover:text-neutral-700 font-black transition-colors cursor-pointer shrink-0"
+                        >
+                            Can't find your college?
+                        </button>
+                    </div>
 
-            <div className="flex items-center gap-1.5 px-0.5 mt-2 text-[11px] text-neutral-600 font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5 text-black flex-shrink-0 stroke-[2.5]" />
-                <span>Selected college identity will be locked for <b>3 days</b> once saved to your profile.</span>
-            </div>
+                    {!hideFooterNote && (
+                        <div className="flex items-center gap-1.5 px-0.5 mt-2 text-[11px] text-neutral-600 font-semibold">
+                            <ShieldCheck className="w-3.5 h-3.5 text-black flex-shrink-0 stroke-[2.5]" />
+                            <span>Selected college identity will be locked for <b>3 days</b> once saved to your profile.</span>
+                        </div>
+                    )}
+                </>
+            )}
 
             {/* Request College Modal */}
             <RequestCollegeModal

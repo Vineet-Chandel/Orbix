@@ -24,7 +24,7 @@ test("editing a disconnected account shows loading instead of the previous accou
         initialProfile: oldProfile, onConnect() {}, onDisconnect() {},
     }));
     assert.match(html, /Loading account/);
-    assert.doesNotMatch(html, /Previous Account|Yes, connect|1 repos/);
+    assert.doesNotMatch(html, /Previous Account|Connect Account|1 repos/);
 });
 
 test("reconnecting the same account can reuse its matching preview", () => {
@@ -33,6 +33,6 @@ test("reconnecting the same account can reuse its matching preview", () => {
         initialProfile: oldProfile, onConnect() {}, onDisconnect() {},
     }));
     assert.match(html, /Previous Account/);
-    assert.match(html, /Yes, connect/);
+    assert.match(html, /Connect Account/);
     assert.doesNotMatch(html, /Loading account/);
 });

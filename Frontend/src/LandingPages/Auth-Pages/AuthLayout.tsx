@@ -4,6 +4,7 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 import { OrbixInitialLoader } from "../../components/ui/loader";
 import { getOrCreateDeviceId } from "../../api/sessionActivityApi";
 import { buildApiUrl } from "../../api/apiClient";
+import "./authShowcase.css";
 import Right from "./Right";
 
 interface AuthLayoutProps {
@@ -15,6 +16,9 @@ interface AuthLayoutProps {
     switchLinkText: string;
     switchLinkHref: string;
     showSocialAuth?: boolean;
+    showSwitchLink?: boolean;
+    headerSlot?: ReactNode;
+    compactHeader?: boolean;
     wide?: boolean;
 }
 
@@ -27,6 +31,9 @@ export const AuthLayout = ({
     switchLinkText,
     switchLinkHref,
     showSocialAuth = true,
+    showSwitchLink = true,
+    headerSlot,
+    compactHeader = false,
     wide = false,
 }: AuthLayoutProps) => {
     const [socialRedirecting, setSocialRedirecting] = useState<string | null>(null);
@@ -82,13 +89,14 @@ export const AuthLayout = ({
                 </div>
 
                 {/* Center Form Container */}
-                <div className="w-[95%] sm:w-[80%] mx-auto my-auto py-2 transition-all duration-200">
+                <div className={`${compactHeader ? "w-full max-w-lg" : "w-[95%] sm:w-[80%]"} mx-auto my-auto py-2 transition-all duration-200`}>
                     {/* Header Heading matching landing page neo-brutalist theme */}
-                    <div className="mb-7 text-center">
-                        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-semibold tracking-tight text-black leading-tight">
+                    <div className={compactHeader ? "mb-4 sm:mb-5 text-left" : "mb-7 text-center"}>
+                        {headerSlot && <div className="mb-3">{headerSlot}</div>}
+                        <h1 className={`${compactHeader ? "text-2xl sm:text-3xl lg:text-[34px]" : "text-3xl sm:text-4xl lg:text-[40px]"} font-semibold tracking-tight text-black leading-tight`}>
                             {title}
                         </h1>
-                        <p className="mt-2.5 text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed max-w-2xl mx-auto">
+                        <p className={`mt-2 text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed ${compactHeader ? "max-w-lg" : "max-w-2xl mx-auto"}`}>
                             {subtitle}
                         </p>
                     </div>
@@ -160,15 +168,17 @@ export const AuthLayout = ({
                     )}
 
                     {/* Switch Link matching landing page neo-brutalist theme */}
-                    <div className="mt-7 text-center text-xs sm:text-sm font-bold text-neutral-800">
-                        <span>{switchText}</span>{" "}
-                        <Link
-                            to={switchLinkHref}
-                            className="font-black text-black underline underline-offset-2 hover:text-emerald-700 transition-colors ml-1"
-                        >
-                            {switchLinkText}
-                        </Link>
-                    </div>
+                    {showSwitchLink && (
+                        <div className="mt-7 text-center text-xs sm:text-sm font-bold text-neutral-800">
+                            <span>{switchText}</span>{" "}
+                            <Link
+                                to={switchLinkHref}
+                                className="font-black text-black underline underline-offset-2 hover:text-emerald-700 transition-colors ml-1"
+                            >
+                                {switchLinkText}
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
                 {/* Footer copyright */}
