@@ -17,16 +17,19 @@
 import { test, describe, beforeEach, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { pool } from '../../database/client.js';
-import redis from '../../redis/client.js';
-import { OAuthService, type NormalizedOAuthProfile } from './oauthService.js';
-import { platformVerificationService } from '../verification/platformVerificationService.js';
-import { resolveAuthenticatedUser } from '../../middlewares/auth.middleware.js';
-import { GitHubAdapter } from '../verification/adapters/githubAdapter.js';
-import { assertVerificationSchemaReady, checkVerificationSchemaStatus, resetSchemaStateCache } from '../verification/schemaCompatibility.js';
+import type { NormalizedOAuthProfile } from './oauthService.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-at-least-32-chars-long";
+// Initialize the test-only signing key before loading any application module:
+// transitive imports can evaluate authentication middleware before this suite runs.
+const JWT_SECRET = "test-jwt-secret-at-least-32-chars-long";
 process.env.JWT_SECRET = JWT_SECRET;
+const { pool } = await import('../../database/client.js');
+const { default: redis } = await import('../../redis/client.js');
+const { OAuthService } = await import('./oauthService.js');
+const { platformVerificationService } = await import('../verification/platformVerificationService.js');
+const { resolveAuthenticatedUser } = await import('../../middlewares/auth.middleware.js');
+const { GitHubAdapter } = await import('../verification/adapters/githubAdapter.js');
+const { assertVerificationSchemaReady, checkVerificationSchemaStatus, resetSchemaStateCache } = await import('../verification/schemaCompatibility.js');
 
 describe('GitHub OAuth Account-Linking Final Security Closure', () => {
     let executedQueries: { sql: string; params?: any[] }[] = [];
@@ -303,21 +306,23 @@ describe('GitHub OAuth Account-Linking Final Security Closure', () => {
         const statePayload = await OAuthService.validateState({ cookies: {} } as any, mockRes, state, 'github');
 
         // Browser currently holds active session for User B
-        const userBToken = createSessionToken(userBId, 'bob');
+        const userBToken = createSessionToken(userBId, 'bob', 'sess-bob-01');
         const switchedReq: any = {
             cookies: { token: userBToken },
             headers: {},
         };
 
         const authOutcome = await resolveAuthenticatedUser(switchedReq);
-        assert.equal(authOutcome.ok, true);
-        if (authOutcome.ok) {
-            // Callback session mismatch detection
-            const isUserMatch = String(authOutcome.user.id) === String(statePayload.userId);
-            assert.equal(isUserMatch, false, 'Must detect user ID mismatch between active session and initiating state');
-            assert.equal(authOutcome.user.id, userBId);
-            assert.equal(statePayload.userId, userAId);
-        }
+        assert.ok(authOutcome.ok, JSON.stringify(authOutcome));
+        assert.equal(authOutcome.user.id, userBId);
+        assert.equal(authOutcome.sessionId, 'sess-bob-01');
+        assert.equal(statePayload.userId, userAId);
+        assert.equal(statePayload.sessionId, 'sess-alice-01');
+        const binding = OAuthService.validateCallbackSessionBinding(
+            { userId: statePayload.userId, sessionId: statePayload.sessionId }, authOutcome
+        );
+        assert.ok(!binding.ok);
+        assert.equal(binding.code, 'USER_MISMATCH');
     });
 
     // =========================================================================
@@ -349,11 +354,15 @@ describe('GitHub OAuth Account-Linking Final Security Closure', () => {
         };
 
         const authOutcome = await resolveAuthenticatedUser(reqWithReplacedSession);
-        assert.equal(authOutcome.ok, true);
-        if (authOutcome.ok) {
-            const isSessionMatch = statePayload.sessionId === authOutcome.sessionId;
-            assert.equal(isSessionMatch, false, 'Must detect that the initiating session was replaced');
-        }
+        assert.ok(authOutcome.ok, JSON.stringify(authOutcome));
+        assert.equal(authOutcome.user.id, userAId);
+        assert.equal(authOutcome.sessionId, replacedSessionId);
+        assert.equal(statePayload.userId, userAId);
+        const binding = OAuthService.validateCallbackSessionBinding(
+            { userId: statePayload.userId, sessionId: statePayload.sessionId }, authOutcome
+        );
+        assert.ok(!binding.ok);
+        assert.equal(binding.code, 'SESSION_MISMATCH');
     });
 
     // =========================================================================
