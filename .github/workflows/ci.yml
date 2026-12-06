@@ -52,6 +52,20 @@ jobs:
           docker buildx build --check -f Backend/Dockerfile .
           docker buildx build --check -f Frontend/Dockerfile .
 
+      - name: Build release images without publishing or deploying
+        run: |
+          set -euo pipefail
+          docker buildx build --load -f Backend/Dockerfile -t orbix-backend:ci .
+          # Public dummy build inputs satisfy the existing release validator; no credentials.
+          docker buildx build --load -f Frontend/Dockerfile -t orbix-web:ci \
+            --build-arg ORBIX_PUBLIC_FIREBASE_WEB_CONFIG="AIza$(printf '%035d' 0)" \
+            --build-arg ORBIX_PUBLIC_FIREBASE_LOGIN_HOST=orbix-demo.firebaseapp.com \
+            --build-arg VITE_FIREBASE_PROJECT_ID=orbix-demo \
+            --build-arg VITE_FIREBASE_STORAGE_BUCKET=orbix-demo.firebasestorage.app \
+            --build-arg VITE_FIREBASE_MESSAGING_SENDER_ID=123456 \
+            --build-arg VITE_FIREBASE_APP_ID=1:123456:web:abcdef \
+            --build-arg VITE_FIREBASE_MEASUREMENT_ID=G-DUMMY .
+
       - name: Validate Host Ubuntu Nginx configuration syntax (bootstrap, staging & live TLS vhosts)
         run: |
           set -euo pipefail
@@ -103,6 +117,10 @@ jobs:
       - name: Install Frontend dependencies deterministically
         run: npm ci --prefix Frontend --no-audit --no-fund
 
+      - name: Enforce standalone frontend source boundary
+        working-directory: Frontend
+        run: node scripts/check-source-boundary.mjs
+
       - name: TypeScript check (Frontend)
         working-directory: Frontend
         run: npx tsc -b --noEmit
@@ -113,6 +131,10 @@ jobs:
 
       - name: Run Frontend Vitest unit suite
         run: npm test --prefix Frontend
+
+      - name: Run Admin source guard and certificate presentation regressions
+        working-directory: Frontend
+        run: npx --yes --package=tsx@4.23.15 tsx --tsconfig tsconfig.app.json --test src/admin/AdminBusinessFlows.test.tsx src/admin/adminStorageScan.test.ts src/app/Club/CertificateStudio/certificatePresentation.test.tsx
 
       - name: Build Frontend client + SSR bundles
         env:
@@ -236,9 +258,9 @@ jobs:
           src/services/auth/githubAccountLinking.test.ts src/services/auth/githubLinkFlow.test.ts
           src/services/auth/githubOAuthFlow.test.ts src/Routes/portals/*.test.ts src/services/workspace/*.test.ts
 
-      - name: Run Admin source guard and certificate render parity regressions
-        working-directory: Frontend
-        run: TSX_TSCONFIG_PATH=tsconfig.app.json node --import ../Backend/node_modules/tsx/dist/loader.mjs --test src/admin/AdminBusinessFlows.test.tsx src/admin/adminStorageScan.test.ts src/app/Club/CertificateStudio/certificatePresentation.test.tsx
+      - name: Run certificate PDF generation parity regression
+        working-directory: Backend
+        run: node --import tsx --test src/services/club/certificatePdfService.test.ts
 
       - name: Run Admin auth & RBAC security tests
         run: npm run test:admin --prefix Backend
