@@ -14,8 +14,7 @@ import ClubRegistrationValidator, {
 import { ValidationError } from "../../validators/SignupValidator.js";
 import { checkHandleAvailabilityAcrossPlatform } from "../../validators/usernamePolicy.js";
 import { EmailVerificationService } from "../../services/email/emailVerificationService.js";
-import { PhoneVerificationService } from "../../services/sms/phoneVerificationService.js";
-import { normalizePhoneNumber } from "../../services/sms/smsGatewayService.js";
+import { normalizePhoneNumber } from "../../utils/normalizePhoneNumber.js";
 import { enrichUserWithClubData } from "../../services/club/clubEnrichmentService.js";
 import {
     getClubModerationState,
@@ -596,82 +595,6 @@ clubRouter.post("/verify/verify-email-otp", async (req: Request, res: Response) 
 });
 
 /**
- * POST /api/club/verify/send-phone-otp
- * Dispatches an SMS verification OTP code to the applicant's primary mobile phone.
- * Pre-checks that the mobile phone number is unique before expending SMS resources.
- */
-clubRouter.post("/verify/send-phone-otp", optionalAuthenticate, async (req: Request, res: Response) => {
-    try {
-        const phone = req.body?.phone;
-        const clubName = req.body?.clubName || "Orbix Club";
-
-        if (!phone || typeof phone !== "string") {
-            return res.status(400).json({ success: false, message: "Primary mobile phone number is required." });
-        }
-
-        const callerUserId = req.user?.id;
-        const ip = (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || req.ip || "unknown";
-        const userAgent = req.headers["user-agent"] || "unknown";
-
-        const result = await PhoneVerificationService.sendOtp({
-            phone,
-            clubName,
-            userId: callerUserId,
-            ipAddress: ip,
-            userAgent,
-        });
-
-        return res.status(200).json(result);
-    } catch (err: any) {
-        const statusCode = err.statusCode || 500;
-        return res.status(statusCode).json({
-            success: false,
-            message: err.message || "Failed to send SMS verification code",
-            cooldownRemainingSeconds: err.cooldownRemainingSeconds || 0,
-        });
-    }
-});
-
-/**
- * POST /api/club/verify/verify-phone-otp
- * Verifies mobile phone verification code (in test/dev simulation)
- * and returns a cryptographically signed continuation proof token for registration.
- */
-const handleVerifyPhoneRequest = async (req: Request, res: Response) => {
-    try {
-        const { phone, otp } = req.body;
-        if (!phone || typeof phone !== "string") {
-            return res.status(400).json({ success: false, message: "Phone number is required." });
-        }
-
-        const ip = (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress || "unknown";
-
-        // Legacy / Simulation OTP fallback (for test suite)
-        if (otp && typeof otp === "string") {
-            const result = await PhoneVerificationService.verifyOtp({
-                phone,
-                otp,
-                ipAddress: ip,
-            });
-            return res.status(200).json(result);
-        }
-
-        return res.status(400).json({
-            success: false,
-            message: "Verification code is required.",
-        });
-    } catch (err: any) {
-        const statusCode = err.statusCode || 400;
-        return res.status(statusCode).json({
-            success: false,
-            message: err.message || "Phone verification failed",
-        });
-    }
-};
-
-clubRouter.post("/verify/verify-phone-otp", handleVerifyPhoneRequest);
-
-/**
  * POST /api/club/register
  * Registers a new club application.
  * Supports both:
@@ -791,9 +714,9 @@ clubRouter.post("/register", optionalAuthenticate, async (req: Request, res: Res
             }
         }
 
-        // 6. Verify Email & Phone proof tokens
+        // 6. Verify email proof; contact phone is not an ownership credential
         let isEmailVerified = false;
-        let isPhoneVerified = false;
+        const isPhoneVerified = false;
 
         if (validated.emailVerificationToken) {
             const validEmail = EmailVerificationService.verifyVerificationToken(
@@ -807,20 +730,6 @@ clubRouter.post("/register", optionalAuthenticate, async (req: Request, res: Res
                 });
             }
             isEmailVerified = true;
-        }
-
-        if (validated.phoneVerificationToken && validated.contactPhone) {
-            const validPhone = PhoneVerificationService.verifyVerificationToken(
-                validated.phoneVerificationToken,
-                validated.contactPhone
-            );
-            if (!validPhone) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Phone verification proof is invalid or has expired. Please verify your phone number again.",
-                });
-            }
-            isPhoneVerified = true;
         }
 
         // In production, enforce primary email verification

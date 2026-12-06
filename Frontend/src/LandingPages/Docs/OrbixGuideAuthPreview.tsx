@@ -345,7 +345,7 @@ function ClubAuthPreview({ mode }: { mode: AuthMode }) {
                     <OtpSegmentedInput value={otp} onChange={setOtp} />
                     <div className="flex items-center gap-2 rounded-xl border-2 border-black bg-[#DDF8CB] p-3 text-xs font-bold text-black">
                         <CheckCircle2 className="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                        <span>Primary email &amp; phone verification locks anti-squatting ownership before Orbix review.</span>
+                        <span>Primary email verification protects account ownership before Orbix review.</span>
                     </div>
                 </div>
             ) : (

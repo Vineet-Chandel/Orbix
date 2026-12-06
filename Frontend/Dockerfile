@@ -16,44 +16,34 @@ ARG SITE_URL=https://theorbix.world
 ARG SEO_INDEXING_ENABLED=true
 ARG SEO_OFFICIAL_PROFILES=
 ARG VITE_API_BASE_URL=/api
-# Firebase's browser API key and login hostname are public, not credentials.
-# Use explicit public build arg names so BuildKit's name-based secret check
-# stays enabled for all ARG and ENV instructions.
-ARG ORBIX_PUBLIC_FIREBASE_WEB_CONFIG=
-ARG ORBIX_PUBLIC_FIREBASE_LOGIN_HOST=
-ARG VITE_FIREBASE_PROJECT_ID=
-ARG VITE_FIREBASE_STORAGE_BUCKET=
-ARG VITE_FIREBASE_MESSAGING_SENDER_ID=
-ARG VITE_FIREBASE_APP_ID=
-ARG VITE_FIREBASE_MEASUREMENT_ID=
-
 ENV SITE_URL=${SITE_URL} \
     SEO_INDEXING_ENABLED=${SEO_INDEXING_ENABLED} \
     SEO_OFFICIAL_PROFILES=${SEO_OFFICIAL_PROFILES} \
     VITE_API_BASE_URL=${VITE_API_BASE_URL} \
-    VITE_FIREBASE_PROJECT_ID=${VITE_FIREBASE_PROJECT_ID} \
-    VITE_FIREBASE_STORAGE_BUCKET=${VITE_FIREBASE_STORAGE_BUCKET} \
-    VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID} \
-    VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID} \
-    VITE_FIREBASE_MEASUREMENT_ID=${VITE_FIREBASE_MEASUREMENT_ID} \
     NODE_ENV=production
 
 COPY shared ./shared
-COPY Frontend ./Frontend
-RUN export VITE_FIREBASE_API_KEY="$ORBIX_PUBLIC_FIREBASE_WEB_CONFIG" \
-           VITE_FIREBASE_AUTH_DOMAIN="$ORBIX_PUBLIC_FIREBASE_LOGIN_HOST" \
-    && bash Frontend/scripts/validate-release-config.sh \
-    && npm run build --prefix Frontend
+COPY Frontend/index.html Frontend/vite.config.ts Frontend/tsconfig*.json Frontend/postcss.config.js Frontend/tailwind.config.js ./Frontend/
+COPY Frontend/src ./Frontend/src
+COPY Frontend/public ./Frontend/public
+COPY Frontend/scripts/dev ./Frontend/scripts/dev
+COPY Frontend/scripts/validate-release-config.sh ./Frontend/scripts/validate-release-config.sh
+COPY Frontend/scripts/check-ssr-runtime-deps.mjs ./Frontend/scripts/check-ssr-runtime-deps.mjs
+COPY WebRuntime/frontend/package*.json ./WebRuntime/frontend/
+COPY WebRuntime/backend/package*.json ./WebRuntime/backend/
+RUN bash Frontend/scripts/validate-release-config.sh \
+    && npm run build --prefix Frontend \
+    && node Frontend/scripts/check-ssr-runtime-deps.mjs --frontend-only
 
 FROM node:${NODE_VERSION}-bookworm-slim AS frontend-prod-deps
 WORKDIR /app
-COPY Frontend/package.json Frontend/package-lock.json ./Frontend/
+COPY WebRuntime/frontend/package.json WebRuntime/frontend/package-lock.json ./Frontend/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --prefix Frontend --no-audit --no-fund
 
 FROM node:${NODE_VERSION}-bookworm-slim AS backend-seo-deps
 WORKDIR /app
-COPY Backend/package.json Backend/package-lock.json ./Backend/
+COPY WebRuntime/backend/package.json WebRuntime/backend/package-lock.json ./Backend/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --prefix Backend --no-audit --no-fund
 
@@ -97,14 +87,14 @@ WORKDIR /app/Backend
 # Frontend build outputs (client SPA + admin UI + SSR entry-server.js) and prod runtime deps for SSR
 COPY --from=frontend-build --chown=orbix:orbix /app/Frontend/dist /app/Frontend/dist
 COPY --from=frontend-build --chown=orbix:orbix /app/Frontend/dist-server /app/Frontend/dist-server
-COPY --from=frontend-build --chown=orbix:orbix /app/Frontend/package.json /app/Frontend/package.json
+COPY --from=frontend-prod-deps --chown=orbix:orbix /app/Frontend/package.json /app/Frontend/package.json
 COPY --from=frontend-prod-deps --chown=orbix:orbix /app/Frontend/node_modules /app/Frontend/node_modules
 
 # Shared SEO & domain contracts
 COPY --from=shared-clean --chown=orbix:orbix /app/shared /app/shared
 
 # Minimal Backend SEO/SSR server modules only (decoupled from Backend API routes for independent rebuilds)
-COPY --chown=orbix:orbix Backend/package.json Backend/package-lock.json /app/Backend/
+COPY --from=backend-seo-deps --chown=orbix:orbix /app/Backend/package.json /app/Backend/package.json
 COPY --from=backend-seo-deps --chown=orbix:orbix /app/Backend/node_modules /app/Backend/node_modules
 COPY --chown=orbix:orbix Backend/src/seo /app/Backend/src/seo
 COPY --chown=orbix:orbix Backend/src/config/loadEnv.ts /app/Backend/src/config/loadEnv.ts

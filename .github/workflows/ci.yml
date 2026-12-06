@@ -55,16 +55,11 @@ jobs:
       - name: Build release images without publishing or deploying
         run: |
           set -euo pipefail
-          docker buildx build --load -f Backend/Dockerfile -t orbix-backend:ci .
-          # Public dummy build inputs satisfy the existing release validator; no credentials.
-          docker buildx build --load -f Frontend/Dockerfile -t orbix-web:ci \
-            --build-arg ORBIX_PUBLIC_FIREBASE_WEB_CONFIG="AIza$(printf '%035d' 0)" \
-            --build-arg ORBIX_PUBLIC_FIREBASE_LOGIN_HOST=orbix-demo.firebaseapp.com \
-            --build-arg VITE_FIREBASE_PROJECT_ID=orbix-demo \
-            --build-arg VITE_FIREBASE_STORAGE_BUCKET=orbix-demo.firebasestorage.app \
-            --build-arg VITE_FIREBASE_MESSAGING_SENDER_ID=123456 \
-            --build-arg VITE_FIREBASE_APP_ID=1:123456:web:abcdef \
-            --build-arg VITE_FIREBASE_MEASUREMENT_ID=G-DUMMY .
+          docker buildx build --platform linux/amd64 --load -f Backend/Dockerfile -t orbix-backend:ci .
+          docker buildx build --platform linux/amd64 --load -f Frontend/Dockerfile -t orbix-web:ci .
+
+      - name: Verify isolated web runtime in the Linux image
+        run: bash infrastructure/tests/test-web-runtime-image.sh orbix-web:ci
 
       - name: Validate Host Ubuntu Nginx configuration syntax (bootstrap, staging & live TLS vhosts)
         run: |
@@ -147,6 +142,9 @@ jobs:
 
       - name: Enforce production route bundle budgets
         run: node Frontend/scripts/performance-bundle-report.mjs Frontend/dist --graph --budget > /tmp/orbix-route-bundles.json
+
+      - name: Check SSR dependency closure against dedicated runtime manifests
+        run: node Frontend/scripts/check-ssr-runtime-deps.mjs
 
       - name: Upload route dependency and bundle report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -239,7 +237,7 @@ jobs:
 
       - name: Type safety regressions
         working-directory: Backend
-        run: node --import tsx --test src/services/workspace/leaderboardCachePolicy.test.ts src/services/resume/factExtractor.test.ts
+        run: node --import tsx --test src/services/workspace/leaderboardCachePolicy.test.ts src/services/resume/factExtractor.test.ts src/services/adminAnalytics/collegeDirectoryAnalytics.test.ts
 
       - name: Backend main regression suite with disposable SQL fixtures
         working-directory: Backend

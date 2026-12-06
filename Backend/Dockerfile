@@ -40,7 +40,6 @@ LABEL org.opencontainers.image.title="Orbix Backend API & Workers" \
 
 ENV NODE_ENV=production \
     PORT=3000 \
-    TESSERACT_CACHE_PATH=/tmp/orbix-tesseract-cache \
     HOME=/tmp \
     DB_MIGRATE_ON_STARTUP=false \
     SERVE_FRONTEND=false \
@@ -72,8 +71,6 @@ COPY --from=source-stage --chown=orbix:orbix /app/shared /app/shared
 COPY --from=source-stage --chown=orbix:orbix /app/Backend/package.json /app/Backend/package-lock.json /app/Backend/tsconfig.json /app/Backend/
 COPY --from=source-stage --chown=orbix:orbix /app/Backend/src /app/Backend/src
 COPY --chown=orbix:orbix shared/package.json /app/shared/package.json
-
-RUN mkdir -p /tmp/orbix-tesseract-cache && chown -R orbix:orbix /tmp/orbix-tesseract-cache
 
 USER orbix
 EXPOSE 3000

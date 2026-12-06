@@ -49,6 +49,19 @@ describe("ClubRegistrationValidator", () => {
         assert.equal(validated.contactPhoneFormatted, "+91 93892 05207");
     });
 
+    test("Ignores retired phone verification proof while preserving email proof", () => {
+        const payload = {
+            ...validBasePayload,
+            contactPhone: "9389205207",
+            emailVerificationToken: "email-proof",
+            phoneVerificationToken: "obsolete-phone-proof",
+        };
+        const validated = ClubRegistrationValidator(payload);
+        assert.equal(validated.contactPhone, "+919389205207");
+        assert.equal(validated.emailVerificationToken, "email-proof");
+        assert.equal("phoneVerificationToken" in validated, false);
+    });
+
     test("Rejects registration when terms are not accepted", () => {
         const invalidPayload = {
             ...validBasePayload,

@@ -349,7 +349,7 @@ async function main() {
             { ref: "EXP-DEMO-AWS", cat: "aws_ec2", vendor: "[Demo] AWS EC2 Compute", inv: "DEMO-AWS-2026-12", src: "provider_invoice", paise: 280000 },
             { ref: "EXP-DEMO-DB", cat: "database", vendor: "[Demo] PostgreSQL Cluster", inv: "DEMO-DB-2026-12", src: "provider_invoice", paise: 100000 },
             { ref: "EXP-DEMO-CDN", cat: "cloudinary", vendor: "[Demo] Cloudinary Media", inv: "DEMO-CLD-2026-12", src: "approved_manual", paise: 65000 },
-            { ref: "EXP-DEMO-API", cat: "external_api", vendor: "[Demo] SheerID & APIs", inv: "DEMO-API-2026-12", src: "approved_manual", paise: 42000 },
+            { ref: "EXP-DEMO-API", cat: "external_api", vendor: "[Demo] External APIs", inv: "DEMO-API-2026-12", src: "approved_manual", paise: 42000 },
             { ref: "EXP-DEMO-EML", cat: "email_notifications", vendor: "[Demo] Resend Email", inv: "DEMO-RES-2026-12", src: "provider_invoice", paise: 30000 },
             { ref: "EXP-DEMO-DOM", cat: "domain_monitoring", vendor: "[Demo] DNS & Monitoring Est.", inv: "DEMO-EST-2026-12", src: "estimate", paise: 25000 },
         ];

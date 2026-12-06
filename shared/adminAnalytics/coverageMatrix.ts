@@ -68,7 +68,7 @@ export const ORBIX_ANALYTICS_COVERAGE_MATRIX: readonly DomainCoverageEntry[] = [
     },
     {
         domain: "colleges",
-        title: "Colleges & SheerID Verification",
+        title: "Colleges & Student Verification",
         authoritativeSources: ["public.institutions", "public.college_verifications", "public.college_verification_events", "public.institution_verification_requests"],
         telemetryDependency: "Verification transition events",
         status: "implemented_and_verified",

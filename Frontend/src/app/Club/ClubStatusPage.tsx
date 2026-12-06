@@ -86,8 +86,6 @@ interface ClubApplication {
     verified_club_id?: string | null;
     college_id?: string | null;
     is_email_verified?: boolean;
-    is_phone_verified?: boolean;
-    phone_verified_at?: string | null;
     applicant_user_id?: string | null;
 }
 
@@ -844,7 +842,7 @@ export default function ClubStatusPage() {
                                         <span>Email & Identity Verification Hub</span>
                                     </h3>
                                     <p className="text-xs text-neutral-600 font-medium mt-0.5">
-                                        Reflecting live database verification status for email, phone, and representative authority.
+                                        Reflecting live database verification status for email and representative authority.
                                     </p>
                                 </div>
 
@@ -944,18 +942,6 @@ export default function ClubStatusPage() {
                                         </div>
                                     )}
 
-                                    {/* Phone Verification Status from DB */}
-                                    <div className="pt-2 border-t border-black/10 flex items-center justify-between text-[11px] font-mono">
-                                        <span className="text-neutral-600 font-bold">Phone: {application?.contact_phone || "N/A"}</span>
-                                        {application?.is_phone_verified ? (
-                                            <span className="text-emerald-700 font-black flex items-center gap-1">
-                                                <Check className="w-3 h-3 stroke-[3]" />
-                                                <span>Phone Verified</span>
-                                            </span>
-                                        ) : (
-                                            <span className="text-neutral-500 font-bold">Pending OTP</span>
-                                        )}
-                                    </div>
                                 </div>
 
                                 {/* Official College Domain Email Card */}

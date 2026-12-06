@@ -33,25 +33,25 @@ done
 echo 'PASS: Host certificate preflight rejects missing and invalid certificates'
 
 validator=Frontend/scripts/validate-release-config.sh
-export VITE_API_BASE_URL=/api VITE_FIREBASE_API_KEY="AIza$(printf '%035d' 0)"
-export VITE_FIREBASE_AUTH_DOMAIN=orbix-demo.firebaseapp.com VITE_FIREBASE_PROJECT_ID=orbix-demo
-export VITE_FIREBASE_STORAGE_BUCKET=orbix-demo.firebasestorage.app VITE_FIREBASE_MESSAGING_SENDER_ID=123456
-export VITE_FIREBASE_APP_ID=1:123456:web:abcdef VITE_FIREBASE_MEASUREMENT_ID=G-DUMMY
+export VITE_API_BASE_URL=/api
 export SITE_URL=https://theorbix.world SEO_INDEXING_ENABLED=true
-bash "$validator"
-for key in VITE_API_BASE_URL VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID \
-           VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID VITE_FIREBASE_MEASUREMENT_ID; do
+env -i PATH="$PATH" VITE_API_BASE_URL=/api SITE_URL=https://theorbix.world SEO_INDEXING_ENABLED=true bash "$validator"
+env -i PATH="$PATH" VITE_API_BASE_URL=/api SITE_URL=https://staging.theorbix.world SEO_INDEXING_ENABLED=false bash "$validator"
+if grep -Ei 'FIREBASE_|TWILIO_|SHEERID_' Frontend/Dockerfile Backend/Dockerfile \
+    Frontend/scripts/validate-release-config.sh .github/workflows/build-images.yml \
+    Frontend/.env.example Backend/.env.example infrastructure/env/*.example; then
+  echo 'FAIL: Removed provider credentials reintroduced into release configuration.' >&2
+  exit 1
+fi
+echo 'PASS: Production and staging release validation needs no removed provider credentials'
+for key in VITE_API_BASE_URL SITE_URL SEO_INDEXING_ENABLED; do
   if env -u "$key" bash "$validator" >"$temp/validation.log" 2>&1; then
     echo "FAIL: Accepted missing $key" >&2
     exit 1
   fi
   grep -q "$key" "$temp/validation.log"
 done
-if VITE_FIREBASE_APP_ID=1:654321:web:abcdef bash "$validator" 2>/dev/null; then
-  echo 'FAIL: Accepted mismatched Firebase Sender ID and App ID.' >&2
-  exit 1
-fi
-echo 'PASS: Frontend accepts valid values and rejects each missing input and inconsistent Firebase identifiers'
+echo 'PASS: Frontend accepts valid release inputs and rejects missing required inputs'
 
 export REDIS_CACHE_PASSWORD=fixture-cache-pass REDIS_DURABLE_PASSWORD=fixture-durable-pass
 export DATABASE_URL=postgresql://fixture@invalid.example/production

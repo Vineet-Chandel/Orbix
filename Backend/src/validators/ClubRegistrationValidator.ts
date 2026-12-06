@@ -1,6 +1,6 @@
 import validator from "../utils/validation.js";
 import { ValidationError } from "./SignupValidator.js";
-import { normalizePhoneNumber } from "../services/sms/smsGatewayService.js";
+import { normalizePhoneNumber } from "../utils/normalizePhoneNumber.js";
 import { checkStaticHandleAvailability } from "./usernamePolicy.js";
 
 export const VALID_CLUB_CATEGORIES = [
@@ -47,7 +47,6 @@ export interface ClubRegistrationInput {
 
     // Verification tokens
     emailVerificationToken?: string;
-    phoneVerificationToken?: string;
 
     // Consent
     termsAccepted: boolean;
@@ -79,7 +78,6 @@ export interface ValidatedClubRegistrationData {
     password?: string;
 
     emailVerificationToken: string | null;
-    phoneVerificationToken: string | null;
 
     termsAccepted: boolean;
     privacyPolicyAccepted: boolean;
@@ -272,9 +270,6 @@ export default function ClubRegistrationValidator(
     const emailVerificationToken = typeof data.emailVerificationToken === "string" && data.emailVerificationToken.trim()
         ? data.emailVerificationToken.trim()
         : null;
-    const phoneVerificationToken = typeof data.phoneVerificationToken === "string" && data.phoneVerificationToken.trim()
-        ? data.phoneVerificationToken.trim()
-        : null;
 
     return {
         clubName,
@@ -301,7 +296,6 @@ export default function ClubRegistrationValidator(
         password,
 
         emailVerificationToken,
-        phoneVerificationToken,
 
         termsAccepted: true,
         privacyPolicyAccepted: true,
