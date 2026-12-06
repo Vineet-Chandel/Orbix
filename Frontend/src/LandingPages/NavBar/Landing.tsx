@@ -1,4 +1,4 @@
-import { useEducatorStatusQuery } from "../../store/educatorApi";
+import { educatorApi, useEducatorStatusQuery } from "../../store/educatorApi";
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -11,19 +11,26 @@ import {
     ArrowRight,
     ArrowUpRight,
     X,
-    ChevronDown,
-    ChevronUp,
 } from 'lucide-react';
-import { useAppSelector, useAppDispatch, fetchUserProfile } from '../../store';
-import { NotificationBell } from '../../components/NotificationBell';
+import { useAppSelector, useAppDispatch, fetchUserProfile, clearUser } from '../../store';
 import { OrbixLogo } from '../../components/OrbixLogo';
 import {
+    deleteNotification,
     fetchNotifications,
     fetchUnreadNotificationCount,
     type UserNotification,
 } from '../../utils/profileApi';
-import { OrbixLoader } from '../../components/ui/loader';
 import { DEFAULT_AVATAR_URL } from '../../utils/avatarConstants';
+import { beginSignOut } from '../../api/authRequests';
+import { educatorRequest } from '../../api/educatorApi';
+import { buildApiUrl } from '../../api/apiClient';
+import { useToast } from '../../context/ToastContext';
+import {
+    NavAccountPanel,
+    type ClubInboxPreviewItem,
+    type CreatorAnnouncementPreviewItem,
+} from './NavAccountDropdown';
+import { isApprovedClubAccount, resolveNavAccountKind } from './navAccountConfig';
 
 export interface NavItem {
     id: string;
@@ -118,24 +125,56 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         detectedTab = 'blogs';
     }
 
-    const [internalActiveTab, setInternalActiveTab] = useState<string | null>(detectedTab);
+    const [tabSelection, setTabSelection] = useState<{ path: string; tab: string | null } | null>(null);
     const [hoveredTab, setHoveredTab] = useState<string | null>(null);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [isClickOpen, setIsClickOpen] = useState(false);
     const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const navRef = useRef<HTMLElement>(null);
 
-    // Mobile Navigation & Notifications State
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isMobileNotificationsOpen, setIsMobileNotificationsOpen] = useState(false);
+    // Account & Mobile Navigation / Notifications State
+    const [accountMenuState, setAccountMenuState] = useState<{ path: string; open: boolean }>({
+        path: location.pathname,
+        open: false,
+    });
+    const [mobileMenuState, setMobileMenuState] = useState<{ path: string; open: boolean }>({
+        path: location.pathname,
+        open: false,
+    });
+    const [isNotificationsExpanded, setIsNotificationsExpanded] = useState(false);
     const [unreadCount, setUnreadCount] = useState<number>(0);
-    const [mobileNotifications, setMobileNotifications] = useState<UserNotification[]>([]);
-    const [loadingMobileNotifs, setLoadingMobileNotifs] = useState(false);
+    const [accountNotifications, setAccountNotifications] = useState<UserNotification[]>([]);
+    const [clubInboxItems, setClubInboxItems] = useState<ClubInboxPreviewItem[]>([]);
+    const [creatorAnnouncements, setCreatorAnnouncements] = useState<CreatorAnnouncementPreviewItem[]>([]);
+    const [loadingAccountUpdates, setLoadingAccountUpdates] = useState(false);
+    const [deletingNotificationId, setDeletingNotificationId] = useState<string | null>(null);
+    const [signingOut, setSigningOut] = useState(false);
+    const toast = useToast();
 
-    useEffect(() => {
-        setInternalActiveTab(detectedTab);
-    }, [detectedTab]);
+    const isAccountMenuOpen = accountMenuState.path === location.pathname && accountMenuState.open;
+    const isMobileMenuOpen = mobileMenuState.path === location.pathname && mobileMenuState.open;
+    const setIsAccountMenuOpen = useCallback(
+        (next: boolean | ((prev: boolean) => boolean)) => {
+            setAccountMenuState((prev) => {
+                const currentOpen = prev.path === location.pathname && prev.open;
+                const resolved = typeof next === "function" ? next(currentOpen) : next;
+                return { path: location.pathname, open: resolved };
+            });
+        },
+        [location.pathname]
+    );
+    const setIsMobileMenuOpen = useCallback(
+        (next: boolean | ((prev: boolean) => boolean)) => {
+            setMobileMenuState((prev) => {
+                const currentOpen = prev.path === location.pathname && prev.open;
+                const resolved = typeof next === "function" ? next(currentOpen) : next;
+                return { path: location.pathname, open: resolved };
+            });
+        },
+        [location.pathname]
+    );
 
+    const internalActiveTab = tabSelection?.path === location.pathname ? tabSelection.tab : detectedTab;
     const activeTab = externalActiveTab !== undefined ? externalActiveTab : internalActiveTab;
 
     const { user, loading, isAuthenticated, currentRequestId } = useAppSelector((state) => state.user);
@@ -185,38 +224,79 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
     const creator = isOnline && !verifyingSession && !isLoggedIn && !creatorSession.isFetching && creatorSession.isSuccess && !creatorSession.isError ? creatorSession.currentData : undefined;
     const hasWorkspace = isLoggedIn || Boolean(creator);
     const workspaceLoading = openingWorkspace || verifyingSession || (!isLoggedIn && creatorSession.isFetching);
+    const accountKind = resolveNavAccountKind({
+        isLoggedIn,
+        accountType: currentUser?.accountType,
+        hasCreator: Boolean(creator),
+    });
+    const isApprovedClub = isApprovedClubAccount(currentUser);
+    const activeClubId = currentUser?.verifiedClub?.id || currentUser?.clubId;
+    const visibleUnreadCount = accountKind ? unreadCount : 0;
 
-
-    // Unread count synchronization for mobile menu badge
+    // Unread count synchronization for desktop & mobile menu badge across all 3 account types
     const updateUnreadCount = useCallback(async () => {
-        if (!isLoggedIn) {
-            setUnreadCount(0);
+        if (!accountKind || !isOnline) {
             return;
         }
         try {
+            if (accountKind === "club" && isApprovedClub) {
+                const queryParam = activeClubId ? `?clubId=${encodeURIComponent(activeClubId)}` : "";
+                const res = await fetch(buildApiUrl(`/club/inbox/unread-count${queryParam}`), {
+                    credentials: "include",
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    setUnreadCount(Number(data?.counts?.unreadCount) || 0);
+                }
+                return;
+            }
+            if (accountKind === "creator") {
+                const res = await fetch(buildApiUrl("/announcements/official"), {
+                    method: "GET",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Orbix-Educator": "1",
+                    },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    setUnreadCount(Number(data?.unreadCount) || 0);
+                }
+                return;
+            }
             const count = await fetchUnreadNotificationCount();
             setUnreadCount(count);
         } catch {
             // background poll silent catch
         }
-    }, [isLoggedIn]);
+    }, [accountKind, isApprovedClub, isOnline, activeClubId]);
 
     useEffect(() => {
-        if (!isLoggedIn) return;
-        updateUnreadCount();
+        if (!accountKind) {
+            return;
+        }
+        const initialTimer = window.setTimeout(() => {
+            void updateUnreadCount();
+        }, 0);
 
-        const interval = setInterval(updateUnreadCount, 25000);
-        const onSync = () => updateUnreadCount();
+        const interval = window.setInterval(() => {
+            void updateUnreadCount();
+        }, 25000);
+        const onSync = () => {
+            void updateUnreadCount();
+        };
 
         window.addEventListener("focus", onSync);
         window.addEventListener("orbix_notifications_updated", onSync);
 
         return () => {
-            clearInterval(interval);
+            window.clearTimeout(initialTimer);
+            window.clearInterval(interval);
             window.removeEventListener("focus", onSync);
             window.removeEventListener("orbix_notifications_updated", onSync);
         };
-    }, [isLoggedIn, updateUnreadCount]);
+    }, [accountKind, updateUnreadCount]);
 
     // Close menus when clicking outside or pressing Escape
     useEffect(() => {
@@ -224,16 +304,18 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
             if (navRef.current && !navRef.current.contains(e.target as Node)) {
                 setOpenDropdown(null);
                 setIsClickOpen(false);
+                setIsAccountMenuOpen(false);
                 setIsMobileMenuOpen(false);
-                setIsMobileNotificationsOpen(false);
+                setIsNotificationsExpanded(false);
             }
         };
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
                 setOpenDropdown(null);
                 setIsClickOpen(false);
+                setIsAccountMenuOpen(false);
                 setIsMobileMenuOpen(false);
-                setIsMobileNotificationsOpen(false);
+                setIsNotificationsExpanded(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
@@ -242,30 +324,23 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, []);
+    }, [setIsAccountMenuOpen, setIsMobileMenuOpen]);
 
-    // Close dropdown on route change
-    useEffect(() => {
-        setIsMobileMenuOpen(false);
-        setIsMobileNotificationsOpen(false);
-        setOpenDropdown(null);
-        setIsClickOpen(false);
-    }, [location.pathname]);
-
-    // Close mobile menu on desktop resize
+    // Close mobile menu on desktop resize and account menu on mobile resize
     useEffect(() => {
         const handleResize = () => {
             if (window.innerWidth >= 768) {
                 setIsMobileMenuOpen(false);
-                setIsMobileNotificationsOpen(false);
+            } else {
+                setIsAccountMenuOpen(false);
             }
         };
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, []);
+    }, [setIsAccountMenuOpen, setIsMobileMenuOpen]);
 
     const handleTabClick = (tabId: string) => {
-        setInternalActiveTab(tabId);
+        setTabSelection({ path: location.pathname, tab: tabId });
         onTabChange?.(tabId);
 
         setIsClickOpen(false);
@@ -300,13 +375,20 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
             ? `${currentUser.firstName} ${currentUser.lastName || ""}`.trim()
             : currentUser?.username || "Developer"));
 
+    const legacyUserFields = currentUser as (typeof currentUser & {
+        verifiedClub?: { logo_url?: string | null } | null;
+        photo_url?: string | null;
+        avatar_url?: string | null;
+        avatar?: string | null;
+    }) | null;
+
     const avatarSrc = creator?.avatarUrl || (isClubAccount && currentUser?.verifiedClub?.logoUrl)
-        || (isClubAccount && (currentUser as any)?.verifiedClub?.logo_url)
+        || (isClubAccount && legacyUserFields?.verifiedClub?.logo_url)
         || currentUser?.photoUrl
         || currentUser?.avatarUrl
-        || (currentUser as any)?.photo_url
-        || (currentUser as any)?.avatar_url
-        || (currentUser as any)?.avatar
+        || legacyUserFields?.photo_url
+        || legacyUserFields?.avatar_url
+        || legacyUserFields?.avatar
         || DEFAULT_AVATAR_URL;
 
     const handleWorkspaceClick = async (e: React.MouseEvent) => {
@@ -342,6 +424,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
         setHoveredTab(tabId);
         if (tabId === 'blogs') {
+            setIsAccountMenuOpen(false);
             setOpenDropdown('blogs');
         } else {
             setOpenDropdown(null);
@@ -369,37 +452,124 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         }, 250);
     };
 
+    const toggleAccountMenu = () => {
+        setOpenDropdown(null);
+        setIsClickOpen(false);
+        setIsMobileMenuOpen(false);
+        setIsAccountMenuOpen((prev) => !prev);
+    };
+
     const toggleMobileMenu = () => {
         setOpenDropdown(null);
         setIsClickOpen(false);
+        setIsAccountMenuOpen(false);
         setIsMobileMenuOpen((prev) => !prev);
     };
 
-    const handleToggleMobileNotifications = async () => {
-        const nextState = !isMobileNotificationsOpen;
-        setIsMobileNotificationsOpen(nextState);
+    const handleToggleNotifications = async () => {
+        const nextState = !isNotificationsExpanded;
+        setIsNotificationsExpanded(nextState);
 
-        if (nextState && isLoggedIn) {
-            setLoadingMobileNotifs(true);
-            try {
+        if (!nextState || !accountKind) return;
+
+        setLoadingAccountUpdates(true);
+        try {
+            if (accountKind === "club" && isApprovedClub) {
+                const res = await fetch(buildApiUrl("/club/inbox?filter=inbox"), {
+                    credentials: "include",
+                });
+                const data = await res.json().catch(() => null);
+                if (data?.success && Array.isArray(data.conversations)) {
+                    setClubInboxItems(data.conversations);
+                    const unread = (data.conversations as Array<{ isReadByClub?: boolean; isMuted?: boolean }>)
+                        .filter((c) => !c.isReadByClub && !c.isMuted).length;
+                    setUnreadCount(unread);
+                }
+            } else if (accountKind === "creator") {
+                const res = await fetch(buildApiUrl("/announcements/official"), {
+                    method: "GET",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Orbix-Educator": "1",
+                    },
+                });
+                const data = await res.json().catch(() => null);
+                if (data?.success && Array.isArray(data.announcements)) {
+                    setCreatorAnnouncements(data.announcements);
+                    setUnreadCount(Number(data.unreadCount) || 0);
+                }
+            } else {
                 const res = await fetchNotifications(true);
-                setMobileNotifications(res.notifications || []);
+                setAccountNotifications(res.notifications || []);
                 setUnreadCount(res.unreadCount || 0);
                 if (typeof window !== "undefined") {
                     window.dispatchEvent(new Event("orbix_notifications_updated"));
                 }
-            } catch (err) {
-                console.error("Failed to fetch mobile notifications:", err);
-            } finally {
-                setLoadingMobileNotifs(false);
             }
+        } catch (err) {
+            console.error("Failed to fetch account updates:", err);
+        } finally {
+            setLoadingAccountUpdates(false);
         }
     };
 
-    const handleOpenInbox = () => {
+    const handleDeleteNotification = async (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        setDeletingNotificationId(id);
+        try {
+            const success = await deleteNotification(id);
+            if (success) {
+                setAccountNotifications((prev) => prev.filter((n) => n.id !== id));
+                if (typeof window !== "undefined") {
+                    window.dispatchEvent(new Event("orbix_notifications_updated"));
+                }
+            }
+        } catch (err) {
+            console.error("Failed to delete notification:", err);
+        } finally {
+            setDeletingNotificationId(null);
+        }
+    };
+
+    const handleNavigateFromMenu = (path: string) => {
+        setIsAccountMenuOpen(false);
         setIsMobileMenuOpen(false);
-        setIsMobileNotificationsOpen(false);
-        navigate("/dashboard?tab=inbox");
+        setIsNotificationsExpanded(false);
+        navigate(path);
+    };
+
+    const handleSignOut = async () => {
+        if (signingOut || !accountKind) return;
+        if (accountKind === "creator") {
+            setSigningOut(true);
+            try {
+                await educatorRequest("/signout", {});
+                dispatch(educatorApi.util.resetApiState());
+                setIsAccountMenuOpen(false);
+                setIsMobileMenuOpen(false);
+                setIsNotificationsExpanded(false);
+                setCreatorAnnouncements([]);
+                setUnreadCount(0);
+                toast.success("Signed out of your creator account.");
+            } catch (error) {
+                void toast.handleError(error, "Could not sign out. Please try again.");
+            } finally {
+                setSigningOut(false);
+            }
+            return;
+        }
+
+        const revocation = beginSignOut();
+        dispatch(clearUser());
+        setIsAccountMenuOpen(false);
+        setIsMobileMenuOpen(false);
+        setIsNotificationsExpanded(false);
+        setAccountNotifications([]);
+        setClubInboxItems([]);
+        setUnreadCount(0);
+        toast.success("Signed out of your Orbix account.");
+        void revocation.catch((error) => console.warn("[Auth]", error.message));
     };
 
     return (
@@ -507,11 +677,27 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
 
                 {/* Right Action Buttons */}
                 <div className="flex items-center gap-1 sm:gap-2 lg:gap-2.5 ml-auto shrink-0">
-                    {/* Authenticated User Notification Bell (Desktop Only) */}
-                    {isLoggedIn && (
-                        <div className="hidden md:flex shrink-0">
-                            <NotificationBell variant="light" />
-                        </div>
+                    {/* Logged-in Three-Dots Vertical Account & Notifications Menu Trigger (Desktop Only, left of Workspace) */}
+                    {hasWorkspace && accountKind && (
+                        <button
+                            type="button"
+                            onClick={toggleAccountMenu}
+                            aria-label={`Open ${accountKind} account menu${visibleUnreadCount > 0 ? ` (${visibleUnreadCount} unread)` : ""}`}
+                            aria-expanded={isAccountMenuOpen}
+                            aria-haspopup="menu"
+                            className={`hidden md:flex relative items-center justify-center w-[36px] h-[36px] lg:w-[40px] lg:h-[40px] rounded-full border-2 border-black transition-all cursor-pointer shrink-0 ${isAccountMenuOpen
+                                ? "bg-[#FFE566] text-black shadow-[2px_2px_0px_#000]"
+                                : "bg-white hover:bg-[#FAF6EE] text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                                }`}
+                            title="Account menu, notifications & quick links"
+                        >
+                            <MoreVertical className="w-4 h-4 stroke-[2.5]" />
+                            {visibleUnreadCount > 0 && (
+                                <span className="absolute -top-1.5 -right-1.5 z-10 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none text-black bg-[#FFE566] rounded-full border-2 border-black shadow-[1.5px_1.5px_0px_#000] pointer-events-none select-none">
+                                    {visibleUnreadCount > 99 ? "99+" : visibleUnreadCount}
+                                </span>
+                            )}
+                        </button>
                     )}
 
                     {/* Mobile Three-Dots Overflow Menu Trigger (Mobile Only, directly left of Workspace / Sign in button) */}
@@ -527,7 +713,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                         title="Open menu (Docs, Blogs, Notifications)"
                     >
                         <MoreVertical className="w-4 h-4 stroke-[2.5]" />
-                        {isLoggedIn && unreadCount > 0 && (
+                        {hasWorkspace && visibleUnreadCount > 0 && (
                             <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
                                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 border border-black" />
@@ -745,147 +931,123 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                                     <ArrowRight className="w-4 h-4 text-black stroke-[2.5] shrink-0" />
                                 </Link>
 
-                                {/* Item 3: Notifications */}
-                                <div className="pt-0.5">
-                                    {isLoggedIn ? (
-                                        <div className="space-y-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={handleToggleMobileNotifications}
-                                                className="w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer text-left"
+                                {/* Account Section (Logged in: Personal, Club, or Creator) vs Guest Notifications & Demo Profile */}
+                                {hasWorkspace && accountKind ? (
+                                    <div className="pt-1 border-t-2 border-black/10">
+                                        <NavAccountPanel
+                                            accountKind={accountKind}
+                                            currentUser={currentUser}
+                                            creator={creator}
+                                            displayName={displayName}
+                                            avatarSrc={avatarSrc}
+                                            unreadCount={visibleUnreadCount}
+                                            isNotificationsOpen={isNotificationsExpanded}
+                                            onToggleNotifications={handleToggleNotifications}
+                                            loadingNotifications={loadingAccountUpdates}
+                                            notifications={accountNotifications}
+                                            clubInboxItems={clubInboxItems}
+                                            creatorAnnouncements={creatorAnnouncements}
+                                            deletingNotificationId={deletingNotificationId}
+                                            onDeleteNotification={handleDeleteNotification}
+                                            onNavigatePath={handleNavigateFromMenu}
+                                            onCloseMenu={() => setIsMobileMenuOpen(false)}
+                                            onSignOut={handleSignOut}
+                                            signingOut={signingOut}
+                                            formatRelativeTime={formatRelativeTime}
+                                            showHeaderBar={false}
+                                        />
+                                    </div>
+                                ) : (
+                                    <>
+                                        {/* Guest Notifications Prompt */}
+                                        <div className="pt-0.5">
+                                            <Link
+                                                to="/auth/signin"
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] transition-all"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="relative w-9 h-9 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                                                        <Bell className="w-4 h-4 text-black stroke-[2.5]" />
-                                                        {unreadCount > 0 && (
-                                                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border border-black" />
-                                                        )}
+                                                    <div className="w-9 h-9 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_#000] shrink-0">
+                                                        <Bell className="w-4 h-4 text-neutral-400 stroke-[2.5]" />
                                                     </div>
-                                                    <div>
-                                                        <div className="text-xs font-black text-black flex items-center gap-2">
-                                                            <span>Notifications</span>
-                                                            {unreadCount > 0 ? (
-                                                                <span className="px-1.5 py-0.5 rounded-full bg-[#FFE566] text-black text-[10px] font-mono font-black border border-black">
-                                                                    {unreadCount} NEW
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-[10px] text-neutral-500 font-bold">All caught up</span>
-                                                            )}
+                                                    <div className="text-left">
+                                                        <div className="text-xs font-black text-black">
+                                                            Notifications
                                                         </div>
                                                         <p className="text-[10px] text-neutral-600 font-medium">
-                                                            {isMobileNotificationsOpen ? "Tap to collapse notifications" : "Tap to expand notifications"}
+                                                            Sign in to view real-time developer notifications
                                                         </p>
                                                     </div>
                                                 </div>
-                                                {isMobileNotificationsOpen ? (
-                                                    <ChevronUp className="w-4 h-4 text-neutral-600 stroke-[2.5] shrink-0" />
-                                                ) : (
-                                                    <ChevronDown className="w-4 h-4 text-neutral-600 stroke-[2.5] shrink-0" />
-                                                )}
-                                            </button>
-
-                                            {/* Expandable Notifications List */}
-                                            <AnimatePresence>
-                                                {isMobileNotificationsOpen && (
-                                                    <motion.div
-                                                        initial={{ opacity: 0, height: 0 }}
-                                                        animate={{ opacity: 1, height: "auto" }}
-                                                        exit={{ opacity: 0, height: 0 }}
-                                                        transition={{ duration: 0.18 }}
-                                                        className="rounded-2xl border-2 border-black bg-white p-2.5 space-y-2 overflow-hidden shadow-[2px_2px_0px_#000]"
-                                                    >
-                                                        {loadingMobileNotifs ? (
-                                                            <div className="py-4 flex flex-col items-center justify-center gap-2">
-                                                                <OrbixLoader size="sm" variant="inline" color="#000" />
-                                                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
-                                                                    Syncing alerts...
-                                                                </span>
-                                                            </div>
-                                                        ) : mobileNotifications.length === 0 ? (
-                                                            <div className="py-3 px-2 text-center text-xs font-bold text-neutral-500 bg-[#FAF6EE] rounded-xl border border-black/10">
-                                                                No notifications yet
-                                                            </div>
-                                                        ) : (
-                                                            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                                                                {mobileNotifications.slice(0, 4).map((item) => (
-                                                                    <div
-                                                                        key={item.id}
-                                                                        onClick={handleOpenInbox}
-                                                                        className="p-2 rounded-xl bg-[#FAF6EE] hover:bg-[#FFE566]/30 border border-black/20 text-left cursor-pointer transition-colors"
-                                                                    >
-                                                                        <div className="flex items-center justify-between gap-1">
-                                                                            <span className="text-[11px] font-black text-black truncate">{item.title}</span>
-                                                                            <span className="text-[9px] font-mono text-neutral-500 shrink-0">
-                                                                                {formatRelativeTime(item.createdAt)}
-                                                                            </span>
-                                                                        </div>
-                                                                        <p className="text-[10px] text-neutral-700 line-clamp-1 mt-0.5">
-                                                                            {item.body || item.metadata?.fullMessage || "New notification"}
-                                                                        </p>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        )}
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={handleOpenInbox}
-                                                            className="w-full py-1.5 px-3 rounded-xl bg-black hover:bg-neutral-800 text-[#a2ff86] font-black text-xs border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                                        >
-                                                            <span>Open Notifications Inbox</span>
-                                                            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                                                        </button>
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
+                                                <span className="px-2 py-0.5 rounded-full bg-black text-[#a2ff86] text-[10px] font-black border border-black shadow-[1px_1px_0px_#000]">
+                                                    Sign In
+                                                </span>
+                                            </Link>
                                         </div>
-                                    ) : (
+
+                                        {/* Item 4: Demo Profile */}
                                         <Link
-                                            to="/auth/signin"
+                                            to="/profile/u/Vineet-Chandel"
                                             onClick={() => setIsMobileMenuOpen(false)}
-                                            className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FAF6EE] hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] transition-all"
+                                            className="flex items-center justify-between p-2.5 rounded-2xl bg-white hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] transition-all"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className="w-9 h-9 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                                                    <Bell className="w-4 h-4 text-neutral-400 stroke-[2.5]" />
+                                                <div className="w-9 h-9 rounded-xl bg-[#38BDF8] border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_#000] shrink-0">
+                                                    <User className="w-4 h-4 text-black stroke-[2.5]" />
                                                 </div>
                                                 <div className="text-left">
                                                     <div className="text-xs font-black text-black">
-                                                        Notifications
+                                                        Demo Profile Showcase
                                                     </div>
                                                     <p className="text-[10px] text-neutral-600 font-medium">
-                                                        Sign in to view real-time developer notifications
+                                                        View sample public profile (@Vineet-Chandel)
                                                     </p>
                                                 </div>
                                             </div>
-                                            <span className="px-2 py-0.5 rounded-full bg-black text-[#a2ff86] text-[10px] font-black border border-black shadow-[1px_1px_0px_#000]">
-                                                Sign In
-                                            </span>
+                                            <ArrowRight className="w-4 h-4 text-black stroke-[2.5] shrink-0" />
                                         </Link>
-                                    )}
-                                </div>
+                                    </>
+                                )}
+                            </motion.div>
+                        </div>
+                    )}
+                </AnimatePresence>
 
-                                {/* Item 4: Demo Profile */}
-                                <Link
-                                    to="/profile/u/Vineet-Chandel"
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className="flex items-center justify-between p-2.5 rounded-2xl bg-white hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] transition-all"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 rounded-xl bg-[#38BDF8] border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_#000] shrink-0">
-                                            <User className="w-4 h-4 text-black stroke-[2.5]" />
-                                        </div>
-                                        <div className="text-left">
-                                            <div className="text-xs font-black text-black">
-                                                Demo Profile Showcase
-                                            </div>
-                                            <p className="text-[10px] text-neutral-600 font-medium">
-                                                View sample public profile (@Vineet-Chandel)
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <ArrowRight className="w-4 h-4 text-black stroke-[2.5] shrink-0" />
-                                </Link>
+                {/* Desktop Redesigned Account, Notifications & Sign-Out Dropdown (All 3 Logins) */}
+                <AnimatePresence>
+                    {isAccountMenuOpen && hasWorkspace && accountKind && (
+                        <div className="hidden md:block absolute top-full right-0 mt-2.5 z-50 pointer-events-auto">
+                            <motion.div
+                                role="menu"
+                                aria-label="Account menu"
+                                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                                className="w-[390px] lg:w-[410px] max-w-[calc(100vw-1.5rem)] bg-white text-black rounded-3xl p-3.5 sm:p-4 border-3 border-black shadow-[6px_6px_0px_#000] max-h-[calc(100dvh-5.5rem)] overflow-y-auto select-none"
+                            >
+                                <NavAccountPanel
+                                    accountKind={accountKind}
+                                    currentUser={currentUser}
+                                    creator={creator}
+                                    displayName={displayName}
+                                    avatarSrc={avatarSrc}
+                                    unreadCount={visibleUnreadCount}
+                                    isNotificationsOpen={isNotificationsExpanded}
+                                    onToggleNotifications={handleToggleNotifications}
+                                    loadingNotifications={loadingAccountUpdates}
+                                    notifications={accountNotifications}
+                                    clubInboxItems={clubInboxItems}
+                                    creatorAnnouncements={creatorAnnouncements}
+                                    deletingNotificationId={deletingNotificationId}
+                                    onDeleteNotification={handleDeleteNotification}
+                                    onNavigatePath={handleNavigateFromMenu}
+                                    onCloseMenu={() => setIsAccountMenuOpen(false)}
+                                    onSignOut={handleSignOut}
+                                    signingOut={signingOut}
+                                    formatRelativeTime={formatRelativeTime}
+                                    showHeaderBar
+                                />
                             </motion.div>
                         </div>
                     )}
