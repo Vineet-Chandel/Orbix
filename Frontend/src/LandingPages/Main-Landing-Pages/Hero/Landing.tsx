@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, Suspense } from 'react';
-import { motion, AnimatePresence, useScroll } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { lazyWithRetry } from '../../../utils/lazyWithRetry';
 import { DeferredSection } from '../DeferredSection';
 import { useVisibleMotion } from '../../../hooks/useVisibleMotion';
 
-const PublicProfilePage = lazyWithRetry(() => import('../../../app/Profile/PublicProfilePage'));
+const ProfileShowcase = lazyWithRetry(() => import('../Personal-Account-Landing-Pages/ProfileShowcase'));
 const PublicClubProfilePage = lazyWithRetry(() => import('../../../app/Club/PublicClubProfilePage'));
 const DEMO_CLUB_SLUG = 'aws-swg-psit';
 
@@ -1046,123 +1046,52 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
 });
 
 const Landing = ({ mode }: HeroProps) => {
-    const trackRef = useRef<HTMLDivElement>(null);
-    const viewportRef = useRef<HTMLDivElement>(null);
-    const contentRef = useRef<HTMLDivElement>(null);
-
-    // Scroll progress across the pinning track
-    const { scrollYProgress } = useScroll({
-        target: trackRef,
-        offset: ["start start", "end end"],
-    });
-
-    // High-performance scroll sync: drives viewportRef.scrollTop smoothly via requestAnimationFrame
-    // Eliminates massive 3,500px GPU texture layer allocation and compositor tile evictions.
-    useEffect(() => {
-        let rafId: number | null = null;
-        let maxScroll = 0;
-
-        const syncScroll = (progressVal: number) => {
-            if (rafId !== null) cancelAnimationFrame(rafId);
-            rafId = requestAnimationFrame(() => {
-                const el = viewportRef.current;
-                if (!el) return;
-                // Map [0.02, 0.88] to [0, 1] clamped
-                const progress = Math.min(Math.max((progressVal - 0.02) / (0.88 - 0.02), 0), 1);
-                if (maxScroll > 0) {
-                    el.scrollTop = progress * maxScroll;
-                }
-            });
-        };
-
-        const unsubscribe = scrollYProgress.on("change", (latest) => {
-            syncScroll(latest);
-        });
-
-        const handleResize = () => {
-            const el = viewportRef.current;
-            maxScroll = el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0;
-            syncScroll(scrollYProgress.get());
-        };
-        handleResize();
-        window.addEventListener("resize", handleResize, { passive: true });
-
-        // Observe content size changes (e.g. font load / image load) to maintain correct scroll position
-        const ro = new ResizeObserver(handleResize);
-        if (viewportRef.current) ro.observe(viewportRef.current);
-        if (contentRef.current) ro.observe(contentRef.current);
-
-        return () => {
-            unsubscribe();
-            window.removeEventListener("resize", handleResize);
-            ro.disconnect();
-            if (rafId !== null) cancelAnimationFrame(rafId);
-        };
-    }, [scrollYProgress]);
-
     return (
         <div className="relative w-full flex flex-col items-center bg-[#FAF6EE] text-neutral-900 select-none">
-            {/* Hero Headline (Isolated ticker state so pinned showcase never re-renders) */}
+            {/* Hero Headline (Isolated ticker state so preview never re-renders) */}
             <HeroHeadlines mode={mode} />
 
-            {/* Pinned Scroll Showcase Section: Holds the box fixed in screen center while inner page scrolls */}
-            <div
-                ref={trackRef}
-                className="relative w-full h-[360vh] sm:h-[440vh] mt-4 sm:mt-8 lg:mt-10 font-sans"
-            >
-                {/* Sticky Centered Device Container: Pinned cleanly below the floating navbar with comfortable breathing room */}
-                <div className="sticky top-[80px] sm:top-[100px] w-[96%] sm:w-[94%] max-w-[1550px] mx-auto z-20">
-                    <div className="w-full">
-                        <div
-                            className="embedded-showcase-container relative w-full h-[calc(100vh-96px)] sm:h-[calc(100vh-120px)] [@supports(height:100dvh)]:h-[calc(100dvh-96px)] [@supports(height:100dvh)]:sm:h-[calc(100dvh-120px)] min-h-[360px] rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] overflow-hidden border-2 border-black bg-[#FAF6EE] shadow-[8px_8px_0px_#000] flex flex-col font-sans text-base font-normal normal-case tracking-normal text-slate-900 select-auto"
-                        >
-                            {/* Browser Mockup Header Bar */}
-                            <div className="w-full bg-[#FAF6EE] border-b-2 border-black px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between shrink-0 select-none z-10">
-                                <div className="flex items-center gap-1.5 sm:gap-2">
-                                    <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FF5F56] border border-black inline-block" />
-                                    <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FFBD2E] border border-black inline-block" />
-                                    <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27C93F] border border-black inline-block" />
-                                </div>
-                                <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-0.5 sm:py-1 rounded-full bg-[#FAF6EE] border border-black text-[10px] sm:text-xs font-mono text-black font-bold max-w-[130px] xs:max-w-[200px] sm:max-w-[340px] md:max-w-[440px] min-w-0 truncate shadow-[1px_1px_0px_#000]">
-                                    <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-black shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                    <span className="truncate">
-                                        {mode === 'club' ? `orbix.dev/clubs/${DEMO_CLUB_SLUG}` : 'orbix.dev/profile/u/Vineet-Chandel'}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono text-black font-black">
-                                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 border border-black" />
-                                    <span className="hidden sm:inline font-black tracking-wider">
-                                        {mode === 'club' ? 'LIVE CLUB PROFILE' : 'LIVE PROFILE'}
-                                    </span>
-                                </div>
+            {/* Direct Native-Scroll Showcase Preview Frame */}
+            <div className="relative w-full mt-4 sm:mt-8 lg:mt-10 pb-8 sm:pb-12 font-sans">
+                <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto">
+                    <div
+                        className="embedded-showcase-container relative w-full h-[calc(100vh-110px)] sm:h-[calc(100vh-130px)] [@supports(height:100dvh)]:h-[calc(100dvh-110px)] [@supports(height:100dvh)]:sm:h-[calc(100dvh-130px)] max-h-[860px] min-h-[420px] rounded-[18px] sm:rounded-[24px] lg:rounded-[30px] overflow-hidden border-2 border-black bg-[#FAF6EE] shadow-[8px_8px_0px_#000] flex flex-col font-sans text-base font-normal normal-case tracking-normal text-slate-900 select-auto"
+                    >
+                        {/* Browser Mockup Header Bar */}
+                        <div className="w-full bg-[#FAF6EE] border-b-2 border-black px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between shrink-0 select-none z-10">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                                <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FF5F56] border border-black inline-block" />
+                                <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FFBD2E] border border-black inline-block" />
+                                <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27C93F] border border-black inline-block" />
                             </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-0.5 sm:py-1 rounded-full bg-[#FAF6EE] border border-black text-[10px] sm:text-xs font-mono text-black font-bold max-w-[130px] xs:max-w-[200px] sm:max-w-[340px] md:max-w-[440px] min-w-0 truncate shadow-[1px_1px_0px_#000]">
+                                <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-black shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                <span className="truncate">
+                                    {mode === 'club' ? `orbix.dev/clubs/${DEMO_CLUB_SLUG}` : 'orbix.dev/profile/u/Vineet-Chandel'}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono text-black font-black">
+                                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 border border-black" />
+                                <span className="hidden sm:inline font-black tracking-wider">
+                                    {mode === 'club' ? 'LIVE CLUB PROFILE' : 'LIVE PROFILE'}
+                                </span>
+                            </div>
+                        </div>
 
-                            {/* Viewport Window with Native Composited Scrolling */}
-                            <div
-                                ref={viewportRef}
-                                className="relative w-full min-h-0 flex-1 overflow-y-hidden overflow-x-hidden scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-auto"
-                                style={{
-                                    scrollbarWidth: 'none',
-                                    msOverflowStyle: 'none',
-                                    WebkitOverflowScrolling: 'touch',
-                                }}
-                            >
-                                <div
-                                    ref={contentRef}
-                                    className="embedded-showcase-container w-full"
-                                >
-                                    <DeferredSection height={650}>
-                                        <Suspense fallback={<div className="h-[650px] bg-[#FAF6EE]" aria-label="Loading profile preview" />}>
-                                            {mode === 'club' ? (
-                                                <PublicClubProfilePage overrideSlug={DEMO_CLUB_SLUG} isEmbedded={true} />
-                                            ) : (
-                                                <PublicProfilePage overrideUsername="Vineet-Chandel" layout="showcase" />
-                                            )}
-                                        </Suspense>
-                                    </DeferredSection>
-                                </div>
+                        {/* Viewport Window with Pure Native Scrolling */}
+                        <div className="relative w-full min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain select-auto">
+                            <div className="embedded-showcase-container w-full">
+                                <DeferredSection height={650} contentVisibility={false}>
+                                    <Suspense fallback={<div className="h-[650px] bg-[#FAF6EE]" aria-label="Loading profile preview" />}>
+                                        {mode === 'club' ? (
+                                            <PublicClubProfilePage overrideSlug={DEMO_CLUB_SLUG} isEmbedded={true} />
+                                        ) : (
+                                            <ProfileShowcase />
+                                        )}
+                                    </Suspense>
+                                </DeferredSection>
                             </div>
                         </div>
                     </div>

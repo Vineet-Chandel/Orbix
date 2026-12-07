@@ -550,61 +550,48 @@ export const EventTrackerPage: React.FC = () => {
                             </div>
                         </header>
 
-                        {/* Highlighted Subtitle & 7-Day Metric Card (Dynamic Real-Time Algorithm) */}
-                        <div className="rounded-2xl border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div className="space-y-1 min-w-0">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center flex-shrink-0">
-                                        <Sparkles className="w-4 h-4 text-black stroke-[2.5]" />
-                                    </div>
-                                    <h2 className="text-sm sm:text-base font-semibold tracking-tight text-black">
-                                        Every round on Codeforces, LeetCode, CodeChef, AtCoder and GfG, with reminders.
-                                    </h2>
-                                </div>
-                                <p className="text-xs text-neutral-600 font-bold pl-9">
-                                    Synchronised competitive programming round schedule · Times displayed in Indian Standard Time (IST).
-                                </p>
-                            </div>
-
-                            {/* Prominent Highlighting: Dynamic 7-Day Algorithm Metrics */}
-                            <div className="flex items-center gap-2.5 flex-wrap flex-shrink-0">
-                                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000]">
-                                    <span className="text-xl sm:text-4xl font-black text-black leading-none">
+                        {/* Combined 7-Day Metrics & UP NEXT Hero Banner */}
+                        <div className="rounded-2xl border-2 border-black bg-white p-3 sm:p-5 shadow-[4px_4px_0px_#000] space-y-3 sm:space-y-4">
+                            {/* Full-Width Half-Half Dynamic 7-Day Algorithm Metrics */}
+                            <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full">
+                                <div className="w-full min-w-0 flex items-center justify-center gap-1.5 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 rounded-xl bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000]">
+                                    <span className="text-lg sm:text-3xl lg:text-4xl font-black text-black leading-none shrink-0">
                                         {next7DaysStats.count}
                                     </span>
-                                    <span className="text-md font-black uppercase tracking-wider text-black">
+                                    <span className="text-[10px] sm:text-sm md:text-base font-black uppercase tracking-wide sm:tracking-wider text-black leading-tight">
                                         CONTEST IN NEXT WEEK
                                     </span>
                                 </div>
 
-                                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000]">
-                                    <span className="text-xl sm:text-4xl font-black text-black leading-none">
+                                <div className="w-full min-w-0 flex items-center justify-center gap-1.5 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 rounded-xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000]">
+                                    <span className="text-lg sm:text-3xl lg:text-4xl font-black text-black leading-none shrink-0">
                                         {next7DaysStats.platforms}
                                     </span>
-                                    <span className="text-md font-black uppercase tracking-wider text-black">
+                                    <span className="text-[10px] sm:text-sm md:text-base font-black uppercase tracking-wide sm:tracking-wider text-black leading-tight">
                                         Platforms
                                     </span>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* 2. Hero Banner: UP NEXT Contest with Live Countdown */}
-                        {activeUpNext && (
-                            <section className="relative rounded-2xl bg-[#FFE566] p-5 sm:p-7 shadow-[5px_5px_0px_#000] text-black overflow-hidden border-2 border-black">
+                            {/* UP NEXT Contest with Live Countdown */}
+                            {activeUpNext && (
+                                <section className="relative rounded-xl sm:rounded-2xl bg-[#FFE566] p-3.5 sm:p-6 shadow-[3px_3px_0px_#000] text-black border-2 border-black">
                                 {/* Background watermark icon */}
-                                <div className="absolute -right-6 -bottom-8 opacity-10 pointer-events-none scale-150 transform rotate-12">
-                                    {getPortalIcon(activeUpNext.platform, "w-48 h-48")}
+                                <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-xl sm:rounded-2xl">
+                                    <div className="absolute -right-6 -bottom-8 opacity-10 scale-150 transform rotate-12">
+                                        {getPortalIcon(activeUpNext.platform, "w-48 h-48")}
+                                    </div>
                                 </div>
 
-                                <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+                                <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4 sm:gap-6 min-w-0">
                                     {/* Left details */}
-                                    <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-                                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center flex-shrink-0 p-2.5">
-                                            {getPortalIcon(activeUpNext.platform, "w-9 h-9")}
+                                    <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0">
+                                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center flex-shrink-0 p-2 sm:p-2.5">
+                                            {getPortalIcon(activeUpNext.platform, "w-7 h-7 sm:w-9 sm:h-9")}
                                         </div>
-                                        <div className="min-w-0 space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-[11px] font-black uppercase tracking-wider text-black bg-white border-2 border-black shadow-[1.5px_1.5px_0px_#000] px-2 py-0.5 rounded-md">
+                                        <div className="min-w-0 flex-1 space-y-1">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-black bg-white border-2 border-black shadow-[1.5px_1.5px_0px_#000] px-2 py-0.5 rounded-md">
                                                     UP NEXT · {activeUpNext.platformName}
                                                 </span>
                                                 {activeUpNext.rated && (
@@ -613,49 +600,49 @@ export const EventTrackerPage: React.FC = () => {
                                                     </span>
                                                 )}
                                             </div>
-                                            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight truncate max-w-2xl">
+                                            <h2 className="text-lg sm:text-2xl font-semibold text-black tracking-tight break-words max-w-2xl">
                                                 {activeUpNext.title}
                                             </h2>
-                                            <p className="text-xs sm:text-sm font-bold text-black flex items-center gap-2">
-                                                <Clock className="w-4 h-4 text-black flex-shrink-0 stroke-[2.5]" />
-                                                {formatScheduleIST(activeUpNext)}
+                                            <p className="text-xs sm:text-sm font-bold text-black flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black flex-shrink-0 stroke-[2.5]" />
+                                                <span>{formatScheduleIST(activeUpNext)}</span>
                                             </p>
                                         </div>
                                     </div>
 
                                     {/* Middle & Right: Countdown Blocks + Action Buttons */}
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 flex-shrink-0">
+                                    <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3.5 sm:gap-5 w-full xl:w-auto min-w-0">
                                         {/* Digital Countdown blocks */}
-                                        <div className="flex items-center gap-2 sm:gap-2.5">
+                                        <div className="flex items-center gap-1.5 sm:gap-2.5 max-w-full">
                                             <div className="flex flex-col items-center">
-                                                <div className="bg-black text-white px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-lg sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[52px] sm:min-w-[58px] text-center">
+                                                <div className="bg-black text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-base sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[44px] sm:min-w-[56px] text-center">
                                                     {countdown.days}
                                                 </div>
                                                 <span className="text-[10px] font-black tracking-wider text-black uppercase mt-1">
                                                     DAYS
                                                 </span>
                                             </div>
-                                            <span className="text-black font-black text-lg mb-4">:</span>
+                                            <span className="text-black font-black text-base sm:text-lg mb-4">:</span>
                                             <div className="flex flex-col items-center">
-                                                <div className="bg-black text-white px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-lg sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[52px] sm:min-w-[58px] text-center">
+                                                <div className="bg-black text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-base sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[44px] sm:min-w-[56px] text-center">
                                                     {countdown.hours}
                                                 </div>
                                                 <span className="text-[10px] font-black tracking-wider text-black uppercase mt-1">
                                                     HRS
                                                 </span>
                                             </div>
-                                            <span className="text-black font-black text-lg mb-4">:</span>
+                                            <span className="text-black font-black text-base sm:text-lg mb-4">:</span>
                                             <div className="flex flex-col items-center">
-                                                <div className="bg-black text-white px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-lg sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[52px] sm:min-w-[58px] text-center">
+                                                <div className="bg-black text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-base sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[44px] sm:min-w-[56px] text-center">
                                                     {countdown.minutes}
                                                 </div>
                                                 <span className="text-[10px] font-black tracking-wider text-black uppercase mt-1">
                                                     MIN
                                                 </span>
                                             </div>
-                                            <span className="text-black font-black text-lg mb-4">:</span>
+                                            <span className="text-black font-black text-base sm:text-lg mb-4">:</span>
                                             <div className="flex flex-col items-center">
-                                                <div className="bg-black text-white px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-lg sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[52px] sm:min-w-[58px] text-center">
+                                                <div className="bg-black text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-mono font-black text-base sm:text-xl border-2 border-black shadow-[2px_2px_0px_#000] min-w-[44px] sm:min-w-[56px] text-center">
                                                     {countdown.seconds}
                                                 </div>
                                                 <span className="text-[10px] font-black tracking-wider text-black uppercase mt-1">
@@ -665,12 +652,12 @@ export const EventTrackerPage: React.FC = () => {
                                         </div>
 
                                         {/* Action Buttons */}
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2 max-w-full">
                                             {/* Remind Me button */}
                                             <button
                                                 type="button"
                                                 onClick={(e) => handleToggleReminder(activeUpNext.id, e)}
-                                                className={`px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 transition-all border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${reminders.includes(activeUpNext.id)
+                                                className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap flex items-center gap-1.5 transition-all border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer ${reminders.includes(activeUpNext.id)
                                                     ? "bg-black text-[#a2ff86]"
                                                     : "bg-white text-black hover:bg-neutral-100"
                                                     }`}
@@ -693,7 +680,7 @@ export const EventTrackerPage: React.FC = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setOpenCalDropdownId(openCalDropdownId === activeUpNext.id ? null : activeUpNext.id)}
-                                                    className="bg-white hover:bg-neutral-100 text-black px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 transition border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
+                                                    className="bg-white hover:bg-neutral-100 text-black px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap flex items-center gap-1.5 transition border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
                                                     title="Add to Google or Apple Calendar"
                                                 >
                                                     <CalendarPlus className="w-4 h-4 stroke-[2.5]" />
@@ -701,7 +688,7 @@ export const EventTrackerPage: React.FC = () => {
                                                 </button>
 
                                                 {openCalDropdownId === activeUpNext.id && (
-                                                    <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] z-30 p-1.5 text-black animate-in fade-in zoom-in-95">
+                                                    <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-48 rounded-xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] z-30 p-1.5 text-black animate-in fade-in zoom-in-95">
                                                         <a
                                                             href={createGoogleCalendarUrl(activeUpNext)}
                                                             target="_blank"
@@ -741,7 +728,8 @@ export const EventTrackerPage: React.FC = () => {
                                     </div>
                                 </div>
                             </section>
-                        )}
+                            )}
+                        </div>
 
                         {/* 3. Platform Filter Chips Row (All 16 Platforms) */}
                         <section className="space-y-2">

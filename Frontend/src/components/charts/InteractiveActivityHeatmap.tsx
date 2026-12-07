@@ -11,6 +11,7 @@ interface InteractiveActivityHeatmapProps {
     colors: readonly string[];
     activity: "submissions" | "contributions";
     onHoverDay: (day: DaySubmissionCell | null) => void;
+    observeResize?: boolean;
 }
 
 const WIDTH = 1100;
@@ -26,7 +27,7 @@ const mix = (from: number, to: number, progress: number) => from + (to - from) *
 
 /** Presentation only: consumes the same days, intensities and palette as the flat heatmap. */
 export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatmap({
-    weeks, colors, activity, onHoverDay,
+    weeks, colors, activity, onHoverDay, observeResize = true,
 }: InteractiveActivityHeatmapProps) {
     const id = useId().replace(/:/g, "");
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -196,10 +197,14 @@ export const InteractiveActivityHeatmap = memo(function InteractiveActivityHeatm
             draw(progress.get());
         };
         resize();
+        if (!observeResize) {
+            window.addEventListener("resize", resize, { passive: true });
+            return () => window.removeEventListener("resize", resize);
+        }
         const observer = new ResizeObserver(resize);
         observer.observe(viewport);
         return () => observer.disconnect();
-    }, [draw, measuredWidth, progress, updateViewport, weeks.length]);
+    }, [draw, measuredWidth, observeResize, progress, updateViewport, weeks.length]);
 
     useEffect(() => {
         const target = raised ? 1 : 0;

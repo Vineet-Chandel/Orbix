@@ -23,7 +23,6 @@ import {
     ArrowUpRight,
     Trophy,
     Flame,
-    Zap,
     Bell,
     Lock,
 } from "lucide-react";
@@ -677,37 +676,10 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
         return (
             <div className="space-y-4">
                 {/* Section Header */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#FF9933] text-black border border-black text-[11px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0px_#000] inline-flex items-center gap-1">
-                                <Globe2 className="w-3 h-3 stroke-[2.5]" />
-                                Pan-India National Arenas
-                            </span>
-                            <span className="text-xs font-bold text-neutral-500">
-                                Open to verified college students throughout India
-                            </span>
-                        </div>
-                        <h2 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
-                            Inter-College Hackathons & Competitions
-                        </h2>
-                    </div>
-
-                    <div className="text-xs font-black text-neutral-700 bg-[#FAF6EE] px-3 py-1.5 rounded-xl border border-black shrink-0 self-start sm:self-auto">
-                        Showing {filteredPanIndiaEvents.length} national arena{filteredPanIndiaEvents.length === 1 ? "" : "s"}
-                    </div>
-                </div>
-
-                {/* Privacy & Notification Shield Banner */}
-                <div className="p-3.5 rounded-xl bg-[#FFF9E6] border-2 border-black shadow-[2px_2px_0px_#000] flex items-start gap-2.5 text-xs text-amber-950">
-                    <Zap className="w-4 h-4 text-[#FF9933] shrink-0 mt-0.5 stroke-[2.5]" />
-                    <div className="space-y-0.5">
-                        <span className="font-black text-black block">Pan-India Smart Notification Shield</span>
-                        <p className="text-[11px] text-neutral-700 font-medium leading-relaxed">
-                            To eliminate nationwide spam, <strong>start countdowns, schedule tracking, and cancellation alerts</strong> are only delivered once you register for an arena. Tap <strong>"Register & Track"</strong> on any event to sync your pass into Event Tracker.
-                        </p>
-                    </div>
-                </div>
+                <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
+                    <span className="sm:hidden">Inter-College Programs</span>
+                    <span className="hidden sm:inline">Inter-College Hackathons &amp; Competitions</span>
+                </h2>
 
                 {/* Cards Grid */}
                 {filteredPanIndiaEvents.length === 0 ? (
@@ -745,26 +717,10 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
         return (
             <div className="space-y-4">
                 {/* Section Header */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-black text-[11px] font-black uppercase tracking-wider shadow-[1.5px_1.5px_0px_#000] inline-flex items-center gap-1">
-                                <GraduationCap className="w-3 h-3 stroke-[2.5]" />
-                                Campus Exclusive
-                            </span>
-                            <span className="text-xs font-bold text-neutral-500">
-                                Restricted to students of {collegeName}
-                            </span>
-                        </div>
-                        <h2 className="text-lg sm:text-xl font-semibold text-black tracking-tight">
-                            Campus Club Sessions & Workshops
-                        </h2>
-                    </div>
-
-                    <div className="text-xs font-black text-neutral-700 bg-[#FAF6EE] px-3 py-1.5 rounded-xl border border-black shrink-0 self-start sm:self-auto">
-                        Showing {filteredCampusEvents.length} campus session{filteredCampusEvents.length === 1 ? "" : "s"}
-                    </div>
-                </div>
+                <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
+                    <span className="sm:hidden">Campus Sessions</span>
+                    <span className="hidden sm:inline">Campus Club Sessions &amp; Workshops</span>
+                </h2>
 
                 {/* Cards Grid */}
                 {filteredCampusEvents.length === 0 ? (
@@ -975,7 +931,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                                 College & National Events Hub
                             </h1>
                         </div>
-                        <div className="flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600">
+                        <div className="hidden sm:flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600">
                             <span className="inline-flex items-center gap-1.5">
                                 <Building2 className="w-4 h-4 text-neutral-500 shrink-0" />
                                 <span>Campus: <strong className="font-black text-black">{collegeName}</strong></span>

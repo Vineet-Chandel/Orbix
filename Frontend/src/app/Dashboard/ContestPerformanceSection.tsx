@@ -15,9 +15,9 @@ import {
     Sparkles,
     AlertCircle,
 } from "lucide-react";
-import { useAppDispatch, useAppSelector, fetchContestPerformance, type PlatformContestAnalytics, type ContestHistoryPoint } from "../../store";
+import { useAppDispatch, useAppSelector, fetchContestPerformance, type UnifiedContestData, type PlatformContestAnalytics, type ContestHistoryPoint } from "../../store";
 import { getPortalIcon } from "../../utils/portalIcons";
-import { RecentContestsCard } from "./RecentContestsCard";
+import { RecentContestsCard, RecentContestsCardView } from "./RecentContestsCard";
 import { CodeforcesBadge } from "../../components/CodeforcesBadge";
 import { CodeforcesRatingLadder } from "../../components/CodeforcesRatingLadder";
 import { LeetCodeBadge } from "../../components/LeetCodeBadge";
@@ -49,20 +49,40 @@ export const CONTEST_ELIGIBLE_REGISTRY: Record<string, { name: string; exploreUr
     code360: { name: "Code360", exploreUrl: "https://www.naukri.com/code360/contests" },
 };
 
-export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps> = ({
+function extractActivePortalsMap(connectedPortals?: Record<string, any>): Map<string, string> {
+    const map = new Map<string, string>();
+    if (!connectedPortals || typeof connectedPortals !== "object") return map;
+    for (const [k, v] of Object.entries(connectedPortals)) {
+        const portalKey = k.toLowerCase().trim();
+        const rawUser = typeof v === "object" && v !== null
+            ? (v as any)?.username || (v as any)?.portalUsername || ""
+            : String(v || "");
+        const cleanUser = String(rawUser).trim();
+        if (cleanUser && portalKey !== "github" && !portalKey.startsWith("_") && portalKey !== "theme") {
+            map.set(portalKey, cleanUser);
+        }
+    }
+    return map;
+}
+
+export interface ContestPerformanceViewProps {
+    connectedPortals: Record<string, any>;
+    contestData?: UnifiedContestData | null;
+    isLoading?: boolean;
+    username?: string;
+    onRefresh?: () => void;
+    staticRecentContests?: boolean;
+}
+
+export const ContestPerformanceView: React.FC<ContestPerformanceViewProps> = ({
     connectedPortals,
+    contestData,
+    isLoading = false,
     username = "",
+    onRefresh,
+    staticRecentContests = false,
 }) => {
     const effectiveUser = (username || "").trim();
-    const isDemo = isDemoProfileUsername(effectiveUser);
-    const dispatch = useAppDispatch();
-
-    // Redux store state
-    const reduxData = useAppSelector((state) => (effectiveUser ? state.contests.dataByUser[effectiveUser] : undefined));
-    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.contests.loadingByUser[effectiveUser] && !state.contests.dataByUser[effectiveUser]) : false));
-
-    const contestData = isDemo ? demoContestsData : reduxData;
-    const isLoading = isDemo ? false : reduxLoading;
 
     // Active platform selection
     const [selectedPortal, setSelectedPortal] = useState<string>("codeforces");
@@ -82,42 +102,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
         setHoveredPoint(null);
     };
 
-    const activePortalsMap = useMemo(() => {
-        const map = new Map<string, string>();
-        if (!connectedPortals || typeof connectedPortals !== "object") return map;
-        for (const [k, v] of Object.entries(connectedPortals)) {
-            const portalKey = k.toLowerCase().trim();
-            const rawUser = typeof v === "object" ? v?.username || v?.portalUsername || "" : String(v || "");
-            const cleanUser = rawUser.trim();
-            if (cleanUser && portalKey !== "github" && !portalKey.startsWith("_") && portalKey !== "theme") {
-                map.set(portalKey, cleanUser);
-            }
-        }
-        return map;
-    }, [connectedPortals]);
-
-    const portalsFingerprint = useMemo(() => {
-        return Array.from(activePortalsMap.entries())
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([k, v]) => `${k}:${v}`)
-            .join("|");
-    }, [activePortalsMap]);
-
-    const prevFingerprintRef = useRef<string | null>(null);
-
-    // Initial and dynamic sync whenever connected portals change
-    useEffect(() => {
-        if (!effectiveUser || isDemo) return;
-        const isInitial = prevFingerprintRef.current === null;
-        const hasChanged = prevFingerprintRef.current !== portalsFingerprint;
-        prevFingerprintRef.current = portalsFingerprint;
-
-        dispatch(fetchContestPerformance({
-            username: effectiveUser,
-            portals: connectedPortals,
-            force: !isInitial && hasChanged
-        }));
-    }, [effectiveUser, dispatch, connectedPortals, portalsFingerprint, isDemo]);
+    const activePortalsMap = useMemo(() => extractActivePortalsMap(connectedPortals), [connectedPortals]);
 
     // Discover eligible platforms dynamically - ONLY those where contest data can be extracted AND user is connected
     const platformsList: PlatformContestAnalytics[] = useMemo(() => {
@@ -431,12 +416,8 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
         setHoveredPoint(null);
     };
 
-    // Force re-sync handler
     const handleRefresh = () => {
-        if (isDemo) return;
-        if (effectiveUser) {
-            dispatch(fetchContestPerformance({ username: effectiveUser, force: true, portals: connectedPortals }));
-        }
+        onRefresh?.();
     };
 
     // Helper formatters
@@ -1261,11 +1242,19 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
 
                 {/* Right Side: Recent Contests */}
                 <div className="w-full">
-                    <RecentContestsCard
-                        connectedPortals={connectedPortals}
-                        username={effectiveUser}
-                        embedded={true}
-                    />
+                    {staticRecentContests ? (
+                        <RecentContestsCardView
+                            remoteData={contestData}
+                            isLoading={isLoading}
+                            embedded={true}
+                        />
+                    ) : (
+                        <RecentContestsCard
+                            connectedPortals={connectedPortals}
+                            username={effectiveUser}
+                            embedded={true}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -1435,5 +1424,60 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                 document.body
             )}
         </section>
+    );
+};
+
+export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps> = ({
+    connectedPortals,
+    username = "",
+}) => {
+    const effectiveUser = (username || "").trim();
+    const isDemo = isDemoProfileUsername(effectiveUser);
+    const dispatch = useAppDispatch();
+
+    const reduxData = useAppSelector((state) => (effectiveUser ? state.contests.dataByUser[effectiveUser] : undefined));
+    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.contests.loadingByUser[effectiveUser] && !state.contests.dataByUser[effectiveUser]) : false));
+
+    const contestData = isDemo ? demoContestsData : reduxData;
+    const isLoading = isDemo ? false : reduxLoading;
+
+    const activePortalsMap = useMemo(() => extractActivePortalsMap(connectedPortals), [connectedPortals]);
+
+    const portalsFingerprint = useMemo(() => {
+        return Array.from(activePortalsMap.entries())
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => `${k}:${v}`)
+            .join("|");
+    }, [activePortalsMap]);
+
+    const prevFingerprintRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!effectiveUser || isDemo) return;
+        const isInitial = prevFingerprintRef.current === null;
+        const hasChanged = prevFingerprintRef.current !== portalsFingerprint;
+        prevFingerprintRef.current = portalsFingerprint;
+
+        dispatch(fetchContestPerformance({
+            username: effectiveUser,
+            portals: connectedPortals,
+            force: !isInitial && hasChanged
+        }));
+    }, [effectiveUser, dispatch, connectedPortals, portalsFingerprint, isDemo]);
+
+    const handleRefresh = () => {
+        if (isDemo || !effectiveUser) return;
+        dispatch(fetchContestPerformance({ username: effectiveUser, force: true, portals: connectedPortals }));
+    };
+
+    return (
+        <ContestPerformanceView
+            connectedPortals={connectedPortals}
+            contestData={contestData}
+            isLoading={isLoading}
+            username={effectiveUser}
+            onRefresh={handleRefresh}
+            staticRecentContests={isDemo}
+        />
     );
 };

@@ -3,7 +3,7 @@ import { Calendar, Flame, Star } from "lucide-react";
 import type { DevelopmentChartsData } from "../../../store/developmentSlice";
 import { computeDevelopmentCharts } from "../../../utils/submissionsAggregator";
 import { useAppDispatch, useAppSelector } from "../../../store/index";
-import { fetchDevelopmentAnalytics } from "../../../store/developmentAnalyticsSlice";
+import { fetchDevelopmentAnalytics, type DevelopmentAnalyticsData } from "../../../store/developmentAnalyticsSlice";
 
 interface DevelopmentActivityChartsProps {
     dailyMerged?: Record<string, { count: number; platforms?: string[] } | number>;
@@ -15,38 +15,21 @@ interface DevelopmentActivityChartsProps {
     managed?: boolean;
 }
 
-export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps> = ({
+export interface DevelopmentActivityChartsViewProps {
+    dailyMerged?: Record<string, { count: number; platforms?: string[] } | number>;
+    serverCharts?: DevelopmentChartsData | null;
+    totalContributions?: number;
+    isLoading?: boolean;
+    analyticsData?: DevelopmentAnalyticsData | null;
+}
+
+export const DevelopmentActivityChartsView: React.FC<DevelopmentActivityChartsViewProps> = ({
     dailyMerged,
     serverCharts,
     totalContributions = 0,
     isLoading = false,
-    username,
-    githubHandle,
-    managed = false,
+    analyticsData,
 }) => {
-    const dispatch = useAppDispatch();
-    const currentUser = useAppSelector((state) => state.user.user?.username || "");
-    const effectiveUser = (username || currentUser || "").trim();
-
-    const analyticsData = useAppSelector((state) =>
-        effectiveUser ? state.developmentAnalytics.dataByUser[effectiveUser] : undefined
-    );
-    const isAnalyticsLoading = useAppSelector((state) =>
-        effectiveUser ? (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false : false
-    );
-
-    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
-    // Fetch development analytics for repository highlights if not loaded
-    useEffect(() => {
-        if (!managed && githubHandle && effectiveUser && !analyticsData && !isAnalyticsLoading && !analyticsError) {
-            dispatch(
-                fetchDevelopmentAnalytics({
-                    username: effectiveUser,
-                    githubHandle: githubHandle || effectiveUser,
-                })
-            );
-        }
-    }, [effectiveUser, githubHandle, analyticsData, isAnalyticsLoading, analyticsError, dispatch, managed]);
 
     const chartsData = useMemo(() => {
         if (
@@ -407,5 +390,49 @@ export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps>
                 </div>
             </div>
         </div>
+    );
+};
+
+export const DevelopmentActivityCharts: React.FC<DevelopmentActivityChartsProps> = ({
+    dailyMerged,
+    serverCharts,
+    totalContributions = 0,
+    isLoading = false,
+    username,
+    githubHandle,
+    managed = false,
+}) => {
+    const dispatch = useAppDispatch();
+    const currentUser = useAppSelector((state) => state.user.user?.username || "");
+    const effectiveUser = (username || currentUser || "").trim();
+
+    const analyticsData = useAppSelector((state) =>
+        effectiveUser ? state.developmentAnalytics.dataByUser[effectiveUser] : undefined
+    );
+    const isAnalyticsLoading = useAppSelector((state) =>
+        effectiveUser ? (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false : false
+    );
+
+    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
+
+    useEffect(() => {
+        if (!managed && githubHandle && effectiveUser && !analyticsData && !isAnalyticsLoading && !analyticsError) {
+            dispatch(
+                fetchDevelopmentAnalytics({
+                    username: effectiveUser,
+                    githubHandle: githubHandle || effectiveUser,
+                })
+            );
+        }
+    }, [effectiveUser, githubHandle, analyticsData, isAnalyticsLoading, analyticsError, dispatch, managed]);
+
+    return (
+        <DevelopmentActivityChartsView
+            dailyMerged={dailyMerged}
+            serverCharts={serverCharts}
+            totalContributions={totalContributions}
+            isLoading={isLoading}
+            analyticsData={analyticsData}
+        />
     );
 };

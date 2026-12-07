@@ -42,6 +42,7 @@ interface LinkedInCardProps {
     showSocialLinks?: boolean;
     onHireMeClick?: () => void;
     animate?: boolean;
+    staticOnly?: boolean;
 }
 
 export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
@@ -63,6 +64,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
     showSocialLinks = false,
     onHireMeClick,
     animate = true,
+    staticOnly = false,
 }) => {
     const displayName = `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || user?.username || "Developer";
     const username = user?.username || "developer";
@@ -425,6 +427,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                     connectedPortals={connectedPortals || {}}
                                     username={username}
                                     variant="linkedin"
+                                    staticOnly={staticOnly}
                                 />
 
                                 {/* 4 Key Stats Row */}
