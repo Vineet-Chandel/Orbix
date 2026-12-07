@@ -846,28 +846,24 @@ const AnimatedPill = React.memo(function AnimatedPill({
                         initial={{
                             scale: 0.4,
                             opacity: 0,
-                            filter: "blur(6px) brightness(1.3)",
                             transformOrigin: "left center",
                         }}
                         animate={{
                             scale: 1,
                             opacity: 1,
-                            filter: "blur(0px) brightness(1)",
                             transformOrigin: "left center",
                         }}
                         exit={{
                             scale: 1.2,
                             opacity: 0,
-                            filter: "blur(5px) brightness(1.2)",
                             transformOrigin: "left center",
                             transition: { duration: 0.18, ease: "easeIn" },
                         }}
                         transition={{
                             scale: { type: "spring", stiffness: 360, damping: 22, mass: 0.75 },
                             opacity: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
-                            filter: { duration: 0.25, ease: "easeOut" },
                         }}
-                        style={{ willChange: "transform, opacity, filter" }}
+                        style={{ willChange: "transform, opacity" }}
                         className="absolute left-0 top-[0.12em] text-inherit font-display font-semibold tracking-[-0.045em] whitespace-nowrap inline-block"
                     >
                         {item.name}
@@ -1136,7 +1132,7 @@ const Landing = ({ mode }: HeroProps) => {
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono text-black font-black">
-                                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 border border-black animate-pulse" />
+                                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 border border-black" />
                                     <span className="hidden sm:inline font-black tracking-wider">
                                         {mode === 'club' ? 'LIVE CLUB PROFILE' : 'LIVE PROFILE'}
                                     </span>

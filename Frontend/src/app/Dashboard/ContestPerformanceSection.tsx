@@ -789,9 +789,6 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                             <stop offset="85%" stopColor="#000000" stopOpacity="0.01" />
                                             <stop offset="100%" stopColor="#000000" stopOpacity="0.0" />
                                         </linearGradient>
-                                        <filter id="glowPoint" x="-50%" y="-50%" width="200%" height="200%">
-                                            <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor="#000000" floodOpacity="0.3" />
-                                        </filter>
                                     </defs>
 
                                     {/* Horizontal Dashed Gridlines & Ticks */}
@@ -880,7 +877,7 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                                     fillOpacity="0.1"
                                                 />
 
-                                                {/* Inner Dot with Glow */}
+                                                {/* Inner Dot */}
                                                 <circle
                                                     cx={pt.x}
                                                     cy={pt.y}
@@ -888,7 +885,6 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                                                     fill="#000000"
                                                     stroke="#ffffff"
                                                     strokeWidth="2"
-                                                    filter="url(#glowPoint)"
                                                 />
                                             </g>
                                         );
@@ -1281,11 +1277,11 @@ export const ContestPerformanceSection: React.FC<ContestPerformanceSectionProps>
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="tier-modal-title"
-                    className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn"
+                    className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
                     onClick={handleTierModalBackdropClick}
                 >
                     <div
-                        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-black/10 shadow-2xl p-6 sm:p-7 space-y-5 text-neutral-900 relative"
+                        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-black/15 p-6 sm:p-7 space-y-5 text-neutral-900 relative"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Close button */}

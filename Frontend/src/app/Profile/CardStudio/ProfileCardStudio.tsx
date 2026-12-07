@@ -440,12 +440,11 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                 format === "linkedin"
                                     ? "rounded-[22px] sm:rounded-[26px]"
                                     : "rounded-[26px] sm:rounded-[34px]"
-                            } border border-neutral-800/90 shadow-2xl bg-[#0c1017]`}
+                            } border border-neutral-800/90 bg-[#0c1017]`}
                             style={{
                                 backfaceVisibility: "hidden",
                                 WebkitBackfaceVisibility: "hidden",
                                 transform: "rotateY(0deg)",
-                                boxShadow: `0 30px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px -10px ${themeConfig.borderGlow}`,
                             }}
                         >
                             {/* LinkedIn Card Layer (Front Face) */}
@@ -460,13 +459,12 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                     marginLeft: -600,
                                     marginTop: -313.5,
                                     transformOrigin: "center center",
-                                    willChange: "transform, opacity, filter",
+                                    willChange: "transform, opacity",
                                 }}
                                 initial={false}
                                 animate={{
                                     scale: format === "linkedin" ? linkedinScale : linkedinScale * 0.92,
                                     opacity: format === "linkedin" ? 1 : 0,
-                                    filter: format === "linkedin" ? "blur(0px)" : "blur(6px)",
                                     pointerEvents: format === "linkedin" ? "auto" : "none",
                                 }}
                                 transition={{
@@ -507,13 +505,12 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                     marginLeft: -540,
                                     marginTop: -960,
                                     transformOrigin: "center center",
-                                    willChange: "transform, opacity, filter",
+                                    willChange: "transform, opacity",
                                 }}
                                 initial={false}
                                 animate={{
                                     scale: format === "instagram" ? storyScale : storyScale * 0.92,
                                     opacity: format === "instagram" ? 1 : 0,
-                                    filter: format === "instagram" ? "blur(0px)" : "blur(6px)",
                                     pointerEvents: format === "instagram" ? "auto" : "none",
                                 }}
                                 transition={{
@@ -551,12 +548,11 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                 format === "linkedin"
                                     ? "rounded-[22px] sm:rounded-[26px]"
                                     : "rounded-[26px] sm:rounded-[34px]"
-                            } border border-neutral-800/90 shadow-2xl bg-[#0c1017]`}
+                            } border border-neutral-800/90 bg-[#0c1017]`}
                             style={{
                                 backfaceVisibility: "hidden",
                                 WebkitBackfaceVisibility: "hidden",
                                 transform: "rotateY(180deg)",
-                                boxShadow: `0 30px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px -10px ${themeConfig.borderGlow}`,
                             }}
                         >
                             {/* LinkedIn Card Layer (Back Face) */}
@@ -571,13 +567,12 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                     marginLeft: -600,
                                     marginTop: -313.5,
                                     transformOrigin: "center center",
-                                    willChange: "transform, opacity, filter",
+                                    willChange: "transform, opacity",
                                 }}
                                 initial={false}
                                 animate={{
                                     scale: format === "linkedin" ? linkedinScale : linkedinScale * 0.92,
                                     opacity: format === "linkedin" ? 1 : 0,
-                                    filter: format === "linkedin" ? "blur(0px)" : "blur(6px)",
                                     pointerEvents: format === "linkedin" ? "auto" : "none",
                                 }}
                                 transition={{
@@ -618,13 +613,12 @@ export const ProfileCardStudio: React.FC<ProfileCardStudioProps> = ({
                                     marginLeft: -540,
                                     marginTop: -960,
                                     transformOrigin: "center center",
-                                    willChange: "transform, opacity, filter",
+                                    willChange: "transform, opacity",
                                 }}
                                 initial={false}
                                 animate={{
                                     scale: format === "instagram" ? storyScale : storyScale * 0.92,
                                     opacity: format === "instagram" ? 1 : 0,
-                                    filter: format === "instagram" ? "blur(0px)" : "blur(6px)",
                                     pointerEvents: format === "instagram" ? "auto" : "none",
                                 }}
                                 transition={{

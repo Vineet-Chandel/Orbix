@@ -426,11 +426,10 @@ export const ProfileHeader = ({
     if (isEmbedded) return null;
     return (
         <header
-            className={`w-full pb-2 flex items-center justify-between gap-2 select-none ${
-                onOpenMobileSidebar
-                    ? "pl-6 pr-4 pt-6 sm:pl-9 sm:pr-8 sm:pt-8 lg:px-8 lg:pt-4"
-                    : "px-4 sm:px-8 pt-4"
-            }`}
+            className={`w-full pb-2 flex items-center justify-between gap-2 select-none ${onOpenMobileSidebar
+                ? "pl-6 pr-4 pt-6 sm:pl-9 sm:pr-8 sm:pt-8 lg:px-8 lg:pt-4"
+                : "px-4 sm:px-8 pt-4"
+                }`}
         >
             <div className="flex items-center min-w-0">
                 {onOpenMobileSidebar && (
@@ -621,7 +620,7 @@ function ProfileBioPreview({ bio, showcase, details, alignToShowcase }: {
             )}
         </div>
         <dialog ref={dialogRef} aria-labelledby={titleId}
-            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900 shadow-[5px_5px_0px_#000] backdrop:bg-black/60"
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900 "
             onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
             <div>
                 <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
@@ -1087,11 +1086,10 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
 
     return wrapWithSidebar(
         <div className={`public-profile-page ${inExplore ? "min-w-0" : pageStyles} text-neutral-900 font-sans antialiased selection:bg-black selection:text-white`}>
-            {/* Eye-friendly subtle canvas dot grid cached on GPU without fixed viewport re-rasterization */}
+            {/* Eye-friendly subtle canvas dot grid */}
             {showPageChrome && (
                 <div
                     className="absolute inset-0 h-full w-full bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70"
-                    style={{ willChange: "transform", transform: "translateZ(0)" }}
                 />
             )}
 
@@ -1316,11 +1314,10 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                         >
                                             {/* Front Face */}
                                             <div
-                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border border-neutral-800 shadow-2xl"
+                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-neutral-800 shadow-[6px_6px_0px_#000]"
                                                 style={{
                                                     backfaceVisibility: "hidden",
                                                     WebkitBackfaceVisibility: "hidden",
-                                                    boxShadow: "0 30px 70px -15px rgba(0, 0, 0, 0.9), 0 0 50px -10px rgba(99, 102, 241, 0.35)",
                                                 }}
                                             >
                                                 <div
@@ -1355,12 +1352,11 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
 
                                             {/* Back Face (Rotated 180 deg) */}
                                             <div
-                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border border-neutral-800 shadow-2xl"
+                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-neutral-800 shadow-[6px_6px_0px_#000]"
                                                 style={{
                                                     backfaceVisibility: "hidden",
                                                     WebkitBackfaceVisibility: "hidden",
                                                     transform: "rotateY(180deg)",
-                                                    boxShadow: "0 30px 70px -15px rgba(0, 0, 0, 0.9), 0 0 50px -10px rgba(99, 102, 241, 0.35)",
                                                 }}
                                             >
                                                 <div
@@ -1404,45 +1400,45 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                             style={{ width: Math.max(1200 * cardScale, 260), maxWidth: "100%" }}
                                             className="mt-6 sm:mt-8 w-full relative z-10"
                                         >
-                                    <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                                        {displayLinks.map((item, idx) => {
-                                            const formattedUrl = sanitizePlatformUrl(item.url);
-                                            const cleanHandle = getCleanDisplayHandle(item.url, item.label, item.platform);
-                                            return (
-                                                <motion.a
-                                                    key={idx}
-                                                    href={formattedUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    whileHover={{ y: -3, scale: 1.015 }}
-                                                    whileTap={{ scale: 0.98, y: 0 }}
-                                                    transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                                                    className="flex items-center justify-between gap-2.5 p-3 sm:p-4 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black text-black shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] transition-colors cursor-pointer group min-w-0"
-                                                    title={formattedUrl}
-                                                >
-                                                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center shrink-0 shadow-[1.5px_1.5px_0px_#000] group-hover:scale-105 group-hover:bg-[#FFE566] transition-all">
-                                                            {getPlatformIcon(
-                                                                item.platform || item.label || formattedUrl,
-                                                                "w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                                                            )}
-                                                        </div>
-                                                        <div className="min-w-0 text-left">
-                                                            <span className="text-xs sm:text-sm font-black text-black block truncate tracking-tight">
-                                                                {item.label || item.platform || "Link"}
-                                                            </span>
-                                                            <span className="text-[10px] sm:text-xs font-mono text-neutral-600 font-bold block truncate">
-                                                                {cleanHandle}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform stroke-[2.5] shrink-0" />
-                                                </motion.a>
-                                            );
-                                        })}
-                                    </div>
-                                </motion.div>
-                            )}
+                                            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                                                {displayLinks.map((item, idx) => {
+                                                    const formattedUrl = sanitizePlatformUrl(item.url);
+                                                    const cleanHandle = getCleanDisplayHandle(item.url, item.label, item.platform);
+                                                    return (
+                                                        <motion.a
+                                                            key={idx}
+                                                            href={formattedUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            whileHover={{ y: -3, scale: 1.015 }}
+                                                            whileTap={{ scale: 0.98, y: 0 }}
+                                                            transition={{ type: "spring", stiffness: 450, damping: 25 }}
+                                                            className="flex items-center justify-between gap-2.5 p-3 sm:p-4 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black text-black shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] transition-colors cursor-pointer group min-w-0"
+                                                            title={formattedUrl}
+                                                        >
+                                                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                                                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center shrink-0 shadow-[1.5px_1.5px_0px_#000] group-hover:scale-105 group-hover:bg-[#FFE566] transition-all">
+                                                                    {getPlatformIcon(
+                                                                        item.platform || item.label || formattedUrl,
+                                                                        "w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                                                                    )}
+                                                                </div>
+                                                                <div className="min-w-0 text-left">
+                                                                    <span className="text-xs sm:text-sm font-black text-black block truncate tracking-tight">
+                                                                        {item.label || item.platform || "Link"}
+                                                                    </span>
+                                                                    <span className="text-[10px] sm:text-xs font-mono text-neutral-600 font-bold block truncate">
+                                                                        {cleanHandle}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform stroke-[2.5] shrink-0" />
+                                                        </motion.a>
+                                                    );
+                                                })}
+                                            </div>
+                                        </motion.div>
+                                    )}
                                 </>
                             )}
                         </div>
@@ -1959,7 +1955,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                     {/* Interactive PDF Resume Modal */}
                     {isResumePreviewOpen && profile.resumeUrl && typeof document !== "undefined" && createPortal(
                         <div
-                            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn"
+                            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] bg-black/70  flex items-center justify-center p-3 sm:p-6 animate-fadeIn"
                             onClick={handleResumePreviewBackdropClick}
                         >
                             <div

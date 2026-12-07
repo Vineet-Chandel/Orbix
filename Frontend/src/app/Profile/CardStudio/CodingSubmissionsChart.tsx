@@ -196,13 +196,13 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
     const getCellColor = (level: 0 | 1 | 2 | 3 | 4) => {
         switch (level) {
             case 4:
-                return "bg-[#f97316] border-[#fdba74] shadow-[0_0_9px_rgba(249,115,22,0.85)]";
+                return "bg-[#f97316] border-[#fdba74]";
             case 3:
-                return "bg-[#ea580c] border-[#fb923c] shadow-[0_0_7px_rgba(234,88,12,0.7)]";
+                return "bg-[#ea580c] border-[#fb923c]";
             case 2:
-                return "bg-[#c2410c] border-[#f97316] shadow-[0_0_5px_rgba(194,65,12,0.5)]";
+                return "bg-[#c2410c] border-[#f97316]";
             case 1:
-                return "bg-[#7c2d12] border-[#c2410c]/80 shadow-[0_0_4px_rgba(124,45,18,0.4)]";
+                return "bg-[#7c2d12] border-[#c2410c]/80";
             case 0:
             default:
                 return "bg-[#141b25] border-white/[0.08]";

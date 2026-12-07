@@ -169,11 +169,11 @@ export const GetTheCardModal: React.FC<GetTheCardModalProps> = ({
 
     return createPortal(
         <div
-            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs overflow-y-auto"
+            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/75 overflow-y-auto"
             onClick={handleBackdropClick}
         >
             <div
-                className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-neutral-200 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200"
+                className="relative w-full max-w-4xl bg-white rounded-3xl border border-neutral-200 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -270,7 +270,7 @@ export const GetTheCardModal: React.FC<GetTheCardModalProps> = ({
                 >
                     {/* Ambient Glow */}
                     <div
-                        className="absolute inset-0 pointer-events-none opacity-30 blur-3xl transition-all duration-700"
+                        className="absolute inset-0 pointer-events-none opacity-25"
                         style={{
                             background: `radial-gradient(circle at 50% 50%, ${theme.accentColor} 0%, transparent 65%)`,
                         }}
@@ -304,7 +304,7 @@ export const GetTheCardModal: React.FC<GetTheCardModalProps> = ({
                             <div
                                 className={`absolute inset-0 w-full h-full overflow-hidden ${
                                     format === "linkedin" ? "rounded-[20px]" : "rounded-[26px]"
-                                } shadow-2xl bg-[#0c1017]`}
+                                } bg-[#0c1017]`}
                                 style={{
                                     backfaceVisibility: "hidden",
                                     WebkitBackfaceVisibility: "hidden",
@@ -360,7 +360,7 @@ export const GetTheCardModal: React.FC<GetTheCardModalProps> = ({
                             <div
                                 className={`absolute inset-0 w-full h-full overflow-hidden ${
                                     format === "linkedin" ? "rounded-[20px]" : "rounded-[26px]"
-                                } shadow-2xl bg-[#0c1017]`}
+                                } bg-[#0c1017]`}
                                 style={{
                                     backfaceVisibility: "hidden",
                                     WebkitBackfaceVisibility: "hidden",

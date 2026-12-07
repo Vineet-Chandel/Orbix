@@ -100,7 +100,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             aria-modal="true"
             aria-labelledby="confirmModalTitle"
             onClick={handleBackdropClick}
-            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn"
+            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
         >
             <div
                 className="w-full max-w-md sm:max-w-lg bg-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[8px_8px_0px_#000] text-black space-y-4 animate-scaleUp overflow-hidden"

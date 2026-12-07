@@ -305,9 +305,8 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
                     }}
                     aria-label={hasViewablePhoto ? "View profile photo" : "Upload profile photo"}
                     title={hasViewablePhoto ? "View profile photo" : "Click to change photo"}
-                    className={`orbix-avatar-trigger block w-full h-full rounded-full overflow-hidden p-0 border-0 bg-transparent focus-visible:outline-none ${
-                        hasViewablePhoto ? "cursor-zoom-in" : "cursor-pointer"
-                    }`}
+                    className={`orbix-avatar-trigger block w-full h-full rounded-full overflow-hidden p-0 border-0 bg-transparent focus-visible:outline-none ${hasViewablePhoto ? "cursor-zoom-in" : "cursor-pointer"
+                        }`}
                 >
                     <img
                         src={activePhotoSrc}
@@ -324,7 +323,7 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
                 {/* 2. Desktop Hover Overlay for Default Placeholder (Hidden during busy state; non-intercepting on touch devices) */}
                 {!isBusy && !hasViewablePhoto && (
                     <div
-                        className="orbix-avatar-hover-overlay absolute inset-0 bg-black/55 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-center justify-center text-white"
+                        className="orbix-avatar-hover-overlay absolute inset-0 bg-black/55  opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex flex-col items-center justify-center text-white"
                         aria-hidden="true"
                     >
                         <Camera className="w-5 h-5 mb-0.5 text-white/90 stroke-[2.2]" />
@@ -335,7 +334,7 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
                 {/* 3. CRITICAL REQUIREMENT: In-Frame Preloader (Exclusively within avatar frame!) */}
                 {isBusy && (
                     <div
-                        className="absolute inset-0 rounded-full bg-black/75 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-2 text-center animate-fadeIn"
+                        className="absolute inset-0 rounded-full bg-black/75  flex flex-col items-center justify-center text-white p-2 text-center animate-fadeIn"
                         role="status"
                         aria-live="polite"
                     >
@@ -406,9 +405,8 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
                                 setIsMenuOpen(false);
                                 fileInputRef.current?.click();
                             }}
-                            className={`w-full px-3.5 py-2 text-left hover:bg-neutral-50 flex items-center gap-2.5 transition-colors cursor-pointer text-neutral-900 ${
-                                hasViewablePhoto ? "border-t border-neutral-100" : ""
-                            }`}
+                            className={`w-full px-3.5 py-2 text-left hover:bg-neutral-50 flex items-center gap-2.5 transition-colors cursor-pointer text-neutral-900 ${hasViewablePhoto ? "border-t border-neutral-100" : ""
+                                }`}
                         >
                             <ImageIcon className="w-4 h-4 text-neutral-600 stroke-[2]" />
                             <span>Change photo</span>

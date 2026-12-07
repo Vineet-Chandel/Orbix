@@ -895,7 +895,7 @@ html.dark body:has(.blog-container) {
 }
 
 .orbix-photo-viewer-backdrop {
-  background-color: rgba(0, 0, 0, 0.94);
+  background-color: rgba(0, 0, 0, 0.92);
   padding:
     max(1.25rem, env(safe-area-inset-top, 0px))
     max(1rem, env(safe-area-inset-right, 0px))
@@ -903,14 +903,6 @@ html.dark body:has(.blog-container) {
     max(1rem, env(safe-area-inset-left, 0px));
   overscroll-behavior: contain;
   animation: orbixPhotoViewerFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .orbix-photo-viewer-backdrop {
-    background-color: rgba(0, 0, 0, 0.88);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
 }
 
 .orbix-photo-viewer-close {
@@ -963,7 +955,6 @@ html.dark body:has(.blog-container) {
   overflow: hidden;
   flex-shrink: 0;
   background-color: #1f1f23;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 
 @supports (height: 100dvh) {

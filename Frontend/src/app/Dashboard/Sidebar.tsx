@@ -485,8 +485,8 @@ export const Sidebar = ({
                 isOpen
                     ? "orbix-mobile-sidebar fixed top-2 sm:top-3 left-2 sm:left-3 z-[60] w-[280px] max-w-[calc(100vw-1rem)] shadow-[6px_6px_0px_#000]"
                     : isExpanded
-                    ? "absolute top-2 sm:top-3 left-2 sm:left-3 z-[60] will-change-[width] w-64 sm:w-[264px] shadow-[6px_6px_0px_#000]"
-                    : "absolute top-2 sm:top-3 left-2 sm:left-3 z-[60] will-change-[width] w-[68px] sm:w-[72px] shadow-[4px_4px_0px_#000]"
+                    ? "absolute top-2 sm:top-3 left-2 sm:left-3 z-[60] w-64 sm:w-[264px] shadow-[6px_6px_0px_#000]"
+                    : "absolute top-2 sm:top-3 left-2 sm:left-3 z-[60] w-[68px] sm:w-[72px] shadow-[4px_4px_0px_#000]"
             }`}
         >
             {/* Top Brand Header (Fixed, Never Scrolls) */}
@@ -1022,7 +1022,7 @@ export const Sidebar = ({
             {/* Mobile Responsive Slide-Over Drawer */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 lg:hidden flex"
+                    className="fixed inset-0 bg-black/55 z-50 lg:hidden flex"
                     onClick={onClose}
                 >
                     <div onClick={(e) => e.stopPropagation()}>{sidebarContent}</div>

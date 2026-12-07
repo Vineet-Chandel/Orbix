@@ -36,7 +36,6 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
             viewBox="0 0 24 24"
             aria-label={title}
             className={`inline-block shrink-0 select-none ${sizeClasses} ${className}`}
-            style={{ filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.15))" }}
         >
             <title>{title}</title>
             {/* Scalloped 8-pointed Rosette Star */}
