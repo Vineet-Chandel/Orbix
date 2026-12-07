@@ -1,7 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    Repeat,
     Code2,
     GitBranch,
     Briefcase,
@@ -14,8 +13,6 @@ import {
     Eye,
     ShieldAlert,
     FolderKanban,
-    ArrowRight,
-    X,
 } from "lucide-react";
 import { ProjectCard } from "../../../../components/projects/ProjectCard";
 import { ConnectButton } from "../../../../components/ConnectButton";
@@ -48,58 +45,7 @@ import { ContestPerformanceView } from "../../../../app/Dashboard/ContestPerform
 import { DevelopmentContributionsView } from "../../../../app/Dashboard/DevelopmentContributionsTable";
 import { DevelopmentAnalyticsView } from "../../../../app/Dashboard/DevelopmentAnalytics/DevelopmentAnalyticsSection";
 import { ConnectedAccountsSection } from "../../../../app/Profile/ConnectedAccountsSection";
-import { getCleanDisplayHandle } from "../../../../app/Profile/profileShowcaseShared";
-
-function StaticBioPreview({ bio }: { bio: string }) {
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const titleId = useId();
-
-    return (
-        <>
-            <div className="relative max-h-[7rem] overflow-hidden">
-                <p className="text-xs font-bold leading-relaxed text-neutral-800 whitespace-pre-wrap break-words">
-                    {bio}
-                </p>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end items-end bg-gradient-to-b from-white/0 via-white/90 to-white pt-4">
-                    <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        aria-label="Read more of the biography"
-                        onClick={() => dialogRef.current?.showModal()}
-                        className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-black bg-white px-2 py-1 text-[11px] font-black text-black hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-[-2px] cursor-pointer"
-                    >
-                        Read more <ArrowRight aria-hidden="true" className="size-3" />
-                    </button>
-                </div>
-            </div>
-            <dialog
-                ref={dialogRef}
-                aria-labelledby={titleId}
-                className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900"
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) dialogRef.current?.close();
-                }}
-            >
-                <div>
-                    <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
-                        <h2 id={titleId} className="text-lg font-semibold">
-                            Biography
-                        </h2>
-                        <button
-                            type="button"
-                            aria-label="Close biography"
-                            onClick={() => dialogRef.current?.close()}
-                            className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE] cursor-pointer"
-                        >
-                            <X aria-hidden="true" className="size-4" />
-                        </button>
-                    </header>
-                    <p className="whitespace-pre-wrap break-words px-5 py-4 text-sm leading-relaxed sm:px-6">{bio}</p>
-                </div>
-            </dialog>
-        </>
-    );
-}
+import { BioPreviewBody, getCleanDisplayHandle } from "../../../../app/Profile/profileShowcaseShared";
 
 /**
  * Pure static-data developer profile showcase rendered inside the personal-account landing hero.
@@ -183,32 +129,6 @@ export function ProfileShowcase() {
             <main className="w-full min-w-0 px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4">
                 {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
                 <div className={`${contentWidth} mb-10`}>
-                    {/* Header Strip with Controls */}
-                    <div className="w-full flex items-center justify-between mb-3 px-1 flex-wrap gap-2.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black uppercase tracking-wider text-black">
-                                <span className="w-2 h-2 rounded-full bg-[#FFE566] border border-black" />
-                                <span>Profile Card</span>
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-2.5">
-                            <motion.button
-                                type="button"
-                                whileHover={{ scale: 1.03, y: -1 }}
-                                whileTap={{ scale: 0.97 }}
-                                onMouseEnter={() => setBackMounted(true)}
-                                onFocus={() => setBackMounted(true)}
-                                onClick={prepareAndFlipCard}
-                                className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-black hover:bg-neutral-900 text-white text-xs sm:text-sm font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-all cursor-pointer"
-                                title="Flip to view card back with QR code"
-                            >
-                                <Repeat className={`w-3.5 h-3.5 transition-transform duration-500 ${cardFace === "back" ? "rotate-180" : ""}`} />
-                                <span>{cardFace === "front" ? "Flip To Back" : "Flip To Front"}</span>
-                            </motion.button>
-                        </div>
-                    </div>
-
                     {/* Split Layout: 3/4 Main Card + 1/4 Details, Bio & Links Card */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                         {/* LEFT (3/4 Screen Width on Large Screens): Main Developer Card with 3D Flip Animation */}
@@ -426,7 +346,7 @@ export function ProfileShowcase() {
                                         <span className="text-[10px] font-black uppercase tracking-wider text-black block mb-1">
                                             Bio
                                         </span>
-                                        {profile.bio && <StaticBioPreview bio={profile.bio} />}
+                                        {profile.bio && <BioPreviewBody bio={profile.bio} truncated={true} />}
                                     </div>
 
                                     {/* Location */}

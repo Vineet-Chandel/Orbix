@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    Repeat,
     Code2,
     GitBranch,
     Briefcase,
@@ -1012,32 +1011,6 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
             >
                 {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
                 <div className={`${contentWidth} mb-10`}>
-                    {/* Header Strip with Controls */}
-                    <div className="w-full flex items-center justify-between mb-3 px-1 flex-wrap gap-2.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black uppercase tracking-wider text-black">
-                                <span className="w-2 h-2 rounded-full bg-[#FFE566] border border-black" />
-                                <span>Profile Card</span>
-                            </span>
-                        </div>
-
-                        {(profile.isPublic !== false || profile.isOwner) && (
-                            <div className="flex items-center gap-2.5">
-                                <motion.button
-                                    type="button"
-                                    whileHover={{ scale: 1.03, y: -1 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    onClick={() => setCardFace((f) => (f === "front" ? "back" : "front"))}
-                                    className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-black hover:bg-neutral-900 text-white text-xs sm:text-sm font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-all cursor-pointer"
-                                    title="Flip to view card back with QR code"
-                                >
-                                    <Repeat className={`w-3.5 h-3.5 transition-transform duration-500 ${cardFace === "back" ? "rotate-180" : ""}`} />
-                                    <span>{cardFace === "front" ? "Flip To Back" : "Flip To Front"}</span>
-                                </motion.button>
-                            </div>
-                        )}
-                    </div>
-
                     {/* Split Layout: 3/4 Main Card + 1/4 Details, Bio & Links Card */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                         {/* LEFT (3/4 Screen Width on Large Screens): Main Developer Card with 3D Flip Animation */}

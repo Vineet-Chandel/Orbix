@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 
 /**
  * Formats a platform/social URL into a concise display handle.
@@ -37,6 +37,76 @@ export const getCleanDisplayHandle = (url: string, label?: string, platform?: st
 };
 
 /**
+ * Shared bio clamp + centered bottom "read more" trigger and full biography dialog.
+ */
+export function BioPreviewBody({
+    bio,
+    truncated,
+    previewRef,
+    textRef,
+}: {
+    bio: string;
+    truncated: boolean;
+    previewRef?: RefObject<HTMLDivElement | null>;
+    textRef?: RefObject<HTMLParagraphElement | null>;
+}) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const titleId = useId();
+
+    return (
+        <>
+            <div ref={previewRef} className="relative max-h-[7rem] overflow-hidden">
+                <p
+                    ref={textRef}
+                    className={`text-xs font-bold leading-relaxed text-neutral-800 whitespace-pre-wrap break-words ${truncated ? "pb-5" : ""
+                        }`}
+                >
+                    {bio}
+                </p>
+                {truncated && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center items-end bg-gradient-to-b from-white/0 via-white/90 to-white pt-6 pb-0.5">
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            aria-label="Read more of the biography"
+                            onClick={() => dialogRef.current?.showModal()}
+                            className="pointer-events-auto text-[11px] font-semibold tracking-wide text-neutral-500 hover:text-black transition-colors underline underline-offset-4 decoration-black/25 hover:decoration-black cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black rounded"
+                        >
+                            Read More
+                        </button>
+                    </div>
+                )}
+            </div>
+            <dialog
+                ref={dialogRef}
+                aria-labelledby={titleId}
+                className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900"
+                onClick={(event) => {
+                    if (event.target === event.currentTarget) dialogRef.current?.close();
+                }}
+            >
+                <div>
+                    <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
+                        <h2 id={titleId} className="text-lg font-semibold">
+                            Biography
+                        </h2>
+                        <button
+                            type="button"
+                            aria-label="Close biography"
+                            onClick={() => dialogRef.current?.close()}
+                            className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE] cursor-pointer"
+                        >
+                            <X aria-hidden="true" className="size-4" />
+                        </button>
+                    </header>
+                    <p className="whitespace-pre-wrap break-words px-5 py-4 text-sm leading-relaxed sm:px-6">{bio}</p>
+                </div>
+            </dialog>
+        </>
+    );
+}
+
+/**
  * Truncates the biography to align with the adjacent card and opens a modal dialog on demand.
  */
 export function ProfileBioPreview({
@@ -52,8 +122,6 @@ export function ProfileBioPreview({
 }) {
     const previewRef = useRef<HTMLDivElement>(null);
     const textRef = useRef<HTMLParagraphElement>(null);
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const titleId = useId();
     const [truncated, setTruncated] = useState(false);
 
     useEffect(() => {
@@ -89,51 +157,5 @@ export function ProfileBioPreview({
         };
     }, [alignToShowcase, bio, details, showcase]);
 
-    return (
-        <>
-            <div ref={previewRef} className="relative max-h-[7rem] overflow-hidden">
-                <p ref={textRef} className="text-xs font-bold leading-relaxed text-neutral-800 whitespace-pre-wrap break-words">
-                    {bio}
-                </p>
-                {truncated && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-end items-end bg-gradient-to-b from-white/0 via-white/90 to-white pt-4">
-                        <button
-                            type="button"
-                            aria-haspopup="dialog"
-                            aria-label="Read more of the biography"
-                            onClick={() => dialogRef.current?.showModal()}
-                            className="pointer-events-auto inline-flex items-center gap-1 rounded-lg border border-black bg-white px-2 py-1 text-[11px] font-black text-black hover:bg-[#FAF6EE] focus-visible:outline focus-visible:outline-offset-[-2px] cursor-pointer"
-                        >
-                            Read more <ArrowRight aria-hidden="true" className="size-3" />
-                        </button>
-                    </div>
-                )}
-            </div>
-            <dialog
-                ref={dialogRef}
-                aria-labelledby={titleId}
-                className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-black bg-white p-0 text-neutral-900"
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) dialogRef.current?.close();
-                }}
-            >
-                <div>
-                    <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-black/15 bg-white px-5 py-3 sm:px-6">
-                        <h2 id={titleId} className="text-lg font-semibold">
-                            Biography
-                        </h2>
-                        <button
-                            type="button"
-                            aria-label="Close biography"
-                            onClick={() => dialogRef.current?.close()}
-                            className="grid size-9 place-items-center rounded-lg border-2 border-black bg-white hover:bg-[#FAF6EE] cursor-pointer"
-                        >
-                            <X aria-hidden="true" className="size-4" />
-                        </button>
-                    </header>
-                    <p className="whitespace-pre-wrap break-words px-5 py-4 text-sm leading-relaxed sm:px-6">{bio}</p>
-                </div>
-            </dialog>
-        </>
-    );
+    return <BioPreviewBody bio={bio} truncated={truncated} previewRef={previewRef} textRef={textRef} />;
 }
