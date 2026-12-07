@@ -9,6 +9,7 @@ export interface ClubDetailModalProps {
     isOpen: boolean;
     onClose: () => void;
     onNavigateToEdit?: () => void;
+    disableRemoteFetch?: boolean;
 }
 
 export const ClubDetailModal: React.FC<ClubDetailModalProps> = ({
@@ -16,6 +17,7 @@ export const ClubDetailModal: React.FC<ClubDetailModalProps> = ({
     isOpen,
     onClose,
     onNavigateToEdit,
+    disableRemoteFetch = false,
 }) => {
     useModalDismiss({ isOpen, onClose });
 
@@ -44,6 +46,7 @@ export const ClubDetailModal: React.FC<ClubDetailModalProps> = ({
                 initialClubData={club}
                 onClose={onClose}
                 onNavigateToEdit={onNavigateToEdit}
+                disableRemoteFetch={disableRemoteFetch}
             />
         </div>,
         document.body

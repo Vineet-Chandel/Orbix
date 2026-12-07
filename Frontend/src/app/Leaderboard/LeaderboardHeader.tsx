@@ -19,6 +19,7 @@ interface LeaderboardHeaderProps {
     onCounterClick?: () => void;
     onOpenAlgorithm?: () => void;
     verificationSlot?: React.ReactNode;
+    headingAs?: "h1" | "h2";
 }
 
 export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
@@ -38,7 +39,9 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
     onCounterClick: _onCounterClick,
     onOpenAlgorithm,
     verificationSlot,
+    headingAs = "h1",
 }) => {
+    const HeadingTag = headingAs;
     return (
         <div className="space-y-6">
             {/* Top Bar: Title, Badges & Actions */}
@@ -60,9 +63,9 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
                     )}
                     <div className="space-y-1">
                         <div className="flex items-center gap-3 flex-wrap">
-                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
+                            <HeadingTag className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-black">
                                 {activeTab === "global" ? "Global Ranking" : "College League"}
-                            </h1>
+                            </HeadingTag>
                         </div>
                         <p className="text-xs sm:text-sm font-medium text-neutral-700 max-w-2xl leading-relaxed">
                             Ranked by <strong className="text-black font-black">Orbix Score</strong>, a unified measure of problem-solving performance, rated contest participation, coding consistency, and supported developer contributions.

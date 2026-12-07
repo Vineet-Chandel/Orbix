@@ -12,6 +12,7 @@ interface CollegeSelectorProps {
     userCollegeName?: string | null;
     isLoading?: boolean;
     onCounterClick?: () => void;
+    disableRemoteSearch?: boolean;
 }
 
 export const CollegeSelector: React.FC<CollegeSelectorProps> = ({
@@ -23,6 +24,7 @@ export const CollegeSelector: React.FC<CollegeSelectorProps> = ({
     userCollegeName: _userCollegeName,
     isLoading: _isLoading = false,
     onCounterClick,
+    disableRemoteSearch = false,
 }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState<ParticipatingCollege[]>([]);
@@ -41,10 +43,26 @@ export const CollegeSelector: React.FC<CollegeSelectorProps> = ({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    // Live autocomplete search from database directory
+    // Autocomplete search (local-only in showcase mode, remote directory in live app)
     useEffect(() => {
         if (!searchQuery.trim() || searchQuery.trim().length < 2) {
             setSearchResults([]);
+            return;
+        }
+
+        if (disableRemoteSearch) {
+            const q = searchQuery.trim().toLowerCase();
+            setSearchResults(
+                participatingColleges.filter(
+                    (col) =>
+                        col.officialName?.toLowerCase().includes(q) ||
+                        col.name?.toLowerCase().includes(q) ||
+                        col.city?.toLowerCase().includes(q) ||
+                        col.state?.toLowerCase().includes(q) ||
+                        col.aisheCode?.toLowerCase().includes(q)
+                )
+            );
+            setIsSearching(false);
             return;
         }
 
@@ -84,7 +102,7 @@ export const CollegeSelector: React.FC<CollegeSelectorProps> = ({
         }, 250);
 
         return () => clearTimeout(timer);
-    }, [searchQuery, participatingColleges]);
+    }, [searchQuery, participatingColleges, disableRemoteSearch]);
 
     const handleSelect = (college: ParticipatingCollege) => {
         onSelectCollege(college);

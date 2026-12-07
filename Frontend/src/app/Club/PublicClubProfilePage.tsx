@@ -141,6 +141,7 @@ export interface PublicClubProfilePageProps {
     onClose?: () => void;
     initialClubData?: any;
     onNavigateToEdit?: () => void;
+    disableRemoteFetch?: boolean;
 }
 
 export default function PublicClubProfilePage({
@@ -149,6 +150,7 @@ export default function PublicClubProfilePage({
     onClose,
     initialClubData,
     onNavigateToEdit,
+    disableRemoteFetch = false,
 }: PublicClubProfilePageProps = {}) {
     const params = useParams<{ slug: string }>();
     const slug = overrideSlug || params.slug;
@@ -221,6 +223,27 @@ export default function PublicClubProfilePage({
             return;
         }
 
+        if (disableRemoteFetch && initialClubData) {
+            setClub({
+                ...initialClubData,
+                collegeCity: initialClubData.collegeCity || "",
+                collegeState: initialClubData.collegeState || "",
+                collegeCountry: initialClubData.collegeCountry || "India",
+                focusAreas: Array.isArray(initialClubData.focusAreas) ? initialClubData.focusAreas : [],
+                operatingStatus: initialClubData.operatingStatus || "active",
+                recruitmentStatus: initialClubData.recruitmentStatus || "closed",
+            });
+            setCoordinators(initialClubData.coordinators || []);
+            setAchievements(initialClubData.achievements || []);
+            setTeams(initialClubData.teams || []);
+            setUpcomingEvents(initialClubData.upcomingEvents || []);
+            setPastEvents(initialClubData.pastEvents || []);
+            setLoading(false);
+            setNotFound(false);
+            setIsBlockedByClub(false);
+            return;
+        }
+
         const fetchClub = async () => {
             try {
                 if (!initialClubData && !club) {
@@ -262,7 +285,7 @@ export default function PublicClubProfilePage({
         };
 
         fetchClub();
-    }, [slug, isEmbedded, onClose]);
+    }, [slug, isEmbedded, onClose, disableRemoteFetch, initialClubData]);
 
     const handleSelectEvent = (eventId: string, eventSlug?: string) => {
         if (user?.accountType === "club") {
