@@ -11,6 +11,7 @@ import { CertificateQueueService } from "../../services/club/certificateQueueSer
 import { CertificateCsvService } from "../../services/club/certificateCsvService.js";
 import { CertificatePreviewService } from "../../services/club/certificatePreviewService.js";
 import { CertificateVerificationService } from "../../services/club/certificateVerificationService.js";
+import { buildPublicVerificationUrl } from "../../services/club/publicVerificationUrl.js";
 import type { DynamicDataSnapshot } from "../../types/certificateStudio.js";
 
 const certificateRouter = Router();
@@ -1081,7 +1082,7 @@ certificateRouter.post("/preview-sample", authenticate, requireClubAccount, asyn
                 credentialCode: "ORB-PREVIEW-2026-TEST",
                 number: "ORB-2026-0042",
                 issueDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-                verificationUrl: `https://orbix.dev/verify/certificate/ORB-PREVIEW-2026-TEST`,
+                verificationUrl: buildPublicVerificationUrl("ORB-PREVIEW-2026-TEST"),
                 issuingAuthority: "Orbix Credential Council & Chapter Senate",
                 signerName: "Prof. Rajesh Verma",
                 signerRole: "Faculty Advisor & Head of Dept",
@@ -1125,12 +1126,12 @@ certificateRouter.get("/:certificateId/preview", optionalAuthenticate, async (re
             return res.status(404).json({ success: false, message: "Certificate not found." });
         }
 
-        // Strict CSP header for SVG to prevent SVG script execution (CWE-79)
+        // Strict CSP header for SVG with embedded data URI artwork (CWE-79)
         res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-        res.setHeader("Cache-Control", "private, max-age=1800");
+        res.setHeader("Cache-Control", "private, max-age=300, must-revalidate");
         res.setHeader(
             "Content-Security-Policy",
-            "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
+            "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
         );
         res.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -1171,7 +1172,7 @@ certificateRouter.get("/:certificateId/preview-data", optionalAuthenticate, asyn
                 eventTitle: cert.eventTitle,
                 sha256Hash: cert.sha256_hash,
                 isRevoked: Boolean(cert.is_revoked),
-                verificationUrl: `https://orbix.dev/verify/certificate/${cert.credential_code}`,
+                verificationUrl: buildPublicVerificationUrl(cert.public_verification_id || cert.credential_code),
                 downloadUrl: `/api/club/certificates/${cert.credential_code}/download`,
                 previewUrl: `/api/club/certificates/${cert.credential_code}/preview`,
                 previewBlurredUrl: `/api/club/certificates/${cert.credential_code}/preview?blurred=true`,
@@ -1195,7 +1196,8 @@ certificateRouter.get("/:certificateId/download", optionalAuthenticate, async (r
         const certRes = await query(
             `SELECT
                 c.id, c.club_id, c.title, c.certificate_type, c.recipient_name,
-                c.credential_code, c.signer_name, c.signer_role, c.issue_date,
+                c.credential_code, c.public_verification_id, c.signer_name, c.signer_role, c.issue_date,
+                c.status, COALESCE(c.is_revoked, false) AS is_revoked,
                 c.design_snapshot, c.recipient_snapshot, c.description,
                 vc.name AS "clubName", vc.slug AS "clubSlug", vc.college_name AS "collegeName",
                 vc.logo_url AS "clubLogoUrl",
@@ -1203,7 +1205,7 @@ certificateRouter.get("/:certificateId/download", optionalAuthenticate, async (r
              FROM club_certificates c
              JOIN verified_clubs vc ON vc.id = c.club_id
              LEFT JOIN club_events e ON e.id = c.event_id
-             WHERE c.id = $1 OR LOWER(c.credential_code) = LOWER($1)
+             WHERE c.id::text = $1 OR LOWER(c.credential_code) = LOWER($1) OR c.public_verification_id = $1
              LIMIT 1;`,
             [certificateId]
         );
@@ -1213,6 +1215,9 @@ certificateRouter.get("/:certificateId/download", optionalAuthenticate, async (r
         }
 
         const cert = certRes.rows[0];
+        if (cert.is_revoked || cert.status === "revoked") {
+            return res.status(403).json({ success: false, message: "Certificate has been revoked and cannot be downloaded." });
+        }
 
         // Retrieve design: from design_snapshot, or fallback to first system template
         let design: any = cert.design_snapshot;
@@ -1251,21 +1256,33 @@ certificateRouter.get("/:certificateId/download", optionalAuthenticate, async (r
                 },
                 certificate: {
                     credentialCode: cert.credential_code,
+                    publicVerificationId: cert.public_verification_id || undefined,
                     issueDate: new Date(cert.issue_date).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
                     }),
-                    verificationUrl: `https://orbix.dev/verify/certificate/${cert.credential_code}`,
+                    verificationUrl: buildPublicVerificationUrl(cert.public_verification_id || cert.credential_code),
                     signerName: cert.signer_name || cert.clubName,
                     signerRole: cert.signer_role || "Club Coordinator",
+                },
+            };
+        } else {
+            snapshot = {
+                ...snapshot,
+                certificate: {
+                    ...snapshot.certificate,
+                    publicVerificationId: cert.public_verification_id || snapshot.certificate?.publicVerificationId,
+                    verificationUrl: buildPublicVerificationUrl(cert.public_verification_id || cert.credential_code),
                 },
             };
         }
 
         const renderRes = await CertificatePdfService.renderCertificatePdf(design, snapshot);
 
-        const safeFilename = `${cert.credential_code || "certificate"}.pdf`;
+        const safeFilename = `${String(cert.credential_code || "certificate").replace(/[^A-Za-z0-9._-]+/g, "-")}.pdf`;
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename="${safeFilename}"`);
         res.setHeader("X-Certificate-SHA256", renderRes.sha256Hash);

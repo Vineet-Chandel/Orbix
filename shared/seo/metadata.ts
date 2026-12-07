@@ -22,7 +22,7 @@ const PRIVATE_TITLES: Record<string,string> = {
     '/college-clubs':'Campus Clubs & Chapters', '/campus-clubs':'Campus Clubs & Chapters',
     '/club/dashboard':'Club Dashboard', '/club/status':'Club Verification Status', '/club/settings':'Club Settings',
     '/club/profile':'Edit Club Profile', '/staff/club-reviews':'Club Review Workspace',
-    '/verify':'Certificate Verification', '/leaderboard':'Developer Leaderboard', '/pricing':'Plans', '/customers':'Customer Stories',
+    '/verify':'Certificate Verification', '/certifications':'Certificate Verification', '/leaderboard':'Developer Leaderboard', '/pricing':'Plans', '/customers':'Customer Stories',
     '/admin':'Administration Console', '/admin/dashboard':'Platform Overview · Administration Console',
     '/admin/live-activity':'Live Activity · Administration Console', '/admin/analytics':'Analytics · Administration Console',
     '/admin/analytics/:section':'Domain Analytics · Administration Console',
@@ -35,7 +35,7 @@ export function metadataFor(path: string, site: SiteConfig, data?: PageData, sta
     const entity = candidate && candidate.path === policy.path && ((policy.kind === 'club' && candidate.kind === 'club') || (policy.kind === 'event' && candidate.kind === 'event') || (policy.kind === 'educator' && candidate.kind === 'educator')) ? candidate : undefined;
     const page: PageDefinition | undefined = policy.page;
     const indexable = site.indexable && status === 200 && (policy.indexable || !!entity) && !policy.redirect;
-    let title = entity ? `${entity.title} | Orbix ${entity.kind === 'club' ? 'Clubs' : entity.kind === 'educator' ? 'Educators' : 'Events'}` : page?.title || (status === 404 || policy.kind === 'missing' ? 'Page Not Found | Orbix' : `${PRIVATE_TITLES[policy.path] || 'Account & Application'} | Orbix`);
+    let title = entity ? `${entity.title} | Orbix ${entity.kind === 'club' ? 'Clubs' : entity.kind === 'educator' ? 'Educators' : 'Events'}` : page?.title || (status === 404 || policy.kind === 'missing' ? 'Page Not Found | Orbix' : `${PRIVATE_TITLES[policy.path] || (policy.path.startsWith('/certifications') ? 'Certificate Verification' : 'Account & Application')} | Orbix`);
     let description = plainText(entity?.description || page?.description || 'Sign in to manage your Orbix account and access application features.', 190);
     if ((data?.page || 1) > 1) { title += ` — Page ${data!.page}`; description += ` Page ${data!.page}.`; }
     let canonical = indexable ? canonicalUrl(site.origin, entity?.path || policy.path) : null;

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
     Building2,
@@ -9,9 +9,11 @@ import {
     AlertCircle,
     Rocket,
     Share2,
-    MapPin,
     ArrowUpRight,
     SlidersHorizontal,
+    Filter,
+    Check,
+    RotateCcw,
 } from "lucide-react";
 import { useCampusClubsQuery } from "../../../store/personalDataApi";
 import type { CollegeClubItem } from "../../../utils/clubProfileApi";
@@ -54,6 +56,29 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
     const [onlyRecruiting, setOnlyRecruiting] = useState<boolean>(false);
     const [sortBy, setSortBy] = useState<"name" | "members" | "events" | "recent">("name");
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const filterContainerRef = useRef<HTMLDivElement>(null);
+
+    // Close filter dropdown on outside click or Escape
+    useEffect(() => {
+        if (!isFilterOpen) return;
+        const handleOutside = (e: MouseEvent) => {
+            if (filterContainerRef.current && !filterContainerRef.current.contains(e.target as Node)) {
+                setIsFilterOpen(false);
+            }
+        };
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setIsFilterOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutside);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("mousedown", handleOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [isFilterOpen]);
 
     // Modal state for viewing expanded club details
     const [selectedClubForModal, setSelectedClubForModal] = useState<CollegeClubItem | null>(null);
@@ -133,6 +158,13 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
     const displayCollegeName = collegeData.collegeName || "Your College Campus";
 
     const hasNoCollege = !user?.collegeId && !user?.college && (!collegeData.collegeName || collegeData.collegeName === "Your College");
+    const hasActiveFilters = selectedCategory !== "all" || onlyRecruiting || sortBy !== "name";
+
+    const resetFilters = () => {
+        setSelectedCategory("all");
+        setOnlyRecruiting(false);
+        setSortBy("name");
+    };
 
     return (
         <section
@@ -141,8 +173,8 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
         >
             <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
                 {/* Header Bar */}
-                <header className="pb-5 border-b-2 border-black/55 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="space-y-1">
+                <header className="pb-5 border-b-2 border-black/55 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-3">
                             {onOpenMobileSidebar && (
                                 <button
@@ -170,83 +202,186 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                         </p>
                     </div>
 
-                    {/* Right Summary Badges & Outreach */}
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                        <div className="px-3.5 py-1.5 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-2">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-neutral-600">
-                                Campus Clubs
-                            </span>
-                            <span className="text-sm font-black text-black bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black">
-                                {clubs.length}
-                            </span>
-                        </div>
-
-                        {recruitingCount > 0 && (
-                            <div className="px-3 py-1.5 rounded-xl bg-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5">
-                                <Radio className="w-3.5 h-3.5 text-black stroke-[3] animate-pulse" />
-                                <span className="text-xs font-black text-black">
-                                    {recruitingCount} Recruiting
-                                </span>
+                    {/* Right Header Controls: Search Input + Icon-Only Filter Dropdown */}
+                    {!hasNoCollege && (
+                        <div className="w-full lg:w-auto lg:ml-auto flex items-center gap-2 shrink-0">
+                            {/* Search Input */}
+                            <div className="relative flex-1 lg:w-80 xl:w-96">
+                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 stroke-[2.5]" aria-hidden="true" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search by club name, category, or focus area..."
+                                    aria-label="Search clubs by name, category, or focus area"
+                                    className="w-full h-10 pl-9 pr-8 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-bold text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#a2ff86] transition-all"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery("")}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-black cursor-pointer p-0.5"
+                                        aria-label="Clear search"
+                                        title="Clear search"
+                                    >
+                                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                                    </button>
+                                )}
                             </div>
-                        )}
 
-                        {!hasNoCollege && (
-                            <button
-                                type="button"
-                                onClick={() => setIsInviteModalOpen(true)}
-                                className="px-3 py-1.5 rounded-xl bg-[#FFE566] hover:bg-yellow-300 text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-                                title="Invite Campus Club Leads"
-                            >
-                                <Share2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                                <span>Invite Leads</span>
-                            </button>
-                        )}
-                    </div>
-                </header>
-
-                {/* College Affiliation Highlight Card */}
-                {!hasNoCollege && (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center flex-shrink-0">
-                                <GraduationCap className="w-6 h-6 text-black stroke-[2.2]" />
-                            </div>
-                            <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <h2 className="text-base sm:text-lg font-semibold text-black tracking-tight truncate">
-                                        {displayCollegeName}
-                                    </h2>
-                                    {collegeData.collegeAisheCode && (
-                                        <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF6EE] border border-black shadow-[1px_1px_0px_#000]">
-                                            AISHE: {collegeData.collegeAisheCode}
-                                        </span>
+                            {/* Icon-Only Filter Trigger & Orbix Dropdown */}
+                            <div className="relative shrink-0" ref={filterContainerRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFilterOpen((prev) => !prev)}
+                                    aria-label="Filter, sort, and invite leads"
+                                    aria-expanded={isFilterOpen}
+                                    aria-haspopup="dialog"
+                                    title="Filters, sort & invite leads"
+                                    className={`relative w-10 h-10 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] flex items-center justify-center transition-all cursor-pointer ${
+                                        isFilterOpen || hasActiveFilters
+                                            ? "bg-[#a2ff86] text-black"
+                                            : "bg-[#FAF6EE] hover:bg-white text-black"
+                                    }`}
+                                >
+                                    <Filter className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                                    {hasActiveFilters && (
+                                        <span
+                                            className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-black border border-white"
+                                            aria-hidden="true"
+                                        />
                                     )}
-                                </div>
-                                <div className="flex items-center gap-2 text-xs font-bold text-neutral-600 mt-0.5">
-                                    {(collegeData.collegeCity || collegeData.collegeState) && (
-                                        <span className="flex items-center gap-1">
-                                            <MapPin className="w-3.5 h-3.5 text-neutral-500" />
-                                            <span>
-                                                {[collegeData.collegeCity, collegeData.collegeState].filter(Boolean).join(", ")}
+                                </button>
+
+                                {isFilterOpen && (
+                                    <div
+                                        role="dialog"
+                                        aria-label="Club filters, sorting, and actions"
+                                        className="absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-3 space-y-3 z-[100]"
+                                    >
+                                        {/* Category Section */}
+                                        <div className="space-y-1.5">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 flex items-center gap-1">
+                                                    <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+                                                    <span>Category</span>
+                                                </span>
+                                                {hasActiveFilters && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={resetFilters}
+                                                        className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-700 hover:text-black cursor-pointer"
+                                                    >
+                                                        <RotateCcw className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+                                                        <span>Reset</span>
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <div className="space-y-1 max-h-40 overflow-y-auto pr-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedCategory("all")}
+                                                    className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none ${
+                                                        selectedCategory === "all"
+                                                            ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                                            : "text-neutral-800 font-bold hover:bg-[#FAF6EE] hover:text-black border border-transparent"
+                                                    }`}
+                                                >
+                                                    <span className="truncate">All ({clubs.length})</span>
+                                                    {selectedCategory === "all" && (
+                                                        <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
+                                                    )}
+                                                </button>
+                                                {availableCategories.map((cat) => {
+                                                    const count = clubs.filter((c) => c.category?.toLowerCase() === cat.toLowerCase()).length;
+                                                    const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
+                                                    return (
+                                                        <button
+                                                            key={cat}
+                                                            type="button"
+                                                            onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
+                                                            className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none capitalize ${
+                                                                isSelected
+                                                                    ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                                                    : "text-neutral-800 font-bold hover:bg-[#FAF6EE] hover:text-black border border-transparent"
+                                                            }`}
+                                                        >
+                                                            <span className="truncate">{cat} ({count})</span>
+                                                            {isSelected && (
+                                                                <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
+                                                            )}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {/* Recruitment Status Toggle */}
+                                        <div className="pt-2.5 border-t border-black/15 space-y-1.5">
+                                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                                                Recruitment
                                             </span>
-                                        </span>
-                                    )}
-                                    <span>·</span>
-                                    <span>Official College Hub</span>
-                                </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setOnlyRecruiting((prev) => !prev)}
+                                                aria-pressed={onlyRecruiting}
+                                                className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none ${
+                                                    onlyRecruiting
+                                                        ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                                        : "bg-[#FAF6EE] text-neutral-800 font-bold hover:bg-neutral-100 border border-black/25"
+                                                }`}
+                                            >
+                                                <span className="flex items-center gap-2 truncate">
+                                                    <Radio className={`w-3.5 h-3.5 shrink-0 ${onlyRecruiting ? "stroke-[3] text-black animate-pulse" : "text-neutral-600"}`} aria-hidden="true" />
+                                                    <span>Recruiting Only{recruitingCount > 0 ? ` (${recruitingCount})` : ""}</span>
+                                                </span>
+                                                {onlyRecruiting && (
+                                                    <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
+                                                )}
+                                            </button>
+                                        </div>
+
+                                        {/* Sort By using Redesigned NeoSelect */}
+                                        <div className="pt-2.5 border-t border-black/15 space-y-1.5">
+                                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                                                Sort By
+                                            </span>
+                                            <NeoSelect
+                                                value={sortBy}
+                                                onChange={(v) => setSortBy(v as any)}
+                                                size="sm"
+                                                placement="bottom"
+                                                aria-label="Sort campus clubs"
+                                                options={[
+                                                    { value: "name", label: "Sort: Name (A-Z)" },
+                                                    { value: "members", label: "Sort: Most Members" },
+                                                    { value: "events", label: "Sort: Most Events" },
+                                                    { value: "recent", label: "Sort: Recently Verified" },
+                                                ]}
+                                            />
+                                        </div>
+
+                                        {/* Invite Leads Action */}
+                                        <div className="pt-2.5 border-t-2 border-black/15">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsFilterOpen(false);
+                                                    setIsInviteModalOpen(true);
+                                                }}
+                                                className="w-full px-3 py-2 rounded-xl bg-[#FFE566] hover:bg-yellow-300 text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+                                                title="Invite Campus Club Leads"
+                                            >
+                                                <Share2 className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                                <span>Invite Leads</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
-
-                        <div className="flex items-center gap-2 self-start md:self-auto">
-                            <Link
-                                to="/profile"
-                                className="px-3 py-1.5 rounded-xl bg-[#FAF6EE] hover:bg-neutral-200 text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-                            >
-                                <span>Change College</span>
-                            </Link>
-                        </div>
-                    </div>
-                )}
+                    )}
+                </header>
 
                 {/* State: No College Affiliation Linked */}
                 {hasNoCollege && (
@@ -304,102 +439,6 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                     </div>
                 )}
 
-                {/* Search & Filter Toolbar (when not loading and has clubs or searching) */}
-                {!loading && clubs.length > 0 && (
-                    <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-3.5">
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            {/* Search Box */}
-                            <div className="relative flex-1">
-                                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 stroke-[2.5]" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search by club name, category, or focus area (e.g. AI, Web, Coding)..."
-                                    className="w-full pl-10 pr-9 py-2 rounded-xl bg-[#FAF6EE] border-2 border-black text-xs font-bold text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black"
-                                />
-                                {searchQuery && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setSearchQuery("")}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black cursor-pointer"
-                                    >
-                                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* Sort & Recruitment Filter */}
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <button
-                                    type="button"
-                                    onClick={() => setOnlyRecruiting(!onlyRecruiting)}
-                                    className={`px-3 py-2 rounded-xl border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition-all cursor-pointer ${
-                                        onlyRecruiting
-                                            ? "bg-[#a2ff86] text-black"
-                                            : "bg-[#FAF6EE] hover:bg-neutral-100 text-neutral-800"
-                                    }`}
-                                >
-                                    <Radio className={`w-3 h-3 ${onlyRecruiting ? "stroke-[3] text-black animate-pulse" : "text-neutral-600"}`} />
-                                    <span>Recruiting Only</span>
-                                </button>
-
-                                <div className="w-40">
-                                    <NeoSelect
-                                        value={sortBy}
-                                        onChange={(v) => setSortBy(v as any)}
-                                        options={[
-                                            { value: "name", label: "Sort: Name (A-Z)" },
-                                            { value: "members", label: "Sort: Most Members" },
-                                            { value: "events", label: "Sort: Most Events" },
-                                            { value: "recent", label: "Sort: Recently Verified" },
-                                        ]}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Category Filter Pills */}
-                        {availableCategories.length > 0 && (
-                            <div className="pt-2 border-t border-black/10 flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 mr-1 flex items-center gap-1">
-                                    <SlidersHorizontal className="w-3 h-3" />
-                                    Category:
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedCategory("all")}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                                        selectedCategory === "all"
-                                            ? "bg-[#a2ff86] text-black border-black font-black shadow-[1.5px_1.5px_0px_#000]"
-                                            : "bg-[#FAF6EE] text-neutral-700 border-black/30 hover:border-black"
-                                    }`}
-                                >
-                                    All ({clubs.length})
-                                </button>
-                                {availableCategories.map((cat) => {
-                                    const count = clubs.filter((c) => c.category?.toLowerCase() === cat.toLowerCase()).length;
-                                    const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
-                                    return (
-                                        <button
-                                            key={cat}
-                                            type="button"
-                                            onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
-                                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer capitalize ${
-                                                isSelected
-                                                    ? "bg-[#a2ff86] text-black border-black font-black shadow-[1.5px_1.5px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 border-black/30 hover:border-black"
-                                            }`}
-                                        >
-                                            {cat} ({count})
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
-                )}
-
                 {/* State: When 0 clubs are registered in this college */}
                 {!loading && !hasNoCollege && clubs.length === 0 && (
                     <div className="p-6 sm:p-8 rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] relative overflow-hidden space-y-5">
@@ -447,14 +486,15 @@ export const StudentCampusClubsView: React.FC<StudentCampusClubsViewProps> = ({
                         </div>
                         <h4 className="text-base font-semibold text-black">No clubs match your filters</h4>
                         <p className="text-xs text-neutral-600 font-medium max-w-sm mx-auto">
-                            We couldn't find any student organizations matching "{searchQuery}". Try searching with different keywords or clear the category filters.
+                            {searchQuery.trim()
+                                ? `We couldn't find any student organizations matching "${searchQuery}". Try searching with different keywords or clear the filters.`
+                                : "We couldn't find any student organizations matching your active filters. Try resetting your category or recruitment filters."}
                         </p>
                         <button
                             type="button"
                             onClick={() => {
                                 setSearchQuery("");
-                                setSelectedCategory("all");
-                                setOnlyRecruiting(false);
+                                resetFilters();
                             }}
                             className="px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
                         >

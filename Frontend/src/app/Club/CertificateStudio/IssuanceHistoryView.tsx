@@ -84,7 +84,7 @@ export const IssuanceHistoryView: React.FC<IssuanceHistoryViewProps> = ({
     };
 
     const handleCopyVerifyUrl = (code: string) => {
-        const url = `${window.location.origin}/verify/certificate/${encodeURIComponent(code)}`;
+        const url = `${window.location.origin}/certifications/verify/${encodeURIComponent(code)}`;
         navigator.clipboard.writeText(url);
         setCopiedCode(code);
         toast.success("Verification link copied to clipboard!");
@@ -339,7 +339,7 @@ export const IssuanceHistoryView: React.FC<IssuanceHistoryViewProps> = ({
                                                 </a>
 
                                                 <a
-                                                    href={`/verify/certificate/${encodeURIComponent(cert.credentialCode)}`}
+                                                    href={`/certifications/verify/${encodeURIComponent(cert.credentialCode)}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 text-black shadow-[1px_1px_0px_#000]"

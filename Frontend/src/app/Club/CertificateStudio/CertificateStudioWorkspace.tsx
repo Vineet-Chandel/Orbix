@@ -16,6 +16,7 @@ import {
     History,
     ExternalLink,
     Eye,
+    X,
 } from "lucide-react";
 import type {
     CertificateDesign,
@@ -184,12 +185,24 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
 }) => {
     const [activeTab, setActiveTab] = useState<StudioWorkspaceTab>("overview");
     const [loadingData, setLoadingData] = useState(false);
+    const [recordsModalTab, setRecordsModalTab] = useState<"batches" | "history" | null>(null);
+
+    useEffect(() => {
+        if (!recordsModalTab) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setRecordsModalTab(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [recordsModalTab]);
 
     // Active design document and template reference
     const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+    const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved");
     const designSession = useRef<{
         id: string | null;
         initialSave?: { name: string; design: CertificateDesign; creationKey: string };
+        queued?: { design: CertificateDesign; name: string; keepalive?: boolean };
         pending?: Promise<void>;
     }>({ id: null });
     const [activeDesign, setActiveDesign] = useState<CertificateDesign>(defaultDesign);
@@ -231,35 +244,107 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
         loadWorkspaceData();
     }, [loadWorkspaceData]);
 
-    const saveDesign = (design: CertificateDesign, name: string) => {
-        const session = designSession.current;
-        if (session.pending) return session.pending;
-        session.pending = (async () => {
-            if (session.id) {
-                await updateCertificateTemplate(session.id, { name, design }, clubId);
-            } else {
-                const initial = session.initialSave ??= { name, design, creationKey: crypto.randomUUID() };
-                const saved = await createCertificateTemplate({
-                    ...initial,
-                    orientation: initial.design.page?.orientation,
-                    pageWidth: initial.design.page?.width,
-                    pageHeight: initial.design.page?.height,
-                }, clubId);
-                session.id = saved.id;
-                if (initial.name !== name || initial.design !== design) {
-                    await updateCertificateTemplate(saved.id, { name, design }, clubId);
+    const saveDesign = useCallback(
+        (design: CertificateDesign, name: string, options?: { keepalive?: boolean }) => {
+            const session = designSession.current;
+            setSaveStatus("saving");
+
+            if (session.pending) {
+                session.queued = { design, name, keepalive: options?.keepalive };
+                return session.pending;
+            }
+
+            const runPersist = async () => {
+                let current: { design: CertificateDesign; name: string; keepalive?: boolean } | undefined = {
+                    design,
+                    name,
+                    keepalive: options?.keepalive,
+                };
+
+                while (current) {
+                    const safeName =
+                        current.name.trim().length >= 2 ? current.name.trim() : "Untitled Certificate";
+                    const bgUrl = current.design.background?.imageUrl ?? null;
+                    const bgFit = current.design.background?.fit || "cover";
+
+                    if (session.id) {
+                        await updateCertificateTemplate(
+                            session.id,
+                            {
+                                name: safeName,
+                                design: current.design,
+                                backgroundAssetUrl: bgUrl,
+                                backgroundFit: bgFit,
+                            },
+                            clubId,
+                            { keepalive: current.keepalive }
+                        );
+                    } else {
+                        const initial = (session.initialSave ??= {
+                            name: safeName,
+                            design: current.design,
+                            creationKey: crypto.randomUUID(),
+                        });
+                        const saved = await createCertificateTemplate(
+                            {
+                                name: initial.name,
+                                design: initial.design,
+                                backgroundAssetUrl: initial.design.background?.imageUrl ?? null,
+                                backgroundFit: initial.design.background?.fit || "cover",
+                                orientation: initial.design.page?.orientation,
+                                pageWidth: initial.design.page?.width,
+                                pageHeight: initial.design.page?.height,
+                                creationKey: initial.creationKey,
+                            },
+                            clubId,
+                            { keepalive: current.keepalive }
+                        );
+                        session.id = saved.id;
+                        if (initial.name !== safeName || initial.design !== current.design) {
+                            await updateCertificateTemplate(
+                                saved.id,
+                                {
+                                    name: safeName,
+                                    design: current.design,
+                                    backgroundAssetUrl: bgUrl,
+                                    backgroundFit: bgFit,
+                                },
+                                clubId,
+                                { keepalive: current.keepalive }
+                            );
+                        }
+                    }
+
+                    if (designSession.current === session) {
+                        setActiveTemplateId(session.id);
+                        setActiveDesign(current.design);
+                        setTemplateName(safeName);
+                    }
+
+                    current = session.queued;
+                    session.queued = undefined;
                 }
-            }
-            if (designSession.current === session) {
-                setActiveTemplateId(session.id);
-                setActiveDesign(design);
-                setTemplateName(name);
-            }
-        })().finally(() => {
-            delete session.pending;
-        });
-        return session.pending;
-    };
+
+                if (designSession.current === session) {
+                    setSaveStatus("saved");
+                }
+            };
+
+            session.pending = runPersist()
+                .catch((err) => {
+                    if (designSession.current === session) {
+                        setSaveStatus("error");
+                    }
+                    throw err;
+                })
+                .finally(() => {
+                    delete session.pending;
+                });
+
+            return session.pending;
+        },
+        [clubId]
+    );
 
     // Quick Action: Create Certificate Design -> Opens professional template selection experience
     const handleActionCreateDesign = () => {
@@ -304,8 +389,6 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
             : []),
         { id: "event-issuance", label: "Event Issuance", icon: CalendarDays },
         { id: "manual-issuance", label: "Manual Issuance", icon: UserCheck },
-        { id: "batches", label: "Certificate Batches", icon: Clock },
-        { id: "history", label: "Issuance History", icon: History },
         { id: "settings", label: "Settings & Verification", icon: Settings },
     ];
 
@@ -494,6 +577,8 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                     <CertificateDesignEditor
                         initialDesign={activeDesign}
                         templateName={templateName}
+                        saveStatus={saveStatus}
+                        onDirty={() => setSaveStatus("saving")}
                         onSave={saveDesign}
                         onProceedToIssuance={(design) => {
                             setActiveDesign(design);
@@ -536,6 +621,13 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                         designSession.current = { id: id || null };
                         setActiveTemplateId(id || null);
                         setActiveTab("studio");
+                        if (!id) {
+                            void saveDesign(design, name).catch((err) =>
+                                console.error("Background template auto-save failed:", err)
+                            );
+                        } else {
+                            setSaveStatus("saved");
+                        }
                     }}
                     onIssueWithTemplate={(design, name, id) => {
                         setActiveDesign(design);
@@ -543,6 +635,13 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                         designSession.current = { id: id || null };
                         setActiveTemplateId(id || null);
                         setActiveTab("event-issuance");
+                        if (!id) {
+                            void saveDesign(design, name).catch((err) =>
+                                console.error("Background template auto-save failed:", err)
+                            );
+                        } else {
+                            setSaveStatus("saved");
+                        }
                     }}
                 />
             )}
@@ -556,7 +655,8 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                         templateName={templateName}
                         onBatchIssued={(_batchId) => {
                             loadWorkspaceData();
-                            setActiveTab("history");
+                            setActiveTab("settings");
+                            setRecordsModalTab("history");
                         }}
                         onBackToEditor={() => setActiveTab("studio")}
                         onOpenPreview={() => setActiveTab("preview-studio")}
@@ -574,27 +674,11 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                         templateName={templateName}
                         onBatchIssued={(_batchId) => {
                             loadWorkspaceData();
-                            setActiveTab("history");
+                            setActiveTab("settings");
+                            setRecordsModalTab("history");
                         }}
                         onNavigateToTemplates={handleActionChooseTemplate}
                         onOpenPreview={() => setActiveTab("preview-studio")}
-                    />
-                </div>
-            )}
-
-            {/* TAB: CERTIFICATE BATCHES */}
-            {activeTab === "batches" && (
-                <div className="space-y-4">
-                    <BatchesAndRegistryView />
-                </div>
-            )}
-
-            {/* TAB: ISSUANCE HISTORY (SEARCH, FILTER, SORT, SERVER-SIDE PAGINATION) */}
-            {activeTab === "history" && (
-                <div className="space-y-4">
-                    <IssuanceHistoryView
-                        clubId={clubId}
-                        onNavigateToIssue={() => setActiveTab("event-issuance")}
                     />
                 </div>
             )}
@@ -659,7 +743,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                             </div>
 
                                             <a
-                                                href={`/verify/certificate/${encodeURIComponent(verifyResult.certificate.credentialCode)}`}
+                                                href={`/certifications/verify/${encodeURIComponent(verifyResult.certificate.credentialCode)}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-xs font-black text-blue-700 hover:underline flex items-center gap-1"
@@ -722,6 +806,105 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                     Tamper-Proof Protected
                                 </span>
                             </div>
+                        </div>
+
+                        {/* Certificate Batches & Issuance History Section inside Settings */}
+                        <div className="p-5 rounded-2xl bg-white border-3 border-black shadow-[4px_4px_0px_#000] space-y-3">
+                            <div className="space-y-1">
+                                <h4 className="text-sm font-black text-black">
+                                    Issuance Ledger &amp; Batches
+                                </h4>
+                                <p className="text-xs font-semibold text-neutral-600">
+                                    Inspect certificate batches, issued credentials registry, and historical issuance records.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setRecordsModalTab("batches")}
+                                    className="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                                >
+                                    <Clock className="w-4 h-4 text-black stroke-[2.5]" />
+                                    <span>Certificate Batches</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setRecordsModalTab("history")}
+                                    className="px-4 py-2.5 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#8ee673] text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                                >
+                                    <History className="w-4 h-4 text-black stroke-[2.5]" />
+                                    <span>Issuance History</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Full-screen modal displaying Certificate Batches / Issuance History centered */}
+            {recordsModalTab && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={recordsModalTab === "batches" ? "Certificate Batches" : "Issuance History"}
+                    className="fixed inset-0 z-[9990] bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 md:p-10"
+                    onClick={() => setRecordsModalTab(null)}
+                >
+                    <div
+                        className="w-full max-w-6xl max-h-[88vh] flex flex-col rounded-2xl border-4 border-black bg-[#FAF6EE] shadow-[8px_8px_0px_#000] overflow-hidden"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="bg-white border-b-3 border-black px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <button
+                                    type="button"
+                                    onClick={() => setRecordsModalTab("batches")}
+                                    className={`px-3.5 py-1.5 rounded-xl border-2 border-black text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all ${
+                                        recordsModalTab === "batches"
+                                            ? "bg-[#FFE566] shadow-[2px_2px_0px_#000]"
+                                            : "bg-white hover:bg-neutral-100"
+                                    }`}
+                                >
+                                    <Clock className="w-3.5 h-3.5 stroke-[2.5]" />
+                                    <span>Certificate Batches</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setRecordsModalTab("history")}
+                                    className={`px-3.5 py-1.5 rounded-xl border-2 border-black text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all ${
+                                        recordsModalTab === "history"
+                                            ? "bg-[#a2ff86] shadow-[2px_2px_0px_#000]"
+                                            : "bg-white hover:bg-neutral-100"
+                                    }`}
+                                >
+                                    <History className="w-3.5 h-3.5 stroke-[2.5]" />
+                                    <span>Issuance History</span>
+                                </button>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setRecordsModalTab(null)}
+                                aria-label="Close modal"
+                                className="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer"
+                            >
+                                <X className="w-4 h-4 stroke-[2.5]" />
+                                <span>Close</span>
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                            {recordsModalTab === "batches" ? (
+                                <BatchesAndRegistryView />
+                            ) : (
+                                <IssuanceHistoryView
+                                    clubId={clubId}
+                                    onNavigateToIssue={() => {
+                                        setRecordsModalTab(null);
+                                        setActiveTab("event-issuance");
+                                    }}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

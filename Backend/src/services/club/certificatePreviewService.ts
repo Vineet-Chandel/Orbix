@@ -9,6 +9,7 @@ import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certifi
 import { CertificatePdfService } from "./certificatePdfService.js";
 import { query } from "../../database/client.js";
 import { CertificateTemplateService } from "./certificateTemplateService.js";
+import { buildPublicVerificationUrl, resolveCanonicalQrVerificationUrl } from "./publicVerificationUrl.js";
 
 export interface SvgPreviewOptions {
     blurred?: boolean;
@@ -41,16 +42,26 @@ export class CertificatePreviewService {
         const height = design.page?.height || (design.page?.orientation === "portrait" ? 842 : 595);
 
         const bgColor = design.background?.color || "#ffffff";
-        const bgImageUrl = design.background?.imageUrl || (design.background as any)?.assetUrl;
         const isBlurred = Boolean(options.blurred || (options as any).isSpoiler);
 
-        // Sort elements by zIndex
+        // Sort elements by zIndex before preloading external artwork
         const elements = [...(design.elements || [])].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
 
+        // Preload and inline external background & element images so <img>-rendered SVGs display artwork reliably
+        const rawBgImageUrl = design.background?.imageUrl || (design.background as any)?.assetUrl;
+        const elementImageEntries = await Promise.all(
+            elements
+                .filter((el) => (el.type === "image" || el.type === "signature") && el.imageUrl)
+                .map(async (el) => [el.id, await this.inlineImageAsDataUri(el.imageUrl)] as const)
+        );
+        const inlinedElementImages = new Map<string, string>(elementImageEntries);
+        const bgImageUrl = rawBgImageUrl ? await this.inlineImageAsDataUri(rawBgImageUrl) : "";
+
         let qrCodeDataUri = "";
-        const verificationUrl =
-            snapshot.certificate?.verificationUrl ||
-            `https://orbix.dev/verify/certificate/${snapshot.certificate?.credentialCode || "PREVIEW"}`;
+        const verificationUrl = resolveCanonicalQrVerificationUrl(
+            snapshot.certificate?.verificationUrl,
+            snapshot.certificate?.publicVerificationId || snapshot.certificate?.credentialCode || "PREVIEW"
+        );
 
         try {
             qrCodeDataUri = await QRCode.toDataURL(verificationUrl, {
@@ -82,7 +93,14 @@ export class CertificatePreviewService {
   <rect x="0" y="0" width="${width}" height="${height}" fill="${this.escapeXml(bgColor)}" />`;
 
         if (bgImageUrl) {
-            svg += `\n  <image href="${this.escapeXml(bgImageUrl)}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="none" />`;
+            const fitMode = design.background?.fit || "cover";
+            const svgPreserveRatio =
+                fitMode === "stretch"
+                    ? "none"
+                    : fitMode === "contain"
+                    ? "xMidYMid meet"
+                    : "xMidYMid slice";
+            svg += `\n  <image href="${this.escapeXml(bgImageUrl)}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="${svgPreserveRatio}" />`;
         }
 
         // Decorative borders
@@ -148,7 +166,8 @@ export class CertificatePreviewService {
                     signerRole
                 )}</text>`;
             } else if (elem.type === "image" && elem.imageUrl) {
-                svg += `\n    <image href="${this.escapeXml(elem.imageUrl)}" x="${x}" y="${y}" width="${elemWidth}" height="${elemHeight}" preserveAspectRatio="contain" />`;
+                const imgHref = inlinedElementImages.get(elem.id) || elem.imageUrl;
+                svg += `\n    <image href="${this.escapeXml(imgHref)}" x="${x}" y="${y}" width="${elemWidth}" height="${elemHeight}" preserveAspectRatio="contain" />`;
             } else if (elem.type === "shape") {
                 const shapeType = elem.shapeType || "rectangle";
                 if (shapeType === "ellipse" || shapeType === "circle") {
@@ -177,6 +196,57 @@ export class CertificatePreviewService {
         return svg;
     }
 
+    static detectImageMimeType(buf: Buffer, urlHint: string): string {
+        if (buf.length >= 4 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+            return "image/png";
+        }
+        if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+            return "image/jpeg";
+        }
+        if (buf.length >= 4 && buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) {
+            return "image/gif";
+        }
+        if (
+            buf.length >= 12 &&
+            buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+            buf.subarray(8, 12).toString("ascii") === "WEBP"
+        ) {
+            return "image/webp";
+        }
+        const prefix = buf.subarray(0, 256).toString("utf8").trimStart().toLowerCase();
+        if (prefix.startsWith("<svg") || (prefix.startsWith("<?xml") && prefix.includes("<svg"))) {
+            return "image/svg+xml";
+        }
+        const cleanHint = urlHint.split("?")[0]?.toLowerCase() || "";
+        if (cleanHint.endsWith(".png")) return "image/png";
+        if (cleanHint.endsWith(".webp")) return "image/webp";
+        if (cleanHint.endsWith(".svg")) return "image/svg+xml";
+        if (cleanHint.endsWith(".gif")) return "image/gif";
+        return "image/jpeg";
+    }
+
+    /**
+     * Inlines remote certificate images as base64 data URIs so SVG previews
+     * loaded via <img> render backgrounds and logos reliably under browser sandboxing.
+     */
+    static async inlineImageAsDataUri(rawUrl: string | null | undefined): Promise<string> {
+        const trimmed = typeof rawUrl === "string" ? rawUrl.trim() : "";
+        if (!trimmed) return "";
+        if (trimmed.startsWith("data:image/")) return trimmed;
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) return trimmed;
+
+        try {
+            const asset = await CertificatePdfService.prefetchAsset(trimmed);
+            if (asset && asset.buffer && asset.buffer.length > 0) {
+                const mime = this.detectImageMimeType(asset.buffer, trimmed);
+                return `data:${mime};base64,${asset.buffer.toString("base64")}`;
+            }
+        } catch (err) {
+            console.warn("[CertificatePreviewService] Failed to inline image asset:", err);
+        }
+        return trimmed;
+    }
+
     /**
      * Alias for renderCertificateSvg
      */
@@ -198,7 +268,7 @@ export class CertificatePreviewService {
         const certRes = await query(
             `SELECT
                 c.id, c.club_id, c.title, c.certificate_type, c.recipient_name,
-                c.credential_code, c.signer_name, c.signer_role, c.issue_date,
+                c.credential_code, c.public_verification_id, c.signer_name, c.signer_role, c.issue_date,
                 c.design_snapshot, c.recipient_snapshot, c.description, c.sha256_hash,
                 c.is_revoked, c.user_id,
                 vc.name AS "clubName", vc.slug AS "clubSlug", vc.college_name AS "collegeName",
@@ -252,12 +322,13 @@ export class CertificatePreviewService {
                 },
                 certificate: {
                     credentialCode: cert.credential_code,
+                    publicVerificationId: cert.public_verification_id || undefined,
                     issueDate: new Date(cert.issue_date).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
                     }),
-                    verificationUrl: `https://orbix.dev/verify/certificate/${cert.credential_code}`,
+                    verificationUrl: buildPublicVerificationUrl(cert.public_verification_id || cert.credential_code),
                     signerName: cert.signer_name || cert.clubName,
                     signerRole: cert.signer_role || "Club Coordinator",
                 },

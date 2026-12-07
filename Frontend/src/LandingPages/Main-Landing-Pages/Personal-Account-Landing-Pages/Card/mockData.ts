@@ -237,7 +237,7 @@ export const mockAllConnectedPlatforms: ConnectedPlatformBadge[] = [
         profileUrl: "https://naukri.com/code360/profile/Vineet-Chandel",
         brandColor: "#FF5722",
         solvedCount: 165,
-        isVerified: true,
+        isVerified: false,
     },
     {
         id: "interviewbit",
@@ -246,7 +246,7 @@ export const mockAllConnectedPlatforms: ConnectedPlatformBadge[] = [
         profileUrl: "https://www.interviewbit.com/profile/Vineet-Chandel",
         brandColor: "#0D8BD9",
         solvedCount: 130,
-        isVerified: true,
+        isVerified: false,
     },
 ];
 

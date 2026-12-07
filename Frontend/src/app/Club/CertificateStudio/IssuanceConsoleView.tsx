@@ -1508,6 +1508,14 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
                                 categoryRule={CERTIFICATE_CATEGORIES.find((category) => category.value === certType)?.ruleType || ""}
                                 certType={certType}
                                 title={activeEventTitle ? `Event Roster: ${activeEventTitle}` : "Event Roster"}
+                                events={events}
+                                selectedEventId={selectedEventId}
+                                loadingEvents={loadingEvents}
+                                onSelectEvent={(nextEventId) => {
+                                    setSelectedEventId(nextEventId);
+                                    setSelectedUserIds(new Set());
+                                    setSelectedTeamIds(new Set());
+                                }}
                                 recipients={eventRosterItems}
                                 selectedIds={selectedUserIds}
                                 onToggleSelect={toggleUserId}

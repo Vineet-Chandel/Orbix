@@ -351,12 +351,14 @@ export async function createCertificateTemplate(payload: {
     pageWidth?: number;
     pageHeight?: number;
     creationKey?: string;
-}, clubId?: string): Promise<CertificateTemplateRecord> {
+}, clubId?: string, options?: { keepalive?: boolean }): Promise<CertificateTemplateRecord> {
+    const body = JSON.stringify(payload);
     const res = await fetch(`/api/club/certificates/templates${certificateClubQuery(clubId)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(payload),
+        keepalive: Boolean(options?.keepalive) && body.length < 60000,
+        body,
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.message || "Failed to save certificate template.");
@@ -377,12 +379,15 @@ export async function updateCertificateTemplate(
         status?: "draft" | "published" | "archived";
     },
     clubId?: string,
+    options?: { keepalive?: boolean },
 ): Promise<CertificateTemplateRecord> {
+    const body = JSON.stringify(payload);
     const res = await fetch(`/api/club/certificates/templates/${encodeURIComponent(templateId)}${certificateClubQuery(clubId)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(payload),
+        keepalive: Boolean(options?.keepalive) && body.length < 60000,
+        body,
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.message || "Failed to update template.");

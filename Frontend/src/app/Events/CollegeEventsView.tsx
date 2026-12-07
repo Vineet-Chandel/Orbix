@@ -1,16 +1,19 @@
 import { personalDataApi, useCampusEventsQuery } from "../../store/personalDataApi";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
     Clock,
     Calendar,
     MapPin,
     Search,
+    X,
     ExternalLink,
     Building2,
     Users,
     CheckCircle2,
     SlidersHorizontal,
+    Filter,
+    RotateCcw,
     Globe2,
     GraduationCap,
     Share2,
@@ -74,6 +77,28 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
     const [searchQuery, setSearchQuery] = useState("");
     const [timeFilter, setTimeFilter] = useState<"live" | "today" | "closed" | "completed" | "passes" | "all">("live");
     const [selectedClubId, setSelectedClubId] = useState<string>("all");
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const filterContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!isFilterOpen) return;
+        const handleOutside = (e: MouseEvent) => {
+            if (filterContainerRef.current && !filterContainerRef.current.contains(e.target as Node)) {
+                setIsFilterOpen(false);
+            }
+        };
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setIsFilterOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutside);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("mousedown", handleOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [isFilterOpen]);
 
     // Modal state for registration & restriction
     const [selectedEventForModal, setSelectedEventForModal] = useState<CollegeEventItem | null>(null);
@@ -264,8 +289,10 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                 (e) =>
                     e.title.toLowerCase().includes(q) ||
                     (e.summary && e.summary.toLowerCase().includes(q)) ||
+                    (e.description && e.description.toLowerCase().includes(q)) ||
                     (e.venueOrLocation && e.venueOrLocation.toLowerCase().includes(q)) ||
-                    e.clubName.toLowerCase().includes(q)
+                    e.clubName.toLowerCase().includes(q) ||
+                    (e.clubCategory && e.clubCategory.toLowerCase().includes(q))
             );
         }
 
@@ -690,6 +717,19 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                             {searchQuery ? "Try refining your search keywords or clear your query." : "No active national arenas match this timeline view."}
                         </p>
+                        {(hasActiveFilters || searchQuery.trim()) && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchQuery("");
+                                    resetEventFilters();
+                                }}
+                                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ee673] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
+                            >
+                                <RotateCcw className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                                <span>Reset Filters</span>
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -734,6 +774,19 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                             {searchQuery ? "Try searching with different keywords." : "No club sessions scheduled for this timeline filter."}
                         </p>
+                        {(hasActiveFilters || searchQuery.trim()) && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchQuery("");
+                                    resetEventFilters();
+                                }}
+                                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ee673] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
+                            >
+                                <RotateCcw className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                                <span>Reset Filters</span>
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -884,6 +937,13 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
         );
     }
 
+    const hasActiveFilters = timeFilter !== "live" || selectedClubId !== "all";
+
+    const resetEventFilters = () => {
+        setTimeFilter("live");
+        setSelectedClubId("all");
+    };
+
     return (
         <section
             aria-label="College Events Hub"
@@ -891,7 +951,7 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
         >
             <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
                 {/* Header Banner */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="pb-5 border-b-2 border-black/55 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             {onOpenMobileSidebar && (
@@ -932,18 +992,176 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                         </div>
                     </div>
 
-                    {/* Viral Header CTA */}
-                    <div className="flex items-center gap-2 shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => handleOpenInviteModal("wakeUpCall")}
-                            className="px-4 py-2.5 rounded-xl bg-[#FFE566] hover:bg-yellow-300 text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5 transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                            title="Invite club presidents and societies to publish on Orbix"
-                        >
-                            <Share2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                            <span>Invite Club Leads</span>
-                        </button>
-                    </div>
+                    {/* Right Header Controls: Search Input + Icon-Only Filter Dropdown */}
+                    {!hasNoCollege && (
+                        <div className="w-full lg:w-auto lg:ml-auto flex items-center gap-2 shrink-0">
+                            <div className="relative flex-1 lg:w-72 xl:w-80">
+                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 stroke-[2.5]" aria-hidden="true" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search by title, topics, hackathons, clubs, or location..."
+                                    aria-label="Search events by title, topics, hackathons, clubs, or location"
+                                    className="w-full h-10 pl-9 pr-8 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-bold text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#a2ff86] transition-all"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchQuery("")}
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-black cursor-pointer p-0.5"
+                                        aria-label="Clear search"
+                                        title="Clear search"
+                                    >
+                                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="relative shrink-0" ref={filterContainerRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFilterOpen((prev) => !prev)}
+                                    aria-label="Filter events, select club, and invite club leads"
+                                    aria-expanded={isFilterOpen}
+                                    aria-haspopup="dialog"
+                                    title="Filters & Invite Club Leads"
+                                    className={`relative w-10 h-10 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] flex items-center justify-center transition-all cursor-pointer ${
+                                        isFilterOpen || hasActiveFilters
+                                            ? "bg-[#a2ff86] text-black"
+                                            : "bg-[#FAF6EE] hover:bg-white text-black"
+                                    }`}
+                                >
+                                    <Filter className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                                    {hasActiveFilters && (
+                                        <span
+                                            className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-black border border-white"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                </button>
+
+                                {isFilterOpen && (
+                                    <div
+                                        role="dialog"
+                                        aria-label="Event filters and club actions"
+                                        className="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-3.5 space-y-3.5 z-[100]"
+                                    >
+                                        {/* Top Summary & Reset */}
+                                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/15">
+                                            <div className="flex items-center gap-1.5">
+                                                <SlidersHorizontal className="w-3.5 h-3.5 text-black stroke-[2.5]" aria-hidden="true" />
+                                                <span className="text-[11px] font-black uppercase tracking-wider text-black">
+                                                    Event Filters
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-[10px] font-mono font-bold text-neutral-600 bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black/25">
+                                                    {filteredEvents.length} shown
+                                                </span>
+                                                {hasActiveFilters && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={resetEventFilters}
+                                                        className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-700 hover:text-black cursor-pointer"
+                                                    >
+                                                        <RotateCcw className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+                                                        <span>Reset</span>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Timeline / Event Status Filter */}
+                                        <div className="space-y-1.5">
+                                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                                                Event Timeline
+                                            </span>
+                                            <div className="space-y-1">
+                                                {[
+                                                    { id: "live" as const, label: "Live & Upcoming", count: activeEvents.length },
+                                                    { id: "today" as const, label: "Today", count: todayEvents.length },
+                                                    { id: "closed" as const, label: "Registration Closed", count: registrationClosedEvents.length },
+                                                    { id: "completed" as const, label: "Completed", count: completedEvents.length },
+                                                    { id: "passes" as const, label: "My Passes", count: myRegisteredEventsCount },
+                                                ].map((item) => {
+                                                    const isSelected =
+                                                        item.id === "live"
+                                                            ? timeFilter === "live" || timeFilter === "all"
+                                                            : timeFilter === item.id;
+                                                    return (
+                                                        <button
+                                                            key={item.id}
+                                                            type="button"
+                                                            onClick={() => setTimeFilter(item.id)}
+                                                            className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none ${
+                                                                isSelected
+                                                                    ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                                                    : "text-neutral-800 font-bold hover:bg-[#FAF6EE] hover:text-black border border-transparent"
+                                                            }`}
+                                                        >
+                                                            <span className="flex items-center gap-2 truncate">
+                                                                <span className="truncate">{item.label}</span>
+                                                                <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono border ${
+                                                                    isSelected
+                                                                        ? "bg-white border-black text-black"
+                                                                        : "bg-[#FAF6EE] border-black/20 text-neutral-600"
+                                                                }`}>
+                                                                    {item.count}
+                                                                </span>
+                                                            </span>
+                                                            {isSelected && (
+                                                                <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
+                                                            )}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {/* Campus Club Filter using Redesigned NeoSelect */}
+                                        {availableClubs.length > 0 && (
+                                            <div className="pt-2.5 border-t border-black/15 space-y-1.5">
+                                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                                                    Campus Club
+                                                </span>
+                                                <NeoSelect
+                                                    value={selectedClubId}
+                                                    onChange={(val) => setSelectedClubId(val)}
+                                                    size="sm"
+                                                    placement="bottom"
+                                                    aria-label="Filter by campus club"
+                                                    options={[
+                                                        { value: "all", label: "All Campus Clubs" },
+                                                        ...availableClubs.map((c) => ({
+                                                            value: c.id,
+                                                            label: c.name,
+                                                        })),
+                                                    ]}
+                                                />
+                                            </div>
+                                        )}
+
+                                        {/* Invite Club Leads Action */}
+                                        <div className="pt-2.5 border-t-2 border-black/15">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsFilterOpen(false);
+                                                    handleOpenInviteModal("wakeUpCall");
+                                                }}
+                                                className="w-full px-3 py-2 rounded-xl bg-[#FFE566] hover:bg-yellow-300 text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1.5 transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+                                                title="Invite club presidents and societies to publish on Orbix"
+                                            >
+                                                <Share2 className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                                <span>Invite Club Leads</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* State: No College Affiliation Linked */}
@@ -975,110 +1193,6 @@ export const CollegeEventsView: React.FC<CollegeEventsViewProps> = ({
                     </div>
                 ) : (
                     <>
-                        {/* Filter and Search Bar */}
-                <div className="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-3">
-                    {/* Search Input */}
-                    <div className="relative flex-1">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by title, topics, hackathons, clubs, or location..."
-                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF6EE] border-2 border-black text-xs font-bold text-black focus:outline-hidden focus:bg-white"
-                        />
-                    </div>
-
-                    {/* Timeline Filter Pills + Club Dropdown in one row */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-black/10">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setTimeFilter("live")}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                    timeFilter === "live" || timeFilter === "all"
-                                        ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                        : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                }`}
-                            >
-                                Live & Upcoming ({activeEvents.length})
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTimeFilter("today")}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                    timeFilter === "today"
-                                        ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                        : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                }`}
-                            >
-                                Today ({todayEvents.length})
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTimeFilter("closed")}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                    timeFilter === "closed"
-                                        ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                        : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                }`}
-                            >
-                                Registration Closed ({registrationClosedEvents.length})
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTimeFilter("completed")}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                    timeFilter === "completed"
-                                        ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                        : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                }`}
-                            >
-                                Completed ({completedEvents.length})
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTimeFilter("passes")}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                    timeFilter === "passes"
-                                        ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                        : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                }`}
-                            >
-                                My Passes ({myRegisteredEventsCount})
-                            </button>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            {/* Club Dropdown Filter */}
-                            {availableClubs.length > 0 && (
-                                <div className="shrink-0 flex items-center gap-2 min-w-[200px]">
-                                    <SlidersHorizontal className="w-4 h-4 text-neutral-500 shrink-0" />
-                                    <div className="flex-1">
-                                        <NeoSelect
-                                            value={selectedClubId}
-                                            onChange={(val) => setSelectedClubId(val)}
-                                            size="sm"
-                                            triggerClassName="!bg-[#FAF6EE] !rounded-xl !py-2 text-xs !shadow-none"
-                                        >
-                                            <option value="all">All Campus Clubs</option>
-                                            {availableClubs.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.name}
-                                                </option>
-                                            ))}
-                                        </NeoSelect>
-                                    </div>
-                                </div>
-                            )}
-
-                            <span className="text-xs font-bold text-neutral-500 shrink-0">
-                                Showing {filteredEvents.length} total event{filteredEvents.length === 1 ? "" : "s"}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
                 {/* MAIN CONTENT AREA */}
                 {loading ? (
                     <div className="p-16 flex flex-col items-center justify-center gap-3">

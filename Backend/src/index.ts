@@ -16,6 +16,7 @@ import eventsRouter from './Routes/events/events.js';
 import notificationsRouter from './Routes/notifications/notifications.js';
 import institutionsRouter from './Routes/institutions/institutions.js';
 import clubRouter from './Routes/club/club.js';
+import publicCertificationRouter from './Routes/club/publicCertificationRoutes.js';
 import {
     relationshipRouter,
     blockRouter,
@@ -175,6 +176,7 @@ apiRouter.use('/account', manageAccountsRouter);
 apiRouter.use('/help', helpRouter);
 apiRouter.use('/announcements/official', officialAnnouncementsRouter);
 apiRouter.use('/telemetry', publicTelemetryRouter);
+apiRouter.use('/public/certifications', publicCertificationRouter);
 
 // Isolated Phase 1 Administrator Authentication & Session Console
 apiRouter.use('/admin/auth', adminAuthRouter);

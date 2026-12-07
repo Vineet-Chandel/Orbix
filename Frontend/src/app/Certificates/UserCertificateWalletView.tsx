@@ -169,7 +169,7 @@ export const UserCertificateWalletView: React.FC<UserCertificateWalletViewProps>
 
     // Copy Verification Link
     const handleCopyVerificationLink = (code: string) => {
-        const url = `${window.location.origin}/verify/certificate/${encodeURIComponent(code)}`;
+        const url = `${window.location.origin}/certifications/verify/${encodeURIComponent(code)}`;
         navigator.clipboard.writeText(url);
         toast.success("Verification link copied to clipboard!");
     };
@@ -698,7 +698,7 @@ export const UserCertificateWalletView: React.FC<UserCertificateWalletViewProps>
                                             <span>This credential was superseded by an administrative update.</span>
                                             {cert.supersededBy && (
                                                 <Link
-                                                    to={`/verify/certificate/${encodeURIComponent(cert.supersededBy.credentialCode || "")}`}
+                                                    to={`/certifications/verify/${encodeURIComponent(cert.supersededBy.credentialCode || "")}`}
                                                     className="font-black text-black underline flex items-center gap-1 shrink-0"
                                                 >
                                                     <span>View Newest</span>

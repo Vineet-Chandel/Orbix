@@ -1031,7 +1031,11 @@ export const PreviewAndValidationStudio: React.FC<PreviewAndValidationStudioProp
                             style={{
                                 backgroundColor: design.background.color || "#FFFFFF",
                                 backgroundImage: design.background.imageUrl ? `url(${design.background.imageUrl})` : undefined,
-                                backgroundSize: design.background.fit || "cover",
+                                backgroundSize:
+                                    design.background.fit === "stretch"
+                                        ? "100% 100%"
+                                        : design.background.fit || "cover",
+                                backgroundRepeat: "no-repeat",
                                 backgroundPosition: "center",
                             }}
                         >

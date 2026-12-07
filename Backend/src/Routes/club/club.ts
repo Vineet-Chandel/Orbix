@@ -16,6 +16,7 @@ import { checkHandleAvailabilityAcrossPlatform } from "../../validators/username
 import { EmailVerificationService } from "../../services/email/emailVerificationService.js";
 import { normalizePhoneNumber } from "../../utils/normalizePhoneNumber.js";
 import { enrichUserWithClubData } from "../../services/club/clubEnrichmentService.js";
+import { generatePublicVerificationId } from "../../services/club/publicVerificationUrl.js";
 import {
     getClubModerationState,
     muteUserForClub,
@@ -5762,9 +5763,10 @@ clubRouter.post("/certificates/issue", authenticate, requireClubAccount, async (
             await client.query("BEGIN");
 
             for (const user of eligibleUsers) {
-                // Generate a cryptographically secure, unique credential code
+                // Generate a cryptographically secure, unique credential code & public verification ID
                 const randomHex = crypto.randomBytes(3).toString("hex").toUpperCase();
                 const credentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${randomHex}`;
+                const publicVerificationId = generatePublicVerificationId();
 
                 const certInsertRes = await client.query(
                     `INSERT INTO club_certificates (
@@ -5777,21 +5779,23 @@ clubRouter.post("/certificates/issue", authenticate, requireClubAccount, async (
                         recipient_email,
                         description,
                         credential_code,
+                        public_verification_id,
                         signer_name,
                         signer_role,
                         issued_by_user_id,
                         issue_date,
                         metadata
                     ) VALUES (
-                        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), $13::jsonb
+                        $1, $2, $3, $4, $5, $6, $7, $8, $9, $14, $10, $11, $12, NOW(), $13::jsonb
                     )
                     ON CONFLICT (club_id, user_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title)
                     DO UPDATE SET
                         description = EXCLUDED.description,
+                        public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
                         signer_name = EXCLUDED.signer_name,
                         signer_role = EXCLUDED.signer_role,
                         updated_at = NOW()
-                    RETURNING id, credential_code, title, certificate_type, issue_date;`,
+                    RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
                     [
                         club.id,
                         user.id,
@@ -5811,6 +5815,7 @@ clubRouter.post("/certificates/issue", authenticate, requireClubAccount, async (
                             collegeName: club.college_name,
                             eventTitle: eventTitle,
                         }),
+                        publicVerificationId,
                     ]
                 );
 

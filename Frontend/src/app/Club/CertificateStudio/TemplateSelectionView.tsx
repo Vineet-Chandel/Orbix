@@ -1121,6 +1121,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         }
 
         setUploadedFile(file);
+        setUploadBackgroundFit("cover");
         const reader = new FileReader();
         reader.onload = (e) => {
             const dataUrl = e.target?.result as string;
@@ -1529,13 +1530,20 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                         />
 
                         {uploadPreviewUrl ? (
-                            <div className="space-y-4 w-full max-w-lg">
-                                {/* Preview with selected fit */}
-                                <div className="w-full h-52 rounded-xl border-2 border-black bg-neutral-900/5 relative overflow-hidden flex items-center justify-center p-2 shadow-inner">
+                            <div className="space-y-4 w-full max-w-lg mx-auto">
+                                {/* Preview locked to exact certificate dimensions so no excess grey space surrounds fitted artwork */}
+                                <div
+                                    className={`mx-auto w-full rounded-xl border-2 border-black bg-white relative overflow-hidden shadow-[3px_3px_0px_#000] ${
+                                        uploadOrientation === "portrait" ? "max-w-[212px]" : "max-w-[360px]"
+                                    }`}
+                                    style={{
+                                        aspectRatio: uploadOrientation === "portrait" ? "595 / 842" : "842 / 595",
+                                    }}
+                                >
                                     <img
                                         src={uploadPreviewUrl}
                                         alt="Uploaded background preview"
-                                        className={`w-full h-full rounded border border-black/20 ${
+                                        className={`block w-full h-full ${
                                             uploadBackgroundFit === "contain"
                                                 ? "object-contain"
                                                 : uploadBackgroundFit === "stretch"
@@ -1586,6 +1594,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                                             setUploadedFile(null);
                                             setUploadPreviewUrl(null);
                                             setUploadImageMeta(null);
+                                            setUploadBackgroundFit("cover");
                                         }}
                                         className="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-red-50 text-red-600 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
                                     >
@@ -1671,6 +1680,8 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                                 setUploadedFile(null);
                                 setUploadPreviewUrl(null);
                                 setUploadImageMeta(null);
+                                setUploadOrientation("landscape");
+                                setUploadBackgroundFit("cover");
                                 setHasFlattenedText(false);
                             }}
                             className="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 text-xs font-bold"

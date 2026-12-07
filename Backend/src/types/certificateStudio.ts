@@ -72,6 +72,7 @@ export interface DynamicDataSnapshot {
     } | undefined;
     certificate: {
         credentialCode: string;
+        publicVerificationId?: string | undefined;
         number?: string | undefined;
         issueDate: string;
         verificationUrl: string;

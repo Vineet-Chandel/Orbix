@@ -3,6 +3,7 @@ import { query } from "../../database/client.js";
 import { CertificatePdfService } from "./certificatePdfService.js";
 import { ClubCredibilityService } from "./clubCredibilityService.js";
 import { CertificateNotificationService, type UserAwardsEntry } from "./certificateNotificationService.js";
+import { buildPublicVerificationUrl, generatePublicVerificationId, resolvePublicVerificationBaseUrl } from "./publicVerificationUrl.js";
 import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certificateStudio.js";
 
 const certificateIssueFailed = "We couldn’t issue this certificate. Please try again.";
@@ -529,6 +530,7 @@ export class CertificateQueueService {
                     try {
                         const teamRandomHex = crypto.randomBytes(3).toString("hex").toUpperCase();
                         const teamCredentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${teamRandomHex}`;
+                        const teamPublicVerificationId = generatePublicVerificationId();
 
                         const teamMembersSnapshot = (tm.members || []).map((m: any) => ({
                             userId: m.userId || null,
@@ -576,8 +578,9 @@ export class CertificateQueueService {
                             },
                             certificate: {
                                 credentialCode: teamCredentialCode,
+                                publicVerificationId: teamPublicVerificationId,
                                 issueDate: formattedIssueDate,
-                                verificationUrl: `https://orbix.dev/verify/certificate/${teamCredentialCode}`,
+                                verificationUrl: buildPublicVerificationUrl(teamPublicVerificationId),
                                 signerName: finalSignerName,
                                 signerRole: finalSignerRole,
                             },
@@ -592,7 +595,7 @@ export class CertificateQueueService {
                                     return await CertificatePdfService.renderCertificatePdf(
                                         design,
                                         teamSnapshot,
-                                        "https://orbix.dev",
+                                        resolvePublicVerificationBaseUrl(),
                                         { assetCache: batchAssetCache }
                                     );
                                 }, { maxRetries: 3, baseDelayMs: 50 });
@@ -627,13 +630,13 @@ export class CertificateQueueService {
                                     `INSERT INTO club_certificates (
                                         club_id, user_id, event_id, template_id, template_version,
                                         batch_id, team_id, title, certificate_type, recipient_name,
-                                        recipient_email, description, credential_code, signer_name,
+                                        recipient_email, description, credential_code, public_verification_id, signer_name,
                                         signer_role, issued_by_user_id, issue_date, design_snapshot,
                                         recipient_snapshot, sha256_hash, metadata, claim_status, version,
                                         recipient_type
                                     ) VALUES (
                                         $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
-                                        NULL, $10, $11, $12, $13, $14, $15, $16::jsonb,
+                                        NULL, $10, $11, $20, $12, $13, $14, $15, $16::jsonb,
                                         $17::jsonb, $18, $19::jsonb, 'claimed', 1,
                                         'team'
                                     )
@@ -641,13 +644,14 @@ export class CertificateQueueService {
                                     WHERE team_id IS NOT NULL AND user_id IS NULL AND claim_token IS NULL
                                     DO UPDATE SET
                                         description = EXCLUDED.description,
+                                        public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
                                         signer_name = EXCLUDED.signer_name,
                                         signer_role = EXCLUDED.signer_role,
                                         design_snapshot = EXCLUDED.design_snapshot,
                                         recipient_snapshot = EXCLUDED.recipient_snapshot,
                                         sha256_hash = EXCLUDED.sha256_hash,
                                         updated_at = NOW()
-                                    RETURNING id, credential_code, title, certificate_type, issue_date;`,
+                                    RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
                                     [
                                         club.id,
                                         eventId || null,
@@ -668,6 +672,7 @@ export class CertificateQueueService {
                                         JSON.stringify(teamSnapshot),
                                         renderRes.sha256Hash,
                                         teamCertMetadataJson,
+                                        teamPublicVerificationId,
                                     ]
                                 );
                             }, { maxRetries: 3, baseDelayMs: 50 });
@@ -772,10 +777,13 @@ export class CertificateQueueService {
 
                         const randomHex = crypto.randomBytes(3).toString("hex").toUpperCase();
                         const credentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${randomHex}`;
+                        const publicVerificationId = generatePublicVerificationId();
 
                         const isExternal = Boolean(user.isExternal);
                         const claimToken = isExternal ? crypto.randomBytes(24).toString("hex") : null;
-                        const claimUrl = isExternal ? `https://orbix.dev/verify/certificate/claim/${claimToken}` : null;
+                        const claimUrl = isExternal
+                            ? `${resolvePublicVerificationBaseUrl()}/verify/certificate/claim/${claimToken}`
+                            : null;
 
                         const snapshot: DynamicDataSnapshot = {
                             recipient: {
@@ -816,8 +824,9 @@ export class CertificateQueueService {
                                 : undefined,
                             certificate: {
                                 credentialCode,
+                                publicVerificationId,
                                 issueDate: formattedIssueDate,
-                                verificationUrl: `https://orbix.dev/verify/certificate/${credentialCode}`,
+                                verificationUrl: buildPublicVerificationUrl(publicVerificationId),
                                 signerName: finalSignerName,
                                 signerRole: finalSignerRole,
                             },
@@ -832,7 +841,7 @@ export class CertificateQueueService {
                                     return await CertificatePdfService.renderCertificatePdf(
                                         design,
                                         snapshot,
-                                        "https://orbix.dev",
+                                        resolvePublicVerificationBaseUrl(),
                                         { assetCache: batchAssetCache }
                                     );
                                 }, { maxRetries: 3, baseDelayMs: 50 });
@@ -869,16 +878,16 @@ export class CertificateQueueService {
                                         `INSERT INTO club_certificates (
                                             club_id, user_id, event_id, template_id, template_version,
                                             batch_id, team_id, title, certificate_type, recipient_name,
-                                            recipient_email, description, credential_code, signer_name,
+                                            recipient_email, description, credential_code, public_verification_id, signer_name,
                                             signer_role, issued_by_user_id, issue_date, design_snapshot,
                                             recipient_snapshot, sha256_hash, metadata, claim_token, claim_status, claim_expires_at,
                                             recipient_type
                                         ) VALUES (
                                             $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
-                                            $10, $11, $12, $13, $14, $15, $16, $17::jsonb,
+                                            $10, $11, $12, $22, $13, $14, $15, $16, $17::jsonb,
                                             $18::jsonb, $19, $20::jsonb, $21, 'pending_claim', NOW() + INTERVAL '60 days',
                                             'external'
-                                        ) RETURNING id, credential_code, title, certificate_type, issue_date;`,
+                                        ) RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
                                         [
                                             club.id,
                                             eventId || null,
@@ -901,6 +910,7 @@ export class CertificateQueueService {
                                             renderRes.sha256Hash,
                                             certMetadataJson,
                                             claimToken,
+                                            publicVerificationId,
                                         ]
                                     );
                                 }, { maxRetries: 3, baseDelayMs: 50 });
@@ -910,26 +920,27 @@ export class CertificateQueueService {
                                         `INSERT INTO club_certificates (
                                             club_id, user_id, event_id, template_id, template_version,
                                             batch_id, team_id, title, certificate_type, recipient_name,
-                                            recipient_email, description, credential_code, signer_name,
+                                            recipient_email, description, credential_code, public_verification_id, signer_name,
                                             signer_role, issued_by_user_id, issue_date, design_snapshot,
                                             recipient_snapshot, sha256_hash, metadata, claim_status, version,
                                             recipient_type
                                         ) VALUES (
                                             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-                                            $11, $12, $13, $14, $15, $16, $17, $18::jsonb,
+                                            $11, $12, $13, $22, $14, $15, $16, $17, $18::jsonb,
                                             $19::jsonb, $20, $21::jsonb, 'claimed', 1,
                                             'individual'
                                         )
                                         ON CONFLICT (club_id, user_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title, version)
                                         DO UPDATE SET
                                             description = EXCLUDED.description,
+                                            public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
                                             signer_name = EXCLUDED.signer_name,
                                             signer_role = EXCLUDED.signer_role,
                                             design_snapshot = EXCLUDED.design_snapshot,
                                             recipient_snapshot = EXCLUDED.recipient_snapshot,
                                             sha256_hash = EXCLUDED.sha256_hash,
                                             updated_at = NOW()
-                                        RETURNING id, credential_code, title, certificate_type, issue_date;`,
+                                        RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
                                         [
                                             club.id,
                                             user.id,
@@ -952,6 +963,7 @@ export class CertificateQueueService {
                                             JSON.stringify(snapshot),
                                             renderRes.sha256Hash,
                                             certMetadataJson,
+                                            publicVerificationId,
                                         ]
                                     );
                                 }, { maxRetries: 3, baseDelayMs: 50 });
