@@ -1,5 +1,7 @@
-import { RefreshCw } from "lucide-react";
+import { Calendar, RefreshCw } from "lucide-react";
+import type { CertificateEventItem } from "../../../api/clubCertificatesApi";
 import type { EventEligibilityReport } from "../../../api/certificateStudioApi";
+import { NeoSelect } from "../../../components/NeoSelect";
 import { RecipientRosterTable, type RosterRecipientItem } from "./RecipientRosterTable";
 
 interface Props {
@@ -9,6 +11,10 @@ interface Props {
     categoryRule: string;
     certType: string;
     title: string;
+    events?: CertificateEventItem[];
+    selectedEventId?: string;
+    loadingEvents?: boolean;
+    onSelectEvent?: (eventId: string) => void;
     recipients: RosterRecipientItem[];
     selectedIds: Set<string>;
     onToggleSelect: (id: string) => void;
@@ -21,12 +27,45 @@ interface Props {
 }
 
 export function EligibilityRecipientsStep(props: Props) {
-    const { report } = props;
+    const { report, events = [], selectedEventId = "", loadingEvents = false, onSelectEvent } = props;
     return <div className="space-y-5">
-        <div className="border-b-2 border-black/10 pb-4">
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black text-[#FFE566]">STEP 2 OF 6</span>
-            <h4 className="text-lg font-black text-black mt-1">Eligibility & Recipients</h4>
-            <p className="text-xs text-neutral-600 font-medium mt-1">{props.categoryLabel}: {props.categoryRule}</p>
+        <div className="border-b-2 border-black/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black text-[#FFE566]">STEP 2 OF 6</span>
+                <h4 className="text-lg font-black text-black mt-1">Eligibility & Recipients</h4>
+                <p className="text-xs text-neutral-600 font-medium mt-1">{props.categoryLabel}: {props.categoryRule}</p>
+            </div>
+            {onSelectEvent && (
+                <div className="w-full sm:w-80 shrink-0">
+                    <label className="text-[11px] font-black text-black flex items-center gap-1.5 mb-1">
+                        <Calendar className="w-3.5 h-3.5 text-black" />
+                        <span>Selected Event</span>
+                    </label>
+                    {loadingEvents ? (
+                        <div className="p-2.5 bg-[#FAF6EE] border-2 border-black rounded-xl text-xs font-bold text-neutral-500 flex items-center gap-2">
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            <span>Loading events...</span>
+                        </div>
+                    ) : events.length > 0 ? (
+                        <NeoSelect
+                            value={selectedEventId}
+                            onChange={(val) => onSelectEvent(val)}
+                            className="w-full"
+                            triggerClassName="bg-[#FAF6EE] text-xs font-bold"
+                        >
+                            {events.map((ev) => (
+                                <option key={ev.id} value={ev.id}>
+                                    {ev.title} ({ev.attendeesCount} Attended)
+                                </option>
+                            ))}
+                        </NeoSelect>
+                    ) : (
+                        <div className="p-2.5 bg-[#FAF6EE] border-2 border-black/30 rounded-xl text-xs font-bold text-neutral-500">
+                            No club events found
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
         {props.loading ? <div className="p-8 text-center space-y-3" role="status">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto" />

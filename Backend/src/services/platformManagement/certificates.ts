@@ -175,7 +175,7 @@ export const certificatesDomain: Domain = {
         `, [id])).rows;
         const links: Detail["links"] = [
             { label: "Issuing club", path: `/admin/clubs/${cert.club_id}` },
-            { label: "Public credential verification", path: `/verify/certificate/${encodeURIComponent(cert.credential_code)}` },
+            { label: "Public credential verification", path: `/certifications/verify/${encodeURIComponent(cert.credential_code)}` },
         ];
         if (cert.user_id) links.push({ label: "Recipient account", path: `/admin/users/personal/${cert.user_id}` });
         if (cert.event_id) links.push({ label: "Event", path: `/admin/events/${cert.event_id}` });

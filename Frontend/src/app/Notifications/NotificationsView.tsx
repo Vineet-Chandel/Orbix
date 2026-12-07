@@ -1698,7 +1698,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({ onOpenMobi
 
                                                         {credentialCode && (
                                                             <Link
-                                                                to={`/verify/certificate/${encodeURIComponent(credentialCode)}`}
+                                                                to={`/certifications/verify/${encodeURIComponent(credentialCode)}`}
                                                                 target="_blank"
                                                                 className="px-5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-100 border-2 border-black font-black text-xs shadow-[3px_3px_0px_#000] flex items-center gap-1.5 transition-transform active:translate-x-0.5 active:translate-y-0.5"
                                                             >

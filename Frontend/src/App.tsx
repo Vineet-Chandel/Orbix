@@ -80,7 +80,7 @@ const PrivacyPolicyPage = lazyWithRetry(() => import("./LandingPages/Legal/Priva
 const TermsConditionsPage = lazyWithRetry(() => import("./LandingPages/Legal/TermsConditionsPage"));
 const GuardianConsentPage = lazyWithRetry(() => import("./LandingPages/Legal/GuardianConsentPage"));
 const PublicEventRegistrationPage = lazyWithRetry(() => import("./app/Events/PublicEventRegistrationPage"));
-const PublicCertificateVerifyPage = lazyWithRetry(() => import("./app/Certificates/PublicCertificateVerifyPage"));
+const CertificationsPortalPage = lazyWithRetry(() => import("./app/Certificates/CertificationsPortalPage"));
 const JoinClubPage = lazyWithRetry(() => import("./app/Club/JoinClubPage"));
 
 // Isolated Phase 1 Administration Console (independent of Personal, Club & Creator auth)
@@ -110,6 +110,15 @@ const LegacyProfileRedirect = () => {
     return <ProfilesOnboardingPage />;
   }
   return <Navigate to={`/profile/u/${encodeURIComponent(username)}`} replace />;
+};
+
+const LegacyCertificateVerifyRedirect = () => {
+  const { credentialCode } = useParams<{ credentialCode?: string }>();
+  const trimmed = credentialCode?.trim();
+  if (!trimmed) {
+    return <Navigate to="/certifications" replace />;
+  }
+  return <Navigate to={`/certifications/verify/${encodeURIComponent(trimmed)}`} replace />;
 };
 
 const SingleBlogParamRedirect = () => {
@@ -243,10 +252,13 @@ const App = () => {
                 <Route path="/u/:username" element={<LegacyProfileRedirect />} />
 
                 {/* Public Certificate Verification Routes */}
-                <Route path="/verify/certificate/:credentialCode" element={<PublicCertificateVerifyPage />} />
-                <Route path="/verify-cert/:credentialCode" element={<PublicCertificateVerifyPage />} />
-                <Route path="/verify/:credentialCode" element={<PublicCertificateVerifyPage />} />
-                <Route path="/verify" element={<PublicCertificateVerifyPage />} />
+                <Route path="/certifications" element={<CertificationsPortalPage />} />
+                <Route path="/certifications/verify/:verificationId" element={<CertificationsPortalPage />} />
+                <Route path="/verify/certificate/:credentialCode" element={<LegacyCertificateVerifyRedirect />} />
+                <Route path="/verify/cert/:credentialCode" element={<LegacyCertificateVerifyRedirect />} />
+                <Route path="/verify-cert/:credentialCode" element={<LegacyCertificateVerifyRedirect />} />
+                <Route path="/verify/:credentialCode" element={<LegacyCertificateVerifyRedirect />} />
+                <Route path="/verify" element={<LegacyCertificateVerifyRedirect />} />
 
                 {/* Auth Pages */}
                 <Route path="/educators/:publicId" element={<PublicEducatorPage />} />

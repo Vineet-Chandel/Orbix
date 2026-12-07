@@ -5,6 +5,7 @@ import redis from "../../redis/client.js";
 import { CertificatePdfService } from "./certificatePdfService.js";
 import { CertificatePreviewService } from "./certificatePreviewService.js";
 import { CertificateNotificationService } from "./certificateNotificationService.js";
+import { buildPublicVerificationUrl, generatePublicVerificationId } from "./publicVerificationUrl.js";
 import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certificateStudio.js";
 
 export interface PublicVerificationPayload {
@@ -192,7 +193,8 @@ export class CertificateVerificationService {
              FROM public.club_certificates c
              JOIN public.verified_clubs vc ON vc.id = c.club_id
              LEFT JOIN public.club_events e ON e.id = c.event_id
-             WHERE LOWER(c.credential_code) = LOWER($1)
+             WHERE c.public_verification_id = $1
+                OR LOWER(c.credential_code) = LOWER($1)
                 OR (c.id::text = $1)
              LIMIT 1;`,
             [cleanId]
@@ -458,6 +460,7 @@ export class CertificateVerificationService {
         const year = new Date().getFullYear();
         const categorySlug = (oldCert.certificate_type || "CERT").slice(0, 4).toUpperCase();
         const newCredentialCode = `ORB-${categorySlug}-${year}-V${newVersion}-${uniqueSuffix}`;
+        const newPublicVerificationId = generatePublicVerificationId();
 
         // Clone and update recipient snapshot
         const updatedSnapshot: DynamicDataSnapshot = {
@@ -473,8 +476,9 @@ export class CertificateVerificationService {
             certificate: {
                 ...(oldCert.recipient_snapshot?.certificate || {}),
                 credentialCode: newCredentialCode,
+                publicVerificationId: newPublicVerificationId,
                 issueDate: new Date().toISOString(),
-                verificationUrl: `https://orbix.dev/verify/certificate/${newCredentialCode}`,
+                verificationUrl: buildPublicVerificationUrl(newPublicVerificationId),
             },
             signatures: {
                 primary: {
@@ -529,7 +533,7 @@ export class CertificateVerificationService {
             const insertRes = await client.query(
                 `INSERT INTO public.club_certificates (
                     club_id, user_id, event_id, title, certificate_type,
-                    recipient_name, recipient_email, description, credential_code,
+                    recipient_name, recipient_email, description, credential_code, public_verification_id,
                     signer_name, signer_role, issued_by_user_id, issue_date,
                     metadata, template_id, template_version, batch_id, team_id,
                     design_snapshot, recipient_snapshot, sha256_hash, status,
@@ -537,7 +541,7 @@ export class CertificateVerificationService {
                     recipient_type, created_at, updated_at
                  ) VALUES (
                     $1, $2, $3, $4, $5,
-                    $6, $7, $8, $9,
+                    $6, $7, $8, $9, $24,
                     $10, $11, $12, NOW(),
                     $13, $14, $15, $16, $17,
                     $18, $19, $20, 'valid',
@@ -573,6 +577,7 @@ export class CertificateVerificationService {
                     newVersion,
                     certificateId,
                     resolvedRecipientType,
+                    newPublicVerificationId,
                 ]
             );
 
@@ -792,6 +797,7 @@ export class CertificateVerificationService {
             SELECT
                 c.id,
                 c.credential_code AS "credentialCode",
+                c.public_verification_id AS "publicVerificationId",
                 c.title,
                 c.certificate_type AS "certificateType",
                 c.recipient_name AS "recipientName",
@@ -865,7 +871,7 @@ export class CertificateVerificationService {
                 eventTitle: r.eventTitle,
                 signerName: r.signerName,
                 signerRole: r.signerRole,
-                verificationUrl: `https://orbix.dev/verify/certificate/${r.credentialCode}`,
+                verificationUrl: buildPublicVerificationUrl(r.publicVerificationId || r.credentialCode),
                 supersededBy: r.supersededById ? { id: r.supersededById, credentialCode: "" } : null,
                 revocationReason: r.revocationReason,
                 revokedAt: r.revokedAt,

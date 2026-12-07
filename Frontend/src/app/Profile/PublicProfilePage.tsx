@@ -74,6 +74,7 @@ import { PracticeAnalyticsSection } from "../Dashboard/PracticeAnalytics/Practic
 import { ContestPerformanceSection } from "../Dashboard/ContestPerformanceSection";
 import { DevelopmentContributionsTable } from "../Dashboard/DevelopmentContributionsTable";
 import { DevelopmentAnalyticsSection } from "../Dashboard/DevelopmentAnalytics/DevelopmentAnalyticsSection";
+import { ConnectedAccountsSection } from "./ConnectedAccountsSection";
 
 export interface ProfileDiagnosis {
     kind: ProfileErrorKind;
@@ -832,6 +833,9 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                     username: p.portalUsername,
                     link: p.link,
                     verified: p.verified,
+                    ownershipStatus: p.ownershipStatus,
+                    verificationMethod: p.verificationMethod,
+                    verifiedAt: p.verifiedAt,
                     displayName: p.displayName,
                     avatar: p.avatarUrl,
                     avatarUrl: p.avatarUrl,
@@ -1890,6 +1894,17 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                             ))}
                         </div>
                     </section>
+                )}
+
+                {/* ========================================================================= */}
+                {/* CONNECTED ACCOUNTS & OWNERSHIP VERIFICATION TRANSPARENCY                  */}
+                {/* ========================================================================= */}
+                {!(profile.isPublic === false && !profile.isOwner) && (
+                    <ConnectedAccountsSection
+                        platforms={profile.platforms}
+                        connectedPortals={connectedPortals}
+                        className={`${contentWidth} mt-10 sm:mt-14`}
+                    />
                 )}
             </ProfileContent>
 

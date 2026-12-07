@@ -45,6 +45,10 @@ export interface PublicProfilePayload {
         portalUsername: string;
         link: string;
         verified: boolean;
+        ownershipStatus?: string;
+        verificationMethod?: string | null;
+        verifiedAt?: string | null;
+        isPublic?: boolean;
         displayName?: string;
         avatarUrl?: string;
         stats: any[];

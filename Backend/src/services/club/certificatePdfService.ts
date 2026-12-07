@@ -13,6 +13,7 @@ const { PDFDocument, rgb, StandardFonts, degrees } = (
 import QRCode from "qrcode";
 import crypto from "crypto";
 import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certificateStudio.js";
+import { buildPublicVerificationUrl, resolveCanonicalQrVerificationUrl, resolvePublicVerificationBaseUrl } from "./publicVerificationUrl.js";
 
 export interface RenderPdfResult {
     pdfBuffer: Buffer;
@@ -210,7 +211,7 @@ export class CertificatePdfService {
     static async renderCertificatePdf(
         design: CertificateDesign,
         snapshot: DynamicDataSnapshot,
-        verificationBaseUrl: string = "https://orbix.dev",
+        verificationBaseUrl?: string,
         options?: { assetCache?: Map<string, { buffer: Buffer; isPng: boolean }> }
     ): Promise<RenderPdfResult> {
         const doc = await PDFDocument.create();
@@ -289,11 +290,34 @@ export class CertificatePdfService {
 
                 if (bgImgBuffer) {
                     const embeddedBg = isPng ? await doc.embedPng(bgImgBuffer) : await doc.embedJpg(bgImgBuffer);
+                    const fitMode = bg.fit || "cover";
+                    const imgW = embeddedBg.width || width;
+                    const imgH = embeddedBg.height || height;
+
+                    let drawX = 0;
+                    let drawY = 0;
+                    let drawW = width;
+                    let drawH = height;
+
+                    if (fitMode === "contain" && imgW > 0 && imgH > 0) {
+                        const scale = Math.min(width / imgW, height / imgH);
+                        drawW = imgW * scale;
+                        drawH = imgH * scale;
+                        drawX = (width - drawW) / 2;
+                        drawY = (height - drawH) / 2;
+                    } else if (fitMode === "cover" && imgW > 0 && imgH > 0) {
+                        const scale = Math.max(width / imgW, height / imgH);
+                        drawW = imgW * scale;
+                        drawH = imgH * scale;
+                        drawX = (width - drawW) / 2;
+                        drawY = (height - drawH) / 2;
+                    }
+
                     page.drawImage(embeddedBg, {
-                        x: 0,
-                        y: 0,
-                        width,
-                        height,
+                        x: drawX,
+                        y: drawY,
+                        width: drawW,
+                        height: drawH,
                     });
                 }
             } catch (bgErr) {
@@ -597,7 +621,12 @@ export class CertificatePdfService {
             } else if (elem.type === "qr-code") {
                 // Generate QR Code PNG Buffer with high error correction
                 const credentialCode = snapshot.certificate.credentialCode;
-                const verifyUrl = `${verificationBaseUrl}/verify/certificate/${encodeURIComponent(credentialCode)}`;
+                const verificationId = snapshot.certificate.publicVerificationId || credentialCode;
+                const verifyUrl = resolveCanonicalQrVerificationUrl(
+                    snapshot.certificate.verificationUrl,
+                    verificationId,
+                    verificationBaseUrl
+                );
 
                 try {
                     const qrPngBuffer = await QRCode.toBuffer(verifyUrl, {

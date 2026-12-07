@@ -7,7 +7,6 @@ import {
     Layers,
     Sparkles,
     Sliders,
-    Save,
     RotateCcw,
     RotateCw,
     Trash2,
@@ -67,7 +66,9 @@ import {
 interface CertificateDesignEditorProps {
     initialDesign: CertificateDesign;
     templateName: string;
-    onSave: (design: CertificateDesign, name: string) => Promise<void>;
+    saveStatus?: "saved" | "saving" | "error";
+    onDirty?: () => void;
+    onSave: (design: CertificateDesign, name: string, options?: { keepalive?: boolean }) => Promise<void>;
     onProceedToIssuance: (design: CertificateDesign) => void;
     onBack: () => void;
 }
@@ -77,6 +78,8 @@ type ResizeHandleType = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = ({
     initialDesign,
     templateName: initialName,
+    saveStatus: externalSaveStatus,
+    onDirty,
     onSave,
     onProceedToIssuance,
     onBack,
@@ -96,7 +99,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
 
     // UI state
     const [activeLeftTab, setActiveLeftTab] = useState<"elements" | "fields" | "layers" | "background">("elements");
-    const [isSaving, setIsSaving] = useState(false);
+    const [localSaveStatus, setLocalSaveStatus] = useState<"saved" | "saving" | "error">("saved");
     const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
     // Phase 6.2: Canvas Token Display Mode
@@ -978,7 +981,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
 
             if (cmd && (e.key === "s" || e.key === "S")) {
                 e.preventDefault();
-                handleSave();
+                void flushAutoSave();
                 return;
             }
 
@@ -1096,22 +1099,124 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
         }
     };
 
-    // Save template
-    const handleSave = async () => {
-        if (!templateName.trim()) {
-            toast.error("Please enter a valid template name.");
-            return;
+    const onSaveRef = useRef(onSave);
+    onSaveRef.current = onSave;
+    const onDirtyRef = useRef(onDirty);
+    onDirtyRef.current = onDirty;
+
+    const latestDraftRef = useRef<{ design: CertificateDesign; name: string }>({
+        design,
+        name: templateName,
+    });
+    const lastCommittedRef = useRef<{ design: CertificateDesign; name: string }>({
+        design: initialDesign,
+        name: initialName || "Untitled Certificate",
+    });
+    const pendingSaveRef = useRef(false);
+    const autosaveTimerRef = useRef<number | null>(null);
+    const retryTimerRef = useRef<number | null>(null);
+
+    const flushAutoSave = useCallback(async (options?: { keepalive?: boolean }) => {
+        if (autosaveTimerRef.current !== null) {
+            window.clearTimeout(autosaveTimerRef.current);
+            autosaveTimerRef.current = null;
         }
-        setIsSaving(true);
+        if (retryTimerRef.current !== null) {
+            window.clearTimeout(retryTimerRef.current);
+            retryTimerRef.current = null;
+        }
+
+        const { design: nextDesign, name: nextName } = latestDraftRef.current;
+        pendingSaveRef.current = false;
+        setLocalSaveStatus("saving");
+        onDirtyRef.current?.();
+
         try {
-            await onSave(design, templateName.trim());
-            toast.success(`Template "${templateName}" saved to your club library!`);
-        } catch (err: any) {
-            toast.error(err.message || "Failed to save template.");
-        } finally {
-            setIsSaving(false);
+            await onSaveRef.current(nextDesign, nextName, options);
+            lastCommittedRef.current = { design: nextDesign, name: nextName };
+            setLocalSaveStatus("saved");
+        } catch (err) {
+            console.error("Background certificate autosave error:", err);
+            setLocalSaveStatus("error");
+            if (!options?.keepalive) {
+                retryTimerRef.current = window.setTimeout(() => {
+                    void flushAutoSave();
+                }, 2500);
+            }
         }
+    }, []);
+
+    // Continuous background autosave whenever canvas design or template name changes
+    useEffect(() => {
+        latestDraftRef.current = { design, name: templateName };
+        const unchanged =
+            design === lastCommittedRef.current.design && templateName === lastCommittedRef.current.name;
+        if (unchanged) return;
+
+        pendingSaveRef.current = true;
+        setLocalSaveStatus("saving");
+        onDirtyRef.current?.();
+
+        if (autosaveTimerRef.current !== null) {
+            window.clearTimeout(autosaveTimerRef.current);
+        }
+        autosaveTimerRef.current = window.setTimeout(() => {
+            autosaveTimerRef.current = null;
+            void flushAutoSave();
+        }, 550);
+
+        return () => {
+            if (autosaveTimerRef.current !== null) {
+                window.clearTimeout(autosaveTimerRef.current);
+                autosaveTimerRef.current = null;
+            }
+        };
+    }, [design, templateName, flushAutoSave]);
+
+    // Flush pending edits when hiding tab, closing window, or unmounting
+    useEffect(() => {
+        const handlePageHide = () => {
+            if (pendingSaveRef.current) {
+                void flushAutoSave({ keepalive: true });
+            }
+        };
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "hidden" && pendingSaveRef.current) {
+                void flushAutoSave({ keepalive: true });
+            }
+        };
+
+        window.addEventListener("pagehide", handlePageHide);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener("pagehide", handlePageHide);
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+            if (retryTimerRef.current !== null) {
+                window.clearTimeout(retryTimerRef.current);
+                retryTimerRef.current = null;
+            }
+            if (pendingSaveRef.current) {
+                void flushAutoSave({ keepalive: true });
+            }
+        };
+    }, [flushAutoSave]);
+
+    const handleBackWithFlush = () => {
+        if (pendingSaveRef.current) {
+            void flushAutoSave();
+        }
+        onBack();
     };
+
+    const handleProceedWithFlush = () => {
+        if (pendingSaveRef.current) {
+            void flushAutoSave();
+        }
+        onProceedToIssuance(design);
+    };
+
+    const effectiveSaveStatus = externalSaveStatus ?? localSaveStatus;
 
     // Phase 6.2: Calculate rendered display text on canvas based on active Display Mode
     const getRenderedDisplayText = (elem: CertificateElement) => {
@@ -1135,7 +1240,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
             <div className="px-5 py-3 bg-white border-b-3 border-black flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3">
                     <button
-                        onClick={onBack}
+                        onClick={handleBackWithFlush}
                         className="p-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] transition-transform active:translate-x-0.5 active:translate-y-0.5"
                         title="Back to Templates"
                     >
@@ -1310,7 +1415,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
 
                     {/* Phase 7: Dedicated Preview & Validation Studio */}
                     <button
-                        onClick={() => onProceedToIssuance(design)}
+                        onClick={handleProceedWithFlush}
                         className="px-3 py-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
                         title="Mandatory Pre-Issuance Preview & Validation Studio"
                     >
@@ -1318,19 +1423,28 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                         <span className="hidden sm:inline">Preview Studio</span>
                     </button>
 
-                    {/* Save Template */}
-                    <button
-                        onClick={handleSave}
-                        disabled={isSaving}
-                        className="px-3.5 py-1.5 rounded-lg border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
+                    {/* Continuous Background Autosave Status Text */}
+                    <span
+                        role="status"
+                        aria-live="polite"
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold select-none ${
+                            effectiveSaveStatus === "saving"
+                                ? "bg-[#FAF6EE] border-neutral-300 text-neutral-700"
+                                : effectiveSaveStatus === "error"
+                                ? "bg-red-50 border-red-300 text-red-700"
+                                : "bg-emerald-50 border-emerald-300 text-emerald-800"
+                        }`}
                     >
-                        <Save className="w-3.5 h-3.5 text-black" />
-                        <span>Save Template</span>
-                    </button>
+                        {effectiveSaveStatus === "saving"
+                            ? "Saving..."
+                            : effectiveSaveStatus === "error"
+                            ? "Save failed"
+                            : "Saved"}
+                    </span>
 
                     {/* Proceed to Issuance (Navigates to Preview & Validation Studio) */}
                     <button
-                        onClick={() => onProceedToIssuance(design)}
+                        onClick={handleProceedWithFlush}
                         className="px-4 py-1.5 rounded-lg border-2 border-black bg-[#a2ff86] hover:bg-[#8ee673] text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 transition-transform active:translate-x-0.5 active:translate-y-0.5"
                     >
                         <span>Preview & Issue</span> &rarr;
@@ -2103,7 +2217,11 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                             style={{
                                 backgroundColor: design.background.color || "#FFFFFF",
                                 backgroundImage: design.background.imageUrl ? `url(${design.background.imageUrl})` : undefined,
-                                backgroundSize: design.background.fit || "cover",
+                                backgroundSize:
+                                    design.background.fit === "stretch"
+                                        ? "100% 100%"
+                                        : design.background.fit || "cover",
+                                backgroundRepeat: "no-repeat",
                                 backgroundPosition: "center",
                             }}
                         >
@@ -3629,7 +3747,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                                 <div className="space-y-1 text-neutral-700">
                                     <div className="flex justify-between"><span>Undo</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Ctrl+Z</kbd></div>
                                     <div className="flex justify-between"><span>Redo</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Ctrl+Y</kbd></div>
-                                    <div className="flex justify-between"><span>Save</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Ctrl+S</kbd></div>
+                                    <div className="flex justify-between"><span>Auto-save now</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Ctrl+S</kbd></div>
                                     <div className="flex justify-between"><span>Select All</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Ctrl+A</kbd></div>
                                     <div className="flex justify-between"><span>Deselect</span><kbd className="px-1.5 py-0.5 bg-white border border-black rounded text-[10px] font-mono font-bold">Esc</kbd></div>
                                 </div>

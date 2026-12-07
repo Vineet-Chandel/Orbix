@@ -3,6 +3,8 @@ import type { PoolClient } from "pg";
 export const certificateStatusSql = `CASE
     WHEN c.status = 'superseded' THEN 'superseded'
     WHEN c.is_revoked OR c.status = 'revoked' THEN 'revoked'
+    WHEN c.expires_at IS NOT NULL AND c.expires_at <= NOW() THEN 'expired'
+    WHEN c.status = 'expired' THEN 'expired'
     ELSE 'valid' END`;
 
 export const certificateReviewVersionSql = `EXTRACT(EPOCH FROM c.updated_at)::text`;

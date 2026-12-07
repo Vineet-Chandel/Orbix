@@ -32,6 +32,7 @@ import { CollectionCardArt, MarketplaceProductCard, NoteCover } from "../../app/
 import { notePublishingSteps } from "../../app/Educator/noteCatalogue";
 import { EducatorProfileCard } from "../../app/Educator/PublicEducatorIdentity";
 import { LinkedInCard } from "../../app/Profile/CardStudio/LinkedInCard";
+import { ConnectedAccountsSection } from "../../app/Profile/ConnectedAccountsSection";
 import { CARD_THEMES, type CardFace, type CardThemeId } from "../../app/Profile/CardStudio/types";
 import { ResumeAnalyzerView } from "../../app/Resume/Intelligence/ResumeAnalyzerView";
 import { ProjectCard } from "../../components/projects/ProjectCard";
@@ -694,6 +695,11 @@ function PersonalProfileAndProjectsPreview() {
                     </div>
                 </div>
             </ExampleFrame>
+
+            <ConnectedAccountsSection
+                platforms={demoPublicProfile.platforms}
+                connectedPortals={demoConnectedPortals}
+            />
 
             <ProjectDetailModal
                 isOpen={Boolean(modalProject)}

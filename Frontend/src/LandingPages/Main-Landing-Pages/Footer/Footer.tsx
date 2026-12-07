@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
     ArrowRight,
@@ -7,8 +7,12 @@ import {
     Heart,
 } from 'lucide-react';
 import { OrbixLogo } from '../../../components/OrbixLogo';
+import { GravityLogoTrail, type GravityLogoTrailHandle } from './GravityLogoTrail';
 
 export const Footer: React.FC = () => {
+    const ctaBannerRef = useRef<HTMLDivElement>(null);
+    const gravityTrailRef = useRef<GravityLogoTrailHandle>(null);
+
     return (
         <footer className="relative w-full bg-[#FAF6EE] text-neutral-900 pt-12 sm:pt-16 pb-0 overflow-hidden font-sans select-none flex flex-col items-center">
             {/* Warm dot grid matching Orbix platform canvas */}
@@ -18,7 +22,14 @@ export const Footer: React.FC = () => {
                 1. HERO CTA BANNER: Exact reproduction of user's uploaded banner
             ========================================================================= */}
             <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto relative z-10 mb-16 sm:mb-20">
-                <div className="relative rounded-[24px] sm:rounded-[36px] bg-[#FFE566] border-2 border-black shadow-[8px_8px_0px_#000] p-8 sm:p-12 md:p-16 lg:p-20 overflow-hidden text-center flex flex-col items-center justify-center">
+                <div
+                    ref={ctaBannerRef}
+                    onPointerEnter={(e) => gravityTrailRef.current?.handlePointerEnter(e)}
+                    onPointerMove={(e) => gravityTrailRef.current?.handlePointerMove(e)}
+                    onPointerLeave={() => gravityTrailRef.current?.handlePointerLeave()}
+                    className="relative rounded-[24px] sm:rounded-[36px] bg-[#FFE566] border-2 border-black shadow-[8px_8px_0px_#000] p-8 sm:p-12 md:p-16 lg:p-20 overflow-hidden text-center flex flex-col items-center justify-center"
+                >
+                    <GravityLogoTrail ref={gravityTrailRef} containerRef={ctaBannerRef} />
                     {/* Decorative subtle background concentric arcs on bottom left */}
                     <div className="absolute -left-16 -bottom-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full border border-black/15 pointer-events-none" />
                     <div className="absolute -left-28 -bottom-36 w-88 h-88 sm:w-[420px] sm:h-[420px] rounded-full border border-dashed border-black/20 pointer-events-none" />
@@ -46,7 +57,7 @@ export const Footer: React.FC = () => {
                             Turn scattered stats into one profile that speaks for you. Free to start.
                         </p>
 
-                        <div className="pt-2 sm:pt-4">
+                        <div className="pt-2 sm:pt-4 relative z-30">
                             <Link
                                 to="/login"
                                 className="inline-flex items-center gap-2.5 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-black text-white hover:bg-neutral-900 font-black text-sm sm:text-base border-2 border-black shadow-[3px_3px_0px_#000] hover:shadow-[5px_5px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer group"

@@ -152,7 +152,7 @@ export const BatchesAndRegistryView: React.FC = () => {
     });
 
     const handleCopyVerifyLink = (code: string) => {
-        const url = `${window.location.origin}/verify/certificate/${encodeURIComponent(code)}`;
+        const url = `${window.location.origin}/certifications/verify/${encodeURIComponent(code)}`;
         navigator.clipboard.writeText(url);
         toast.success("Public verification URL copied to clipboard!");
     };
