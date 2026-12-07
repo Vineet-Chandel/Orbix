@@ -283,12 +283,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                         {/* Dark separator / inner ring */}
                                         <div className="w-full h-full rounded-full bg-[#17191f] p-[7px]">
                                             {/* Avatar image */}
-                                            <div
-                                                className="w-full h-full rounded-full overflow-hidden"
-                                                style={{
-                                                    boxShadow: `0 0 30px ${theme.borderGlow}`,
-                                                }}
-                                            >
+                                            <div className="w-full h-full rounded-full overflow-hidden">
                                                 {avatarSrc ? (
                                                     <img
                                                         src={avatarSrc}
@@ -435,7 +430,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                 {/* 4 Key Stats Row */}
                                 <div className="grid grid-cols-4 gap-3">
                                     {/* Total Solved */}
-                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center shadow-md">
+                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center">
                                         <span className="text-2xl font-black text-white tracking-tight font-mono">
                                             {stats.totalSolved.toLocaleString()}
                                         </span>
@@ -451,7 +446,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                     </div>
 
                                     {/* Active Days */}
-                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center shadow-md">
+                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center">
                                         <span className="text-2xl font-black text-white tracking-tight font-mono">
                                             {stats.activeDays.toLocaleString()}
                                         </span>
@@ -469,7 +464,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                     </div>
 
                                     {/* Contests */}
-                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center shadow-md">
+                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center">
                                         <span className="text-2xl font-black text-white tracking-tight font-mono">
                                             {stats.contests.toLocaleString()}
                                         </span>
@@ -482,7 +477,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                     </div>
 
                                     {/* Day Streak */}
-                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center shadow-md">
+                                    <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center">
                                         <span className="text-2xl font-black text-white tracking-tight font-mono">
                                             {stats.dayStreak}
                                         </span>
@@ -520,7 +515,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                 return (
                                                     <div
                                                         key={contest.id}
-                                                        className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 shadow-md flex-1"
+                                                        className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 flex-1"
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
                                                             <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center flex-shrink-0 p-1.5">
@@ -635,9 +630,9 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                 return (
                                                     <div className="flex-1 flex flex-col justify-between gap-2">
                                                         {/* Primary Hero Dev Slot */}
-                                                        <div className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 shadow-md">
+                                                        <div className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3">
                                                             <div className="flex items-center gap-3 min-w-0">
-                                                                <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center flex-shrink-0 text-white shadow-xs p-1.5">
+                                                                <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center flex-shrink-0 text-white p-1.5">
                                                                     {getPortalIcon(plat.id || "github", "w-5 h-5 text-white")}
                                                                 </div>
                                                                 <div className="min-w-0">
@@ -749,10 +744,10 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                     return (
                                                         <div
                                                             key={plat.id || "github"}
-                                                            className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 shadow-md flex-1 transition-all"
+                                                            className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 flex-1 transition-colors"
                                                         >
                                                             <div className="flex items-center gap-3 min-w-0">
-                                                                <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center flex-shrink-0 text-white shadow-xs p-1.5">
+                                                                <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center flex-shrink-0 text-white p-1.5">
                                                                     {getPortalIcon(plat.id || "github", "w-5 h-5 text-white")}
                                                                 </div>
                                                                 <div className="min-w-0">
@@ -807,7 +802,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                 return (
                                                     <div
                                                         key={plat.id}
-                                                        className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 shadow-md flex-1"
+                                                        className="rounded-2xl bg-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 flex-1"
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
                                                             <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0 p-1.5">
@@ -886,7 +881,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                             </div>
                                                         ) : (
                                                             // Platform has no rating or poor rating -> Display ONLY problems solved prominently
-                                                            <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/5 shadow-xs flex-shrink-0">
+                                                            <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-xl border border-white/5 flex-shrink-0">
                                                                 <span className="text-xs font-mono font-black text-white">
                                                                     {plat.solvedCount.toLocaleString()}
                                                                 </span>
@@ -917,7 +912,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                     connectedList.map((plat) => (
                                         <div
                                             key={plat.id}
-                                            className="w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center p-1.5 transition-transform hover:scale-105 cursor-pointer flex-shrink-0"
+                                            className="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 transition-transform hover:scale-105 cursor-pointer flex-shrink-0"
                                             title={`${plat.name} (@${plat.username})`}
                                         >
                                             {getPortalIcon(plat.id, "w-full h-full object-contain")}
@@ -969,7 +964,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
 
                         {/* Top Right: Gold SCAN ME Capsule Badge */}
                         <div
-                            className="px-6 py-2 rounded-full font-black text-xs uppercase tracking-wider text-black shadow-lg flex items-center gap-1.5"
+                            className="px-6 py-2 rounded-full font-black text-xs uppercase tracking-wider text-black flex items-center gap-1.5"
                             style={{ backgroundColor: theme.accentColor }}
                         >
                             <span>SCAN ME</span>
@@ -980,7 +975,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                     <div className="px-12 py-7 flex-1 flex items-center justify-between gap-12">
                         {/* Left: Scannable QR Code */}
                         <div className="flex flex-col items-center gap-3.5">
-                            <div className=" bg-white  rounded-[32px] shadow-2xl">
+                            <div className="bg-white rounded-[32px]">
                                 <OrbixCardQR value={publicProfileUrl} size={240} showLogo={true} />
                             </div>
                             <div className="text-center">
@@ -1013,7 +1008,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                             {connectedList.map((plat) => (
                                 <div
                                     key={plat.id}
-                                    className="w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center p-1.5 transition-transform hover:scale-105 cursor-pointer flex-shrink-0"
+                                    className="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 transition-transform hover:scale-105 cursor-pointer flex-shrink-0"
                                     title={`${plat.name} (@${plat.username})`}
                                 >
                                     {getPortalIcon(plat.id, "w-full h-full object-contain")}
@@ -1044,10 +1039,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
     return (
         <div
             ref={cardRef}
-            className="relative w-[1200px] h-[627px] bg-[#0c1017] text-white overflow-hidden rounded-[28px] border border-neutral-800/90 shadow-2xl flex flex-col justify-between font-sans select-none flex-shrink-0"
-            style={{
-                boxShadow: `0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px -10px ${theme.borderGlow}`,
-            }}
+            className="relative w-[1200px] h-[627px] bg-[#0c1017] text-white overflow-hidden rounded-[28px] border border-neutral-800/90 flex flex-col justify-between font-sans select-none flex-shrink-0"
         >
             {animate ? (
                 <AnimatePresence mode="wait" initial={false}>

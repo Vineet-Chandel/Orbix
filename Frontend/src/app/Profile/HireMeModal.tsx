@@ -120,11 +120,11 @@ export function HireMeModal({
 
     return createPortal(
         <div
-            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn"
+            className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
             onClick={handleBackdropClick}
         >
             <div
-                className="relative w-full max-w-lg rounded-2xl bg-[#111622] border border-neutral-800 shadow-2xl p-6 sm:p-7 text-neutral-100 select-none overflow-hidden"
+                className="relative w-full max-w-lg rounded-2xl bg-[#111622] border border-neutral-800 p-6 sm:p-7 text-neutral-100 select-none overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header Strip */}

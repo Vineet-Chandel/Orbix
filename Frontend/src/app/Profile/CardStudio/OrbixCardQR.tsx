@@ -58,7 +58,7 @@ export const OrbixCardQR: React.FC<OrbixCardQRProps> = React.memo(({
     return (
         <div
             className={`relative flex items-center justify-center rounded-2xl sm:rounded-3xl bg-white p-2 sm:p-3 ${
-                noShadow ? "" : "shadow-xl border border-neutral-100"
+                noShadow ? "" : "border border-neutral-200"
             } ${className}`}
             style={{ width: size, height: size }}
         >

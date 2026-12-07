@@ -191,12 +191,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                     {/* Dark separator / inner ring */}
                                     <div className="w-full h-full rounded-full bg-[#17191f] p-[7px]">
                                         {/* Avatar image */}
-                                        <div
-                                            className="w-full h-full rounded-full overflow-hidden"
-                                            style={{
-                                                boxShadow: `0 0 30px ${theme.borderGlow}`,
-                                            }}
-                                        >
+                                        <div className="w-full h-full rounded-full overflow-hidden">
                                             {avatarSrc ? (
                                                 <img
                                                     src={avatarSrc}
@@ -275,28 +270,28 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
 
                         {/* 4 Core Metrics Grid */}
                         <div className="grid grid-cols-4 gap-2">
-                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center shadow-xl">
+                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center">
                                 <span className="text-5xl font-black text-white font-mono tracking-tight">{stats.totalSolved.toLocaleString()}</span>
                                 <div className="flex items-center gap-2 text-sm font-bold text-neutral-400 mt-2 uppercase tracking-wider">
                                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
                                     <span>Solved</span>
                                 </div>
                             </div>
-                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center shadow-xl">
+                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center">
                                 <span className="text-5xl font-black text-white font-mono tracking-tight">{stats.activeDays.toLocaleString()}</span>
                                 <div className="flex items-center gap-2 text-sm font-bold text-neutral-400 mt-2 uppercase tracking-wider">
                                     <span className="w-2 h-2 rounded-full bg-sky-400" />
                                     <span>Active Days</span>
                                 </div>
                             </div>
-                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center shadow-xl">
+                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center">
                                 <span className="text-5xl font-black text-white font-mono tracking-tight">{stats.contests.toLocaleString()}</span>
                                 <div className="flex items-center gap-2 text-sm font-bold text-neutral-400 mt-2 uppercase tracking-wider">
                                     <span className="w-2 h-2 rounded-full bg-amber-400" />
                                     <span>Contests</span>
                                 </div>
                             </div>
-                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center shadow-xl">
+                            <div className="rounded-3xl bg-white/[0.05] p-6 flex flex-col items-center justify-center text-center">
                                 <span className="text-5xl font-black text-white font-mono tracking-tight">{stats.dayStreak}d</span>
                                 <div className="flex items-center gap-2 text-sm font-bold text-neutral-400 mt-2 uppercase tracking-wider">
                                     <span className="w-2 h-2 rounded-full bg-rose-500" />
@@ -318,7 +313,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
 
                                     <div className="space-y-3.5">
                                         {topContests.length === 0 ? (
-                                            <div className="rounded-3xl bg-white/[0.05] p-8 text-center shadow-xl">
+                                            <div className="rounded-3xl bg-white/[0.05] p-8 text-center">
                                                 <p className="text-lg text-neutral-400 font-medium">No contest standings available.</p>
                                             </div>
                                         ) : (
@@ -327,7 +322,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                 return (
                                                     <div
                                                         key={contest.id}
-                                                        className="rounded-3xl bg-white/[0.05]  px-8 py-5 flex items-center justify-between shadow-xl"
+                                                        className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between"
                                                     >
                                                         <div className="flex items-center gap-5 min-w-0">
                                                             <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center p-3 flex-shrink-0">
@@ -444,9 +439,9 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                 return (
                                                     <div className="space-y-3.5">
                                                         {/* Primary Hero Dev Slot */}
-                                                        <div className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between shadow-xl">
+                                                        <div className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between">
                                                             <div className="flex items-center gap-5 min-w-0">
-                                                                <div className="w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/10 flex items-center justify-center p-3 text-white flex-shrink-0 shadow-md">
+                                                                <div className="w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/10 flex items-center justify-center p-3 text-white flex-shrink-0">
                                                                     {getPortalIcon(plat.id || "github", "w-8 h-8 text-white")}
                                                                 </div>
                                                                 <div className="min-w-0">
@@ -559,10 +554,10 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                     return (
                                                         <div
                                                             key={plat.id || "github"}
-                                                            className="rounded-3xl bg-white/[0.05]  px-8 py-5 flex items-center justify-between shadow-xl"
+                                                            className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between"
                                                         >
                                                             <div className="flex items-center gap-5 min-w-0">
-                                                                <div className="w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/10 flex items-center justify-center p-3 text-white flex-shrink-0 shadow-md">
+                                                                <div className="w-16 h-16 rounded-2xl bg-white/[0.08] border border-white/10 flex items-center justify-center p-3 text-white flex-shrink-0">
                                                                     {getPortalIcon(plat.id || "github", "w-8 h-8 text-white")}
                                                                 </div>
                                                                 <div className="min-w-0">
@@ -617,7 +612,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                                 return (
                                                     <div
                                                         key={plat.id}
-                                                        className="rounded-3xl bg-white/[0.05]  px-8 py-5 flex items-center justify-between shadow-xl"
+                                                        className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between"
                                                     >
                                                         <div className="flex items-center gap-5 min-w-0">
                                                             <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center p-3 flex-shrink-0">
@@ -712,7 +707,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                 <span className="text-base font-mono">{connectedList.length} verified</span>
                             </div>
 
-                            <div className="rounded-3xl bg-white/[0.05]  px-8 py-5 shadow-xl flex items-center justify-between gap-6">
+                            <div className="rounded-3xl bg-white/[0.05] px-8 py-5 flex items-center justify-between gap-6">
                                 <div className="flex items-center gap-3 flex-shrink-0">
                                     <span className="text-sm font-mono font-bold tracking-wider uppercase text-neutral-400">
                                         Connected:
@@ -722,7 +717,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                                     {connectedList.map((plat) => (
                                         <div
                                             key={plat.id}
-                                            className="w-14 h-14 rounded-2xl bg-white shadow-xl flex items-center justify-center p-2.5 transition-transform hover:scale-110 cursor-pointer flex-shrink-0"
+                                            className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center p-2.5 transition-transform hover:scale-110 cursor-pointer flex-shrink-0"
                                             title={`${plat.name} (@${plat.username})`}
                                         >
                                             {getPortalIcon(plat.id, "w-full h-full object-contain")}
@@ -748,7 +743,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                         </div>
 
                         <div className="flex items-center gap-2.5 text-base text-neutral-400">
-                            <span className="w-3 h-3 rounded-full bg-amber-400 animate-pulse" />
+                            <span className="w-3 h-3 rounded-full bg-amber-400" />
                             <span className="font-bold text-neutral-300">Live • {todayDate}</span>
                         </div>
                     </div>
@@ -770,7 +765,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                         </div>
 
                         <div
-                            className="px-8 py-3.5 rounded-full font-black text-xl uppercase tracking-wider text-black shadow-xl"
+                            className="px-8 py-3.5 rounded-full font-black text-xl uppercase tracking-wider text-black"
                             style={{ backgroundColor: theme.accentColor }}
                         >
                             SCAN TO EXPLORE
@@ -781,7 +776,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
                     <div className="px-12 flex-1 flex flex-col justify-around py-6">
                         {/* Prominent Center QR Code */}
                         <div className="flex flex-col items-center gap-3">
-                            <div className=" bg-white rounded-[32px] shadow-2xl">
+                            <div className="bg-white rounded-[32px]">
                                 <OrbixCardQR value={publicProfileUrl} size={340} showLogo={true} />
                             </div>
                             <div className="text-center mt-1">
@@ -868,10 +863,7 @@ export const InstagramStoryCard: React.FC<InstagramStoryCardProps> = React.memo(
     return (
         <div
             ref={cardRef}
-            className="relative w-[1080px] h-[1920px] bg-[#0c1017] text-white overflow-hidden rounded-[40px] border border-neutral-800/90 shadow-2xl flex flex-col justify-between font-sans select-none flex-shrink-0"
-            style={{
-                boxShadow: `0 35px 80px -20px rgba(0, 0, 0, 0.8), 0 0 50px -15px ${theme.borderGlow}`,
-            }}
+            className="relative w-[1080px] h-[1920px] bg-[#0c1017] text-white overflow-hidden rounded-[40px] border border-neutral-800/90 flex flex-col justify-between font-sans select-none flex-shrink-0"
         >
             {animate ? (
                 <AnimatePresence mode="wait" initial={false}>
