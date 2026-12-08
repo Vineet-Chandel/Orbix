@@ -1,5 +1,6 @@
 export type PortalFetchErrorCategory =
     | "ACCOUNT_NOT_FOUND"
+    | "PROFILE_INACCESSIBLE"
     | "PLATFORM_UNAVAILABLE"
     | "RATE_LIMITED"
     | "NETWORK_ERROR"
@@ -38,6 +39,8 @@ export function normalizePortalError(
     // 1. Explicit backend machine error code matching
     if (rawCode === "ACCOUNT_NOT_FOUND") {
         category = "ACCOUNT_NOT_FOUND";
+    } else if (rawCode === "PROFILE_INACCESSIBLE") {
+        category = "PROFILE_INACCESSIBLE";
     } else if (rawCode === "PLATFORM_UNAVAILABLE") {
         category = "PLATFORM_UNAVAILABLE";
     } else if (rawCode === "RATE_LIMITED") {
@@ -99,6 +102,15 @@ export function normalizePortalError(
                     rawMsg && !isGenericServerError
                         ? rawMsg
                         : `Account not found on ${platformName}. Check the username or profile link.`,
+            };
+        case "PROFILE_INACCESSIBLE":
+            return {
+                category,
+                badgeLabel: "Private / Inaccessible",
+                message:
+                    rawMsg && !isGenericServerError
+                        ? rawMsg
+                        : `This ${platformName} profile may be private or inaccessible. Check the username and ensure the profile is set to Public.`,
             };
         case "PLATFORM_UNAVAILABLE":
             return {

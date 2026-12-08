@@ -1387,53 +1387,219 @@ async function fetchHackerEarth(username: string): Promise<PortalProfileData | n
     }
 }
 
-async function fetchInterviewBit(username: string): Promise<PortalProfileData | null> {
-    try {
-        let clean = username.trim().replace(/^@+/, "");
-        if (clean.includes("interviewbit.com") || clean.includes("scaler.com")) {
-            const match =
-                clean.match(/(?:interviewbit\.com|scaler\.com)\/(?:profile|user|users|u|academy\/profile)\/([a-zA-Z0-9_\.\-]+)/i) ||
-                clean.match(/(?:interviewbit\.com|scaler\.com)\/([a-zA-Z0-9_\.\-]+)$/i);
-            if (match && match[1]) clean = match[1];
-        }
-        clean = (clean.replace(/\/+$/, "").split("/")[0] || "").split("?")[0]?.trim() || "";
-        if (!clean) return null;
+function encodeInterviewBitHandle(handle: string): string {
+    return encodeURIComponent(handle).replace(/\./g, "%2E");
+}
 
-        const profileUrl = `https://www.interviewbit.com/profile/${encodeURIComponent(clean)}/`;
+function getInterviewBitFallbackAvatar(handle: string): string {
+    const cleanLetters = handle.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "IB";
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanLetters)}&background=0D8BD9&color=fff&size=200&bold=true`;
+}
 
-        const apiHeaders = {
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
-            "Accept": "application/json, text/plain, */*",
-            "Referer": profileUrl,
-            "Sec-Fetch-Site": "same-origin",
-            "Sec-Fetch-Mode": "cors",
-            "Sec-Fetch-Dest": "empty",
+export async function fetchInterviewBitDetailed(username: string): Promise<PortalFetchDetailResult> {
+    const clean = extractPortalUsername("interviewbit", username);
+    if (!clean) {
+        return {
+            success: false,
+            code: "ACCOUNT_NOT_FOUND",
+            statusCode: 404,
+            message: "Account not found on interviewbit. Please enter a valid InterviewBit username or profile link.",
         };
+    }
 
-        // Query InterviewBit's official profile API
-        const apiRes = await fetch(
-            `https://www.interviewbit.com/v2/profile/username?id=${encodeURIComponent(clean)}`,
+    const encodedId = encodeInterviewBitHandle(clean);
+    const profileUrl = `https://www.interviewbit.com/profile/${encodeURIComponent(clean)}/`;
+    const apiHeaders = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://www.interviewbit.com/",
+    };
+
+    let apiRes: globalThis.Response;
+    try {
+        apiRes = await fetch(
+            `https://www.interviewbit.com/v2/profile/username?id=${encodedId}`,
             {
                 headers: apiHeaders,
                 signal: AbortSignal.timeout(6000),
             }
         );
-
-        // Non-existent profiles return 403 or 404
-        if (!apiRes.ok) {
-            return null;
+    } catch (err: any) {
+        if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+            return {
+                success: false,
+                code: "NETWORK_ERROR",
+                statusCode: 504,
+                message: "Connection to InterviewBit timed out. Please check your network and try again.",
+            };
         }
+        return {
+            success: false,
+            code: "NETWORK_ERROR",
+            statusCode: 504,
+            message: "We couldn’t reach InterviewBit. Please try again shortly.",
+        };
+    }
 
-        const data = await apiRes.json();
-        if (!data || (!data.username && !data.id && !data.name)) {
-            return null;
+    if (apiRes.redirected && apiRes.url && /(?:login|sign[-_]?in|auth|accounts\.scaler)/i.test(apiRes.url)) {
+        return {
+            success: false,
+            code: "PLATFORM_UNAVAILABLE",
+            statusCode: 503,
+            message: "InterviewBit redirected the profile request to a login page. Please try again later.",
+        };
+    }
+
+    if (apiRes.status === 404) {
+        return {
+            success: false,
+            code: "ACCOUNT_NOT_FOUND",
+            statusCode: 404,
+            message: "Account not found on interviewbit. Please check your username or profile link.",
+        };
+    }
+
+    if (apiRes.status === 429) {
+        return {
+            success: false,
+            code: "RATE_LIMITED",
+            statusCode: 429,
+            message: "InterviewBit rate limit encountered. Please retry in a few moments.",
+        };
+    }
+
+    if (apiRes.status === 403) {
+        const bodyText = typeof apiRes.text === "function" ? await apiRes.text().catch(() => "") : "";
+        const lowBody = bodyText.toLowerCase();
+        if (
+            lowBody.includes("captcha") ||
+            lowBody.includes("cloudflare") ||
+            lowBody.includes("request could not be satisfied") ||
+            lowBody.includes("access denied") ||
+            lowBody.includes("just a moment") ||
+            lowBody.includes("security check")
+        ) {
+            return {
+                success: false,
+                code: "PLATFORM_UNAVAILABLE",
+                statusCode: 503,
+                message: "InterviewBit temporarily blocked automated requests. Please retry shortly.",
+            };
         }
+        return {
+            success: false,
+            code: "PROFILE_INACCESSIBLE",
+            statusCode: 403,
+            message: "This InterviewBit profile is private or inaccessible (or the username may be incorrect). InterviewBit returns HTTP 403 for both private and missing profiles; verify the handle and ensure your InterviewBit profile is set to Public under Privacy Settings.",
+        };
+    }
 
-        // Fetch streak / coins data
-        let streakData: any = null;
+    if (apiRes.status >= 500) {
+        return {
+            success: false,
+            code: "PLATFORM_UNAVAILABLE",
+            statusCode: 503,
+            message: "InterviewBit service is currently unavailable. Please try again later.",
+        };
+    }
+
+    if (!apiRes.ok) {
+        return {
+            success: false,
+            code: "NETWORK_ERROR",
+            statusCode: 502,
+            message: `InterviewBit responded with unexpected HTTP ${apiRes.status}.`,
+        };
+    }
+
+    const contentType = typeof apiRes.headers?.get === "function"
+        ? (apiRes.headers.get("content-type") || "").toLowerCase()
+        : "";
+    let data: any;
+    if (typeof apiRes.text === "function") {
+        let rawText = "";
         try {
+            rawText = await apiRes.text();
+        } catch {
+            return {
+                success: false,
+                code: "NETWORK_ERROR",
+                statusCode: 502,
+                message: "Failed to read profile response from InterviewBit.",
+            };
+        }
+        const trimmed = rawText.trim();
+        if (
+            contentType.includes("text/html") ||
+            trimmed.startsWith("<!DOCTYPE") ||
+            trimmed.startsWith("<html")
+        ) {
+            return {
+                success: false,
+                code: "PARSE_ERROR",
+                statusCode: 502,
+                message: "InterviewBit returned an unexpected HTML page instead of JSON profile data.",
+            };
+        }
+        try {
+            data = trimmed ? JSON.parse(trimmed) : null;
+        } catch {
+            return {
+                success: false,
+                code: "PARSE_ERROR",
+                statusCode: 502,
+                message: "Failed to parse JSON profile response from InterviewBit.",
+            };
+        }
+    } else {
+        try {
+            data = await apiRes.json();
+        } catch {
+            return {
+                success: false,
+                code: "PARSE_ERROR",
+                statusCode: 502,
+                message: "Failed to parse JSON profile response from InterviewBit.",
+            };
+        }
+    }
+
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+        return {
+            success: false,
+            code: "PARSE_ERROR",
+            statusCode: 502,
+            message: "InterviewBit returned an unexpected profile response structure.",
+        };
+    }
+
+    if (
+        !data.username &&
+        !data.id &&
+        !data.name &&
+        data.global_rank === undefined
+    ) {
+        return {
+            success: false,
+            code: "ACCOUNT_NOT_FOUND",
+            statusCode: 404,
+            message: "Account not found on interviewbit. Profile response contained no user identity.",
+        };
+    }
+
+    const resolvedUsername =
+        typeof data.username === "string" && data.username.trim()
+            ? data.username.trim().replace(/^@+/, "")
+            : clean;
+
+    // Enrich with streak/score/coins and problems_solved_overview_count in parallel (non-fatal)
+    let streakData: any = null;
+    let overviewData: any = null;
+    await Promise.allSettled([
+        (async () => {
             const streakRes = await fetch(
-                `https://www.interviewbit.com/v2/profile/username/streak/?id=${encodeURIComponent(clean)}`,
+                `https://www.interviewbit.com/v2/profile/username/streak/?id=${encodedId}`,
                 {
                     headers: apiHeaders,
                     signal: AbortSignal.timeout(3000),
@@ -1442,69 +1608,118 @@ async function fetchInterviewBit(username: string): Promise<PortalProfileData | 
             if (streakRes.ok) {
                 streakData = await streakRes.json();
             }
-        } catch {
-            // Streak fetch error non-fatal
-        }
+        })(),
+        (async () => {
+            const overviewRes = await fetch(
+                `https://www.interviewbit.com/v2/problem_list/problems_solved_overview_count?username=${encodedId}`,
+                {
+                    headers: apiHeaders,
+                    signal: AbortSignal.timeout(3000),
+                }
+            );
+            if (overviewRes.ok) {
+                overviewData = await overviewRes.json();
+            }
+        })(),
+    ]);
 
-        const stats: Array<{ label: string; value: string }> = [];
-        if (data.completed_problems || data.problems_solved) {
-            const pSolved = data.completed_problems || data.problems_solved;
-            stats.push({ label: "solved", value: `${pSolved} solved` });
-        }
-        if (data.score) {
-            stats.push({ label: "score", value: `${data.score} score` });
-        }
-        if (data.global_rank) {
-            stats.push({
-                label: "rank",
-                value: `#${Number(data.global_rank).toLocaleString("en-IN")} rank`,
-            });
-        }
-        if (data.university_rank) {
-            stats.push({
-                label: "college",
-                value: `#${data.university_rank} college`,
-            });
-        }
-        if (streakData && typeof streakData.coins === "number" && streakData.coins > 0) {
-            stats.push({
-                label: "coins",
-                value: `${streakData.coins} coins`,
-            });
-        }
-        if (streakData && typeof streakData.current_streak === "number" && streakData.current_streak > 0) {
-            stats.push({
-                label: "streak",
-                value: `${streakData.current_streak} days`,
-            });
-        }
-        if (stats.length === 0) {
-            stats.push({ label: "portal", value: "InterviewBit" }, { label: "profile", value: "Verified User" });
-        }
+    const stats: Array<{ label: string; value: string }> = [];
 
-        // Extract dynamic profile picture
-        let avatar = "";
-        if (data.image && typeof data.image === "string" && data.image.startsWith("http")) {
-            avatar = data.image;
-        } else {
-            const displayName = data.name || data.username || clean;
-            const cleanLetters = displayName.replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "IB";
-            avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanLetters)}&background=0D8BD9&color=fff&size=200&bold=true`;
+    let totalSolved: number | null = null;
+    if (overviewData && typeof overviewData === "object") {
+        if (typeof overviewData.total_problems_solved === "number") {
+            totalSolved = overviewData.total_problems_solved;
+        } else if (Array.isArray(overviewData.course_problems_solved)) {
+            totalSolved = overviewData.course_problems_solved.reduce(
+                (acc: number, c: any) => acc + (Number(c?.solved_problems_count) || 0),
+                0
+            );
         }
+    }
+    if ((totalSolved === null || totalSolved === 0) && (data.completed_problems || data.problems_solved)) {
+        const legacySolved = Number(data.completed_problems || data.problems_solved);
+        if (!Number.isNaN(legacySolved) && legacySolved > 0) {
+            totalSolved = legacySolved;
+        }
+    }
+    if (typeof totalSolved === "number" && totalSolved > 0) {
+        stats.push({ label: "solved", value: `${totalSolved} solved` });
+    }
 
-        return {
+    let ibScore = 0;
+    if (streakData && typeof streakData.score === "number" && streakData.score > 0) {
+        ibScore = streakData.score;
+    } else if (overviewData && Array.isArray(overviewData.course_problems_solved)) {
+        ibScore = overviewData.course_problems_solved.reduce(
+            (acc: number, c: any) => acc + (Number(c?.total_user_score) || 0),
+            0
+        );
+    } else if (typeof data.score === "number" && data.score > 0) {
+        ibScore = data.score;
+    }
+    if (ibScore > 0) {
+        stats.push({ label: "score", value: `${ibScore} score` });
+    }
+
+    if (data.global_rank) {
+        stats.push({
+            label: "rank",
+            value: `#${Number(data.global_rank).toLocaleString("en-IN")} rank`,
+        });
+    }
+    if (data.university_rank) {
+        stats.push({
+            label: "college",
+            value: `#${data.university_rank} college`,
+        });
+    }
+    if (streakData && typeof streakData.coins === "number" && streakData.coins > 0) {
+        stats.push({
+            label: "coins",
+            value: `${streakData.coins} coins`,
+        });
+    }
+    if (streakData && typeof streakData.current_streak === "number" && streakData.current_streak > 0) {
+        stats.push({
+            label: "streak",
+            value: `${streakData.current_streak} days`,
+        });
+    }
+    if (stats.length === 0) {
+        stats.push({ label: "portal", value: "InterviewBit" }, { label: "profile", value: "Public Profile" });
+    }
+
+    let avatar = "";
+    const rawImage = typeof data.image === "string" ? data.image.trim() : "";
+    const isBrokenLegacyFacebookAvatar =
+        /graph\.facebook\.com\/.*\/picture/i.test(rawImage) && !rawImage.includes("access_token=");
+    if (rawImage && /^https?:\/\//i.test(rawImage) && !isBrokenLegacyFacebookAvatar) {
+        avatar = rawImage;
+    } else {
+        const displayName = (typeof data.name === "string" && data.name.trim()) ? data.name.trim() : resolvedUsername;
+        avatar = getInterviewBitFallbackAvatar(displayName);
+    }
+
+    const resolvedProfileUrl = `https://www.interviewbit.com/profile/${encodeURIComponent(resolvedUsername)}/`;
+
+    return {
+        success: true,
+        data: {
             success: true,
             portal: "interviewbit",
-            username: data.username || clean,
-            name: data.name || clean,
+            username: resolvedUsername,
+            name: (typeof data.name === "string" && data.name.trim()) ? data.name.trim() : resolvedUsername,
             avatar,
             stats,
-            profileUrl,
-            verified: true,
-        };
-    } catch {
-        return null;
-    }
+            profileUrl: resolvedProfileUrl,
+            verified: false,
+        },
+    };
+}
+
+export async function fetchInterviewBit(username: string): Promise<PortalProfileData | null> {
+    const res = await fetchInterviewBitDetailed(username);
+    return res.success ? res.data : null;
 }
 
 async function fetchTopCoder(username: string): Promise<PortalProfileData | null> {
@@ -1853,6 +2068,7 @@ async function fetchSubstack(username: string): Promise<PortalProfileData | null
 
 export type PortalFetchErrorCode =
     | "ACCOUNT_NOT_FOUND"
+    | "PROFILE_INACCESSIBLE"
     | "NETWORK_ERROR"
     | "RATE_LIMITED"
     | "PLATFORM_UNAVAILABLE"
@@ -2226,6 +2442,8 @@ export async function verifyAndFetchPortalDetailed(
 
     if (cleanPortal === "kaggle") {
         detailedResult = await fetchKaggleDetailed(cleanUsername);
+    } else if (cleanPortal === "interviewbit") {
+        detailedResult = await fetchInterviewBitDetailed(cleanUsername);
     } else {
         const providerKey = cleanPortal === "codingninjas" ? "code360" : cleanPortal;
         if (!Object.hasOwn(portalProfileFetchers, providerKey)) {
@@ -3844,10 +4062,41 @@ export function extractPortalUsername(portal: string, rawInput: string): string 
             return withoutQuery.split("/").pop() || clean;
         }
         case "interviewbit": {
-            const m = withoutQuery.match(/(?:interviewbit\.com|scaler\.com)\/(?:profile|user|users|u|academy\/profile)\/([a-zA-Z0-9_\.\-]+)/i)
-                || withoutQuery.match(/(?:interviewbit\.com|scaler\.com)\/([a-zA-Z0-9_\.\-]+)/i);
-            if (m && m[1]) return m[1];
-            return withoutQuery.split("/").pop() || clean;
+            const reserved = new Set([
+                "profile", "user", "users", "u", "academy", "edit", "privacy",
+                "submissions", "streaks", "achievements", "practice", "problems",
+                "problem_list", "courses", "topics", "settings", "connections",
+                "dashboard", "overview", "certificates", "contest", "contests",
+                "leaderboard", "pages", "mock-interview", "about", "jobs",
+                "login", "signup", "signin", "logout", "auth", "oauth",
+                "help", "support", "blog", "v2", "api", "notifications", "referrals",
+            ]);
+            const decodeAndValidate = (rawCandidate: string): string | null => {
+                let candidate = rawCandidate.trim();
+                try {
+                    candidate = decodeURIComponent(candidate);
+                } catch {
+                    return null;
+                }
+                candidate = candidate.replace(/^@+/, "").trim();
+                if (!candidate || reserved.has(candidate.toLowerCase())) return null;
+                return /^[a-zA-Z0-9_.-]{1,50}$/.test(candidate) ? candidate : null;
+            };
+
+            const looksLikeUrlOrPath =
+                withoutQuery.includes("/") ||
+                /^https?:\/\//i.test(withoutQuery) ||
+                /^(?:www\.|interviewbit\.com$|scaler\.com$)/i.test(withoutQuery) ||
+                /\.(?:com|org|net|io|dev|gov|edu|co\.uk)$/i.test(withoutQuery);
+
+            if (looksLikeUrlOrPath) {
+                const m =
+                    withoutQuery.match(/(?:^|\/\/|\.)(?:interviewbit\.com|scaler\.com)\/(?:profile|user|users|u|academy\/profile)\/([^/?#]+)(?:\/|$)/i) ||
+                    withoutQuery.match(/(?:^|\/\/|\.)(?:interviewbit\.com|scaler\.com)\/([^/?#]+)$/i);
+                return m?.[1] ? decodeAndValidate(m[1]) : null;
+            }
+
+            return decodeAndValidate(withoutQuery);
         }
         case "topcoder": {
             const m = withoutQuery.match(/(?:profiles\.topcoder\.com|topcoder\.com\/members)\/([a-zA-Z0-9_\-]+)/i);
@@ -3966,7 +4215,8 @@ export const handleSavePortals = async (req: Request, res: Response) => {
                 const profile = val as any;
                 const portal = (profile.portal || key).toLowerCase();
                 const raw = profile.username || profile.profileUrl || "";
-                const extracted = extractPortalUsername(portal, raw) || profile.username;
+                const extracted = extractPortalUsername(portal, raw) || (typeof profile.username === "string" ? profile.username.trim() : "");
+                if (!extracted) continue;
                 const link = profile.profileUrl || buildPortalLink(portal, extracted);
                 itemsToSave.push({
                     portal,
@@ -4859,11 +5109,18 @@ portalsRouter.put("/:portal", authenticate, async (req: Request, res: Response) 
             return res.status(400).json({ success: false, message: "Handle or link is required" });
         }
 
-        const cleanHandle = extractPortalUsername(portal, rawCandidate) || rawCandidate.trim();
+        const extractedHandle = extractPortalUsername(portal, rawCandidate);
+        if (portal === "interviewbit" && !extractedHandle) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid InterviewBit username or profile URL",
+            });
+        }
+        const cleanHandle = extractedHandle || rawCandidate.trim();
         const verifiedData = await verifyAndFetchPortal(portal, cleanHandle);
 
         const finalHandle = verifiedData?.username || cleanHandle;
-        const finalLink = verifiedData?.profileUrl || link || buildPortalLink(portal, cleanHandle);
+        const finalLink = verifiedData?.profileUrl || buildPortalLink(portal, finalHandle);
         const finalDisplayName = verifiedData?.name || authUser.firstName;
         const finalAvatar = verifiedData?.avatar || null;
         const finalStats = verifiedData?.stats || [];

@@ -174,4 +174,50 @@ describe('InterviewBit Verification Adapter & Challenge Lifecycle', () => {
             globalThis.fetch = originalFetch;
         }
     });
+
+    test('Encodes dots as %2E, rejects HTML responses with INVALID_RESPONSE, and detects login redirects', async () => {
+        const originalFetch = globalThis.fetch;
+        try {
+            let capturedUrl = '';
+            globalThis.fetch = (async (url: string | URL | Request) => {
+                capturedUrl = String(url);
+                return new Response(
+                    JSON.stringify({ id: 7, username: 'john.doe', name: 'John', bio: 'orbix-v-abc' }),
+                    { status: 200, headers: { 'content-type': 'application/json' } }
+                );
+            }) as any;
+            const dotRes = await adapter.fetchProfile('john.doe');
+            assert.equal(dotRes.success, true);
+            assert.ok(capturedUrl.includes('?id=john%2Edoe'));
+
+            globalThis.fetch = async () =>
+                new Response('<!DOCTYPE html><html><body>Cloudflare</body></html>', {
+                    status: 200,
+                    headers: { 'content-type': 'text/html' },
+                });
+            const htmlRes = await adapter.fetchProfile('john.doe');
+            assert.equal(htmlRes.success, false);
+            assert.equal(htmlRes.errorCode, 'INVALID_RESPONSE');
+
+            globalThis.fetch = async () =>
+                new Response('<html>Access Denied - Cloudflare</html>', { status: 403 });
+            const wafRes = await adapter.fetchProfile('john.doe');
+            assert.equal(wafRes.success, false);
+            assert.equal(wafRes.errorCode, 'RATE_LIMITED');
+
+            globalThis.fetch = async () => ({
+                ok: true,
+                status: 200,
+                redirected: true,
+                url: 'https://www.interviewbit.com/users/sign_in',
+                headers: new Headers(),
+                text: async () => '{}',
+            } as any);
+            const redirectRes = await adapter.fetchProfile('john.doe');
+            assert.equal(redirectRes.success, false);
+            assert.equal(redirectRes.errorCode, 'NETWORK_ERROR');
+        } finally {
+            globalThis.fetch = originalFetch;
+        }
+    });
 });

@@ -201,10 +201,21 @@ export const PORTALS: Record<string, PortalConfig> = {
         brandColor: "#0D8BD9",
         buildUrl: (u) => `https://www.interviewbit.com/profile/${u}`,
         extractFromUrl: (url) => {
-            const clean = sanitizeUrl(url);
-            const reserved = [
+            const clean = sanitizeUrl(url).split(/[?#]/)[0].replace(/\/+$/, "");
+            const reserved = new Set([
+                "profile",
+                "user",
+                "users",
+                "u",
+                "academy",
+                "edit",
+                "privacy",
+                "submissions",
+                "streaks",
+                "achievements",
                 "practice",
                 "problems",
+                "problem_list",
                 "courses",
                 "topics",
                 "settings",
@@ -219,18 +230,36 @@ export const PORTALS: Record<string, PortalConfig> = {
                 "mock-interview",
                 "about",
                 "jobs",
-            ];
+                "login",
+                "signup",
+                "signin",
+                "logout",
+                "auth",
+                "oauth",
+                "help",
+                "support",
+                "blog",
+                "v2",
+                "api",
+                "notifications",
+                "referrals",
+            ]);
             const match =
-                clean.match(/(?:interviewbit\.com|scaler\.com)\/(?:profile|user|users|u|academy\/profile)\/([a-zA-Z0-9_\.\-]+)/i) ||
-                clean.match(/(?:interviewbit\.com|scaler\.com)\/([a-zA-Z0-9_\.\-]+)$/i);
-            if (match && match[1]) {
-                const candidate = match[1];
-                if (reserved.includes(candidate.toLowerCase())) return null;
-                return candidate;
+                clean.match(/(?:^|\/\/|\.)(?:interviewbit\.com|scaler\.com)\/(?:profile|user|users|u|academy\/profile)\/([^/?#]+)(?:\/|$)/i) ||
+                clean.match(/(?:^|\/\/|\.)(?:interviewbit\.com|scaler\.com)\/([^/?#]+)$/i);
+            if (!match?.[1]) return null;
+            let candidate = match[1].trim();
+            try {
+                candidate = decodeURIComponent(candidate);
+            } catch {
+                return null;
             }
-            return null;
+            candidate = candidate.replace(/^@+/, "").trim();
+            if (!candidate || reserved.has(candidate.toLowerCase())) return null;
+            if (!/^[a-zA-Z0-9_.-]{2,50}$/.test(candidate)) return null;
+            return candidate;
         },
-        validateUsername: (u) => /^[a-zA-Z0-9_\.\-]{2,50}$/.test(u),
+        validateUsername: (u) => /^[a-zA-Z0-9_.-]{2,50}$/.test(u),
     },
     topcoder: {
         id: "topcoder",
