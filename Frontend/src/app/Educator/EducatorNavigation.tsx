@@ -6,6 +6,7 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 import { useToast } from "../../context/ToastContext";
 import { useEducatorSavedPreviewQuery } from "../../store/educatorApi";
 import { MobileNavigationDock, type DockTab } from "../common/MobileNavigationDock";
+import { SidebarDropdownGroup } from "../common/SidebarDropdownGroup";
 import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import { useEducatorSignOut } from "./EducatorSignOut";
 
@@ -34,6 +35,20 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
     const trigger = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
+    const resolveGroup = (path: string): "content" | "account" | null => {
+        if (educatorContentDestinations.some(({ to }) => to === path)) return "content";
+        if (accountLinks.some(({ to }) => to === path)) return "account";
+        return null;
+    };
+    const [openGroup, setOpenGroup] = useState<"content" | "account" | null>(
+        () => resolveGroup(currentPath) ?? "content"
+    );
+    const [prevPath, setPrevPath] = useState(currentPath);
+    if (currentPath !== prevPath) {
+        setPrevPath(currentPath);
+        const matched = resolveGroup(currentPath);
+        if (matched) setOpenGroup(matched);
+    }
     const { signOut, busy, error } = useEducatorSignOut();
     const toast = useToast();
     const platform = account?.platform;
@@ -156,33 +171,125 @@ export function EducatorNavigation({ account, currentPath }: { account?: Educato
                     </Link>
                     <nav
                         aria-label="Educator navigation"
-                        className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-0.5 pb-2 pr-1 pt-2.5"
+                        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden px-0.5 pb-2 pr-1 pt-2.5"
                     >
-                        {educatorDestinations.map(({ key, to, label, icon: Icon }) => (
-                            <NavLink
-                                key={to}
-                                data-sidebar-motion={key}
-                                to={to}
-                                end={to === "/educator"}
-                                aria-label={label}
-                                title={label}
-                                className="relative flex h-11 items-center overflow-hidden rounded-xl border-2 border-transparent text-sm font-bold text-neutral-800 hover:bg-black/5 aria-[current=page]:border-black aria-[current=page]:bg-[#a2ff86] aria-[current=page]:text-black aria-[current=page]:shadow-[2.5px_2.5px_0px_#000]"
-                            >
-                                {currentPath === to && (
-                                    <span
-                                        className={`absolute left-1.5 h-5 w-1 rounded-full bg-black ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
-                                    />
-                                )}
-                                <span className="grid w-11 shrink-0 place-items-center">
-                                    <Icon data-sidebar-icon="" className="size-5 stroke-[2.2]" aria-hidden="true" />
-                                </span>
-                                <span
-                                    className={`whitespace-nowrap pl-0.5 ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                        <div className="space-y-1">
+                            {[overview, analytics].map(({ key, to, label, icon: Icon }) => (
+                                <NavLink
+                                    key={to}
+                                    data-sidebar-motion={key}
+                                    to={to}
+                                    end={to === "/educator"}
+                                    aria-label={label}
+                                    title={label}
+                                    className="relative flex h-11 items-center overflow-hidden rounded-xl border-2 border-transparent text-sm font-bold text-neutral-800 hover:bg-black/5 aria-[current=page]:border-black aria-[current=page]:bg-[#a2ff86] aria-[current=page]:font-black aria-[current=page]:text-black aria-[current=page]:shadow-[2.5px_2.5px_0px_#000]"
                                 >
-                                    {label}
-                                </span>
-                            </NavLink>
-                        ))}
+                                    {currentPath === to && (
+                                        <span
+                                            className={`absolute left-1.5 h-5 w-1 rounded-full bg-black ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                        />
+                                    )}
+                                    <span className="grid w-11 shrink-0 place-items-center">
+                                        <Icon data-sidebar-icon="" className="size-5 stroke-[2.2]" aria-hidden="true" />
+                                    </span>
+                                    <span
+                                        className={`whitespace-nowrap pl-0.5 ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                    >
+                                        {label}
+                                    </span>
+                                </NavLink>
+                            ))}
+                        </div>
+
+                        <div
+                            className={`my-2 h-0.5 bg-black/15 transition-[width] ${
+                                open ? "w-full" : "mx-auto w-8 group-hover:w-full group-focus-within:w-full"
+                            }`}
+                        />
+
+                        <SidebarDropdownGroup
+                            id="educator-content"
+                            label="Content"
+                            iconMotion="book"
+                            icon={<BookOpen className="size-5 stroke-[2.2]" aria-hidden="true" />}
+                            isOpen={openGroup === "content"}
+                            onToggle={() => setOpenGroup((prev) => (prev === "content" ? null : "content"))}
+                            forceCssExpanded={open}
+                            hasActiveChild={educatorContentDestinations.some(({ to }) => to === currentPath)}
+                        >
+                            {educatorContentDestinations.map(({ key, to, label, icon: Icon }) => (
+                                <NavLink
+                                    key={to}
+                                    data-sidebar-motion={key}
+                                    to={to}
+                                    aria-label={label}
+                                    title={label}
+                                    className={`relative flex items-center overflow-hidden rounded-xl border-2 border-transparent text-xs sm:text-[13px] font-bold text-neutral-800 hover:bg-black/5 aria-[current=page]:border-black aria-[current=page]:bg-[#a2ff86] aria-[current=page]:font-black aria-[current=page]:text-black aria-[current=page]:shadow-[2.5px_2.5px_0px_#000] ${
+                                        open ? "h-10" : "h-11 group-hover:h-10 group-focus-within:h-10"
+                                    }`}
+                                >
+                                    {currentPath === to && (
+                                        <span
+                                            className={`absolute left-1.5 h-4 w-1 rounded-full bg-black ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                        />
+                                    )}
+                                    <span
+                                        className={`grid shrink-0 place-items-center ${
+                                            open ? "ml-2 w-9" : "w-11 group-hover:ml-2 group-hover:w-9 group-focus-within:ml-2 group-focus-within:w-9"
+                                        }`}
+                                    >
+                                        <Icon data-sidebar-icon="" className="size-5 stroke-[2.2]" aria-hidden="true" />
+                                    </span>
+                                    <span
+                                        className={`whitespace-nowrap pl-0.5 ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                    >
+                                        {label}
+                                    </span>
+                                </NavLink>
+                            ))}
+                        </SidebarDropdownGroup>
+
+                        <SidebarDropdownGroup
+                            id="educator-account"
+                            label="Account"
+                            iconMotion="profile"
+                            icon={<UserRound className="size-5 stroke-[2.2]" aria-hidden="true" />}
+                            isOpen={openGroup === "account"}
+                            onToggle={() => setOpenGroup((prev) => (prev === "account" ? null : "account"))}
+                            forceCssExpanded={open}
+                            hasActiveChild={accountLinks.some(({ to }) => to === currentPath)}
+                        >
+                            {accountLinks.map(({ key, to, label, icon: Icon }) => (
+                                <NavLink
+                                    key={to}
+                                    data-sidebar-motion={key}
+                                    to={to}
+                                    aria-label={label}
+                                    title={label}
+                                    className={`relative flex items-center overflow-hidden rounded-xl border-2 border-transparent text-xs sm:text-[13px] font-bold text-neutral-800 hover:bg-black/5 aria-[current=page]:border-black aria-[current=page]:bg-[#a2ff86] aria-[current=page]:font-black aria-[current=page]:text-black aria-[current=page]:shadow-[2.5px_2.5px_0px_#000] ${
+                                        open ? "h-10" : "h-11 group-hover:h-10 group-focus-within:h-10"
+                                    }`}
+                                >
+                                    {currentPath === to && (
+                                        <span
+                                            className={`absolute left-1.5 h-4 w-1 rounded-full bg-black ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                        />
+                                    )}
+                                    <span
+                                        className={`grid shrink-0 place-items-center ${
+                                            open ? "ml-2 w-9" : "w-11 group-hover:ml-2 group-hover:w-9 group-focus-within:ml-2 group-focus-within:w-9"
+                                        }`}
+                                    >
+                                        <Icon data-sidebar-icon="" className="size-5 stroke-[2.2]" aria-hidden="true" />
+                                    </span>
+                                    <span
+                                        className={`whitespace-nowrap pl-0.5 ${open ? "" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+                                    >
+                                        {label}
+                                    </span>
+                                </NavLink>
+                            ))}
+                        </SidebarDropdownGroup>
                     </nav>
                     {account && (
                         <div
