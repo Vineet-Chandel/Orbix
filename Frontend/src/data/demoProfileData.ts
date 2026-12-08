@@ -456,18 +456,9 @@ export const demoPublicProfile: PublicProfileData = {
     skills: [
         "TypeScript",
         "React",
-        "Next.js",
-        "Node.js",
-        "Python",
-        "C++",
         "Go",
         "PostgreSQL",
-        "Redis",
-        "Docker",
-        "GraphQL",
         "Distributed Systems",
-        "System Design",
-        "Tailwind CSS",
     ],
     links: [
         { label: "GitHub", url: "https://github.com/Vineet-Chandel", platform: "github" },

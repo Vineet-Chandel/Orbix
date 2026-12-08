@@ -9,9 +9,10 @@ import {
     ArrowRight,
     ExternalLink,
 } from "lucide-react";
-import { useAppDispatch, useAppSelector, fetchUnifiedDevelopment, clearDevelopmentCache, fetchDevelopmentAnalytics } from "../../store";
+import { useAppDispatch, useAppSelector, fetchUnifiedDevelopment, clearDevelopmentCache, fetchDevelopmentAnalytics, type UnifiedDevelopmentData } from "../../store";
 import { DevelopmentMetricCards } from "./DevelopmentAnalytics/DevelopmentMetricCards";
-import { DevelopmentActivityCharts } from "./DevelopmentAnalytics/DevelopmentActivityCharts";
+import { DevelopmentActivityCharts, DevelopmentActivityChartsView } from "./DevelopmentAnalytics/DevelopmentActivityCharts";
+import type { DevelopmentAnalyticsData } from "../../store/developmentAnalyticsSlice";
 import { getPortalIcon } from "../../utils/portalIcons";
 import {
     aggregateClientDevelopmentContributions,
@@ -30,87 +31,29 @@ interface DevelopmentContributionsTableProps {
     managed?: boolean;
 }
 
-export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTableProps> = ({
+export interface DevelopmentContributionsViewProps {
+    connectedPortals: Record<string, any>;
+    remoteData?: UnifiedDevelopmentData | null;
+    analyticsData?: DevelopmentAnalyticsData | null;
+    isAnalyticsLoading?: boolean;
+    rawGhHandle?: string;
+    staticCharts?: boolean;
+    observeResize?: boolean;
+}
+
+export const DevelopmentContributionsView: React.FC<DevelopmentContributionsViewProps> = ({
     connectedPortals,
-    managed = false,
-    username = "",
+    remoteData,
+    analyticsData,
+    isAnalyticsLoading = false,
+    rawGhHandle = "",
+    staticCharts = false,
+    observeResize = true,
 }) => {
     const [selectedPortal, setSelectedPortal] = useState<string>("all");
     const [hoveredCell, setHoveredCell] = useState<DaySubmissionCell | null>(null);
-
-    const effectiveUser = (username || "").trim();
-    const isDemo = isDemoProfileUsername(effectiveUser);
-    const dispatch = useAppDispatch();
-
-    const reduxRemoteData = useAppSelector((state) => state.development.dataByUser[effectiveUser]);
-    const remoteData = isDemo ? demoDevelopmentData : reduxRemoteData;
-
-    const weeksCount = 52; // Full 1 Year activity heatmap
-
-    const user = useAppSelector((state) => state.user.user);
-
-    const gh = connectedPortals?.github || connectedPortals?.["GitHub"] || connectedPortals?.["Github"];
-    const rawGhHandle = useMemo(() => {
-        if (typeof gh === "object" && gh) {
-            const h = (gh.username || gh.portal_username || gh.handle || "").trim();
-            if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
-        }
-        if (typeof gh === "string" && gh.trim()) {
-            return gh.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
-        }
-        // Fallback to user.platforms or user.github from Redux
-        if (user?.platforms && Array.isArray(user.platforms)) {
-            const ghPlatform = user.platforms.find(
-                (p: any) => (p.portal || "").toLowerCase() === "github"
-            );
-            if (ghPlatform) {
-                const h = (ghPlatform.portalUsername || ghPlatform.portal_username || ghPlatform.username || "").trim();
-                if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
-            }
-        }
-        if (user?.github) {
-            return user.github.trim();
-        }
-        return "";
-    }, [gh, user?.platforms, user?.github]);
+    const weeksCount = 52;
     const githubHandle = rawGhHandle.toLowerCase();
-
-    const reduxAnalyticsData = useAppSelector((state) => state.developmentAnalytics.dataByUser[effectiveUser]);
-    const reduxAnalyticsLoading = useAppSelector(
-        (state) => (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false
-    );
-    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
-    const analyticsData = isDemo ? demoDevelopmentAnalytics : reduxAnalyticsData;
-    const isAnalyticsLoading = isDemo ? false : reduxAnalyticsLoading;
-
-    const prevGhRef = React.useRef<string | null>(null);
-
-    // Fetch unified development contributions dynamically when github connection changes
-    useEffect(() => {
-        if (managed || !effectiveUser || isDemo) return;
-        if (prevGhRef.current === null) {
-            prevGhRef.current = githubHandle;
-            dispatch(fetchUnifiedDevelopment({ username: effectiveUser, portals: connectedPortals }));
-        } else if (prevGhRef.current !== githubHandle) {
-            prevGhRef.current = githubHandle;
-            dispatch(clearDevelopmentCache(effectiveUser));
-            dispatch(fetchUnifiedDevelopment({ username: effectiveUser, force: true, portals: connectedPortals }));
-        }
-    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo, managed]);
-
-    // Fetch development analytics if not loaded yet
-    useEffect(() => {
-        if (managed || !effectiveUser || isDemo) return;
-        if (githubHandle && !analyticsData && !isAnalyticsLoading && !analyticsError) {
-            dispatch(
-                fetchDevelopmentAnalytics({
-                    username: effectiveUser,
-                    githubHandle: rawGhHandle || effectiveUser,
-                    portals: connectedPortals,
-                })
-            );
-        }
-    }, [effectiveUser, rawGhHandle, connectedPortals, analyticsData, isAnalyticsLoading, analyticsError, githubHandle, dispatch, isDemo, managed]);
 
     // Compute fallback client development aggregation
     const clientAgg = useMemo(() => {
@@ -226,7 +169,7 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                 <button type="button" aria-pressed={selectedPortal === "all"} onClick={() => setSelectedPortal("all")} className={`inline-flex items-center gap-1.5 min-h-11 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold border focus-visible:outline focus-visible:outline-2 ${selectedPortal === "all" ? "bg-black text-[#a2ff86] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}><Layers className="w-3.5 h-3.5 shrink-0" />All<span className="hidden sm:inline"> platforms</span> ({connectedPlatformsList.length})</button>
                 {connectedPlatformsList.map(plat => <button key={plat.portal} type="button" aria-pressed={selectedPortal === plat.portal} onClick={() => setSelectedPortal(plat.portal)} className={`inline-flex items-center gap-1.5 min-h-11 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium border focus-visible:outline focus-visible:outline-2 ${selectedPortal === plat.portal ? "bg-black text-[#a2ff86] border-black" : "border-transparent hover:border-black/30 hover:bg-[#FAF6EE]"}`}><span className="w-4 h-4 shrink-0">{getPortalIcon(plat.portal, "w-full h-full object-contain")}</span><span className="capitalize">{plat.portal}</span><span className="tabular-nums opacity-75">{Math.max(plat.submissions || 0, plat.solved || 0).toLocaleString()}</span></button>)}
             </div>
-            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={DEVELOPMENT_COLORS} activity="contributions" onHoverDay={setHoveredCell} />
+            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={DEVELOPMENT_COLORS} activity="contributions" onHoverDay={setHoveredCell} observeResize={observeResize} />
             <div className="min-h-8 text-xs text-neutral-600 break-words">
                 {hoveredCell ? <><span className="font-semibold text-black">{hoveredCell.displayDate}: {hoveredCell.count.toLocaleString()} {hoveredCell.count === 1 ? "contribution" : "contributions"}</span>{hoveredCell.platforms.length > 0 && <> · <span className="capitalize">{hoveredCell.platforms.join(", ")}</span></>}</> : "Daily details: tap, hover or use arrow keys."}
             </div>
@@ -239,8 +182,107 @@ export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTab
                 <div className="flex items-center justify-center gap-2 shrink-0" aria-label="Contribution intensity, less to more"><span>Less</span>{DEVELOPMENT_COLORS.map(color => <span key={color} className="w-3 h-3 rounded-full border border-black/40" style={{ backgroundColor: color }} />)}<span>More</span></div>
             </div>
             <div className="pt-5 mt-5 border-t border-black/15">
-                <DevelopmentActivityCharts dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged} serverCharts={remoteData?.charts || clientAgg.charts} totalContributions={totalContributions} username={effectiveUser} githubHandle={rawGhHandle} managed={managed} />
+                {staticCharts ? (
+                    <DevelopmentActivityChartsView
+                        dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged}
+                        serverCharts={remoteData?.charts || clientAgg.charts}
+                        totalContributions={totalContributions}
+                        analyticsData={analyticsData}
+                    />
+                ) : (
+                    <DevelopmentActivityCharts
+                        dailyMerged={remoteData?.dailyMerged || clientAgg.dailyMerged}
+                        serverCharts={remoteData?.charts || clientAgg.charts}
+                        totalContributions={totalContributions}
+                        githubHandle={rawGhHandle}
+                    />
+                )}
             </div>
         </section>
+    );
+};
+
+export const DevelopmentContributionsTable: React.FC<DevelopmentContributionsTableProps> = ({
+    connectedPortals,
+    managed = false,
+    username = "",
+}) => {
+    const effectiveUser = (username || "").trim();
+    const isDemo = isDemoProfileUsername(effectiveUser);
+    const dispatch = useAppDispatch();
+
+    const reduxRemoteData = useAppSelector((state) => state.development.dataByUser[effectiveUser]);
+    const remoteData = isDemo ? demoDevelopmentData : reduxRemoteData;
+    const user = useAppSelector((state) => state.user.user);
+
+    const gh = connectedPortals?.github || connectedPortals?.["GitHub"] || connectedPortals?.["Github"];
+    const rawGhHandle = useMemo(() => {
+        if (typeof gh === "object" && gh) {
+            const h = (gh.username || gh.portal_username || gh.handle || "").trim();
+            if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
+        }
+        if (typeof gh === "string" && gh.trim()) {
+            return gh.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
+        }
+        if (user?.platforms && Array.isArray(user.platforms)) {
+            const ghPlatform = user.platforms.find(
+                (p: any) => (p.portal || "").toLowerCase() === "github"
+            );
+            if (ghPlatform) {
+                const h = (ghPlatform.portalUsername || ghPlatform.portal_username || ghPlatform.username || "").trim();
+                if (h) return h.replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
+            }
+        }
+        if (user?.github) {
+            return user.github.trim();
+        }
+        return "";
+    }, [gh, user?.platforms, user?.github]);
+    const githubHandle = rawGhHandle.toLowerCase();
+
+    const reduxAnalyticsData = useAppSelector((state) => state.developmentAnalytics.dataByUser[effectiveUser]);
+    const reduxAnalyticsLoading = useAppSelector(
+        (state) => (state.developmentAnalytics.loadingByUser[effectiveUser] && !state.developmentAnalytics.dataByUser[effectiveUser]) || false
+    );
+    const analyticsError = useAppSelector(state => state.developmentAnalytics.errorByUser[effectiveUser]);
+    const analyticsData = isDemo ? demoDevelopmentAnalytics : reduxAnalyticsData;
+    const isAnalyticsLoading = isDemo ? false : reduxAnalyticsLoading;
+
+    const prevGhRef = React.useRef<string | null>(null);
+
+    useEffect(() => {
+        if (managed || !effectiveUser || isDemo) return;
+        if (prevGhRef.current === null) {
+            prevGhRef.current = githubHandle;
+            dispatch(fetchUnifiedDevelopment({ username: effectiveUser, portals: connectedPortals }));
+        } else if (prevGhRef.current !== githubHandle) {
+            prevGhRef.current = githubHandle;
+            dispatch(clearDevelopmentCache(effectiveUser));
+            dispatch(fetchUnifiedDevelopment({ username: effectiveUser, force: true, portals: connectedPortals }));
+        }
+    }, [effectiveUser, githubHandle, connectedPortals, dispatch, isDemo, managed]);
+
+    useEffect(() => {
+        if (managed || !effectiveUser || isDemo) return;
+        if (githubHandle && !analyticsData && !isAnalyticsLoading && !analyticsError) {
+            dispatch(
+                fetchDevelopmentAnalytics({
+                    username: effectiveUser,
+                    githubHandle: rawGhHandle || effectiveUser,
+                    portals: connectedPortals,
+                })
+            );
+        }
+    }, [effectiveUser, rawGhHandle, connectedPortals, analyticsData, isAnalyticsLoading, analyticsError, githubHandle, dispatch, isDemo, managed]);
+
+    return (
+        <DevelopmentContributionsView
+            connectedPortals={connectedPortals}
+            remoteData={remoteData}
+            analyticsData={analyticsData}
+            isAnalyticsLoading={isAnalyticsLoading}
+            rawGhHandle={rawGhHandle}
+            staticCharts={isDemo || managed}
+        />
     );
 };

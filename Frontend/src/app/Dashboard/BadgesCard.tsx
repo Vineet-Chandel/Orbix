@@ -41,6 +41,7 @@ const BadgeIconWithFallback: React.FC<{ badge: UnifiedBadgeRecord }> = ({ badge 
             src={badge.icon}
             alt={badge.displayName || badge.name}
             className="w-full h-full object-contain drop-shadow-xs"
+            loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
@@ -48,58 +49,42 @@ const BadgeIconWithFallback: React.FC<{ badge: UnifiedBadgeRecord }> = ({ badge 
     );
 };
 
-export const BadgesCard: React.FC<BadgesCardProps> = ({
-    connectedPortals: _connectedPortals,
-    username,
+export interface BadgesCardViewProps {
+    remoteData?: {
+        badges?: UnifiedBadgeRecord[];
+        platformCounts?: Record<string, number>;
+        totalEarned?: number;
+    } | null;
+    isLoading?: boolean;
+    embedded?: boolean;
+}
+
+export const BadgesCardView: React.FC<BadgesCardViewProps> = ({
+    remoteData,
+    isLoading = false,
     embedded = false,
 }) => {
-    const authUser = useAppSelector((state) => state.user.user);
-    const effectiveUser = (username || authUser?.username || "").trim();
-    const isDemo = isDemoProfileUsername(effectiveUser);
-    const dispatch = useAppDispatch();
-
-    const reduxRemoteData = useAppSelector((state) => (effectiveUser ? state.badges.dataByUser[effectiveUser] : undefined));
-    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.badges.loadingByUser[effectiveUser] && !state.badges.dataByUser[effectiveUser]) || false : false));
-
-    const remoteData = isDemo ? demoBadgesData : reduxRemoteData;
-    const isLoading = isDemo ? false : reduxLoading;
-
     const [isExpanded, setIsExpanded] = useState<boolean>(false);
     const [selectedPlatform, setSelectedPlatform] = useState<string>("all");
     const [hoveredBadge, setHoveredBadge] = useState<UnifiedBadgeRecord | null>(null);
-
-    useEffect(() => {
-        if (!effectiveUser || isDemo) return;
-        if (!remoteData && !isLoading) {
-            dispatch(fetchUnifiedBadges({ username: effectiveUser }));
-        }
-    }, [effectiveUser, remoteData, isLoading, dispatch, isDemo]);
 
     const badges = useMemo(() => {
         if (remoteData?.badges && remoteData.badges.length > 0) {
             return remoteData.badges;
         }
-        if (isDemo) {
-            return demoBadgesData.badges;
-        }
         return [];
-    }, [remoteData, isDemo]);
+    }, [remoteData]);
 
     const platformsList = useMemo(() => {
-        const map = (remoteData?.platformCounts && Object.keys(remoteData.platformCounts).length > 0)
-            ? remoteData.platformCounts
-            : isDemo
-                ? demoBadgesData.platformCounts
-                : {};
+        const map = remoteData?.platformCounts || {};
         return Object.keys(map).filter((k) => (map[k] || 0) > 0);
-    }, [remoteData, isDemo]);
+    }, [remoteData]);
 
     const filteredBadges = useMemo(() => {
         if (selectedPlatform === "all") return badges;
         return badges.filter((b) => b.platform.toLowerCase() === selectedPlatform.toLowerCase());
     }, [badges, selectedPlatform]);
 
-    // Initial visible slice: 24 badges (first 3 lines of 8 badges on desktop) unless expanded
     const INITIAL_LIMIT = 24;
     const displayedBadges = useMemo(() => {
         if (isExpanded || filteredBadges.length <= INITIAL_LIMIT) {
@@ -108,7 +93,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
         return filteredBadges.slice(0, INITIAL_LIMIT);
     }, [filteredBadges, isExpanded]);
 
-    const totalCount = remoteData?.totalEarned ?? (isDemo ? demoBadgesData.totalEarned : badges.length);
+    const totalCount = remoteData?.totalEarned ?? badges.length;
 
     return (
         <section
@@ -169,7 +154,7 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
                                     {getPortalIcon(p, "w-full h-full object-contain")}
                                 </span>
                                 <span className="portal-tab-label hidden sm:inline">{p}</span>
-                                <span className="text-xs font-mono font-bold">({remoteData?.platformCounts[p] || 0})</span>
+                                <span className="text-xs font-mono font-bold">({remoteData?.platformCounts?.[p] || 0})</span>
                             </button>
                         ))}
                     </div>
@@ -276,6 +261,32 @@ export const BadgesCard: React.FC<BadgesCardProps> = ({
             )}
         </section>
     );
+};
+
+export const BadgesCard: React.FC<BadgesCardProps> = ({
+    connectedPortals: _connectedPortals,
+    username,
+    embedded = false,
+}) => {
+    const authUser = useAppSelector((state) => state.user.user);
+    const effectiveUser = (username || authUser?.username || "").trim();
+    const isDemo = isDemoProfileUsername(effectiveUser);
+    const dispatch = useAppDispatch();
+
+    const reduxRemoteData = useAppSelector((state) => (effectiveUser ? state.badges.dataByUser[effectiveUser] : undefined));
+    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.badges.loadingByUser[effectiveUser] && !state.badges.dataByUser[effectiveUser]) || false : false));
+
+    const remoteData = isDemo ? demoBadgesData : reduxRemoteData;
+    const isLoading = isDemo ? false : reduxLoading;
+
+    useEffect(() => {
+        if (!effectiveUser || isDemo) return;
+        if (!remoteData && !isLoading) {
+            dispatch(fetchUnifiedBadges({ username: effectiveUser }));
+        }
+    }, [effectiveUser, remoteData, isLoading, dispatch, isDemo]);
+
+    return <BadgesCardView remoteData={remoteData} isLoading={isLoading} embedded={embedded} />;
 };
 
 export default BadgesCard;

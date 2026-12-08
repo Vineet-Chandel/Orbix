@@ -21,7 +21,15 @@ function ShowcaseContent({ children }: { children: ReactNode }) {
 }
 
 /** Load showcases shortly before they enter view; keep their state on return visits. */
-export function DeferredSection({ children, height = 700 }: { children: ReactNode; height?: number }) {
+export function DeferredSection({
+  children,
+  height = 700,
+  contentVisibility = true,
+}: {
+  children: ReactNode;
+  height?: number;
+  contentVisibility?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window));
   useEffect(() => {
@@ -45,7 +53,7 @@ export function DeferredSection({ children, height = 700 }: { children: ReactNod
       {ready ? (
         <OrbixErrorBoundary level="section">
           <Suspense fallback={placeholder}>
-            <ShowcaseContent>{children}</ShowcaseContent>
+            {contentVisibility ? <ShowcaseContent>{children}</ShowcaseContent> : children}
           </Suspense>
         </OrbixErrorBoundary>
       ) : placeholder}

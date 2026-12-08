@@ -19,6 +19,7 @@ import {
     Globe,
 } from "lucide-react";
 import { MobileNavigationDock, type DockItem } from "../common/MobileNavigationDock";
+import { SidebarDropdownGroup } from "../common/SidebarDropdownGroup";
 import { OrbixLogo } from "../../components/OrbixLogo";
 
 export type ClubTab =
@@ -72,6 +73,21 @@ export const ClubSidebar = ({
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const profileMenuRef = useRef<HTMLDivElement>(null);
+
+    const resolveClubGroup = (tab: ClubTab): string | null => {
+        if (tab === "events" || tab === "certificates" || tab === "feedback-surveys") return "programs-events";
+        if (tab === "team" || tab === "team-workspace" || tab === "recruitment") return "people-collaboration";
+        if (tab === "announcements" || tab === "clubs") return "club-network";
+        return null;
+    };
+
+    const [openGroup, setOpenGroup] = useState<string | null>(() => resolveClubGroup(activeTab) ?? "programs-events");
+    const [prevActiveTab, setPrevActiveTab] = useState(activeTab);
+    if (activeTab !== prevActiveTab) {
+        setPrevActiveTab(activeTab);
+        const matched = resolveClubGroup(activeTab);
+        if (matched) setOpenGroup(matched);
+    }
 
     const isExpanded = isHovered || isProfileMenuOpen;
 
@@ -222,8 +238,9 @@ export const ClubSidebar = ({
         <span className="text-xs tracking-tight">{club.name.slice(0, 2).toUpperCase()}</span>
     );
 
-    const renderNavItem = (item: ClubNavCategory["items"][number]) => {
+    const renderNavItem = (item: ClubNavCategory["items"][number], isSubItem = false) => {
         const isCurrentActive = activeTab === item.id;
+        const compactSub = isSubItem && isExpanded;
 
         return (
             <Link
@@ -231,7 +248,7 @@ export const ClubSidebar = ({
                 data-sidebar-motion={item.id === "clubs" ? "building" : item.id}
                 to={item.path}
                 aria-current={isCurrentActive ? "page" : undefined}
-                className={`flex items-center h-10 sm:h-11 rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${
+                className={`flex items-center ${compactSub ? "h-9 sm:h-10" : "h-10 sm:h-11"} rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${
                     isCurrentActive
                         ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2.5px_2.5px_0px_#000] font-black z-10"
                         : "text-neutral-800 hover:text-black hover:bg-black/5 border-2 border-transparent font-bold"
@@ -240,14 +257,14 @@ export const ClubSidebar = ({
             >
                 {/* Active vertical accent bar */}
                 <span
-                    className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full transition-opacity duration-150 ${
+                    className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 ${compactSub ? "h-4" : "h-5"} rounded-full transition-opacity duration-150 ${
                         isCurrentActive && isExpanded ? "bg-black opacity-100" : "bg-transparent opacity-0"
                     }`}
                 />
 
-                <div className="flex items-center w-full min-w-0">
+                <div className={`flex items-center w-full min-w-0 ${compactSub ? "pl-2" : ""}`}>
                     {/* SVG Icon: DEAD-CENTER in container */}
-                    <div className="w-10 sm:w-11 h-10 sm:h-11 flex items-center justify-center flex-shrink-0">
+                    <div className={`${compactSub ? "w-9 h-9" : "w-10 sm:w-11 h-10 sm:h-11"} flex items-center justify-center flex-shrink-0`}>
                         <span
                             data-sidebar-icon=""
                             className={`w-5 h-5 flex items-center justify-center transition-colors ${
@@ -339,34 +356,57 @@ export const ClubSidebar = ({
 
             </div>
 
-            {/* Category-Wise Navigation Groups (Scrollable) */}
-            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar overflow-x-hidden pt-2.5 pb-2 px-0.5 pr-1 space-y-1">
-                {clubCategories.map((category, index) => (
-                    <div key={category.id} className="space-y-0.5">
-                        {/* Divider between categories */}
-                        {index > 0 && (
-                            <div
-                                className={`my-2 h-0.5 bg-black/15 overflow-x-hidden ${
-                                    isExpanded ? "w-full" : "w-8 mx-auto"
-                                }`}
-                            />
-                        )}
+            {/* Navigation Items & Collapsible Dropdown Groups (Scrollable) */}
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar overflow-x-hidden pt-2.5 pb-2 px-0.5 pr-1 space-y-1.5">
+                {/* Top-level Command Center items */}
+                <div className="space-y-1">
+                    {clubCategories[0].items.map((item) => renderNavItem(item))}
+                </div>
 
-                        {/* Category Header Label (rendered when expanded) */}
-                        {isExpanded && (
-                            <div className="px-2 pt-1 pb-1">
-                                <span className="text-[10px] font-black tracking-wider uppercase text-neutral-500 font-mono select-none block truncate">
-                                    {category.label}
-                                </span>
-                            </div>
-                        )}
+                {/* Hairline Divider before Collapsible Groups */}
+                <div className={`my-2 h-0.5 bg-black/15 overflow-x-hidden ${isExpanded ? "w-full" : "w-8 mx-auto"}`} />
 
-                        {/* Category items */}
-                        <div className="space-y-1">
-                            {category.items.map(renderNavItem)}
-                        </div>
-                    </div>
-                ))}
+                {clubCategories.slice(1).map((category) => {
+                    const groupIcon =
+                        category.id === "programs-events" ? (
+                            <CalendarDays className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />
+                        ) : category.id === "people-collaboration" ? (
+                            <Users className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />
+                        ) : (
+                            <Globe className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />
+                        );
+                    const groupMotion =
+                        category.id === "programs-events"
+                            ? "events"
+                            : category.id === "people-collaboration"
+                            ? "team"
+                            : "public-page";
+                    const hasActiveChild = category.items.some((item) => item.id === activeTab);
+                    const pendingBadge =
+                        category.id === "people-collaboration" && teamPendingCount > 0 ? (
+                            <span className="px-1.5 py-0.2 bg-[#FFE566] text-black border border-black rounded-full text-[10px] font-black shadow-[1px_1px_0px_#000]">
+                                {teamPendingCount}
+                            </span>
+                        ) : null;
+
+                    return (
+                        <SidebarDropdownGroup
+                            key={category.id}
+                            id={`club-${category.id}`}
+                            label={category.dockLabel}
+                            icon={groupIcon}
+                            iconMotion={groupMotion}
+                            isOpen={openGroup === category.id}
+                            onToggle={() => setOpenGroup((prev) => (prev === category.id ? null : category.id))}
+                            isExpanded={isExpanded}
+                            hasActiveChild={hasActiveChild}
+                            badge={pendingBadge}
+                            collapsedDot={category.id === "people-collaboration" && teamPendingCount > 0}
+                        >
+                            {category.items.map((item) => renderNavItem(item, true))}
+                        </SidebarDropdownGroup>
+                    );
+                })}
             </div>
 
             {/* Bottom Section: Club Profile Card (DEAD CENTER avatar when collapsed) */}

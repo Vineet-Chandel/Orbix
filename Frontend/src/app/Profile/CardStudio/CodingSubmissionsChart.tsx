@@ -3,27 +3,168 @@ import { useAppDispatch, useAppSelector, fetchUnifiedSubmissions, invalidateSubm
 import {
     aggregateClientPortalsSubmissions,
     buildWeeklySubmissionColumns,
+    type DaySubmissionCell,
 } from "../../../utils/submissionsAggregator";
 
 interface CodingSubmissionsChartProps {
     connectedPortals: Record<string, any>;
     username?: string;
     variant?: "linkedin" | "story";
+    staticOnly?: boolean;
 }
 
-export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = React.memo(({
+interface CodingSubmissionsChartViewProps {
+    weeks: DaySubmissionCell[][];
+    totalLifetimeSubmissions: number;
+    variant?: "linkedin" | "story";
+}
+
+function getSubmissionCellColor(level: 0 | 1 | 2 | 3 | 4) {
+    switch (level) {
+        case 4:
+            return "bg-[#f97316] border-[#fdba74]";
+        case 3:
+            return "bg-[#ea580c] border-[#fb923c]";
+        case 2:
+            return "bg-[#c2410c] border-[#f97316]";
+        case 1:
+            return "bg-[#7c2d12] border-[#c2410c]/80";
+        case 0:
+        default:
+            return "bg-[#141b25] border-white/[0.08]";
+    }
+}
+
+export const CodingSubmissionsChartView: React.FC<CodingSubmissionsChartViewProps> = React.memo(({
+    weeks,
+    totalLifetimeSubmissions,
+    variant = "linkedin",
+}) => {
+    const isStory = variant === "story";
+
+    const timePeriodStr = useMemo(() => {
+        if (!weeks || weeks.length === 0) return "the last 7 months";
+        const firstDay = weeks[0]?.[0];
+        const lastWeek = weeks[weeks.length - 1];
+        const lastDay = lastWeek?.[lastWeek.length - 1];
+
+        if (firstDay?.dateStr && lastDay?.dateStr) {
+            const start = new Date(firstDay.dateStr);
+            const end = new Date(lastDay.dateStr);
+            const startMonth = start.toLocaleDateString("en-US", { month: "short" });
+            const endMonth = end.toLocaleDateString("en-US", { month: "short" });
+            const startYear = start.getFullYear();
+            const endYear = end.getFullYear();
+
+            if (startYear === endYear) {
+                return `${startMonth} – ${endMonth} ${endYear}`;
+            }
+            return `${startMonth} ${startYear} – ${endMonth} ${endYear}`;
+        }
+        return "the last 7 months";
+    }, [weeks]);
+
+    if (isStory) {
+        return (
+            <div className="w-full flex flex-col items-center justify-center py-2 select-none">
+                <div className="inline-flex items-center gap-[7.5px]">
+                    {weeks.map((week, wIdx) => (
+                        <div key={wIdx} className="flex flex-col gap-[7.5px]">
+                            {week.map((day, dIdx) => (
+                                <div
+                                    key={dIdx}
+                                    title={`${day.count} submissions on ${day.displayDate}${
+                                        day.platforms.length > 0
+                                            ? ` (${day.platforms.join(", ")})`
+                                            : ""
+                                    }`}
+                                    className={`w-[24px] h-[24px] rounded-full border transition-transform duration-150 hover:scale-125 cursor-pointer ${getSubmissionCellColor(
+                                        day.level
+                                    )}`}
+                                />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+                <div className="flex items-center gap-2 mt-3 select-none">
+                    <span className="text-sm font-mono font-medium text-neutral-400 tracking-wide">
+                        Submissions from {timePeriodStr}
+                    </span>
+                    <span className="text-neutral-600 font-bold">•</span>
+                    <span className="text-sm font-mono font-bold text-amber-400 tracking-wide">
+                        {totalLifetimeSubmissions.toLocaleString()} Total Lifetime Submissions
+                    </span>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="w-full flex flex-col items-center justify-center py-1 select-none">
+            <div className="inline-flex items-center gap-[6px]">
+                {weeks.map((week, wIdx) => (
+                    <div key={wIdx} className="flex flex-col gap-[6px]">
+                        {week.map((day, dIdx) => (
+                            <div
+                                key={dIdx}
+                                title={`${day.count} submissions on ${day.displayDate}${
+                                    day.platforms.length > 0
+                                        ? ` (${day.platforms.join(", ")})`
+                                        : ""
+                                }`}
+                                className={`w-[16px] h-[16px] rounded-full border transition-transform duration-150 hover:scale-130 cursor-pointer ${getSubmissionCellColor(
+                                    day.level
+                                )}`}
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <div className="flex items-center gap-2 mt-2 select-none">
+                <span className="text-[11px] font-mono font-medium text-neutral-400 tracking-wide">
+                    Submissions from {timePeriodStr}
+                </span>
+                <span className="text-neutral-600 font-bold">•</span>
+                <span className="text-[11px] font-mono font-bold text-amber-400 tracking-wide">
+                    {totalLifetimeSubmissions.toLocaleString()} Total Lifetime Submissions
+                </span>
+            </div>
+        </div>
+    );
+});
+
+const StaticCodingSubmissionsChart: React.FC<{
+    connectedPortals: Record<string, any>;
+    variant?: "linkedin" | "story";
+}> = React.memo(({ connectedPortals, variant = "linkedin" }) => {
+    const { weeks, totalLifetimeSubmissions } = useMemo(() => {
+        const agg = aggregateClientPortalsSubmissions(connectedPortals, 28);
+        return {
+            weeks: agg.weeks,
+            totalLifetimeSubmissions: Math.max(agg.totalSubmissions, 4540),
+        };
+    }, [connectedPortals]);
+
+    return (
+        <CodingSubmissionsChartView
+            weeks={weeks}
+            totalLifetimeSubmissions={totalLifetimeSubmissions}
+            variant={variant}
+        />
+    );
+});
+
+const ConnectedCodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = React.memo(({
     connectedPortals,
     username = "",
     variant = "linkedin",
 }) => {
-    const isStory = variant === "story";
-    const weeksCount = 28; // 28 weeks of contributions
+    const weeksCount = 28;
     const effectiveUser = (username || "").trim();
 
     const dispatch = useAppDispatch();
     const cachedData = useAppSelector((state) => state.submissions.dataByUser[effectiveUser]);
 
-    // Active connected platforms map (excluding GitHub)
     const activePortalsMap = useMemo(() => {
         const map = new Map<string, string>();
         if (connectedPortals && typeof connectedPortals === "object") {
@@ -46,7 +187,6 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
 
     const prevFingerprintRef = useRef<string | null>(null);
 
-    // Fetch unified submissions dynamically when portals change
     useEffect(() => {
         if (!effectiveUser || effectiveUser === "Vineet-Chandel") return;
         if (prevFingerprintRef.current === null) {
@@ -59,7 +199,6 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
         }
     }, [effectiveUser, portalsFingerprint, connectedPortals, dispatch]);
 
-    // Clear any stale cached submissions for Vineet-Chandel from localStorage
     useEffect(() => {
         if (effectiveUser === "Vineet-Chandel") {
             try {
@@ -77,16 +216,13 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
         }
     }, [effectiveUser]);
 
-    // Client-side fallback aggregation (strictly excludes GitHub)
     const clientAgg = useMemo(() => {
         return aggregateClientPortalsSubmissions(connectedPortals, weeksCount);
     }, [connectedPortals, weeksCount]);
 
-    // Build weeks from dailyMerged in Redux filtered strictly to active connected platforms
     const { weeks, totalLifetimeSubmissions } = useMemo(() => {
         const isMockUser = !effectiveUser || effectiveUser.toLowerCase() === "vineet-chandel";
 
-        // For mock showcase profile, strictly prioritize client portals data so stale cache/API never interferes
         if (isMockUser) {
             return {
                 weeks: clientAgg.weeks,
@@ -94,7 +230,6 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
             };
         }
 
-        // Robust multi-source calendar merger: merges client cached submissions with remote server submissions
         const rawMap: Record<string, { count: number; platforms: string[]; platformCounts?: Record<string, number> }> = {};
 
         if (clientAgg.dailyMerged) {
@@ -169,115 +304,21 @@ export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = Rea
         };
     }, [cachedData, weeksCount, clientAgg, activePortalsMap, effectiveUser]);
 
-    // Calculate exact time period (e.g. "Apr – Oct 2026")
-    const timePeriodStr = useMemo(() => {
-        if (!weeks || weeks.length === 0) return "the last 7 months";
-        const firstDay = weeks[0]?.[0];
-        const lastWeek = weeks[weeks.length - 1];
-        const lastDay = lastWeek?.[lastWeek.length - 1];
-
-        if (firstDay?.dateStr && lastDay?.dateStr) {
-            const start = new Date(firstDay.dateStr);
-            const end = new Date(lastDay.dateStr);
-            const startMonth = start.toLocaleDateString("en-US", { month: "short" });
-            const endMonth = end.toLocaleDateString("en-US", { month: "short" });
-            const startYear = start.getFullYear();
-            const endYear = end.getFullYear();
-
-            if (startYear === endYear) {
-                return `${startMonth} – ${endMonth} ${endYear}`;
-            }
-            return `${startMonth} ${startYear} – ${endMonth} ${endYear}`;
-        }
-        return "the last 7 months";
-    }, [weeks]);
-
-    // Circular Curvy Warm Practice Shader mapping
-    const getCellColor = (level: 0 | 1 | 2 | 3 | 4) => {
-        switch (level) {
-            case 4:
-                return "bg-[#f97316] border-[#fdba74]";
-            case 3:
-                return "bg-[#ea580c] border-[#fb923c]";
-            case 2:
-                return "bg-[#c2410c] border-[#f97316]";
-            case 1:
-                return "bg-[#7c2d12] border-[#c2410c]/80";
-            case 0:
-            default:
-                return "bg-[#141b25] border-white/[0.08]";
-        }
-    };
-
-    if (isStory) {
-        // Pure uncovered, compact circular dots for Instagram Story (1080x1920)
-        return (
-            <div className="w-full flex flex-col items-center justify-center py-2 select-none">
-                <div className="inline-flex items-center gap-[7.5px]">
-                    {weeks.map((week, wIdx) => (
-                        <div key={wIdx} className="flex flex-col gap-[7.5px]">
-                            {week.map((day, dIdx) => (
-                                <div
-                                    key={dIdx}
-                                    title={`${day.count} submissions on ${day.displayDate}${
-                                        day.platforms.length > 0
-                                            ? ` (${day.platforms.join(", ")})`
-                                             : ""
-                                    }`}
-                                    className={`w-[24px] h-[24px] rounded-full border transition-transform duration-150 hover:scale-125 cursor-pointer ${getCellColor(
-                                        day.level
-                                    )}`}
-                                />
-                            ))}
-                        </div>
-                    ))}
-                </div>
-                {/* Heading below contribution chart with Time Period + Total Lifetime Submissions */}
-                <div className="flex items-center gap-2 mt-3 select-none">
-                    <span className="text-sm font-mono font-medium text-neutral-400 tracking-wide">
-                        Submissions from {timePeriodStr}
-                    </span>
-                    <span className="text-neutral-600 font-bold">•</span>
-                    <span className="text-sm font-mono font-bold text-amber-400 tracking-wide">
-                        {totalLifetimeSubmissions.toLocaleString()} Total Lifetime Submissions
-                    </span>
-                </div>
-            </div>
-        );
-    }
-
-    // Default compact uncovered circular dots for LinkedIn Card (1200x627, left 7 cols)
     return (
-        <div className="w-full flex flex-col items-center justify-center py-1 select-none">
-            <div className="inline-flex items-center gap-[6px]">
-                {weeks.map((week, wIdx) => (
-                    <div key={wIdx} className="flex flex-col gap-[6px]">
-                        {week.map((day, dIdx) => (
-                            <div
-                                key={dIdx}
-                                title={`${day.count} submissions on ${day.displayDate}${
-                                    day.platforms.length > 0
-                                        ? ` (${day.platforms.join(", ")})`
-                                        : ""
-                                }`}
-                                className={`w-[16px] h-[16px] rounded-full border transition-transform duration-150 hover:scale-130 cursor-pointer ${getCellColor(
-                                    day.level
-                                )}`}
-                            />
-                        ))}
-                    </div>
-                ))}
-            </div>
-            {/* Heading below contribution chart with Time Period + Total Lifetime Submissions */}
-            <div className="flex items-center gap-2 mt-2 select-none">
-                <span className="text-[11px] font-mono font-medium text-neutral-400 tracking-wide">
-                    Submissions from {timePeriodStr}
-                </span>
-                <span className="text-neutral-600 font-bold">•</span>
-                <span className="text-[11px] font-mono font-bold text-amber-400 tracking-wide">
-                    {totalLifetimeSubmissions.toLocaleString()} Total Lifetime Submissions
-                </span>
-            </div>
-        </div>
+        <CodingSubmissionsChartView
+            weeks={weeks}
+            totalLifetimeSubmissions={totalLifetimeSubmissions}
+            variant={variant}
+        />
     );
+});
+
+export const CodingSubmissionsChart: React.FC<CodingSubmissionsChartProps> = React.memo(({
+    staticOnly = false,
+    ...props
+}) => {
+    if (staticOnly) {
+        return <StaticCodingSubmissionsChart connectedPortals={props.connectedPortals} variant={props.variant} />;
+    }
+    return <ConnectedCodingSubmissionsChart {...props} />;
 });

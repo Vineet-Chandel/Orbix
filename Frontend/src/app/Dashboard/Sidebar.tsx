@@ -2,8 +2,8 @@ import { WorkspaceAvatar } from "../common/WorkspaceAvatar";
 import { beginSignOut } from "../../api/authRequests";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Lock, ChevronDown, CalendarDays, Briefcase, Settings, Compass, UserPlus } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { Lock, CalendarDays, Briefcase, Settings, Compass, UserPlus } from "lucide-react";
+import { SidebarDropdownGroup } from "../common/SidebarDropdownGroup";
 import { useAppDispatch, useAppSelector, clearUser } from "../../store";
 import { fetchUnreadNotificationCount } from "../../utils/profileApi";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
@@ -384,26 +384,37 @@ export const Sidebar = ({
         },
     ];
 
-    const renderNavItem = (item: {
-        id: SidebarTab;
-        label: string;
-        icon: React.ReactNode;
-        path: string;
-        badge?: string;
-        badgeVariant?: "danger" | "default";
-    }) => {
-        const isCurrentActive =
-            activeTab === item.id ||
-            (item.path && location.pathname === item.path) ||
-            (item.id === "activity" && (
-                location.pathname.startsWith("/activity") ||
-                location.pathname.startsWith("/applications") ||
-                location.pathname.startsWith("/wallet") ||
-                location.pathname.startsWith("/certificates") ||
-                activeTab === "applications" ||
-                activeTab === "wallet" ||
-                activeTab === "certificates"
-            ));
+    const isNavItemActive = (item: { id: SidebarTab; path: string }) =>
+        activeTab === item.id ||
+        (item.path && location.pathname === item.path) ||
+        (item.id === "activity" && (
+            location.pathname.startsWith("/activity") ||
+            location.pathname.startsWith("/applications") ||
+            location.pathname.startsWith("/wallet") ||
+            location.pathname.startsWith("/certificates") ||
+            activeTab === "applications" ||
+            activeTab === "wallet" ||
+            activeTab === "certificates"
+        ));
+
+    const hasActiveEventItem = eventItems.some((item) => isNavItemActive(item));
+    const hasActiveWorkspaceItem =
+        activeTab === "workspace" ||
+        location.pathname.startsWith("/workspace");
+
+    const renderNavItem = (
+        item: {
+            id: SidebarTab;
+            label: string;
+            icon: React.ReactNode;
+            path: string;
+            badge?: string;
+            badgeVariant?: "danger" | "default";
+        },
+        isSubItem = false
+    ) => {
+        const isCurrentActive = isNavItemActive(item);
+        const compactSub = isSubItem && isExpanded;
 
         return (
             <Link
@@ -411,20 +422,20 @@ export const Sidebar = ({
                 data-sidebar-motion={item.id}
                 to={item.path}
                 onClick={() => handleItemClick(item.id)}
-                className={`flex items-center h-11 rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${isCurrentActive
+                className={`flex items-center ${compactSub ? "h-10" : "h-11"} rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${isCurrentActive
                     ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2.5px_2.5px_0px_#000] font-black z-10"
                     : "text-neutral-800 hover:text-black hover:bg-black/5 border-2 border-transparent font-bold"
                     }`}
             >
                 {/* Active vertical accent bar */}
                 <span
-                    className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full transition-opacity duration-150 ${isCurrentActive && isExpanded ? "bg-black opacity-100" : "bg-transparent opacity-0"
+                    className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 ${compactSub ? "h-4" : "h-5"} rounded-full transition-opacity duration-150 ${isCurrentActive && isExpanded ? "bg-black opacity-100" : "bg-transparent opacity-0"
                         }`}
                 />
 
-                <div className="flex items-center w-full">
-                    {/* SVG Icon: DEAD-CENTER in 44px container */}
-                    <div className="w-11 h-11 flex items-center justify-center flex-shrink-0">
+                <div className={`flex items-center w-full min-w-0 ${compactSub ? "pl-2" : ""}`}>
+                    {/* SVG Icon: DEAD-CENTER in container */}
+                    <div className={`${compactSub ? "w-9 h-9" : "w-11 h-11"} flex items-center justify-center flex-shrink-0`}>
                         <span
                             data-sidebar-icon=""
                             className={`w-5 h-5 flex items-center justify-center transition-colors ${isCurrentActive
@@ -542,297 +553,192 @@ export const Sidebar = ({
             {/* Main Navigation Items (Scrollable) */}
             <div className="orbix-mobile-sidebar-scroll flex-1 min-h-0 flex flex-col overflow-y-auto no-scrollbar overflow-x-hidden">
                 <div className="pt-3.5 space-y-1.5 px-0.5 pr-1.5">
-                    {mainNavItems.map(renderNavItem)}
+                    {mainNavItems.map((item) => renderNavItem(item))}
                 </div>
 
                 {/* Subtle Hairline Divider before Collapsible Groups */}
                 <div className={`my-3 h-0.5 bg-black/15 overflow-x-hidden ${isExpanded ? "w-full" : "w-8 mx-auto"}`} />
 
                 {/* Section 2: Events Dropdown Accordion (Clubs, College Events, Event Tracker, Applications) */}
-                <div className="space-y-1 overflow-x-hidden">
-                    {(!isExpanded && openSection === "events") ? null : (
-                        <button
-                            type="button"
-                            data-sidebar-motion="events"
-                            onClick={() => handleToggleSection("events")}
-                            className={`flex items-center transition-all group select-none cursor-pointer ${
-                                isExpanded
-                                    ? "w-full justify-between px-3 py-1.5 rounded-xl hover:bg-black/5"
-                                    : "w-11 h-11 mx-auto justify-center rounded-xl hover:bg-black/5"
-                            } ${openSection === "events" ? "bg-black/[0.04]" : ""}`}
-                            title={!isExpanded ? "Events" : undefined}
-                            aria-expanded={openSection === "events"}
-                        >
-                            <div className={`flex items-center min-w-0 ${isExpanded ? "" : "justify-center"}`}>
-                                {!isExpanded && openSection !== "events" && (
-                                    <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                                        <CalendarDays data-sidebar-icon="" className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
-                                    </span>
-                                )}
-                                {isExpanded && (
-                                    <span className="text-[11px] font-black tracking-wider uppercase whitespace-nowrap truncate text-neutral-800 group-hover:text-black">
-                                        Events
-                                    </span>
-                                )}
-                            </div>
-                            {isExpanded && (
-                                <ChevronDown
-                                    data-sidebar-icon=""
-                                    className={`w-3.5 h-3.5 text-neutral-600 group-hover:text-black transition-transform duration-200 stroke-[2.5] flex-shrink-0 ${
-                                        openSection === "events" ? "rotate-180" : ""
-                                    }`}
-                                />
-                            )}
-                        </button>
-                    )}
-
-                    <AnimatePresence initial={false}>
-                        {openSection === "events" && (
-                            <motion.div
-                                key="events-items"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                                className="space-y-1.5 overflow-hidden pt-0.5 px-0.5 pr-1.5"
-                            >
-                                {eventItems.map((item) =>
-                                    item.isComingSoon || !item.path ? (
-                                        <div
-                                            key={item.id}
-                                            data-sidebar-motion={item.id}
-                                            className="flex items-center h-11 rounded-xl text-xs sm:text-sm font-bold text-neutral-700 select-none overflow-x-hidden relative w-full cursor-default"
-                                            title={!isExpanded ? `${item.label} (Coming Soon)` : `${item.label} — Coming Soon`}
-                                        >
-                                            <div className="flex items-center overflow-x-hidden w-full min-w-0">
-                                                {/* SVG Icon: DEAD-CENTER in 44px container */}
-                                                <div className="w-11 h-11 flex items-center justify-center flex-shrink-0">
-                                                    <span data-sidebar-icon="" className="w-5 h-5 flex items-center justify-center text-neutral-700">
-                                                        {item.icon}
-                                                    </span>
-                                                </div>
-
-                                                {isExpanded && (
-                                                    <span className="whitespace-nowrap truncate overflow-x-hidden animate-fadeIn pl-0.5 text-neutral-800 font-bold">
-                                                        {item.label}
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            {isExpanded && (
-                                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 border-black bg-[#FFE566] text-black text-[10px] font-black tracking-tight whitespace-nowrap flex-shrink-0 mr-1 shadow-[2px_2px_0px_#000] animate-fadeIn">
-                                                    <Lock data-sidebar-icon="" className="w-2.5 h-2.5 text-black stroke-[2.5] flex-shrink-0" />
-                                                    <span>Coming soon</span>
-                                                </div>
-                                            )}
+                <div className="px-0.5 pr-1.5 overflow-x-hidden">
+                    <SidebarDropdownGroup
+                        id="personal-events"
+                        label="Events"
+                        iconMotion="events"
+                        icon={<CalendarDays className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />}
+                        isOpen={openSection === "events"}
+                        onToggle={() => handleToggleSection("events")}
+                        isExpanded={isExpanded}
+                        hasActiveChild={hasActiveEventItem}
+                    >
+                        {eventItems.map((item) =>
+                            item.isComingSoon || !item.path ? (
+                                <div
+                                    key={item.id}
+                                    data-sidebar-motion={item.id}
+                                    className={`flex items-center ${isExpanded ? "h-10" : "h-11"} rounded-xl text-xs sm:text-sm font-bold text-neutral-700 select-none overflow-x-hidden relative w-full cursor-default`}
+                                    title={!isExpanded ? `${item.label} (Coming Soon)` : `${item.label} — Coming Soon`}
+                                >
+                                    <div className={`flex items-center overflow-x-hidden w-full min-w-0 ${isExpanded ? "pl-2" : ""}`}>
+                                        <div className={`${isExpanded ? "w-9 h-9" : "w-11 h-11"} flex items-center justify-center flex-shrink-0`}>
+                                            <span data-sidebar-icon="" className="w-5 h-5 flex items-center justify-center text-neutral-700">
+                                                {item.icon}
+                                            </span>
                                         </div>
-                                    ) : (
-                                        renderNavItem(item as any)
-                                    )
-                                )}
-                            </motion.div>
+
+                                        {isExpanded && (
+                                            <span className="whitespace-nowrap truncate overflow-x-hidden animate-fadeIn pl-0.5 text-neutral-800 font-bold">
+                                                {item.label}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {isExpanded && (
+                                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border-2 border-black bg-[#FFE566] text-black text-[10px] font-black tracking-tight whitespace-nowrap flex-shrink-0 mr-1 shadow-[2px_2px_0px_#000] animate-fadeIn">
+                                            <Lock data-sidebar-icon="" className="w-2.5 h-2.5 text-black stroke-[2.5] flex-shrink-0" />
+                                            <span>Coming soon</span>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                renderNavItem(item as any, true)
+                            )
                         )}
-                    </AnimatePresence>
+                    </SidebarDropdownGroup>
                 </div>
 
                 {/* Divider between Events & Workspaces */}
                 <div className={`my-1.5 h-0.5 bg-black/15 overflow-x-hidden ${isExpanded ? "w-full" : "w-8 mx-auto"}`} />
 
                 {/* Section 3: Club Workspaces Accordion (Direct Member Workspaces) */}
-                <div className="space-y-1 overflow-x-hidden">
-                    {(!isExpanded && openSection === "workspaces") ? null : (
-                        <button
-                            type="button"
-                            data-sidebar-motion="workspace"
-                            onClick={() => handleToggleSection("workspaces")}
-                            className={`flex items-center transition-all group select-none cursor-pointer ${
-                                isExpanded
-                                    ? "w-full justify-between px-3 py-1.5 rounded-xl hover:bg-black/5"
-                                    : "w-11 h-11 mx-auto justify-center rounded-xl hover:bg-black/5"
-                            } ${openSection === "workspaces" ? "bg-black/[0.04]" : ""}`}
-                            title={!isExpanded ? "Club Workspaces" : undefined}
-                            aria-expanded={openSection === "workspaces"}
-                        >
-                            <div className={`flex items-center min-w-0 ${isExpanded ? "" : "justify-center"}`}>
-                                {!isExpanded && openSection !== "workspaces" && (
-                                    <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                                        <Briefcase data-sidebar-icon="" className="w-4.5 h-4.5 text-neutral-700 group-hover:text-black stroke-[2.2] flex-shrink-0" />
-                                    </span>
-                                )}
-                                {isExpanded && (
-                                    <span className="text-[11px] font-black tracking-wider uppercase whitespace-nowrap truncate text-neutral-800 group-hover:text-black">
-                                        Club Workspaces
-                                    </span>
-                                )}
-                            </div>
-                            {isExpanded && (
-                                <div className="flex items-center gap-1.5">
-                                    {loadingWorkspaces ? (
-                                        <span className="w-2 h-2 rounded-full bg-neutral-400 animate-pulse" />
-                                    ) : clubWorkspaces.length > 0 ? (
-                                        <span className="px-1.5 py-0.2 bg-[#FFE566] text-black border border-black rounded-full text-[10px] font-black shadow-[1px_1px_0px_#000]">
-                                            {clubWorkspaces.length}
-                                        </span>
-                                    ) : null}
-                                    <ChevronDown
-                                        data-sidebar-icon=""
-                                        className={`w-3.5 h-3.5 text-neutral-600 group-hover:text-black transition-transform duration-200 stroke-[2.5] flex-shrink-0 ${
-                                            openSection === "workspaces" ? "rotate-180" : ""
-                                        }`}
-                                    />
-                                </div>
-                            )}
-                        </button>
-                    )}
+                <div className="px-0.5 pr-1.5 overflow-x-hidden">
+                    <SidebarDropdownGroup
+                        id="personal-workspaces"
+                        label="Club Workspaces"
+                        iconMotion="workspace"
+                        icon={<Briefcase className="w-5 h-5 flex-shrink-0 stroke-[2.2]" />}
+                        isOpen={openSection === "workspaces"}
+                        onToggle={() => handleToggleSection("workspaces")}
+                        isExpanded={isExpanded}
+                        hasActiveChild={hasActiveWorkspaceItem}
+                        collapsedDot={clubWorkspaces.length > 0}
+                        badge={
+                            loadingWorkspaces ? (
+                                <span className="w-2 h-2 rounded-full bg-neutral-400 animate-pulse" />
+                            ) : clubWorkspaces.length > 0 ? (
+                                <span className="px-1.5 py-0.2 bg-[#FFE566] text-black border border-black rounded-full text-[10px] font-black shadow-[1px_1px_0px_#000]">
+                                    {clubWorkspaces.length}
+                                </span>
+                            ) : null
+                        }
+                    >
+                        {clubWorkspaces.length > 0 ? (
+                            <>
+                                {clubWorkspaces.map((ws) => {
+                                    const isCurrent =
+                                        location.pathname.startsWith(`/workspace/${ws.clubId}`) ||
+                                        (location.pathname === "/workspace" && clubWorkspaces[0]?.clubId === ws.clubId);
 
-                    <AnimatePresence initial={false}>
-                        {openSection === "workspaces" && (
-                            <motion.div
-                                key="workspaces-items"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                                className="space-y-1.5 overflow-hidden pt-0.5 px-0.5 pr-1.5"
-                            >
-                                {clubWorkspaces.length > 0 ? (
-                                    <>
-                                        {clubWorkspaces.map((ws) => {
-                                            const isCurrent =
-                                                location.pathname.startsWith(`/workspace/${ws.clubId}`) ||
-                                                (location.pathname === "/workspace" && clubWorkspaces[0]?.clubId === ws.clubId);
+                                    return (
+                                        <Link
+                                            key={ws.workspaceId}
+                                            to={`/workspace/${ws.clubId}`}
+                                            onClick={() => {
+                                                if (onTabChange) onTabChange("workspace" as any);
+                                            }}
+                                            className={`flex items-center ${isExpanded ? "h-10" : "h-11"} rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${
+                                                isCurrent
+                                                    ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2.5px_2.5px_0px_#000] font-black z-10"
+                                                    : "text-neutral-800 hover:text-black hover:bg-black/5 border-2 border-transparent font-bold"
+                                            }`}
+                                            title={!isExpanded ? `${ws.clubName} Workspace` : undefined}
+                                        >
+                                            <span
+                                                className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 ${isExpanded ? "h-4" : "h-5"} rounded-full transition-opacity duration-150 ${
+                                                    isCurrent && isExpanded ? "bg-black opacity-100" : "bg-transparent opacity-0"
+                                                }`}
+                                            />
 
-                                            return (
-                                                <Link
-                                                    key={ws.workspaceId}
-                                                    to={`/workspace/${ws.clubId}`}
-                                                    onClick={() => {
-                                                        if (onTabChange) onTabChange("workspace" as any);
-                                                    }}
-                                                    className={`flex items-center h-11 rounded-xl text-xs sm:text-sm transition-all duration-150 group cursor-pointer relative w-full ${
-                                                        isCurrent
-                                                            ? "bg-[#a2ff86] text-black border-2 border-black shadow-[2.5px_2.5px_0px_#000] font-black z-10"
-                                                            : "text-neutral-800 hover:text-black hover:bg-black/5 border-2 border-transparent font-bold"
-                                                    }`}
-                                                    title={!isExpanded ? `${ws.clubName} Workspace` : undefined}
-                                                >
-                                                    {/* Active vertical accent bar */}
-                                                    <span
-                                                        className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full transition-opacity duration-150 ${
-                                                            isCurrent && isExpanded ? "bg-black opacity-100" : "bg-transparent opacity-0"
-                                                        }`}
-                                                    />
-
-                                                    <div className="flex items-center w-full min-w-0">
-                                                        {/* Club Icon / Avatar: DEAD-CENTER in 44px container */}
-                                                        <div className="w-11 h-11 flex items-center justify-center flex-shrink-0">
-                                                            <div className="w-6 h-6 rounded-md border border-black bg-neutral-100 flex items-center justify-center overflow-hidden font-black text-[10px] text-black shadow-[1px_1px_0px_#000]">
-                                                                {ws.clubLogoUrl ? (
-                                                                    <img src={ws.clubLogoUrl} alt={ws.clubName} className="w-full h-full object-cover" />
-                                                                ) : (
-                                                                    ws.clubName.slice(0, 2).toUpperCase()
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        {/* Text label only rendered when expanded */}
-                                                        {isExpanded && (
-                                                            <div className="min-w-0 flex-1 pr-1 animate-fadeIn">
-                                                                <p className={`whitespace-nowrap truncate text-xs ${isCurrent ? "font-black text-black" : "font-bold text-neutral-800"}`}>
-                                                                    {ws.clubName}
-                                                                </p>
-                                                                <p className="whitespace-nowrap truncate text-[9px] font-bold text-neutral-500 uppercase tracking-wider">
-                                                                    {ws.roleTitle || ws.roleName}
-                                                                </p>
-                                                            </div>
+                                            <div className={`flex items-center w-full min-w-0 ${isExpanded ? "pl-2" : ""}`}>
+                                                <div className={`${isExpanded ? "w-9 h-9" : "w-11 h-11"} flex items-center justify-center flex-shrink-0`}>
+                                                    <div className="w-6 h-6 rounded-md border border-black bg-neutral-100 flex items-center justify-center overflow-hidden font-black text-[10px] text-black shadow-[1px_1px_0px_#000]">
+                                                        {ws.clubLogoUrl ? (
+                                                            <img src={ws.clubLogoUrl} alt={ws.clubName} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            ws.clubName.slice(0, 2).toUpperCase()
                                                         )}
                                                     </div>
-
-                                                    {/* Tooltip when rail collapsed */}
-                                                    {!isExpanded && (
-                                                        <div className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-black text-white text-xs font-black border-2 border-black shadow-[3px_3px_0px_#a2ff86] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-[90] whitespace-nowrap hidden sm:flex items-center gap-1.5">
-                                                            <span>{ws.clubName}</span>
-                                                            <span className="text-[10px] text-neutral-400">({ws.roleTitle || ws.roleName})</span>
-                                                        </div>
-                                                    )}
-                                                </Link>
-                                            );
-                                        })}
-
-                                        {/* Quick Actions: Join Another Club */}
-                                        <div className="pt-1 mt-1 border-t border-black/10 space-y-1">
-                                            <button
-                                                type="button"
-                                                data-sidebar-motion="join-club"
-                                                onClick={() => setIsJoinClubModalOpen(true)}
-                                                className={`flex items-center rounded-xl text-xs transition-all duration-150 group cursor-pointer w-full bg-[#A6FF70]/30 hover:bg-[#A6FF70] text-black border-2 border-black/30 hover:border-black font-black ${
-                                                    isExpanded ? "px-2.5 py-1.5 justify-between" : "w-11 h-11 justify-center mx-auto"
-                                                }`}
-                                                title={!isExpanded ? "Join Another Club" : undefined}
-                                            >
-                                                <div className="flex items-center gap-2 min-w-0">
-                                                    <UserPlus data-sidebar-icon="" className="w-3.5 h-3.5 text-black flex-shrink-0" />
-                                                    {isExpanded && (
-                                                        <span className="truncate text-[11px] font-black text-black">Join Another Club</span>
-                                                    )}
                                                 </div>
-                                            </button>
+
+                                                {isExpanded && (
+                                                    <div className="min-w-0 flex-1 pr-1 animate-fadeIn">
+                                                        <p className={`whitespace-nowrap truncate text-xs ${isCurrent ? "font-black text-black" : "font-bold text-neutral-800"}`}>
+                                                            {ws.clubName}
+                                                        </p>
+                                                        <p className="whitespace-nowrap truncate text-[9px] font-bold text-neutral-500 uppercase tracking-wider">
+                                                            {ws.roleTitle || ws.roleName}
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {!isExpanded && (
+                                                <div className="absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-black text-white text-xs font-black border-2 border-black shadow-[3px_3px_0px_#a2ff86] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-[90] whitespace-nowrap hidden sm:flex items-center gap-1.5">
+                                                    <span>{ws.clubName}</span>
+                                                    <span className="text-[10px] text-neutral-400">({ws.roleTitle || ws.roleName})</span>
+                                                </div>
+                                            )}
+                                        </Link>
+                                    );
+                                })}
+
+                                {/* Quick Actions: Join Another Club */}
+                                <div className="pt-1 mt-1 border-t border-black/10 space-y-1">
+                                    <button
+                                        type="button"
+                                        data-sidebar-motion="join-club"
+                                        onClick={() => setIsJoinClubModalOpen(true)}
+                                        className={`flex items-center rounded-xl text-xs transition-all duration-150 group cursor-pointer w-full bg-[#A6FF70]/30 hover:bg-[#A6FF70] text-black border-2 border-black/30 hover:border-black font-black ${
+                                            isExpanded ? "px-2.5 py-1.5 justify-between" : "w-11 h-11 justify-center mx-auto"
+                                        }`}
+                                        title={!isExpanded ? "Join Another Club" : undefined}
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <UserPlus data-sidebar-icon="" className="w-3.5 h-3.5 text-black flex-shrink-0" />
+                                            {isExpanded && (
+                                                <span className="truncate text-[11px] font-black text-black">Join Another Club</span>
+                                            )}
                                         </div>
-                                    </>
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            /* Zero club workspaces state: Join Club button only */
+                            <div className={isExpanded ? "py-1" : "py-1 flex justify-center"}>
+                                {isExpanded ? (
+                                    <button
+                                        type="button"
+                                        data-sidebar-motion="join-club"
+                                        onClick={() => setIsJoinClubModalOpen(true)}
+                                        className="w-full h-10 inline-flex items-center justify-center gap-2 px-3 text-xs font-black bg-[#a2ff86] hover:bg-[#92f557] text-black border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] transition cursor-pointer"
+                                    >
+                                        <UserPlus data-sidebar-icon="" className="w-4 h-4 text-black stroke-[2.3] flex-shrink-0" />
+                                        <span>Join Club</span>
+                                    </button>
                                 ) : (
-                                    /* Zero club workspaces state */
-                                    <div className="p-2 text-center">
-                                        {isExpanded ? (
-                                            <div className="space-y-2 py-1">
-                                                <p className="text-[11px] font-bold text-neutral-600">
-                                                    No active club workspace
-                                                </p>
-                                                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                                                    <Link
-                                                        to="/college-clubs"
-                                                        data-sidebar-motion="explore"
-                                                        className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[10px] font-black bg-[#FFE566] hover:bg-[#fedb30] text-black border-2 border-black rounded-xl shadow-neo-xs transition cursor-pointer"
-                                                    >
-                                                        <Compass data-sidebar-icon="" className="w-3.5 h-3.5 text-black" />
-                                                        <span>Explore Club</span>
-                                                    </Link>
-                                                    <button
-                                                        type="button"
-                                                        data-sidebar-motion="join-club"
-                                                        onClick={() => setIsJoinClubModalOpen(true)}
-                                                        className="inline-flex items-center justify-center gap-1 px-2 py-2 text-[10px] font-black bg-[#A6FF70] hover:bg-[#92f557] text-black border-2 border-black rounded-xl shadow-neo-xs transition cursor-pointer"
-                                                    >
-                                                        <UserPlus data-sidebar-icon="" className="w-3.5 h-3.5 text-black" />
-                                                        <span>Join Club</span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-1.5 py-1">
-                                                <Link
-                                                    to="/college-clubs"
-                                                    data-sidebar-motion="explore"
-                                                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#FFE566] hover:bg-[#fedb30] text-black border-2 border-black shadow-neo-xs transition-all mx-auto"
-                                                    title="Explore Club"
-                                                >
-                                                    <Compass data-sidebar-icon="" className="w-4 h-4 text-black" />
-                                                </Link>
-                                                <button
-                                                    type="button"
-                                                    data-sidebar-motion="join-club"
-                                                    onClick={() => setIsJoinClubModalOpen(true)}
-                                                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#A6FF70] hover:bg-[#92f557] text-black border-2 border-black shadow-neo-xs transition-all cursor-pointer mx-auto"
-                                                    title="Join Club"
-                                                >
-                                                    <UserPlus data-sidebar-icon="" className="w-4 h-4 text-black" />
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
+                                    <button
+                                        type="button"
+                                        data-sidebar-motion="join-club"
+                                        onClick={() => setIsJoinClubModalOpen(true)}
+                                        className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#a2ff86] hover:bg-[#92f557] text-black border-2 border-black shadow-neo-xs transition-all cursor-pointer mx-auto"
+                                        title="Join Club"
+                                    >
+                                        <UserPlus data-sidebar-icon="" className="w-4 h-4 text-black" />
+                                    </button>
                                 )}
-                            </motion.div>
+                            </div>
                         )}
-                    </AnimatePresence>
+                    </SidebarDropdownGroup>
                 </div>
 
 

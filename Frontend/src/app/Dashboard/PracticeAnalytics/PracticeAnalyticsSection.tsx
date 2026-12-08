@@ -1,10 +1,10 @@
 import React, { useEffect } from "react";
-import { useAppDispatch, useAppSelector, fetchPracticeAnalytics } from "../../../store";
+import { useAppDispatch, useAppSelector, fetchPracticeAnalytics, type PracticeAnalyticsData, type UnifiedBadgesData } from "../../../store";
 import { ProblemsSolvedCard } from "./ProblemsSolvedCard";
 import { RecentlySolvedCard } from "./RecentlySolvedCard";
 import { DsaTopicAnalysisCard } from "./DsaTopicAnalysisCard";
 import { TopicStrengthCard } from "./TopicStrengthCard";
-import { BadgesCard } from "../BadgesCard";
+import { BadgesCard, BadgesCardView } from "../BadgesCard";
 import { isDemoProfileUsername, demoPracticeAnalytics } from "../../../data/demoProfileData";
 
 interface PracticeAnalyticsSectionProps {
@@ -12,28 +12,23 @@ interface PracticeAnalyticsSectionProps {
     username?: string;
 }
 
-export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> = ({
+export interface PracticeAnalyticsViewProps {
+    data?: PracticeAnalyticsData | null;
+    isLoading?: boolean;
+    badgesData?: UnifiedBadgesData | null;
+    connectedPortals?: Record<string, any>;
+    username?: string;
+    staticBadges?: boolean;
+}
+
+export const PracticeAnalyticsView: React.FC<PracticeAnalyticsViewProps> = ({
+    data,
+    isLoading = false,
+    badgesData,
     connectedPortals,
     username,
+    staticBadges = false,
 }) => {
-    const authUser = useAppSelector((state) => state.user.user);
-    const effectiveUser = (username || authUser?.username || "").trim();
-    const isDemo = isDemoProfileUsername(effectiveUser);
-    const dispatch = useAppDispatch();
-
-    const reduxData = useAppSelector((state) => (effectiveUser ? state.practiceAnalytics.dataByUser[effectiveUser] : undefined));
-    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.practiceAnalytics.loadingByUser[effectiveUser] && !state.practiceAnalytics.dataByUser[effectiveUser]) || false : false));
-
-    const data = isDemo ? demoPracticeAnalytics : reduxData;
-    const isLoading = isDemo ? false : reduxLoading;
-
-    useEffect(() => {
-        if (!effectiveUser || isDemo) return;
-        if (!data && !isLoading) {
-            dispatch(fetchPracticeAnalytics({ username: effectiveUser, portals: connectedPortals }));
-        }
-    }, [effectiveUser, connectedPortals, data, isLoading, dispatch, isDemo]);
-
     return (
         <section
             aria-label="Practice Analytics Section"
@@ -68,14 +63,50 @@ export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> =
 
                 {/* Row 3: Badges Trophy Grid */}
                 <div className="w-full pt-1">
-                    <BadgesCard
-                        connectedPortals={connectedPortals}
-                        username={effectiveUser}
-                        embedded={true}
-                    />
+                    {staticBadges ? (
+                        <BadgesCardView remoteData={badgesData} isLoading={false} embedded={true} />
+                    ) : (
+                        <BadgesCard
+                            connectedPortals={connectedPortals}
+                            username={username}
+                            embedded={true}
+                        />
+                    )}
                 </div>
             </div>
         </section>
+    );
+};
+
+export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> = ({
+    connectedPortals,
+    username,
+}) => {
+    const authUser = useAppSelector((state) => state.user.user);
+    const effectiveUser = (username || authUser?.username || "").trim();
+    const isDemo = isDemoProfileUsername(effectiveUser);
+    const dispatch = useAppDispatch();
+
+    const reduxData = useAppSelector((state) => (effectiveUser ? state.practiceAnalytics.dataByUser[effectiveUser] : undefined));
+    const reduxLoading = useAppSelector((state) => (effectiveUser ? (state.practiceAnalytics.loadingByUser[effectiveUser] && !state.practiceAnalytics.dataByUser[effectiveUser]) || false : false));
+
+    const data = isDemo ? demoPracticeAnalytics : reduxData;
+    const isLoading = isDemo ? false : reduxLoading;
+
+    useEffect(() => {
+        if (!effectiveUser || isDemo) return;
+        if (!data && !isLoading) {
+            dispatch(fetchPracticeAnalytics({ username: effectiveUser, portals: connectedPortals }));
+        }
+    }, [effectiveUser, connectedPortals, data, isLoading, dispatch, isDemo]);
+
+    return (
+        <PracticeAnalyticsView
+            data={data}
+            isLoading={isLoading}
+            connectedPortals={connectedPortals}
+            username={effectiveUser}
+        />
     );
 };
 

@@ -1,11 +1,17 @@
 import React, { useState, useMemo } from "react";
 import { Calendar, ChevronDown, ChevronUp, Trophy } from "lucide-react";
-import { useAppSelector, type UnifiedRecentContestItem } from "../../store";
+import { useAppSelector, type UnifiedContestData, type UnifiedRecentContestItem } from "../../store";
 import { getPortalIcon } from "../../utils/portalIcons";
 
 interface RecentContestsCardProps {
     connectedPortals?: Record<string, any>;
     username?: string;
+    embedded?: boolean;
+}
+
+export interface RecentContestsCardViewProps {
+    remoteData?: UnifiedContestData | null;
+    isLoading?: boolean;
     embedded?: boolean;
 }
 
@@ -21,15 +27,11 @@ function formatRecentContestDate(dateStr: string, timestamp?: number): string {
     return `${day} ${month} ${year}`;
 }
 
-export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
-    connectedPortals: _connectedPortals,
-    username,
+export const RecentContestsCardView: React.FC<RecentContestsCardViewProps> = ({
+    remoteData,
+    isLoading = false,
     embedded = false,
 }) => {
-    const authUser = useAppSelector((state) => state.user.user);
-    const effectiveUser = (username || authUser?.username || "").trim();
-    const remoteData = useAppSelector((state) => (effectiveUser ? state.contests.dataByUser[effectiveUser] : undefined));
-    const isLoading = useAppSelector((state) => (effectiveUser ? (state.contests.loadingByUser[effectiveUser] && !state.contests.dataByUser[effectiveUser]) || false : false));
 
     const [isExpanded, setIsExpanded] = useState<boolean>(false);
     const [selectedPortal, setSelectedPortal] = useState<string>("all");
@@ -294,6 +296,19 @@ export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
             )}
         </section>
     );
+};
+
+export const RecentContestsCard: React.FC<RecentContestsCardProps> = ({
+    connectedPortals: _connectedPortals,
+    username,
+    embedded = false,
+}) => {
+    const authUser = useAppSelector((state) => state.user.user);
+    const effectiveUser = (username || authUser?.username || "").trim();
+    const remoteData = useAppSelector((state) => (effectiveUser ? state.contests.dataByUser[effectiveUser] : undefined));
+    const isLoading = useAppSelector((state) => (effectiveUser ? (state.contests.loadingByUser[effectiveUser] && !state.contests.dataByUser[effectiveUser]) || false : false));
+
+    return <RecentContestsCardView remoteData={remoteData} isLoading={isLoading} embedded={embedded} />;
 };
 
 export default RecentContestsCard;

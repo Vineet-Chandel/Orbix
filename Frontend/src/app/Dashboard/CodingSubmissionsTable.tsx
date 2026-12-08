@@ -9,7 +9,7 @@ import {
     Trophy,
     RotateCw,
 } from "lucide-react";
-import { useAppDispatch, useAppSelector, fetchUnifiedSubmissions, invalidateSubmissions } from "../../store";
+import { useAppDispatch, useAppSelector, fetchUnifiedSubmissions, invalidateSubmissions, type UnifiedSubmissionsData } from "../../store";
 import { getPortalIcon } from "../../utils/portalIcons";
 import {
     CODING_PRACTICE_PLATFORMS,
@@ -28,53 +28,33 @@ interface CodingSubmissionsTableProps {
     username?: string;
 }
 
-export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
+export interface CodingSubmissionsViewProps {
+    connectedPortals: Record<string, any>;
+    remoteData?: UnifiedSubmissionsData | null;
+    isLoading?: boolean;
+    isDemo?: boolean;
+    syncing?: boolean;
+    syncError?: string | null;
+    cooldownSeconds?: number;
+    onSyncClick?: () => void;
+    userPlatforms?: any[];
+    observeResize?: boolean;
+}
+
+export const CodingSubmissionsView: React.FC<CodingSubmissionsViewProps> = ({
     connectedPortals,
-    username = "",
+    remoteData,
+    isLoading = false,
+    isDemo = false,
+    syncing = false,
+    syncError = null,
+    cooldownSeconds = 0,
+    onSyncClick,
+    userPlatforms,
+    observeResize = true,
 }) => {
     const [selectedPortal, setSelectedPortal] = useState<string>("all");
     const [hoveredCell, setHoveredCell] = useState<DaySubmissionCell | null>(null);
-    const syncingRef = useRef(false);
-    const [syncing, setSyncing] = useState(false);
-
-    const effectiveUser = (username || "").trim();
-    const isDemo = isDemoProfileUsername(effectiveUser);
-    const dispatch = useAppDispatch();
-    const reduxRemoteData = useAppSelector((state) => (effectiveUser ? state.submissions.dataByUser[effectiveUser] : undefined));
-    const reduxLoading = useAppSelector((state) => (effectiveUser ? Boolean(state.submissions.loadingByUser[effectiveUser]) : false));
-    const syncError = useAppSelector(state => effectiveUser ? state.submissions.errorByUser[effectiveUser] : null);
-
-    const remoteData = isDemo ? demoUnifiedSubmissions : reduxRemoteData;
-    const isLoading = isDemo ? false : reduxLoading;
-
-    const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
-
-    // Calculate cooldown seconds from remoteData
-    useEffect(() => {
-        if (remoteData?.cooldownExpiresAt) {
-            const diff = Math.ceil((remoteData.cooldownExpiresAt - Date.now()) / 1000);
-            setCooldownSeconds(diff > 0 ? diff : 0);
-        } else if (remoteData?.cooldownRemaining) {
-            setCooldownSeconds(remoteData.cooldownRemaining > 0 ? remoteData.cooldownRemaining : 0);
-        } else {
-            setCooldownSeconds(0);
-        }
-    }, [remoteData?.cooldownExpiresAt, remoteData?.cooldownRemaining]);
-
-    // Timer tick down every 1 second when cooldown is active
-    useEffect(() => {
-        if (cooldownSeconds <= 0) return;
-        const timer = setInterval(() => {
-            setCooldownSeconds((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-    }, [cooldownSeconds]);
 
     const formatCooldownTime = (secs: number) => {
         const m = Math.floor(secs / 60);
@@ -85,21 +65,7 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
         return `${s}s`;
     };
 
-    const handleSyncClick = async () => {
-        if (isDemo || cooldownSeconds > 0 || isLoading || syncingRef.current || !effectiveUser) return;
-        syncingRef.current = true;
-        setSyncing(true);
-        try {
-            await dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
-        } finally {
-            syncingRef.current = false;
-            setSyncing(false);
-        }
-    };
-
     const weeksCount = 52; // Full 1 Year activity heatmap
-
-    const user = useAppSelector((state) => state.user.user);
 
     // Map of currently active connected portals and usernames (strictly targeting verified coding platforms)
     const activePortalsMap = useMemo(() => {
@@ -112,9 +78,8 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                 if (handle) map.set(lk, handle);
             }
         }
-        // Fallback to user.platforms from Redux if map is empty
-        if (map.size === 0 && user?.platforms && Array.isArray(user.platforms)) {
-            for (const p of user.platforms) {
+        if (map.size === 0 && Array.isArray(userPlatforms)) {
+            for (const p of userPlatforms) {
                 const lk = (p.portal || "").toLowerCase().trim();
                 if (!CODING_PRACTICE_PLATFORMS.has(lk)) continue;
                 const handle = (p.portalUsername || p.portal_username || p.username || "").trim().toLowerCase();
@@ -122,33 +87,7 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
             }
         }
         return map;
-    }, [connectedPortals, user?.platforms]);
-
-    // Unique fingerprint of currently connected non-github portals
-    const portalsFingerprint = useMemo(() => {
-        if (!connectedPortals) return "";
-        return Array.from(activePortalsMap.entries())
-            .map(([portal, handle]) => `${portal}:${handle}`)
-            .sort()
-            .join(",");
-    }, [activePortalsMap]);
-
-    // Track platform changes dynamically: whenever connected accounts change, re-sync immediately
-    const prevFingerprintRef = React.useRef<string | null>(null);
-
-    useEffect(() => {
-        if (!effectiveUser || isDemo) return;
-
-        if (prevFingerprintRef.current === null) {
-            prevFingerprintRef.current = portalsFingerprint;
-            dispatch(fetchUnifiedSubmissions({ username: effectiveUser, portals: connectedPortals }));
-        } else if (prevFingerprintRef.current !== portalsFingerprint) {
-            prevFingerprintRef.current = portalsFingerprint;
-            // Platforms were added, changed, or removed: immediately invalidate cache and force fresh data
-            dispatch(invalidateSubmissions(effectiveUser));
-            dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
-        }
-    }, [effectiveUser, portalsFingerprint, connectedPortals, dispatch, isDemo]);
+    }, [connectedPortals, userPlatforms]);
 
     // Compute instant fallback client aggregation
     const clientAgg = useMemo(() => {
@@ -476,14 +415,16 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                         <p className="hidden sm:block text-sm text-neutral-600 mt-1">Your coding activity across connected platforms.</p>
                     </div>
                 </div>
-                <button type="button" onClick={handleSyncClick}
-                    disabled={isDemo || cooldownSeconds > 0 || isLoading || syncing || !effectiveUser}
+                {onSyncClick && (
+                <button type="button" onClick={onSyncClick}
+                    disabled={isDemo || cooldownSeconds > 0 || isLoading || syncing}
                     aria-label={syncing || isLoading ? "Syncing platforms" : cooldownSeconds > 0 ? `Sync cooldown: ${formatCooldownTime(cooldownSeconds)}` : "Sync platforms"}
                     title={cooldownSeconds > 0 ? `Cooldown (${formatCooldownTime(cooldownSeconds)})` : "Sync platforms"}
                     className="shrink-0 inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-2 sm:px-3 rounded-lg border border-black bg-[#FAF6EE] text-black text-xs font-semibold hover:bg-[#FFE566] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     <RotateCw className={`w-4 h-4 ${syncing || isLoading ? "motion-safe:animate-spin" : ""}`} />
                     <span className="hidden sm:inline">{syncing || isLoading ? "Syncing..." : cooldownSeconds > 0 ? formatCooldownTime(cooldownSeconds) : "Sync Platforms"}</span>
                 </button>
+                )}
             </div>
             {!isDemo && syncError && <p role="alert" className="mt-2 text-xs text-red-700">Could not sync activity. Please try again.</p>}
             <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 gap-y-4 items-end py-5 sm:py-6 tabular-nums" aria-busy={isLoading}>
@@ -514,7 +455,7 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                     </button>
                 ))}
             </div>
-            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={activePalette.colors} activity="submissions" onHoverDay={setHoveredCell} />
+            <InteractiveActivityHeatmap weeks={weeks} monthNames={monthNames} colors={activePalette.colors} activity="submissions" onHoverDay={setHoveredCell} observeResize={observeResize} />
             <div className="min-h-8 text-xs text-neutral-600 break-words">
                 {hoveredCell ? <><span className="font-semibold text-black">{hoveredCell.displayDate}: {hoveredCell.count.toLocaleString()} {hoveredCell.count === 1 ? "submission" : "submissions"}</span>{hoveredCell.platforms.length > 0 && <> · <span className="capitalize">{hoveredCell.platforms.join(", ")}</span></>}</> : "Daily details: tap, hover or use arrow keys."}
             </div>
@@ -528,5 +469,107 @@ export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
                 </div>
             </div>
         </section>
+    );
+};
+
+export const CodingSubmissionsTable: React.FC<CodingSubmissionsTableProps> = ({
+    connectedPortals,
+    username = "",
+}) => {
+    const syncingRef = useRef(false);
+    const [syncing, setSyncing] = useState(false);
+
+    const effectiveUser = (username || "").trim();
+    const isDemo = isDemoProfileUsername(effectiveUser);
+    const dispatch = useAppDispatch();
+    const reduxRemoteData = useAppSelector((state) => (effectiveUser ? state.submissions.dataByUser[effectiveUser] : undefined));
+    const reduxLoading = useAppSelector((state) => (effectiveUser ? Boolean(state.submissions.loadingByUser[effectiveUser]) : false));
+    const syncError = useAppSelector(state => effectiveUser ? state.submissions.errorByUser[effectiveUser] : null);
+    const user = useAppSelector((state) => state.user.user);
+
+    const remoteData = isDemo ? demoUnifiedSubmissions : reduxRemoteData;
+    const isLoading = isDemo ? false : reduxLoading;
+
+    const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+
+    useEffect(() => {
+        if (remoteData?.cooldownExpiresAt) {
+            const diff = Math.ceil((remoteData.cooldownExpiresAt - Date.now()) / 1000);
+            setCooldownSeconds(diff > 0 ? diff : 0);
+        } else if (remoteData?.cooldownRemaining) {
+            setCooldownSeconds(remoteData.cooldownRemaining > 0 ? remoteData.cooldownRemaining : 0);
+        } else {
+            setCooldownSeconds(0);
+        }
+    }, [remoteData?.cooldownExpiresAt, remoteData?.cooldownRemaining]);
+
+    useEffect(() => {
+        if (cooldownSeconds <= 0) return;
+        const timer = setInterval(() => {
+            setCooldownSeconds((prev) => {
+                if (prev <= 1) {
+                    clearInterval(timer);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [cooldownSeconds]);
+
+    const portalsFingerprint = useMemo(() => {
+        if (!connectedPortals) return "";
+        const map = new Map<string, string>();
+        for (const [k, v] of Object.entries(connectedPortals)) {
+            const lk = k.toLowerCase().trim();
+            if (!CODING_PRACTICE_PLATFORMS.has(lk)) continue;
+            const handle = (v?.username || v?.portal_username || "").trim().toLowerCase();
+            if (handle) map.set(lk, handle);
+        }
+        return Array.from(map.entries())
+            .map(([portal, handle]) => `${portal}:${handle}`)
+            .sort()
+            .join(",");
+    }, [connectedPortals]);
+
+    const prevFingerprintRef = React.useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!effectiveUser || isDemo) return;
+
+        if (prevFingerprintRef.current === null) {
+            prevFingerprintRef.current = portalsFingerprint;
+            dispatch(fetchUnifiedSubmissions({ username: effectiveUser, portals: connectedPortals }));
+        } else if (prevFingerprintRef.current !== portalsFingerprint) {
+            prevFingerprintRef.current = portalsFingerprint;
+            dispatch(invalidateSubmissions(effectiveUser));
+            dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
+        }
+    }, [effectiveUser, portalsFingerprint, connectedPortals, dispatch, isDemo]);
+
+    const handleSyncClick = async () => {
+        if (isDemo || cooldownSeconds > 0 || isLoading || syncingRef.current || !effectiveUser) return;
+        syncingRef.current = true;
+        setSyncing(true);
+        try {
+            await dispatch(fetchUnifiedSubmissions({ username: effectiveUser, force: true, portals: connectedPortals }));
+        } finally {
+            syncingRef.current = false;
+            setSyncing(false);
+        }
+    };
+
+    return (
+        <CodingSubmissionsView
+            connectedPortals={connectedPortals}
+            remoteData={remoteData}
+            isLoading={isLoading}
+            isDemo={isDemo}
+            syncing={syncing}
+            syncError={syncError}
+            cooldownSeconds={cooldownSeconds}
+            onSyncClick={effectiveUser ? handleSyncClick : undefined}
+            userPlatforms={user?.platforms}
+        />
     );
 };
