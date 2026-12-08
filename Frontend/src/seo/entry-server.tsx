@@ -28,7 +28,7 @@ const publicRenderers: Array<{ pattern: string; render: (data: PageData) => Prom
     { pattern: '/about', render: async () => { const { default: Page } = await import('../LandingPages/Docs/OrbixGuidePage'); return <Page />; } },
     { pattern: '/educators/:publicId', render: async data => { const { PublicEducatorIdentity } = await import('../app/Educator/PublicEducatorIdentity'); return data.entity?.educator ? <PublicEducatorIdentity profile={data.entity.educator} /> : <></>; } },
     { pattern: '/clubs/:slug', render: async data => { const { default: Page } = await import('../app/Club/PublicClubProfilePage'); return <Page initialClubData={data.entity?.club} />; } },
-    { pattern: '/events', render: async data => { const { default: Page } = await import('./EventsIndex'); return <Page initialData={data} />; } },
+    { pattern: '/events', render: async () => { const { default: Page } = await import('./EventsIndex'); return <Page />; } },
     { pattern: '/events/:eventId', render: async data => { const { default: Page } = await import('./PublicEventPage'); return <Page initialData={data} />; } },
     { pattern: '/leaderboard', render: async () => { const { LeaderboardPage } = await import('../app/Leaderboard/LeaderboardPage'); return <LeaderboardPage />; } },
 ];

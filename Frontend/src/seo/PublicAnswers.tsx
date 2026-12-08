@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { OrbixLogo } from '../components/OrbixLogo';
 import {
     ArrowUpRight,
     Award,
@@ -233,6 +234,33 @@ const FAQ_CLUSTERS: readonly FaqCluster[] = [
         ],
     },
 ];
+
+const OVERVIEW_LINKS = [
+    {
+        to: '/platforms',
+        label: 'Supported coding platforms',
+        icon: Code2,
+        accent: 'bg-[#FFE566]',
+    },
+    {
+        to: '/events',
+        label: 'Public campus events',
+        icon: Calendar,
+        accent: 'bg-[#a2ff86]',
+    },
+    {
+        to: '/leaderboard',
+        label: 'Global and college leaderboards',
+        icon: Trophy,
+        accent: 'bg-[#A6E3E9]',
+    },
+    {
+        to: '/about',
+        label: 'About The Orbix World',
+        icon: BookOpen,
+        accent: 'bg-white',
+    },
+] as const;
 
 const FAQ_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -497,6 +525,56 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                         })}
                     </motion.div>
                 </AnimatePresence>
+
+                {/* Crawlable Brand Overview & Quick Product Links (SSR + SEO) */}
+                <div
+                    aria-labelledby="orbix-overview"
+                    className="w-full rounded-[20px] sm:rounded-[28px] bg-white border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 space-y-5"
+                >
+                    <div className="space-y-2.5 max-w-4xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] text-[11px] font-black uppercase tracking-wider text-black">
+                            <OrbixLogo className="w-3.5 h-3.5 text-black" />
+                            <span>The Orbix World</span>
+                        </div>
+
+                        <h3
+                            id="orbix-overview"
+                            className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight"
+                        >
+                            What is Orbix?
+                        </h3>
+
+                        <p className="max-w-3xl text-xs sm:text-sm lg:text-base font-medium leading-relaxed text-neutral-700">
+                            Orbix, also known as The Orbix World, lets developers connect coding accounts like GitHub and LeetCode in one shareable profile. Use it to track coding progress, compare global and college rankings, find campus events, and explore educator notes.
+                        </p>
+                    </div>
+
+                    <nav
+                        aria-label="Orbix features"
+                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t-2 border-black/10"
+                    >
+                        {OVERVIEW_LINKS.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <Link
+                                    key={item.to}
+                                    to={item.to}
+                                    className="group flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-[#FAF6EE] hover:bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-all text-black"
+                                >
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <span className={`w-8 h-8 rounded-xl ${item.accent} border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0`}>
+                                            <Icon className="w-4 h-4 text-black stroke-[2.5]" aria-hidden="true" />
+                                        </span>
+                                        <span className="text-xs sm:text-sm font-black tracking-tight truncate">
+                                            {item.label}
+                                        </span>
+                                    </span>
+                                    <ArrowUpRight className="w-4 h-4 text-black shrink-0 stroke-[2.5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </div>
             </div>
         </section>
     );
