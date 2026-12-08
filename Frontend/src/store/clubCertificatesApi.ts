@@ -4,11 +4,18 @@ import {
     fetchCertificateBatches,
     fetchCertificateHistory,
     fetchCertificateTemplates,
+    fetchSystemCertificateTemplates,
+    fetchClubCertificateTemplates,
+    fetchCertificateTemplateActivity,
+    fetchCertificateTemplateRankings,
     fetchCertificateTemplateDiscovery,
     type CertificateDashboardStats,
     type CertificateBatchRecord,
     type CertificateHistoryItem,
+    type CertificateTemplateRecord,
     type TemplateListResponse,
+    type CertificateTemplateActivity,
+    type CertificateTemplateRankings,
     type CertificateTemplateDiscovery,
 } from "../api/certificateStudioApi";
 
@@ -51,7 +58,11 @@ export const clubCertificatesApi = createApi({
     tagTypes: [
         "CertificateAnalytics",
         "CertificateTemplates",
+        "CertificateSystemTemplates",
+        "CertificateClubTemplates",
         "CertificateTemplateDiscovery",
+        "CertificateTemplateActivity",
+        "CertificateTemplateRankings",
     ],
     endpoints: (build) => ({
         getCertificateAnalytics: build.query<ClubCertificateAnalyticsData, string>({
@@ -98,6 +109,36 @@ export const clubCertificatesApi = createApi({
             ],
         }),
 
+        getSystemCertificateTemplates: build.query<CertificateTemplateRecord[], string>({
+            queryFn: (clubId) => wrapResult(() => fetchSystemCertificateTemplates(undefined, clubId)),
+            keepUnusedDataFor: 1800,
+            providesTags: ["CertificateSystemTemplates"],
+        }),
+
+        getClubCertificateTemplates: build.query<CertificateTemplateRecord[], string>({
+            queryFn: (clubId) => wrapResult(() => fetchClubCertificateTemplates(undefined, clubId)),
+            keepUnusedDataFor: 300,
+            providesTags: (_result, _error, clubId) => [
+                { type: "CertificateClubTemplates", id: clubId },
+            ],
+        }),
+
+        getCertificateTemplateActivity: build.query<CertificateTemplateActivity, string>({
+            queryFn: (clubId) => wrapResult(() => fetchCertificateTemplateActivity(clubId)),
+            keepUnusedDataFor: 180,
+            providesTags: (_result, _error, clubId) => [
+                { type: "CertificateTemplateActivity", id: clubId },
+            ],
+        }),
+
+        getCertificateTemplateRankings: build.query<CertificateTemplateRankings, string>({
+            queryFn: (clubId) => wrapResult(() => fetchCertificateTemplateRankings(clubId)),
+            keepUnusedDataFor: 600,
+            providesTags: (_result, _error, clubId) => [
+                { type: "CertificateTemplateRankings", id: clubId },
+            ],
+        }),
+
         getCertificateTemplates: build.query<TemplateListResponse, string>({
             queryFn: (clubId) => wrapResult(() => fetchCertificateTemplates(undefined, clubId)),
             keepUnusedDataFor: 600,
@@ -118,6 +159,10 @@ export const clubCertificatesApi = createApi({
 
 export const {
     useGetCertificateAnalyticsQuery,
+    useGetSystemCertificateTemplatesQuery,
+    useGetClubCertificateTemplatesQuery,
+    useGetCertificateTemplateActivityQuery,
+    useGetCertificateTemplateRankingsQuery,
     useGetCertificateTemplatesQuery,
     useGetCertificateTemplateDiscoveryQuery,
     usePrefetch: usePrefetchClubCertificates,

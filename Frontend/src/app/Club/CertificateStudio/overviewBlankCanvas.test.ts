@@ -34,4 +34,13 @@ describe("Certificate Studio single Overview & Blank canvas redirect", () => {
         assert.ok(previewIdx > dimensionsIdx, "Live Canvas Preview should appear alongside/after Canvas Dimensions & Geometry");
         assert.match(selectionSource, /id="reusable-design-presets"/);
     });
+
+    test("uses distributed Redux slices and per-section loading instead of a single blocking loader", () => {
+        assert.equal(selectionSource.includes("WorkspacePanelLoader"), false);
+        assert.match(selectionSource, /useGetSystemCertificateTemplatesQuery/);
+        assert.match(selectionSource, /useGetClubCertificateTemplatesQuery/);
+        assert.match(selectionSource, /useGetCertificateTemplateActivityQuery/);
+        assert.match(selectionSource, /useGetCertificateTemplateRankingsQuery/);
+        assert.match(selectionSource, /updateQueryData\("getCertificateTemplateActivity"/);
+    });
 });

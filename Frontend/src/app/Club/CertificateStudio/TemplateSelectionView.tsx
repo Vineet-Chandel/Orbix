@@ -24,13 +24,13 @@ import {
     GraduationCap,
     type LucideIcon,
 } from "lucide-react";
-import { WorkspacePanelLoader } from "../../../components/ui/loader/WorkspacePanelLoader";
 import { useToast } from "../../../context/ToastContext";
 import { NeoColorPicker } from "../../../components/NeoColorPicker";
 import { CertificateThumbnailPreview } from "./CertificateThumbnailPreview";
 import {
     recordCertificateTemplateView,
-    type CertificateTemplateDiscovery,
+    type CertificateTemplateActivity,
+    type CertificateTemplateRankings,
     duplicateCertificateTemplate,
     archiveCertificateTemplate,
     renameCertificateTemplate,
@@ -38,8 +38,10 @@ import {
 } from "../../../api/certificateStudioApi";
 import {
     clubCertificatesApi,
-    useGetCertificateTemplatesQuery,
-    useGetCertificateTemplateDiscoveryQuery,
+    useGetSystemCertificateTemplatesQuery,
+    useGetClubCertificateTemplatesQuery,
+    useGetCertificateTemplateActivityQuery,
+    useGetCertificateTemplateRankingsQuery,
 } from "../../../store/clubCertificatesApi";
 import { useAppDispatch } from "../../../store";
 import type { CertificateDesign, CertificateTemplateRecord } from "../../../types/certificateStudio";
@@ -801,33 +803,46 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
 
     const startTab = initialTab;
 
-    const templatesQuery = useGetCertificateTemplatesQuery(clubId, {
+    const systemTemplatesQuery = useGetSystemCertificateTemplatesQuery(clubId, {
+        skip: startTab !== "library",
+        refetchOnMountOrArgChange: 300,
+    });
+    const clubTemplatesQuery = useGetClubCertificateTemplatesQuery(clubId, {
         skip: startTab !== "library",
     });
-    const discoveryQuery = useGetCertificateTemplateDiscoveryQuery(clubId, {
+    const activityQuery = useGetCertificateTemplateActivityQuery(clubId, {
         skip: startTab !== "library",
+    });
+    const rankingsQuery = useGetCertificateTemplateRankingsQuery(clubId, {
+        skip: startTab !== "library",
+        refetchOnMountOrArgChange: 180,
     });
 
     const systemTemplates = useMemo(
         () =>
             uniqueTemplates(
-                (templatesQuery.data?.systemTemplates ?? []).filter(
+                (systemTemplatesQuery.data ?? []).filter(
                     (template) => template.isSystem && template.status === "published"
                 )
             ),
-        [templatesQuery.data]
+        [systemTemplatesQuery.data]
     );
     const clubTemplates = useMemo(
         () =>
             uniqueTemplates(
-                (templatesQuery.data?.clubTemplates ?? []).filter(
+                (clubTemplatesQuery.data ?? []).filter(
                     (template) => !template.isSystem && template.clubId === clubId && template.status !== "archived"
                 )
             ),
-        [templatesQuery.data, clubId]
+        [clubTemplatesQuery.data, clubId]
     );
-    const loading = templatesQuery.isLoading && !templatesQuery.data;
-    const loadError = templatesQuery.isError && !templatesQuery.data;
+    const systemLoading = systemTemplatesQuery.isLoading && !systemTemplatesQuery.data;
+    const systemError = systemTemplatesQuery.isError && !systemTemplatesQuery.data;
+    const clubLoading = clubTemplatesQuery.isLoading && !clubTemplatesQuery.data;
+    const clubError = clubTemplatesQuery.isError && !clubTemplatesQuery.data;
+    const activityLoading = activityQuery.isLoading && !activityQuery.data;
+    const rankingsLoading = rankingsQuery.isLoading && !rankingsQuery.data;
+    const overviewSettling = systemLoading || clubLoading || activityLoading || rankingsLoading;
 
     // Interactive Filters for System Template Library
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -845,27 +860,34 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                 behavior: prefersReducedMotion ? "auto" : "smooth",
                 block: "start",
             });
-            if (!loading) {
+            if (!overviewSettling) {
                 onScrollTargetHandled?.();
             }
         });
         return () => cancelAnimationFrame(frame);
-    }, [scrollTarget, startTab, browseAll, loading, prefersReducedMotion, onScrollTargetHandled]);
-    const discovery: CertificateTemplateDiscovery = useMemo(
+    }, [scrollTarget, startTab, browseAll, overviewSettling, prefersReducedMotion, onScrollTargetHandled]);
+
+    const activity: CertificateTemplateActivity = useMemo(
         () =>
-            discoveryQuery.data ?? {
+            activityQuery.data ?? {
                 recentlyViewedIds: [],
                 recentlyUsedIds: [],
                 usedOfficialIds: [],
+            },
+        [activityQuery.data]
+    );
+    const rankings: CertificateTemplateRankings = useMemo(
+        () =>
+            rankingsQuery.data ?? {
                 trendingIds: [],
                 popularIds: [],
             },
-        [discoveryQuery.data]
+        [rankingsQuery.data]
     );
     const [localViewedIds, setLocalViewedIds] = useState<string[]>([]);
     const recentlyViewedIds = useMemo(
-        () => [...new Set([...localViewedIds, ...discovery.recentlyViewedIds])].slice(0, 10),
-        [localViewedIds, discovery.recentlyViewedIds]
+        () => [...new Set([...localViewedIds, ...activity.recentlyViewedIds])].slice(0, 10),
+        [localViewedIds, activity.recentlyViewedIds]
     );
     const viewWrites = useRef(Promise.resolve());
 
@@ -1020,8 +1042,8 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         customCertTitle,
     ]);
 
-    const loadTemplates = async () => {
-        await templatesQuery.refetch();
+    const loadClubTemplates = async () => {
+        await Promise.all([clubTemplatesQuery.refetch(), activityQuery.refetch()]);
     };
 
     const openTemplate = (template: CertificateTemplateRecord) => {
@@ -1032,11 +1054,11 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         setLocalViewedIds((current) => [template.id, ...current.filter((id) => id !== template.id)].slice(0, 10));
         viewWrites.current = viewWrites.current
             .then(() => recordCertificateTemplateView(template.id, clubId))
-            .then(() => {
+            .then(({ recentlyViewedIds: updatedViewedIds }) => {
                 dispatch(
-                    clubCertificatesApi.util.invalidateTags([
-                        { type: "CertificateTemplateDiscovery", id: clubId },
-                    ])
+                    clubCertificatesApi.util.updateQueryData("getCertificateTemplateActivity", clubId, (draft) => {
+                        if (draft) draft.recentlyViewedIds = updatedViewedIds;
+                    })
                 );
             })
             .catch((error) => console.error("Could not save template view.", error));
@@ -1055,7 +1077,13 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         try {
             toast.info(`Opening "${tmpl.name}" in Certificate Studio…`);
             const cloned = await duplicateCertificateTemplate(tmpl.id, undefined, { clubId, reuseOfficial: true });
-            dispatch(clubCertificatesApi.util.invalidateTags([{ type: "CertificateTemplates", id: clubId }]));
+            dispatch(
+                clubCertificatesApi.util.invalidateTags([
+                    { type: "CertificateClubTemplates", id: clubId },
+                    { type: "CertificateTemplateActivity", id: clubId },
+                    { type: "CertificateTemplates", id: clubId },
+                ])
+            );
             toast.success(`Loaded "${cloned.name}" into Certificate Studio!`);
             onSelectTemplate(cloned.design, cloned.name, cloned.id);
         } catch (err: any) {
@@ -1069,7 +1097,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         try {
             const copy = await duplicateCertificateTemplate(tmplId, undefined, { clubId });
             toast.success(`Created copy "${copy.name}".`);
-            await loadTemplates();
+            await loadClubTemplates();
         } catch (err: any) {
             toast.error(err.message || "Failed to duplicate template.");
         }
@@ -1089,7 +1117,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         try {
             await archiveCertificateTemplate(templateToArchive.id, clubId);
             toast.success(`Template "${templateToArchive.name}" archived.`);
-            await loadTemplates();
+            await loadClubTemplates();
             setTemplateToArchive(null);
         } catch (err: any) {
             toast.error(err.message || "Failed to archive template.");
@@ -1120,7 +1148,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
             await renameCertificateTemplate(renameModalTemplate.id, trimmed, clubId);
             toast.success(`Template renamed to "${trimmed}".`);
             setRenameModalTemplate(null);
-            await loadTemplates();
+            await loadClubTemplates();
         } catch (err: any) {
             console.error("Rename template error:", err);
             toast.error(err.message || "Failed to rename template.");
@@ -1348,8 +1376,25 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
     ];
 
     const recommendations = useMemo(() => recommendTemplates(
-        systemTemplates, discovery.recentlyViewedIds, discovery.usedOfficialIds, discovery.popularIds, filteredSystemTemplates,
-    ), [systemTemplates, discovery.recentlyViewedIds, discovery.usedOfficialIds, discovery.popularIds, filteredSystemTemplates]);
+        systemTemplates, recentlyViewedIds, activity.usedOfficialIds, rankings.popularIds, filteredSystemTemplates,
+    ), [systemTemplates, recentlyViewedIds, activity.usedOfficialIds, rankings.popularIds, filteredSystemTemplates]);
+
+    const recentlyUsedTemplates = useMemo(
+        () => templatesById([...clubTemplates, ...systemTemplates], activity.recentlyUsedIds),
+        [clubTemplates, systemTemplates, activity.recentlyUsedIds]
+    );
+    const recentlyViewedTemplates = useMemo(
+        () => templatesById(systemTemplates, recentlyViewedIds).slice(0, 10),
+        [systemTemplates, recentlyViewedIds]
+    );
+    const trendingTemplates = useMemo(
+        () => templatesById(filteredSystemTemplates, rankings.trendingIds),
+        [filteredSystemTemplates, rankings.trendingIds]
+    );
+    const popularTemplates = useMemo(
+        () => templatesById(filteredSystemTemplates, rankings.popularIds),
+        [filteredSystemTemplates, rankings.popularIds]
+    );
 
     const paperSizes = (
         <CertificateCarousel title="Predefined paper sizes">
@@ -1391,7 +1436,15 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
 
             {startTab === "library" && (
                 <div id="certificate-template-overview" className="min-w-0 space-y-8">
-                    {!browseAll && <ContinueDesigning templates={clubTemplates} onOpen={openTemplate} />}
+                    {!browseAll && (
+                        <ContinueDesigning
+                            templates={clubTemplates}
+                            onOpen={openTemplate}
+                            isLoading={clubLoading}
+                            hasError={clubError}
+                            onRetry={() => void clubTemplatesQuery.refetch()}
+                        />
+                    )}
 
                     <section aria-label="Browse certificate categories" className="grid w-full grid-cols-2 gap-3 pr-1 pb-1 sm:grid-cols-3 sm:grid-flow-col sm:grid-rows-2">
                         {CATEGORIES.map((category) => {
@@ -1439,25 +1492,24 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                         })}
                     </section>
 
-                    {loading ? <WorkspacePanelLoader label="Loading templates…" /> : loadError ? (
-                        <div role="status" className="flex flex-wrap items-center gap-3 text-sm font-bold">
-                            Could not load templates.
-                            <button type="button" className="underline" onClick={() => void loadTemplates()}>Retry</button>
-                        </div>
-                    ) : (
-                        <CertificateTemplateGallery
-                            browseAll={browseAll}
-                            onBrowseChange={setBrowseAll}
-                            recommendations={recommendations}
-                            afterRecommendations={paperSizes}
-                            recentlyViewed={templatesById(systemTemplates, recentlyViewedIds).slice(0, 10)}
-                            recentlyUsed={templatesById([...clubTemplates, ...systemTemplates], discovery.recentlyUsedIds)}
-                            trending={templatesById(filteredSystemTemplates, discovery.trendingIds)}
-                            popular={templatesById(filteredSystemTemplates, discovery.popularIds)}
-                            onOpen={openTemplate}
-                        />
-                    )}
-                    {!browseAll && (loading || loadError) && paperSizes}
+                    <CertificateTemplateGallery
+                        browseAll={browseAll}
+                        onBrowseChange={setBrowseAll}
+                        recommendations={recommendations}
+                        recommendationsLoading={systemLoading}
+                        recommendationsError={systemError}
+                        onRetryRecommendations={() => void systemTemplatesQuery.refetch()}
+                        afterRecommendations={paperSizes}
+                        recentlyViewed={recentlyViewedTemplates}
+                        recentlyViewedLoading={activityLoading || (recentlyViewedIds.length > 0 && systemLoading)}
+                        recentlyUsed={recentlyUsedTemplates}
+                        recentlyUsedLoading={activityLoading || (activity.recentlyUsedIds.length > 0 && (clubLoading || systemLoading))}
+                        trending={trendingTemplates}
+                        trendingLoading={rankingsLoading || (rankings.trendingIds.length > 0 && systemLoading)}
+                        popular={popularTemplates}
+                        popularLoading={rankingsLoading || (rankings.popularIds.length > 0 && systemLoading)}
+                        onOpen={openTemplate}
+                    />
 
                     {!browseAll && (
                         <div id="reusable-design-presets" className="scroll-mt-6 space-y-8">

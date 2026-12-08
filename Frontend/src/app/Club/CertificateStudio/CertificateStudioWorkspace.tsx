@@ -223,16 +223,27 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
     const analyticsQuery = useGetCertificateAnalyticsQuery(clubId, {
         skip: !clubId,
     });
-    const prefetchTemplates = usePrefetchClubCertificates("getCertificateTemplates");
-    const prefetchDiscovery = usePrefetchClubCertificates("getCertificateTemplateDiscovery");
+    const prefetchSystemTemplates = usePrefetchClubCertificates("getSystemCertificateTemplates");
+    const prefetchClubTemplates = usePrefetchClubCertificates("getClubCertificateTemplates");
+    const prefetchTemplateActivity = usePrefetchClubCertificates("getCertificateTemplateActivity");
+    const prefetchTemplateRankings = usePrefetchClubCertificates("getCertificateTemplateRankings");
 
     const handlePrefetchIssuance = useCallback(() => {
         void import("./TemplateSelectionView");
+        void import("./CertificateTemplateGallery");
         if (clubId) {
-            prefetchTemplates(clubId);
-            prefetchDiscovery(clubId);
+            prefetchSystemTemplates(clubId);
+            prefetchClubTemplates(clubId);
+            prefetchTemplateActivity(clubId);
+            prefetchTemplateRankings(clubId);
         }
-    }, [clubId, prefetchTemplates, prefetchDiscovery]);
+    }, [
+        clubId,
+        prefetchSystemTemplates,
+        prefetchClubTemplates,
+        prefetchTemplateActivity,
+        prefetchTemplateRankings,
+    ]);
 
     const handleEnterIssuance = useCallback(() => {
         handlePrefetchIssuance();
@@ -255,11 +266,15 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
         });
     }, [setSearchParams]);
 
-    const invalidateAnalytics = useCallback(() => {
+    const invalidateAfterIssuance = useCallback(() => {
         if (!clubId) return;
         dispatch(
             clubCertificatesApi.util.invalidateTags([
                 { type: "CertificateAnalytics", id: clubId },
+                { type: "CertificateClubTemplates", id: clubId },
+                { type: "CertificateTemplateActivity", id: clubId },
+                { type: "CertificateTemplateRankings", id: clubId },
+                { type: "CertificateTemplates", id: clubId },
             ])
         );
     }, [clubId, dispatch]);
@@ -375,6 +390,8 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                     setSaveStatus("saved");
                     dispatch(
                         clubCertificatesApi.util.invalidateTags([
+                            { type: "CertificateClubTemplates", id: clubId },
+                            { type: "CertificateTemplateActivity", id: clubId },
                             { type: "CertificateTemplates", id: clubId },
                         ])
                     );
@@ -603,7 +620,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                         templateId={activeTemplateId}
                                         templateName={templateName}
                                         onBatchIssued={() => {
-                                            invalidateAnalytics();
+                                            invalidateAfterIssuance();
                                             setActiveTab("settings");
                                             setRecordsModalTab("history");
                                         }}
@@ -622,7 +639,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                         templateId={activeTemplateId}
                                         templateName={templateName}
                                         onBatchIssued={() => {
-                                            invalidateAnalytics();
+                                            invalidateAfterIssuance();
                                             setActiveTab("settings");
                                             setRecordsModalTab("history");
                                         }}

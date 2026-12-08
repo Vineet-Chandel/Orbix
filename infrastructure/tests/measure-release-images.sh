@@ -71,7 +71,7 @@ for revision in baseline candidate; do
         grep 'transferring context:' "$prefix-build.log" >"$prefix-context.txt"
         # Preserve subsequent image measurements after a smoke failure, but fail
         # the overall benchmark after all checks have been attempted.
-        if ! bash "$root/infrastructure/tests/test-${component}-runtime-image.sh" "$image" 2>&1 | tee "$prefix-startup.log"; then
+        if ! bash "$root/infrastructure/tests/test-${component}-runtime-image.sh" "$image" "$context" 2>&1 | tee "$prefix-startup.log"; then
             smoke_failed=1
             printf '%s %s smoke test failed\n' "$revision" "$component" | tee -a "$output/failures.txt" >&2
         fi

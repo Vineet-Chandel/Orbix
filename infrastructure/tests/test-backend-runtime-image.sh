@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Disposable, network-isolated startup and document-tool smoke test.
 set -euo pipefail
-image=${1:?usage: test-backend-runtime-image.sh IMAGE}
+image=${1:?usage: test-backend-runtime-image.sh IMAGE [SOURCE_ROOT]}
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+source_root=${2:-$root}
 network="orbix-image-smoke-$$"
 db="orbix-image-db-$$"
 redis="orbix-image-redis-$$"
@@ -77,8 +78,8 @@ if [[ "$ready" != true ]]; then docker logs "$container"; exit 1; fi
 printf 'Backend fixture health-ready duration (ms): %s\n' "$(( ($(date +%s%N)-start)/1000000 ))"
 docker stats --no-stream --format 'Backend fixture memory at health-ready: {{.MemUsage}}' "$container"
 docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev \
-    -v "$root/Backend/src/services/club/certificatePdfService.test.ts:/app/Backend/src/services/club/certificatePdfService.test.ts:ro" \
-    -v "$root/shared/testing/certificateTypographyFixture.ts:/app/shared/testing/certificateTypographyFixture.ts:ro" \
+    -v "$source_root/Backend/src/services/club/certificatePdfService.test.ts:/app/Backend/src/services/club/certificatePdfService.test.ts:ro" \
+    -v "$source_root/shared/testing/certificateTypographyFixture.ts:/app/shared/testing/certificateTypographyFixture.ts:ro" \
     --entrypoint sh "$image" -c '
       set -e
       pdfinfo -v

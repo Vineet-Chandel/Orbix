@@ -9,7 +9,7 @@ export const CertificateThumbnailPreview: React.FC<{
     sampleCollege?: string;
     sampleEventTitle?: string;
     className?: string;
-}> = ({ design, sampleRecipientName, sampleCollege, sampleEventTitle, className = "" }) => {
+}> = React.memo(({ design, sampleRecipientName, sampleCollege, sampleEventTitle, className = "" }) => {
     const pageWidth = design.page?.width || design.dimensions?.width || 842;
     const pageHeight = design.page?.height || design.dimensions?.height || 595;
     const bg = design.background || { type: "preset", color: "#FFFFFF" };
@@ -302,5 +302,5 @@ export const CertificateThumbnailPreview: React.FC<{
             </svg>
         </div>
     );
-};
+});
 

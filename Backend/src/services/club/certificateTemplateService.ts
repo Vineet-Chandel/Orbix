@@ -4,21 +4,107 @@
  */
 import { query } from "../../database/client.js";
 import redis from "../../redis/client.js";
+import { createReadThroughCache } from "../../redis/cache/readThroughCache.js";
+import { invalidateClubTemplateUsedCache } from "./certificateTemplateDiscovery.js";
 import { SYSTEM_CERTIFICATE_TEMPLATES } from "./systemCertificateTemplates.js";
 import type { CertificateDesign, CertificateTemplateRecord } from "../../types/certificateStudio.js";
 
+const templateCache = createReadThroughCache(redis, 75);
+const KNOWN_TEMPLATE_CATEGORIES = ["all", "event", "achievement", "recognition", "team", "academic"] as const;
+const SYSTEM_TEMPLATES_TTL_SECONDS = 3600;
+const CLUB_TEMPLATES_TTL_SECONDS = 300;
+
+let systemSeedInFlight: Promise<void> | null = null;
+let systemTemplatesSeeded = false;
+
+function normalizeCategory(category?: string): string {
+    const trimmed = category?.trim();
+    return trimmed && trimmed.length > 0 ? trimmed : "all";
+}
+
+function systemCacheKey(category?: string): string {
+    return `orbix:cert:system_templates:v2:${normalizeCategory(category)}`;
+}
+
+function clubCacheKey(clubId: string, category?: string): string {
+    return `orbix:cert:club_templates:v2:${clubId}:${normalizeCategory(category)}`;
+}
+
+function formatTemplateRow(r: any): CertificateTemplateRecord {
+    const design = typeof r.design === "string" ? JSON.parse(r.design) : r.design;
+    const orientation = r.orientation || "landscape";
+    const pWidth = r.page_width || 842;
+    const pHeight = r.page_height || 595;
+    const sizeLabel =
+        pWidth === 842 || pHeight === 842
+            ? "A4"
+            : pWidth === 792 || pHeight === 792
+            ? "US Letter"
+            : "Custom";
+
+    return {
+        id: r.id,
+        clubId: r.club_id,
+        ownerClubName: r.owner_club_name || (r.is_system ? "Orbix Official" : "Your Club"),
+        creatorName: r.creator_name || (r.is_system ? "Orbix Design Senate" : "Club Staff"),
+        usageCount: Number(r.usage_count) || 0,
+        pageSizeLabel: `${pWidth} × ${pHeight} pt (${sizeLabel})`,
+        isSystem: r.is_system,
+        name: r.name,
+        category: r.category,
+        subcategory: design?.subcategory || r.category,
+        style: design?.style || "classic",
+        aspectRatio: design?.aspectRatio || (orientation === "portrait" ? "1:1.414 (A4)" : "1.414:1 (A4)"),
+        design,
+        backgroundAssetUrl: r.background_asset_url,
+        backgroundFit: r.background_fit || "cover",
+        orientation,
+        pageWidth: pWidth,
+        pageHeight: pHeight,
+        version: r.version,
+        status: r.status,
+        thumbnailUrl: r.thumbnail_url,
+        createdBy: r.created_by,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+    };
+}
+
 export class CertificateTemplateService {
+    private static async ensureSystemTemplatesSeeded(): Promise<void> {
+        if (systemTemplatesSeeded) return;
+        if (systemSeedInFlight) return systemSeedInFlight;
+        systemSeedInFlight = this.seedSystemTemplates()
+            .then(() => {
+                systemTemplatesSeeded = true;
+            })
+            .finally(() => {
+                systemSeedInFlight = null;
+            });
+        return systemSeedInFlight;
+    }
+
     /**
-     * Seeds system templates into the database if they do not yet exist
+     * Seeds system templates into the database if missing or changed
      */
     static async seedSystemTemplates(): Promise<void> {
-        for (const tmpl of SYSTEM_CERTIFICATE_TEMPLATES) {
-            const check = await query(
-                `SELECT id FROM certificate_templates WHERE is_system = true AND name = $1 LIMIT 1;`,
-                [tmpl.name]
-            );
+        const existingRes = await query(
+            `SELECT id, name, category, orientation, page_width, page_height, design
+             FROM certificate_templates
+             WHERE is_system = true;`
+        );
+        const existingByName = new Map<string, any>();
+        for (const row of existingRes.rows) {
+            existingByName.set(row.name, row);
+        }
 
-            if (!check.rows[0]) {
+        let mutated = false;
+        for (const tmpl of SYSTEM_CERTIFICATE_TEMPLATES) {
+            const existing = existingByName.get(tmpl.name);
+            const serializedDesign = JSON.stringify(tmpl.design);
+
+            if (!existing) {
+                mutated = true;
                 await query(
                     `INSERT INTO certificate_templates (
                         club_id, is_system, name, category, design, background_fit,
@@ -29,7 +115,7 @@ export class CertificateTemplateService {
                     [
                         tmpl.name,
                         tmpl.category,
-                        JSON.stringify(tmpl.design),
+                        serializedDesign,
                         tmpl.backgroundFit || "cover",
                         tmpl.orientation,
                         tmpl.pageWidth,
@@ -37,39 +123,135 @@ export class CertificateTemplateService {
                     ]
                 );
             } else {
-                // Keep system templates updated with latest design definitions
-                await query(
-                    `UPDATE certificate_templates SET
-                        category = $1,
-                        design = $2::jsonb,
-                        orientation = $3,
-                        page_width = $4,
-                        page_height = $5,
-                        updated_at = NOW()
-                    WHERE id = $6;`,
-                    [
-                        tmpl.category,
-                        JSON.stringify(tmpl.design),
-                        tmpl.orientation,
-                        tmpl.pageWidth,
-                        tmpl.pageHeight,
-                        check.rows[0].id,
-                    ]
-                );
+                const existingDesign =
+                    typeof existing.design === "string"
+                        ? existing.design
+                        : JSON.stringify(existing.design);
+                const changed =
+                    existing.category !== tmpl.category ||
+                    existing.orientation !== tmpl.orientation ||
+                    Number(existing.page_width) !== Number(tmpl.pageWidth) ||
+                    Number(existing.page_height) !== Number(tmpl.pageHeight) ||
+                    existingDesign !== serializedDesign;
+
+                if (changed) {
+                    mutated = true;
+                    await query(
+                        `UPDATE certificate_templates SET
+                            category = $1,
+                            design = $2::jsonb,
+                            orientation = $3,
+                            page_width = $4,
+                            page_height = $5,
+                            updated_at = NOW()
+                        WHERE id = $6;`,
+                        [
+                            tmpl.category,
+                            serializedDesign,
+                            tmpl.orientation,
+                            tmpl.pageWidth,
+                            tmpl.pageHeight,
+                            existing.id,
+                        ]
+                    );
+                }
             }
         }
 
-        // Invalidate Redis system templates cache (Phase 19 non-sensitive caching)
-        if (redis && redis.status === "ready") {
+        systemTemplatesSeeded = true;
+
+        // Invalidate Redis system templates cache only when rows actually changed
+        if (mutated && redis && redis.status === "ready") {
             try {
-                const keys = await redis.keys("orbix:cert:system_templates:*");
-                if (keys.length > 0) {
-                    await redis.del(...keys);
-                }
-            } catch (err) {
+                const keys = [
+                    ...KNOWN_TEMPLATE_CATEGORIES.map((cat) => systemCacheKey(cat)),
+                    ...KNOWN_TEMPLATE_CATEGORIES.map((cat) => `orbix:cert:system_templates:branded:${cat}`),
+                ];
+                await redis.del(...keys);
+            } catch {
                 // Ignore cache invalidation error
             }
         }
+    }
+
+    static async invalidateClubTemplatesCache(clubId: string, extraCategory?: string): Promise<void> {
+        if (!redis || redis.status !== "ready") return;
+        try {
+            const categories = new Set<string>(KNOWN_TEMPLATE_CATEGORIES);
+            if (extraCategory) categories.add(normalizeCategory(extraCategory));
+            const keys = [...categories].map((cat) => clubCacheKey(clubId, cat));
+            await redis.del(...keys);
+        } catch {
+            // Non-fatal cache invalidation failure
+        }
+    }
+
+    /**
+     * Lists official system templates with Redis read-through caching
+     */
+    static async getSystemTemplates(filterCategory?: string): Promise<CertificateTemplateRecord[]> {
+        const normalizedCategory = normalizeCategory(filterCategory);
+        return templateCache(systemCacheKey(normalizedCategory), SYSTEM_TEMPLATES_TTL_SECONDS, async () => {
+            await this.ensureSystemTemplatesSeeded();
+
+            let sysQuery = `
+                SELECT
+                    t.*,
+                    'Orbix Official' AS owner_club_name,
+                    'Orbix Design Senate' AS creator_name,
+                    COALESCE(uc.usage_count, 0) AS usage_count
+                FROM certificate_templates t
+                LEFT JOIN (
+                    SELECT template_id, COUNT(*)::int AS usage_count
+                    FROM club_certificates
+                    WHERE template_id IS NOT NULL
+                    GROUP BY template_id
+                ) uc ON uc.template_id = t.id
+                WHERE t.is_system = true AND t.status = 'published'`;
+            const sysParams: any[] = [];
+            if (normalizedCategory !== "all") {
+                sysParams.push(normalizedCategory);
+                sysQuery += ` AND t.category = $1`;
+            }
+            sysQuery += ` ORDER BY t.created_at ASC;`;
+
+            const sysRes = await query(sysQuery, sysParams);
+            return sysRes.rows.map(formatTemplateRow);
+        });
+    }
+
+    /**
+     * Lists club-owned templates with Redis read-through caching
+     */
+    static async getClubTemplates(clubId: string, filterCategory?: string): Promise<CertificateTemplateRecord[]> {
+        const normalizedCategory = normalizeCategory(filterCategory);
+        return templateCache(clubCacheKey(clubId, normalizedCategory), CLUB_TEMPLATES_TTL_SECONDS, async () => {
+            let clubQuery = `
+                SELECT
+                    t.*,
+                    COALESCE(vc.name, 'Your Club') AS owner_club_name,
+                    COALESCE(TRIM(CONCAT(u.firstname, ' ', COALESCE(u.lastname, ''))), u.username, 'Club Staff') AS creator_name,
+                    COALESCE(uc.usage_count, 0) AS usage_count
+                FROM certificate_templates t
+                LEFT JOIN verified_clubs vc ON vc.id = t.club_id
+                LEFT JOIN users u ON u.id = t.created_by
+                LEFT JOIN (
+                    SELECT template_id, COUNT(*)::int AS usage_count
+                    FROM club_certificates
+                    WHERE club_id = $1 AND template_id IS NOT NULL
+                    GROUP BY template_id
+                ) uc ON uc.template_id = t.id
+                WHERE t.club_id = $1 AND t.status != 'archived'`;
+            const clubParams: any[] = [clubId];
+            if (normalizedCategory !== "all") {
+                clubParams.push(normalizedCategory);
+                clubQuery += ` AND t.category = $2`;
+            }
+            clubQuery += ` ORDER BY t.updated_at DESC, t.id;`;
+
+            const clubRes = await query(clubQuery, clubParams);
+            return clubRes.rows.map(formatTemplateRow);
+        });
     }
 
     /**
@@ -79,109 +261,14 @@ export class CertificateTemplateService {
         systemTemplates: CertificateTemplateRecord[];
         clubTemplates: CertificateTemplateRecord[];
     }> {
-        const sysCacheKey = `orbix:cert:system_templates:branded:${filterCategory || "all"}`;
-        let sysRows: any[] | null = null;
-
-        // Check Redis non-sensitive system templates cache (Phase 19)
-        if (redis && redis.status === "ready") {
-            try {
-                const cached = await redis.get(sysCacheKey);
-                if (cached) {
-                    sysRows = JSON.parse(cached);
-                }
-            } catch (err) {
-                // Ignore Redis errors gracefully
-            }
-        }
-
-        if (!sysRows) {
-            // Ensure system templates exist
-            await this.seedSystemTemplates();
-
-            let sysQuery = `
-                SELECT
-                    t.*,
-                    'Orbix Official' AS owner_club_name,
-                    'Orbix Design Senate' AS creator_name,
-                    COALESCE((SELECT COUNT(*)::int FROM club_certificates cc WHERE cc.template_id = t.id), 0) AS usage_count
-                FROM certificate_templates t
-                WHERE t.is_system = true AND t.status = 'published'`;
-            const sysParams: any[] = [];
-            if (filterCategory && filterCategory !== "all") {
-                sysParams.push(filterCategory);
-                sysQuery += ` AND t.category = $1`;
-            }
-            sysQuery += ` ORDER BY t.created_at ASC;`;
-
-            const sysRes = await query(sysQuery, sysParams);
-            sysRows = sysRes.rows;
-
-            if (redis && redis.status === "ready") {
-                try {
-                    await redis.setex(sysCacheKey, 3600, JSON.stringify(sysRows)); // 1 hour TTL
-                } catch (err) {
-                    // Ignore cache set error
-                }
-            }
-        }
-
-        let clubQuery = `
-            SELECT
-                t.*,
-                COALESCE(vc.name, 'Your Club') AS owner_club_name,
-                COALESCE(TRIM(CONCAT(u.firstname, ' ', COALESCE(u.lastname, ''))), u.username, 'Club Staff') AS creator_name,
-                COALESCE((SELECT COUNT(*)::int FROM club_certificates cc WHERE cc.template_id = t.id), 0) AS usage_count
-            FROM certificate_templates t
-            LEFT JOIN verified_clubs vc ON vc.id = t.club_id
-            LEFT JOIN users u ON u.id = t.created_by
-            WHERE t.club_id = $1 AND t.status != 'archived'`;
-        const clubParams: any[] = [clubId];
-        if (filterCategory && filterCategory !== "all") {
-            clubParams.push(filterCategory);
-            clubQuery += ` AND t.category = $2`;
-        }
-        clubQuery += ` ORDER BY t.updated_at DESC, t.id;`;
-
-        const clubRes = await query(clubQuery, clubParams);
-
-        const formatRow = (r: any): CertificateTemplateRecord => {
-            const design = typeof r.design === "string" ? JSON.parse(r.design) : r.design;
-            const orientation = r.orientation || "landscape";
-            const pWidth = r.page_width || 842;
-            const pHeight = r.page_height || 595;
-            const sizeLabel = pWidth === 842 || pHeight === 842 ? "A4" : pWidth === 792 || pHeight === 792 ? "US Letter" : "Custom";
-
-            return {
-                id: r.id,
-                clubId: r.club_id,
-                ownerClubName: r.owner_club_name || (r.is_system ? "Orbix Official" : "Your Club"),
-                creatorName: r.creator_name || (r.is_system ? "Orbix Design Senate" : "Club Staff"),
-                usageCount: Number(r.usage_count) || 0,
-                pageSizeLabel: `${pWidth} × ${pHeight} pt (${sizeLabel})`,
-                isSystem: r.is_system,
-                name: r.name,
-                category: r.category,
-                subcategory: design?.subcategory || r.category,
-                style: design?.style || "classic",
-                aspectRatio: design?.aspectRatio || (orientation === "portrait" ? "1:1.414 (A4)" : "1.414:1 (A4)"),
-                design,
-                backgroundAssetUrl: r.background_asset_url,
-                backgroundFit: r.background_fit || "cover",
-                orientation,
-                pageWidth: pWidth,
-                pageHeight: pHeight,
-                version: r.version,
-                status: r.status,
-                thumbnailUrl: r.thumbnail_url,
-                createdBy: r.created_by,
-                createdAt: r.created_at,
-                updatedAt: r.updated_at,
-            };
-        };
+        const [systemTemplates, clubTemplates] = await Promise.all([
+            this.getSystemTemplates(filterCategory),
+            this.getClubTemplates(clubId, filterCategory),
+        ]);
 
         return {
-            systemTemplates: sysRows.map(formatRow),
-            clubTemplates: clubRes.rows.map(formatRow),
+            systemTemplates,
+            clubTemplates,
         };
     }
 
@@ -204,39 +291,7 @@ export class CertificateTemplateService {
         );
 
         if (!res.rows[0]) return null;
-        const r = res.rows[0];
-        const design = typeof r.design === "string" ? JSON.parse(r.design) : r.design;
-        const orientation = r.orientation || "landscape";
-        const pWidth = r.page_width || 842;
-        const pHeight = r.page_height || 595;
-        const sizeLabel = pWidth === 842 || pHeight === 842 ? "A4" : pWidth === 792 || pHeight === 792 ? "US Letter" : "Custom";
-
-        return {
-            id: r.id,
-            clubId: r.club_id,
-            ownerClubName: r.owner_club_name || (r.is_system ? "Orbix Official" : "Your Club"),
-            creatorName: r.creator_name || (r.is_system ? "Orbix Design Senate" : "Club Staff"),
-            usageCount: Number(r.usage_count) || 0,
-            pageSizeLabel: `${pWidth} × ${pHeight} pt (${sizeLabel})`,
-            isSystem: r.is_system,
-            name: r.name,
-            category: r.category,
-            subcategory: design?.subcategory || r.category,
-            style: design?.style || "classic",
-            aspectRatio: design?.aspectRatio || (orientation === "portrait" ? "1:1.414 (A4)" : "1.414:1 (A4)"),
-            design,
-            backgroundAssetUrl: r.background_asset_url,
-            backgroundFit: r.background_fit || "cover",
-            orientation,
-            pageWidth: pWidth,
-            pageHeight: pHeight,
-            version: r.version,
-            status: r.status,
-            thumbnailUrl: r.thumbnail_url,
-            createdBy: r.created_by,
-            createdAt: r.created_at,
-            updatedAt: r.updated_at,
-        };
+        return formatTemplateRow(res.rows[0]);
     }
 
     /**
@@ -299,29 +354,11 @@ export class CertificateTemplateService {
 
         const r = insertRes.rows[0];
         if (!r) throw new Error("Template could not be saved.");
-        const resDesign = typeof r.design === "string" ? JSON.parse(r.design) : r.design;
-        return {
-            id: r.id,
-            clubId: r.club_id,
-            isSystem: r.is_system,
-            name: r.name,
-            category: r.category,
-            subcategory: resDesign?.subcategory || r.category,
-            style: resDesign?.style || "classic",
-            aspectRatio: resDesign?.aspectRatio || (r.orientation === "portrait" ? "1:1.414 (A4)" : "1.414:1 (A4)"),
-            design: resDesign,
-            backgroundAssetUrl: r.background_asset_url,
-            backgroundFit: r.background_fit || "cover",
-            orientation: r.orientation,
-            pageWidth: r.page_width,
-            pageHeight: r.page_height,
-            version: r.version,
-            status: r.status,
-            thumbnailUrl: r.thumbnail_url,
-            createdBy: r.created_by,
-            createdAt: r.created_at,
-            updatedAt: r.updated_at,
-        };
+        await Promise.all([
+            this.invalidateClubTemplatesCache(clubId, r.category),
+            invalidateClubTemplateUsedCache(clubId),
+        ]);
+        return formatTemplateRow(r);
     }
 
     /**
@@ -375,29 +412,11 @@ export class CertificateTemplateService {
 
         const r = updateRes.rows[0];
         if (!r) throw new Error("Template not found or cannot be modified.");
-        const resDesign = typeof r.design === "string" ? JSON.parse(r.design) : r.design;
-        return {
-            id: r.id,
-            clubId: r.club_id,
-            isSystem: r.is_system,
-            name: r.name,
-            category: r.category,
-            subcategory: resDesign?.subcategory || r.category,
-            style: resDesign?.style || "classic",
-            aspectRatio: resDesign?.aspectRatio || (r.orientation === "portrait" ? "1:1.414 (A4)" : "1.414:1 (A4)"),
-            design: resDesign,
-            backgroundAssetUrl: r.background_asset_url,
-            backgroundFit: r.background_fit || "cover",
-            orientation: r.orientation,
-            pageWidth: r.page_width,
-            pageHeight: r.page_height,
-            version: r.version,
-            status: r.status,
-            thumbnailUrl: r.thumbnail_url,
-            createdBy: r.created_by,
-            createdAt: r.created_at,
-            updatedAt: r.updated_at,
-        };
+        await Promise.all([
+            this.invalidateClubTemplatesCache(clubId, r.category),
+            invalidateClubTemplateUsedCache(clubId),
+        ]);
+        return formatTemplateRow(r);
     }
 
     /**
@@ -453,5 +472,9 @@ export class CertificateTemplateService {
         if (!delRes.rows[0]) {
             throw new Error("Template not found or cannot be archived.");
         }
+        await Promise.all([
+            this.invalidateClubTemplatesCache(clubId),
+            invalidateClubTemplateUsedCache(clubId),
+        ]);
     }
 }
