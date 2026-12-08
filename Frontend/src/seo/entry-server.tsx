@@ -1,5 +1,6 @@
 import { personalDataApi } from "../store/personalDataApi";
 import { educatorApi } from "../store/educatorApi";
+import { clubCertificatesApi } from "../store/clubCertificatesApi";
 import { ToastProvider } from "../context/ToastContext";
 import { StandaloneShowcase } from "./StandaloneShowcase";
 import { store as baseStore } from "../store";
@@ -40,7 +41,7 @@ export async function renderPublicPage(path: string, data: PageData = {}): Promi
     if (!selected) throw new Error("Unsupported public render route");
     const element = await selected.render(data);
     const initial = baseStore.getState();
-    const store = configureStore({ reducer: () => ({ ...initial, user: { ...initial.user, user: null, loading: false, isAuthenticated: false } }), middleware: getDefault => getDefault().concat(personalDataApi.middleware, educatorApi.middleware) });
+    const store = configureStore({ reducer: () => ({ ...initial, user: { ...initial.user, user: null, loading: false, isAuthenticated: false } }), middleware: getDefault => getDefault().concat(personalDataApi.middleware, educatorApi.middleware, clubCertificatesApi.middleware) });
     const tree = <Provider store={store}><ToastProvider><StaticRouter location={path}><Routes>
         <Route path={selected.pattern} element={element} />
     </Routes></StaticRouter></ToastProvider></Provider>;

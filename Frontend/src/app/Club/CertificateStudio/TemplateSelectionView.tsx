@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useId, useMemo, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
     UploadCloud,
     Copy,
@@ -16,14 +17,18 @@ import {
     Award,
     Lock,
     Check,
+    LayoutGrid,
+    CalendarDays,
+    Trophy,
+    Users,
+    GraduationCap,
+    type LucideIcon,
 } from "lucide-react";
 import { WorkspacePanelLoader } from "../../../components/ui/loader/WorkspacePanelLoader";
 import { useToast } from "../../../context/ToastContext";
 import { NeoColorPicker } from "../../../components/NeoColorPicker";
 import { CertificateThumbnailPreview } from "./CertificateThumbnailPreview";
 import {
-    fetchCertificateTemplates,
-    fetchCertificateTemplateDiscovery,
     recordCertificateTemplateView,
     type CertificateTemplateDiscovery,
     duplicateCertificateTemplate,
@@ -31,6 +36,12 @@ import {
     renameCertificateTemplate,
     uploadCertificateBackground,
 } from "../../../api/certificateStudioApi";
+import {
+    clubCertificatesApi,
+    useGetCertificateTemplatesQuery,
+    useGetCertificateTemplateDiscoveryQuery,
+} from "../../../store/clubCertificatesApi";
+import { useAppDispatch } from "../../../store";
 import type { CertificateDesign, CertificateTemplateRecord } from "../../../types/certificateStudio";
 import { CertificateCarousel, CertificateTemplateGallery, ContinueDesigning } from "./CertificateTemplateGallery";
 import { recommendTemplates, templatesById, uniqueTemplates } from "./templateDiscovery";
@@ -766,7 +777,12 @@ interface TemplateSelectionViewProps {
     onSelectTemplate: (design: CertificateDesign, templateName: string, templateId?: string) => void;
     clubId: string;
     onBackToLibrary: () => void;
-    initialTab?: "library" | "upload" | "scratch";
+    initialTab?: "library" | "upload";
+    scrollTarget?: {
+        id: "certificate-template-overview" | "reusable-design-presets";
+        nonce: number;
+    } | null;
+    onScrollTargetHandled?: () => void;
     onIssueWithTemplate?: (design: CertificateDesign, templateName: string, templateId?: string) => void;
 }
 
@@ -775,26 +791,82 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
     clubId,
     onBackToLibrary,
     initialTab = "library",
+    scrollTarget = null,
+    onScrollTargetHandled,
     onIssueWithTemplate,
 }) => {
     const toast = useToast();
+    const dispatch = useAppDispatch();
+    const prefersReducedMotion = useReducedMotion();
 
     const startTab = initialTab;
 
-    // Templates state
-    const [systemTemplates, setSystemTemplates] = useState<CertificateTemplateRecord[]>([]);
-    const [clubTemplates, setClubTemplates] = useState<CertificateTemplateRecord[]>([]);
-    const [loading, setLoading] = useState(true);
+    const templatesQuery = useGetCertificateTemplatesQuery(clubId, {
+        skip: startTab !== "library",
+    });
+    const discoveryQuery = useGetCertificateTemplateDiscoveryQuery(clubId, {
+        skip: startTab !== "library",
+    });
+
+    const systemTemplates = useMemo(
+        () =>
+            uniqueTemplates(
+                (templatesQuery.data?.systemTemplates ?? []).filter(
+                    (template) => template.isSystem && template.status === "published"
+                )
+            ),
+        [templatesQuery.data]
+    );
+    const clubTemplates = useMemo(
+        () =>
+            uniqueTemplates(
+                (templatesQuery.data?.clubTemplates ?? []).filter(
+                    (template) => !template.isSystem && template.clubId === clubId && template.status !== "archived"
+                )
+            ),
+        [templatesQuery.data, clubId]
+    );
+    const loading = templatesQuery.isLoading && !templatesQuery.data;
+    const loadError = templatesQuery.isError && !templatesQuery.data;
 
     // Interactive Filters for System Template Library
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
     const [browseAll, setBrowseAll] = useState(false);
-    const [loadError, setLoadError] = useState(false);
-    const [discovery, setDiscovery] = useState<CertificateTemplateDiscovery>({
-        recentlyViewedIds: [], recentlyUsedIds: [], usedOfficialIds: [], trendingIds: [], popularIds: [],
-    });
-    const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
+
+    useEffect(() => {
+        if (!scrollTarget || startTab !== "library") return;
+        const frame = requestAnimationFrame(() => {
+            if (browseAll) {
+                setBrowseAll(false);
+                return;
+            }
+            document.getElementById(scrollTarget.id)?.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "start",
+            });
+            if (!loading) {
+                onScrollTargetHandled?.();
+            }
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [scrollTarget, startTab, browseAll, loading, prefersReducedMotion, onScrollTargetHandled]);
+    const discovery: CertificateTemplateDiscovery = useMemo(
+        () =>
+            discoveryQuery.data ?? {
+                recentlyViewedIds: [],
+                recentlyUsedIds: [],
+                usedOfficialIds: [],
+                trendingIds: [],
+                popularIds: [],
+            },
+        [discoveryQuery.data]
+    );
+    const [localViewedIds, setLocalViewedIds] = useState<string[]>([]);
+    const recentlyViewedIds = useMemo(
+        () => [...new Set([...localViewedIds, ...discovery.recentlyViewedIds])].slice(0, 10),
+        [localViewedIds, discovery.recentlyViewedIds]
+    );
     const viewWrites = useRef(Promise.resolve());
 
     // Rename Modal state (Phase 8)
@@ -833,10 +905,12 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
     } | null>(null);
     const [hasFlattenedText, setHasFlattenedText] = useState(false);
 
-    // Scratch Workflow state (Phase 4)
-    const [scratchMode, setScratchMode] = useState<"presets" | "custom">("presets");
-
     // Custom Canvas Dimensions Configurator
+    const customTitleId = useId();
+    const customWidthId = useId();
+    const customHeightId = useId();
+    const customBorderStyleId = useId();
+    const customBorderWidthId = useId();
     const [customWidth, setCustomWidth] = useState<number>(842);
     const [customHeight, setCustomHeight] = useState<number>(595);
     const [customOrientation, setCustomOrientation] = useState<"landscape" | "portrait">("landscape");
@@ -946,46 +1020,25 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         customCertTitle,
     ]);
 
-    const loadTemplates = async (signal?: AbortSignal) => {
-        setLoading(true);
-        setLoadError(false);
-        try {
-            const data = await fetchCertificateTemplates(undefined, clubId, signal);
-            if (signal?.aborted) return;
-            setSystemTemplates(uniqueTemplates(data.systemTemplates.filter((template) => template.isSystem && template.status === "published")));
-            setClubTemplates(uniqueTemplates(data.clubTemplates.filter((template) => !template.isSystem && template.clubId === clubId && template.status !== "archived")));
-        } catch {
-            if (!signal?.aborted) setLoadError(true);
-        } finally {
-            if (!signal?.aborted) setLoading(false);
-        }
+    const loadTemplates = async () => {
+        await templatesQuery.refetch();
     };
-
-    useEffect(() => {
-        if (startTab !== "library") return;
-        const controller = new AbortController();
-        void loadTemplates(controller.signal);
-        void fetchCertificateTemplateDiscovery(clubId, controller.signal)
-            .then((activity) => {
-                if (controller.signal.aborted) return;
-                setDiscovery(activity);
-                setRecentlyViewedIds((current) => [...new Set([...current, ...activity.recentlyViewedIds])].slice(0, 10));
-            })
-            .catch((error) => {
-                if (!controller.signal.aborted) console.error("Could not load template discovery.", error);
-            });
-        return () => controller.abort();
-    }, [clubId, startTab]);
 
     const openTemplate = (template: CertificateTemplateRecord) => {
         setSampleRecipientIndex(0);
         setPreviewTemplate(template);
         if (!template.isSystem) return;
 
-        setRecentlyViewedIds((current) => [template.id, ...current.filter((id) => id !== template.id)].slice(0, 10));
+        setLocalViewedIds((current) => [template.id, ...current.filter((id) => id !== template.id)].slice(0, 10));
         viewWrites.current = viewWrites.current
             .then(() => recordCertificateTemplateView(template.id, clubId))
-            .then(() => undefined)
+            .then(() => {
+                dispatch(
+                    clubCertificatesApi.util.invalidateTags([
+                        { type: "CertificateTemplateDiscovery", id: clubId },
+                    ])
+                );
+            })
             .catch((error) => console.error("Could not save template view.", error));
     };
 
@@ -1002,6 +1055,7 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
         try {
             toast.info(`Opening "${tmpl.name}" in Certificate Studio…`);
             const cloned = await duplicateCertificateTemplate(tmpl.id, undefined, { clubId, reuseOfficial: true });
+            dispatch(clubCertificatesApi.util.invalidateTags([{ type: "CertificateTemplates", id: clubId }]));
             toast.success(`Loaded "${cloned.name}" into Certificate Studio!`);
             onSelectTemplate(cloned.design, cloned.name, cloned.id);
         } catch (err: any) {
@@ -1279,13 +1333,18 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
     };
 
     // Categories definition
-    const CATEGORIES = [
-        { id: "all", label: "All Templates" },
-        { id: "event", label: "Event Certificates" },
-        { id: "achievement", label: "Achievement & Winners" },
-        { id: "recognition", label: "Recognition & Honor" },
-        { id: "team", label: "Team Certificates" },
-        { id: "academic", label: "Academic & Professional" },
+    const CATEGORIES: {
+        id: string;
+        label: string;
+        icon: LucideIcon;
+        accentBg: string;
+    }[] = [
+        { id: "all", label: "All Templates", icon: LayoutGrid, accentBg: "#a2ff86" },
+        { id: "event", label: "Event Certificates", icon: CalendarDays, accentBg: "#FFE566" },
+        { id: "achievement", label: "Achievement & Winners", icon: Trophy, accentBg: "#FFDE59" },
+        { id: "recognition", label: "Recognition & Honor", icon: Award, accentBg: "#FF90E8" },
+        { id: "team", label: "Team Certificates", icon: Users, accentBg: "#70D6FF" },
+        { id: "academic", label: "Academic & Professional", icon: GraduationCap, accentBg: "#A6E3E9" },
     ];
 
     const recommendations = useMemo(() => recommendTemplates(
@@ -1335,17 +1394,49 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                     {!browseAll && <ContinueDesigning templates={clubTemplates} onOpen={openTemplate} />}
 
                     <section aria-label="Browse certificate categories" className="grid w-full grid-cols-2 gap-3 pr-1 pb-1 sm:grid-cols-3 sm:grid-flow-col sm:grid-rows-2">
-                        {CATEGORIES.map((category) => (
-                            <button
-                                key={category.id}
-                                type="button"
-                                aria-pressed={selectedCategory === category.id}
-                                onClick={() => setSelectedCategory(category.id)}
-                                className="min-h-14 min-w-0 cursor-pointer rounded-xl border-2 border-black bg-white px-2 py-3 text-xs font-black leading-tight text-black shadow-[3px_3px_0px_#000] hover:bg-neutral-100 aria-pressed:bg-[#a2ff86] sm:px-4 sm:text-sm lg:min-h-16 lg:text-base"
-                            >
-                                {category.label}
-                            </button>
-                        ))}
+                        {CATEGORIES.map((category) => {
+                            const Icon = category.icon;
+                            const isSelected = selectedCategory === category.id;
+                            return (
+                                <motion.button
+                                    key={category.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => setSelectedCategory(category.id)}
+                                    initial={false}
+                                    whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.01 }}
+                                    whileTap={prefersReducedMotion ? undefined : { y: 1, scale: 0.985 }}
+                                    transition={
+                                        prefersReducedMotion
+                                            ? { duration: 0 }
+                                            : { type: "spring", stiffness: 420, damping: 28, mass: 0.7 }
+                                    }
+                                    className={`group relative overflow-hidden min-h-14 min-w-0 cursor-pointer rounded-xl border-2 border-black px-2.5 py-2.5 text-left text-xs font-black leading-tight text-black shadow-[3px_3px_0px_#000] transition-[background-color,box-shadow] duration-150 sm:px-3.5 sm:text-sm lg:min-h-16 lg:text-base flex items-center gap-2.5 ${
+                                        isSelected
+                                            ? "bg-[#a2ff86] shadow-[4px_4px_0px_#000]"
+                                            : "bg-white hover:bg-[#FAF6EE] hover:shadow-[4px_4px_0px_#000]"
+                                    }`}
+                                >
+                                    {!prefersReducedMotion && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[320%]"
+                                        />
+                                    )}
+                                    <span
+                                        className="relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6 sm:h-9 sm:w-9"
+                                        style={{
+                                            backgroundColor: isSelected ? "#FFFFFF" : category.accentBg,
+                                        }}
+                                    >
+                                        <Icon className="h-4 w-4 stroke-[2.4] text-black sm:h-[18px] sm:w-[18px]" />
+                                    </span>
+                                    <span className="relative z-10 min-w-0 flex-1 leading-tight">
+                                        {category.label}
+                                    </span>
+                                </motion.button>
+                            );
+                        })}
                     </section>
 
                     {loading ? <WorkspacePanelLoader label="Loading templates…" /> : loadError ? (
@@ -1367,6 +1458,320 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                         />
                     )}
                     {!browseAll && (loading || loadError) && paperSizes}
+
+                    {!browseAll && (
+                        <div id="reusable-design-presets" className="scroll-mt-6 space-y-8">
+                            <CertificateCarousel title="Reusable design presets">
+                                {SCRATCH_DESIGN_PRESETS.map((preset) => {
+                                    const isPortrait = preset.design.page?.orientation === "portrait";
+                                    return (
+                                        <div
+                                            key={preset.id}
+                                            className="group flex w-72 max-w-[90%] shrink-0 snap-start flex-col justify-between self-stretch overflow-hidden rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_#000] transition-shadow hover:shadow-[5px_5px_0px_#000] sm:w-80"
+                                        >
+                                            <div className="flex items-center justify-between border-b-2 border-black bg-[#FAF6EE] px-3.5 py-2.5">
+                                                <span className="rounded bg-black px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FFE566]">
+                                                    {preset.badge}
+                                                </span>
+                                                <span className="text-[10px] font-bold uppercase text-neutral-500">
+                                                    {preset.design.page?.orientation || "landscape"}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex h-44 items-center justify-center border-b-2 border-black bg-neutral-50 p-3">
+                                                <div
+                                                    className={`${isPortrait ? "w-[106px]" : "w-[224px]"} overflow-hidden rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition-transform group-hover:scale-[1.02]`}
+                                                >
+                                                    <CertificateThumbnailPreview
+                                                        design={preset.design}
+                                                        sampleRecipientName="Aarav Sharma"
+                                                        sampleCollege="Delhi Technological University"
+                                                        sampleEventTitle="National HackSphere 2026"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
+                                                <div className="space-y-1">
+                                                    <h3 className="text-sm font-black text-black">
+                                                        {preset.title}
+                                                    </h3>
+                                                    <p className="text-xs font-medium leading-relaxed text-neutral-600">
+                                                        {preset.description}
+                                                    </p>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onSelectTemplate(preset.design, preset.title)}
+                                                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-black bg-[#FFE566] py-2.5 text-xs font-black shadow-[2px_2px_0px_#000] transition-transform hover:bg-[#FDD835] active:translate-x-0.5 active:translate-y-0.5"
+                                                >
+                                                    <span>Use This Preset</span>
+                                                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </CertificateCarousel>
+
+                            {/* Custom Dimensions & Live Canvas Preview */}
+                            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                                {/* Left Configurator Form (7 cols) */}
+                                <div className="space-y-5 rounded-2xl border-3 border-black bg-white p-6 shadow-[4px_4px_0px_#000] lg:col-span-7">
+                                    <div>
+                                        <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-black">
+                                            <Sliders aria-hidden="true" className="h-4 w-4 text-black" />
+                                            <span>Canvas Dimensions &amp; Geometry</span>
+                                        </h3>
+                                        <p className="mt-0.5 text-xs font-medium text-neutral-600">
+                                            Configure custom width, height, paper orientation, background and frame styling.
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor={customTitleId} className="mb-1 block text-xs font-bold text-neutral-700">
+                                            Initial Certificate Title
+                                        </label>
+                                        <input
+                                            id={customTitleId}
+                                            type="text"
+                                            value={customCertTitle}
+                                            onChange={(e) => setCustomCertTitle(e.target.value)}
+                                            className="w-full rounded-xl border-2 border-black bg-white p-2.5 text-xs font-bold shadow-inner"
+                                            placeholder="e.g. CERTIFICATE OF APPRECIATION"
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                        <div>
+                                            <div className="mb-1 flex items-center justify-between">
+                                                <label htmlFor={customWidthId} className="text-xs font-bold text-neutral-700">
+                                                    Width (pt)
+                                                </label>
+                                                <span className="font-mono text-[10px] text-neutral-500">400 &ndash; 2000</span>
+                                            </div>
+                                            <input
+                                                id={customWidthId}
+                                                type="number"
+                                                min={400}
+                                                max={2000}
+                                                value={customWidth}
+                                                onChange={(e) => {
+                                                    const val = Math.max(400, Math.min(2000, Number(e.target.value) || 842));
+                                                    setCustomWidth(val);
+                                                    if (val > customHeight) setCustomOrientation("landscape");
+                                                    else if (val < customHeight) setCustomOrientation("portrait");
+                                                }}
+                                                className="w-full rounded-xl border-2 border-black bg-white p-2.5 font-mono text-xs font-black"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <div className="mb-1 flex items-center justify-between">
+                                                <label htmlFor={customHeightId} className="text-xs font-bold text-neutral-700">
+                                                    Height (pt)
+                                                </label>
+                                                <span className="font-mono text-[10px] text-neutral-500">400 &ndash; 2000</span>
+                                            </div>
+                                            <input
+                                                id={customHeightId}
+                                                type="number"
+                                                min={400}
+                                                max={2000}
+                                                value={customHeight}
+                                                onChange={(e) => {
+                                                    const val = Math.max(400, Math.min(2000, Number(e.target.value) || 595));
+                                                    setCustomHeight(val);
+                                                    if (customWidth > val) setCustomOrientation("landscape");
+                                                    else if (customWidth < val) setCustomOrientation("portrait");
+                                                }}
+                                                className="w-full rounded-xl border-2 border-black bg-white p-2.5 font-mono text-xs font-black"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between rounded-xl border-2 border-black bg-[#FAF6EE] p-3 text-xs">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-bold text-neutral-700">Aspect Ratio:</span>
+                                            <span className="rounded border border-black bg-white px-2 py-0.5 font-mono font-black text-black">
+                                                {customAspectRatioText}
+                                            </span>
+                                            <span className="ml-2 font-bold text-neutral-700">Orientation:</span>
+                                            <span className="font-black capitalize text-black">
+                                                {customOrientation}
+                                            </span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const w = customWidth;
+                                                const h = customHeight;
+                                                setCustomWidth(h);
+                                                setCustomHeight(w);
+                                                setCustomOrientation(h > w ? "landscape" : "portrait");
+                                            }}
+                                            className="flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-black bg-white px-3 py-1.5 text-[11px] font-black shadow-[1.5px_1.5px_0px_#000] hover:bg-neutral-100"
+                                            title="Swap width and height"
+                                        >
+                                            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5 text-black" />
+                                            <span>Swap Orientation</span>
+                                        </button>
+                                    </div>
+
+                                    <div className="space-y-2 border-t border-black/10 pt-4">
+                                        <label className="block text-xs font-bold text-neutral-700">
+                                            Background Color
+                                        </label>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {[
+                                                { label: "Pure White", color: "#FFFFFF" },
+                                                { label: "Ivory Parchment", color: "#FAF6EE" },
+                                                { label: "Soft Cloud", color: "#F8FAFC" },
+                                                { label: "Canary Yellow", color: "#FFE566" },
+                                                { label: "Mint Fresh", color: "#DCFCE7" },
+                                                { label: "Lavender", color: "#F3E8FF" },
+                                                { label: "Obsidian Dark", color: "#0F172A" },
+                                            ].map((swatch) => (
+                                                <button
+                                                    key={swatch.color}
+                                                    type="button"
+                                                    onClick={() => setCustomBgColor(swatch.color)}
+                                                    className={`h-7 w-7 cursor-pointer rounded-lg border-2 border-black transition-transform ${
+                                                        customBgColor === swatch.color
+                                                            ? "scale-110 shadow-[2px_2px_0px_#000] ring-2 ring-blue-600 ring-offset-1"
+                                                            : "hover:scale-105"
+                                                    }`}
+                                                    style={{ backgroundColor: swatch.color }}
+                                                    title={swatch.label}
+                                                    aria-label={swatch.label}
+                                                />
+                                            ))}
+
+                                            <div className="ml-2">
+                                                <NeoColorPicker
+                                                    value={customBgColor}
+                                                    onChange={(color) => setCustomBgColor(color)}
+                                                    size="sm"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3 border-t border-black/10 pt-4">
+                                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                            <div>
+                                                <label htmlFor={customBorderStyleId} className="mb-1 block text-xs font-bold text-neutral-700">
+                                                    Decorative Border Style
+                                                </label>
+                                                <NeoSelect
+                                                    id={customBorderStyleId}
+                                                    value={customBorderStyle}
+                                                    onChange={(val) => setCustomBorderStyle(val as typeof customBorderStyle)}
+                                                    className="w-full"
+                                                    size="sm"
+                                                >
+                                                    <option value="double">Classic Double Frame</option>
+                                                    <option value="solid">Bold Solid Frame</option>
+                                                    <option value="ornate">Gold / Ornate Corners Frame</option>
+                                                    <option value="modern">Modern Top Accent Bar</option>
+                                                    <option value="neo-brutalist">Neo-Brutalist High-Contrast</option>
+                                                    <option value="none">No Border (Full Bleed)</option>
+                                                </NeoSelect>
+                                            </div>
+
+                                            <div>
+                                                <div className="mb-1 flex items-center justify-between">
+                                                    <label htmlFor={customBorderWidthId} className="text-xs font-bold text-neutral-700">
+                                                        Border Width
+                                                    </label>
+                                                    <span className="font-mono text-xs font-bold text-black">{customBorderWidth} pt</span>
+                                                </div>
+                                                <input
+                                                    id={customBorderWidthId}
+                                                    type="range"
+                                                    min={1}
+                                                    max={20}
+                                                    value={customBorderWidth}
+                                                    onChange={(e) => setCustomBorderWidth(Number(e.target.value))}
+                                                    className="w-full cursor-pointer accent-black"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                            <div>
+                                                <NeoColorPicker
+                                                    value={customBorderColor}
+                                                    onChange={(color) => setCustomBorderColor(color)}
+                                                    label="Border Color"
+                                                    className="w-full"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <NeoColorPicker
+                                                    value={customAccentColor}
+                                                    onChange={(color) => setCustomAccentColor(color)}
+                                                    label="Accent Color"
+                                                    className="w-full"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                onSelectTemplate(liveCustomDesign, customCertTitle || "Custom Blank Certificate");
+                                            }}
+                                            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-3 border-black bg-[#a2ff86] py-3 text-sm font-black shadow-[3px_3px_0px_#000] transition-transform hover:bg-[#8ee673] active:translate-x-0.5 active:translate-y-0.5"
+                                        >
+                                            <span>Launch Custom Blank Canvas</span>
+                                            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Right Live Preview Box (5 cols) */}
+                                <div className="space-y-4 rounded-2xl border-3 border-black bg-white p-6 shadow-[4px_4px_0px_#000] lg:sticky lg:top-6 lg:col-span-5">
+                                    <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
+                                        <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-black">
+                                            <Eye aria-hidden="true" className="h-3.5 w-3.5 text-black" />
+                                            <span>Live Canvas Preview</span>
+                                        </h3>
+                                        <span className="font-mono text-[10px] font-bold text-neutral-500">
+                                            {customWidth} &times; {customHeight} pt
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-center overflow-hidden rounded-xl border-2 border-black bg-[#FAF6EE] p-4">
+                                        <div className="w-full max-w-[340px] overflow-hidden rounded border-2 border-black shadow-[3px_3px_0px_#000]">
+                                            <CertificateThumbnailPreview
+                                                design={liveCustomDesign}
+                                                sampleRecipientName="Aarav Sharma"
+                                                sampleCollege="Delhi Technological University"
+                                                sampleEventTitle="National HackSphere 2026"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 text-[11px] font-bold">
+                                        <div className="rounded-lg border border-neutral-300 bg-neutral-100 p-2">
+                                            <div className="text-[10px] text-neutral-500">Border Style</div>
+                                            <div className="uppercase text-black">{customBorderStyle}</div>
+                                        </div>
+                                        <div className="rounded-lg border border-neutral-300 bg-neutral-100 p-2">
+                                            <div className="text-[10px] text-neutral-500">Ratio &amp; Format</div>
+                                            <div className="text-black">{customAspectRatioText} ({customOrientation})</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -1699,394 +2104,6 @@ export const TemplateSelectionView: React.FC<TemplateSelectionViewProps> = ({
                             <ArrowRight className="w-4 h-4" />
                         </button>
                     </div>
-                </div>
-            )}
-
-            {/* ================================================================ */}
-            {/* OPTION 3: CREATE FROM SCRATCH WORKFLOW (PHASE 4) */}
-            {/* ================================================================ */}
-            {startTab === "scratch" && (
-                <div className="w-full space-y-6">
-                    {/* Header Banner */}
-                    <div className="p-6 rounded-2xl bg-white border-3 border-black shadow-[4px_4px_0px_#000] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        <div>
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFE566] border border-black text-[11px] font-black uppercase tracking-wider mb-2">
-                                <Sparkles className="w-3.5 h-3.5 text-black" />
-                                <span>Phase 4 &bull; Visual Creation Workflow</span>
-                            </div>
-                            <h3 className="font-black text-lg sm:text-xl text-black">
-                                Create Certificate From Scratch
-                            </h3>
-                            <p className="text-xs sm:text-sm text-neutral-600 font-medium max-w-2xl mt-1">
-                                Design your digital credential directly inside Orbix. Choose a standard paper size, start from a coordinated design preset, or customize exact dimensions and border styles.
-                            </p>
-                        </div>
-
-                        {/* Mode Switcher Tabs */}
-                        <div className="flex items-center p-1 rounded-xl border-2 border-black bg-[#FAF6EE] shadow-[2px_2px_0px_#000] shrink-0">
-                            <button
-                                type="button"
-                                onClick={() => setScratchMode("presets")}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-black transition-all ${
-                                    scratchMode === "presets"
-                                        ? "bg-white text-black border border-black shadow-[1px_1px_0px_#000]"
-                                        : "text-neutral-600 hover:text-black"
-                                }`}
-                            >
-                                Standard Sizes &amp; Presets
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setScratchMode("custom")}
-                                className={`px-3.5 py-2 rounded-lg text-xs font-black transition-all ${
-                                    scratchMode === "custom"
-                                        ? "bg-[#FFE566] text-black border border-black shadow-[1px_1px_0px_#000]"
-                                        : "text-neutral-600 hover:text-black"
-                                }`}
-                            >
-                                Custom Dimensions &amp; Canvas
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* SUB-VIEW A: PREDEFINED SIZES & DESIGN PRESETS */}
-                    {scratchMode === "presets" && (
-                        <div className="space-y-8">
-                            {/* Section 1: Predefined Paper Sizes (Blank Canvas) */}
-                            {paperSizes}
-
-                            {/* Section 2: Reusable Coordinated Design Presets */}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <h4 className="font-black text-sm text-black uppercase tracking-wider flex items-center gap-2">
-                                            <Award className="w-4 h-4 text-black" />
-                                            <span>Reusable Design Presets</span>
-                                        </h4>
-                                        <p className="text-xs text-neutral-600 font-medium mt-0.5">
-                                            Curated, ready-to-customize designs combining harmonious borders, fonts, badges, and verification blocks.
-                                        </p>
-                                    </div>
-                                    <span className="text-[11px] font-bold text-neutral-500 bg-neutral-100 px-2 py-0.5 rounded border border-neutral-300">
-                                        5 Curated Styles
-                                    </span>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                                    {SCRATCH_DESIGN_PRESETS.map((preset) => {
-                                        return (
-                                            <div
-                                                key={preset.id}
-                                                className="rounded-2xl bg-white border-3 border-black shadow-[4px_4px_0px_#000] overflow-hidden flex flex-col justify-between hover:shadow-[7px_7px_0px_#000] transition-all group"
-                                            >
-                                                {/* Card Header Preview */}
-                                                <div className="p-4 bg-[#FAF6EE] border-b-2 border-black flex items-center justify-between">
-                                                    <span className="px-2 py-0.5 rounded bg-black text-[#FFE566] text-[10px] font-black uppercase tracking-wider">
-                                                        {preset.badge}
-                                                    </span>
-                                                    <span className="text-[10px] font-bold text-neutral-500 uppercase">
-                                                        {preset.design.page?.orientation || "landscape"}
-                                                    </span>
-                                                </div>
-
-                                                {/* Authentic SVG miniature renderer */}
-                                                <div className="p-4 bg-neutral-50 border-b-2 border-black flex items-center justify-center">
-                                                    <div className="w-full max-w-[280px] rounded-lg border-2 border-black overflow-hidden shadow-[2px_2px_0px_#000] transition-transform group-hover:scale-[1.02]">
-                                                        <CertificateThumbnailPreview
-                                                            design={preset.design}
-                                                            sampleRecipientName="Aarav Sharma"
-                                                            sampleCollege="Delhi Technological University"
-                                                            sampleEventTitle="National HackSphere 2026"
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                {/* Card Body */}
-                                                <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                                                    <div className="space-y-1">
-                                                        <h5 className="font-black text-sm text-black">
-                                                            {preset.title}
-                                                        </h5>
-                                                        <p className="text-xs text-neutral-600 font-medium leading-relaxed">
-                                                            {preset.description}
-                                                        </p>
-                                                    </div>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => onSelectTemplate(preset.design, preset.title)}
-                                                        className="w-full py-2.5 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] text-xs font-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                                    >
-                                                        <span>Use This Preset</span>
-                                                        <ArrowRight className="w-3.5 h-3.5" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* SUB-VIEW B: CUSTOM DIMENSIONS & CANVAS CONFIGURATOR */}
-                    {scratchMode === "custom" && (
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                            {/* Left Configurator Form (7 cols) */}
-                            <div className="lg:col-span-7 bg-white p-6 rounded-2xl border-3 border-black shadow-[4px_4px_0px_#000] space-y-5">
-                                <div>
-                                    <h4 className="font-black text-sm text-black uppercase tracking-wider flex items-center gap-2">
-                                        <Sliders className="w-4 h-4 text-black" />
-                                        <span>Canvas Dimensions &amp; Geometry</span>
-                                    </h4>
-                                    <p className="text-xs text-neutral-600 font-medium mt-0.5">
-                                        Configure custom width, height, paper orientation, background and frame styling.
-                                    </p>
-                                </div>
-
-                                {/* Certificate Title */}
-                                <div>
-                                    <label className="block text-xs font-bold text-neutral-700 mb-1">
-                                        Initial Certificate Title
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={customCertTitle}
-                                        onChange={(e) => setCustomCertTitle(e.target.value)}
-                                        className="w-full p-2.5 text-xs font-bold border-2 border-black rounded-xl bg-white shadow-inner"
-                                        placeholder="e.g. CERTIFICATE OF APPRECIATION"
-                                    />
-                                </div>
-
-                                {/* Dimensions Inputs */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="text-xs font-bold text-neutral-700">
-                                                Width (pt)
-                                            </label>
-                                            <span className="text-[10px] text-neutral-500 font-mono">400 &ndash; 2000</span>
-                                        </div>
-                                        <input
-                                            type="number"
-                                            min={400}
-                                            max={2000}
-                                            value={customWidth}
-                                            onChange={(e) => {
-                                                const val = Math.max(400, Math.min(2000, Number(e.target.value) || 842));
-                                                setCustomWidth(val);
-                                                if (val > customHeight) setCustomOrientation("landscape");
-                                                else if (val < customHeight) setCustomOrientation("portrait");
-                                            }}
-                                            className="w-full p-2.5 text-xs font-black font-mono border-2 border-black rounded-xl bg-white"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="text-xs font-bold text-neutral-700">
-                                                Height (pt)
-                                            </label>
-                                            <span className="text-[10px] text-neutral-500 font-mono">400 &ndash; 2000</span>
-                                        </div>
-                                        <input
-                                            type="number"
-                                            min={400}
-                                            max={2000}
-                                            value={customHeight}
-                                            onChange={(e) => {
-                                                const val = Math.max(400, Math.min(2000, Number(e.target.value) || 595));
-                                                setCustomHeight(val);
-                                                if (customWidth > val) setCustomOrientation("landscape");
-                                                else if (customWidth < val) setCustomOrientation("portrait");
-                                            }}
-                                            className="w-full p-2.5 text-xs font-black font-mono border-2 border-black rounded-xl bg-white"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Orientation and Dimension Swap */}
-                                <div className="p-3 rounded-xl border-2 border-black bg-[#FAF6EE] flex items-center justify-between text-xs">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-neutral-700">Aspect Ratio:</span>
-                                        <span className="font-mono font-black text-black px-2 py-0.5 rounded bg-white border border-black">
-                                            {customAspectRatioText}
-                                        </span>
-                                        <span className="font-bold text-neutral-700 ml-2">Orientation:</span>
-                                        <span className="font-black text-black capitalize">
-                                            {customOrientation}
-                                        </span>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            const w = customWidth;
-                                            const h = customHeight;
-                                            setCustomWidth(h);
-                                            setCustomHeight(w);
-                                            setCustomOrientation(h > w ? "landscape" : "portrait");
-                                        }}
-                                        className="px-3 py-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 font-black text-[11px] shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1.5"
-                                        title="Swap width and height"
-                                    >
-                                        <RefreshCw className="w-3.5 h-3.5 text-black" />
-                                        <span>Swap Orientation</span>
-                                    </button>
-                                </div>
-
-                                {/* Background Color Swatches & Picker */}
-                                <div className="space-y-2 border-t border-black/10 pt-4">
-                                    <label className="block text-xs font-bold text-neutral-700">
-                                        Background Color
-                                    </label>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        {[
-                                            { label: "Pure White", color: "#FFFFFF" },
-                                            { label: "Ivory Parchment", color: "#FAF6EE" },
-                                            { label: "Soft Cloud", color: "#F8FAFC" },
-                                            { label: "Canary Yellow", color: "#FFE566" },
-                                            { label: "Mint Fresh", color: "#DCFCE7" },
-                                            { label: "Lavender", color: "#F3E8FF" },
-                                            { label: "Obsidian Dark", color: "#0F172A" },
-                                        ].map((swatch) => (
-                                            <button
-                                                key={swatch.color}
-                                                type="button"
-                                                onClick={() => setCustomBgColor(swatch.color)}
-                                                className={`w-7 h-7 rounded-lg border-2 border-black transition-transform ${
-                                                    customBgColor === swatch.color
-                                                        ? "scale-110 shadow-[2px_2px_0px_#000] ring-2 ring-blue-600 ring-offset-1"
-                                                        : "hover:scale-105"
-                                                }`}
-                                                style={{ backgroundColor: swatch.color }}
-                                                title={swatch.label}
-                                            />
-                                        ))}
-
-                                        <div className="ml-2">
-                                            <NeoColorPicker
-                                                value={customBgColor}
-                                                onChange={(color) => setCustomBgColor(color)}
-                                                size="sm"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Decorative Borders */}
-                                <div className="space-y-3 border-t border-black/10 pt-4">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                        <div>
-                                            <label className="block text-xs font-bold text-neutral-700 mb-1">
-                                                Decorative Border Style
-                                            </label>
-                                            <NeoSelect
-                                                value={customBorderStyle}
-                                                onChange={(val) => setCustomBorderStyle(val as any)}
-                                                className="w-full"
-                                                size="sm"
-                                            >
-                                                <option value="double">Classic Double Frame</option>
-                                                <option value="solid">Bold Solid Frame</option>
-                                                <option value="ornate">Gold / Ornate Corners Frame</option>
-                                                <option value="modern">Modern Top Accent Bar</option>
-                                                <option value="neo-brutalist">Neo-Brutalist High-Contrast</option>
-                                                <option value="none">No Border (Full Bleed)</option>
-                                            </NeoSelect>
-                                        </div>
-
-                                        <div>
-                                            <div className="flex items-center justify-between mb-1">
-                                                <label className="text-xs font-bold text-neutral-700">
-                                                    Border Width
-                                                </label>
-                                                <span className="text-xs font-mono font-bold text-black">{customBorderWidth} pt</span>
-                                            </div>
-                                            <input
-                                                type="range"
-                                                min={1}
-                                                max={20}
-                                                value={customBorderWidth}
-                                                onChange={(e) => setCustomBorderWidth(Number(e.target.value))}
-                                                className="w-full accent-black cursor-pointer"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Border and Accent Colors */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                        <div>
-                                            <NeoColorPicker
-                                                value={customBorderColor}
-                                                onChange={(color) => setCustomBorderColor(color)}
-                                                label="Border Color"
-                                                className="w-full"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <NeoColorPicker
-                                                value={customAccentColor}
-                                                onChange={(color) => setCustomAccentColor(color)}
-                                                label="Accent Color"
-                                                className="w-full"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Submit button */}
-                                <div className="pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            onSelectTemplate(liveCustomDesign, customCertTitle || "Custom Blank Certificate");
-                                        }}
-                                        className="w-full py-3 rounded-xl border-3 border-black bg-[#a2ff86] hover:bg-[#8ee673] text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                    >
-                                        <span>Launch Custom Blank Canvas</span>
-                                        <ArrowRight className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Right Live Preview Box (5 cols) */}
-                            <div className="lg:col-span-5 bg-white p-6 rounded-2xl border-3 border-black shadow-[4px_4px_0px_#000] space-y-4 sticky top-6">
-                                <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                                    <h4 className="font-black text-xs uppercase tracking-wider text-black flex items-center gap-1.5">
-                                        <Eye className="w-3.5 h-3.5 text-black" />
-                                        <span>Live Canvas Preview</span>
-                                    </h4>
-                                    <span className="text-[10px] font-mono font-bold text-neutral-500">
-                                        {customWidth} &times; {customHeight} pt
-                                    </span>
-                                </div>
-
-                                <div className="p-4 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center overflow-hidden">
-                                    <div className="w-full max-w-[340px] rounded border-2 border-black shadow-[3px_3px_0px_#000] overflow-hidden">
-                                        <CertificateThumbnailPreview
-                                            design={liveCustomDesign}
-                                            sampleRecipientName="Aarav Sharma"
-                                            sampleCollege="Delhi Technological University"
-                                            sampleEventTitle="National HackSphere 2026"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2 text-[11px] font-bold">
-                                    <div className="p-2 rounded-lg bg-neutral-100 border border-neutral-300">
-                                        <div className="text-neutral-500 text-[10px]">Border Style</div>
-                                        <div className="text-black uppercase">{customBorderStyle}</div>
-                                    </div>
-                                    <div className="p-2 rounded-lg bg-neutral-100 border border-neutral-300">
-                                        <div className="text-neutral-500 text-[10px]">Ratio &amp; Format</div>
-                                        <div className="text-black">{customAspectRatioText} ({customOrientation})</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
                 </div>
             )}
 

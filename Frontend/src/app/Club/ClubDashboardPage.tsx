@@ -50,7 +50,6 @@ const ClubProfileManager = lazyWithRetry(() => import("./Profile/ClubProfileMana
 const ClubSettingsView = lazyWithRetry(() => import("./Settings/ClubSettingsView").then((m) => ({ default: m.ClubSettingsView })));
 const OtherClubsSection = lazyWithRetry(() => import("./OtherClubsSection").then((m) => ({ default: m.OtherClubsSection })));
 const ClubEventDetailWorkspace = lazyWithRetry(() => import("./ClubEventDetailPage").then((m) => ({ default: m.ClubEventDetailWorkspace })));
-const ClubCertificateStudioModal = lazyWithRetry(() => import("./ClubCertificateStudioModal").then((m) => ({ default: m.ClubCertificateStudioModal })));
 const CertificateStudioWorkspace = lazyWithRetry(() => import("./CertificateStudio/CertificateStudioWorkspace").then((m) => ({ default: m.CertificateStudioWorkspace })));
 import { EventScopeSelectionModal } from "./EventScopeSelectionModal";
 const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityWorkspace })));
@@ -240,7 +239,6 @@ export default function ClubDashboardPage() {
     const [editingEvent, setEditingEvent] = useState<ClubEvent | null>(null);
     const [initialModalStatus, setInitialModalStatus] = useState<ClubEventStatus>("published");
     const [eventFilter, setEventFilter] = useState<ClubEventFilter>("all");
-    const [isCertStudioOpen, setIsCertStudioOpen] = useState(false);
 
     // In-flight request guards to prevent duplicate concurrent network calls (e.g. StrictMode, rapid switches)
     const isFetchingClubRef = useRef(false);
@@ -719,29 +717,16 @@ export default function ClubDashboardPage() {
                                 </div>
                             </div>
 
-                            {(activeTab === "events" || activeTab === "certificates") && (
+                            {activeTab === "events" && (
                                 <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-                                    {(activeTab === "events") && (
-                                        <button
-                                            type="button"
-                                            onClick={() => openCreateEventModal("published")}
-                                            className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0"
-                                        >
-                                            <Plus className="w-4 h-4 stroke-[2.5]" />
-                                            <span>Create New Event</span>
-                                        </button>
-                                    )}
-
-                                    {activeTab === "certificates" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsCertStudioOpen(true)}
-                                            className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0"
-                                        >
-                                            <Award className="w-4 h-4 stroke-[2.5]" />
-                                            <span>Issue Certificates</span>
-                                        </button>
-                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => openCreateEventModal("published")}
+                                        className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0"
+                                    >
+                                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                                        <span>Create New Event</span>
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -1079,11 +1064,10 @@ export default function ClubDashboardPage() {
 
                         {/* TAB: CERTIFICATES & CREDENTIALS STUDIO */}
                         {activeTab === "certificates" && (
-                                <CertificateStudioWorkspace
+                            <CertificateStudioWorkspace
                                 clubId={club.id}
                                 clubName={club.name}
                                 clubLogo={club.logo_url}
-                                onOpenLegacyModal={() => setIsCertStudioOpen(true)}
                             />
                         )}
 
@@ -1167,14 +1151,6 @@ export default function ClubDashboardPage() {
                 clubId={club.id}
                 clubName={club.name}
                 onUnreadCountChange={(newCount) => setInboxCounts((prev) => ({ ...prev, unreadCount: newCount }))}
-            />
-            </Suspense>}
-
-            {/* Attached Certificate Issuance Studio Modal */}
-            {isCertStudioOpen && <Suspense fallback={<DashboardRouteSkeleton />}>
-<ClubCertificateStudioModal
-                isOpen={isCertStudioOpen}
-                onClose={() => setIsCertStudioOpen(false)}
             />
             </Suspense>}
         </div>

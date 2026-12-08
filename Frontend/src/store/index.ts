@@ -15,6 +15,7 @@ import clubEventsReducer from "./clubEventsSlice";
 import leaderboardReducer from "./leaderboardSlice";
 import { educatorApi } from "./educatorApi";
 import { personalDataApi } from "./personalDataApi";
+import { clubCertificatesApi } from "./clubCertificatesApi";
 
 export const store = configureStore({
     reducer: {
@@ -32,8 +33,14 @@ export const store = configureStore({
         leaderboard: leaderboardReducer,
         [educatorApi.reducerPath]: educatorApi.reducer,
         [personalDataApi.reducerPath]: personalDataApi.reducer,
+        [clubCertificatesApi.reducerPath]: clubCertificatesApi.reducer,
     },
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(personalDataApi.middleware, educatorApi.middleware),
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().concat(
+            personalDataApi.middleware,
+            educatorApi.middleware,
+            clubCertificatesApi.middleware
+        ),
 });
 
 setupListeners(store.dispatch);
@@ -45,6 +52,7 @@ store.subscribe(() => {
     if (identity !== cachedIdentity) {
         cachedIdentity = identity;
         store.dispatch(personalDataApi.util.resetApiState());
+        store.dispatch(clubCertificatesApi.util.resetApiState());
     }
 });
 
