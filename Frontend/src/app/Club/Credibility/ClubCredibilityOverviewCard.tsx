@@ -79,7 +79,7 @@ export const ClubCredibilityOverviewCard: React.FC<ClubCredibilityOverviewCardPr
             {/* Top Bar: Title & Score Level Badge */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black/10 dark:border-white/10 pb-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-black text-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[#FFE566] text-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                         <Award className="w-6 h-6 stroke-[2.5]" />
                     </div>
                     <div>

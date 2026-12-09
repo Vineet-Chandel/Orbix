@@ -18,7 +18,6 @@ import {
     Award,
     Square,
     Palette,
-    ArrowLeft,
     FileDown,
     Image as ImageIcon,
     PenTool,
@@ -30,8 +29,10 @@ import {
     Unlock,
     Eye,
     EyeOff,
-    Grid,
+    MoreVertical,
     Maximize,
+    Maximize2,
+    Minimize2,
     HelpCircle,
     AlignLeft,
     AlignCenter,
@@ -40,8 +41,6 @@ import {
     X,
     Search,
     Plus,
-    AlertTriangle,
-    CheckCircle2,
     Tag,
     ShieldCheck,
 } from "lucide-react";
@@ -70,7 +69,7 @@ interface CertificateDesignEditorProps {
     onDirty?: () => void;
     onSave: (design: CertificateDesign, name: string, options?: { keepalive?: boolean }) => Promise<void>;
     onProceedToIssuance: (design: CertificateDesign) => void;
-    onBack: () => void;
+    onBack?: () => void;
 }
 
 type ResizeHandleType = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
@@ -82,11 +81,10 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
     onDirty,
     onSave,
     onProceedToIssuance,
-    onBack,
 }) => {
     const toast = useToast();
 
-    const [templateName, setTemplateName] = useState(initialName || "Untitled Certificate");
+    const templateName = initialName || "Untitled Certificate";
     const [design, setDesign] = useState<CertificateDesign>(initialDesign);
 
     // Multi-element selection support (Phase 5.2)
@@ -118,17 +116,12 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
     const [customRequired, setCustomRequired] = useState<boolean>(false);
     const [customSampleValue, setCustomSampleValue] = useState<string>("");
 
-    // Phase 6.4: Missing Data & Audit Diagnostics Modal State
-    const [showAuditModal, setShowAuditModal] = useState<boolean>(false);
-
-    // Canvas Snap-to-Grid & Alignment Guides
-    const [snapToGrid, setSnapToGrid] = useState<boolean>(false);
-    const [showGrid, setShowGrid] = useState<boolean>(false);
-    const [showGuides, setShowGuides] = useState<boolean>(true);
+    // Alignment Guides
     const [activeGuides, setActiveGuides] = useState<{ x?: number; y?: number } | null>(null);
 
-    // Shortcuts modal
+    // Shortcuts modal & studio full-screen mode
     const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
+    const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
 
     // Dragging state (supports single & multi-element drag)
     const [draggingState, setDraggingState] = useState<{
@@ -240,66 +233,6 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
             return matchesCategory && matchesQuery;
         });
     }, [allDynamicFields, fieldsCategoryFilter, fieldsSearch]);
-
-    // Phase 6.4: Data Audit & Missing Data Diagnostic Report
-    const auditReport = useMemo(() => {
-        const dynamicElements = design.elements.filter((el) => el.type === "dynamic-text");
-        const issues: {
-            elemId: string;
-            fieldKey: string;
-            label: string;
-            issueType: "missing_fallback" | "unmapped" | "overflow_risk";
-            severity: "error" | "warning";
-            message: string;
-        }[] = [];
-
-        dynamicElements.forEach((el) => {
-            const key = el.fieldKey || "";
-            const def = allDynamicFields.find((f) => f.key === key);
-            if (!key) {
-                issues.push({
-                    elemId: el.id,
-                    fieldKey: "unmapped",
-                    label: "Unmapped Field",
-                    issueType: "unmapped",
-                    severity: "error",
-                    message: "Dynamic text element has no data token mapped.",
-                });
-            } else if (!el.fallbackValue && el.isRequired) {
-                issues.push({
-                    elemId: el.id,
-                    fieldKey: key,
-                    label: def?.label || key,
-                    issueType: "missing_fallback",
-                    severity: "warning",
-                    message: "Required field has no fallback value if recipient data is blank.",
-                });
-            }
-        });
-
-        return {
-            totalDynamic: dynamicElements.length,
-            hasIssues: issues.length > 0,
-            hasErrors: issues.some((i) => i.severity === "error"),
-            issues,
-        };
-    }, [design.elements, allDynamicFields]);
-
-    // 1-Click Fix for Missing Fallbacks (Phase 6.4)
-    const handleApplyDefaultFallbacks = () => {
-        let count = 0;
-        const next = design.elements.map((el) => {
-            if (el.type !== "dynamic-text" || el.fallbackValue) return el;
-            const def = allDynamicFields.find((f) => f.key === el.fieldKey);
-            if (def?.sampleValue) {
-                count++;
-                return { ...el, fallbackValue: def.sampleValue };
-            }
-            return el;
-        });
-        updateDesignWithHistory({ ...design, elements: next });
-        toast.success(`Applied default fallbacks to ${count} element(s).`);
-    };
 
     // Phase 6.5: Custom Attribute Manager
     const handleAddCustomAttribute = () => {
@@ -796,12 +729,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                     let rawX = match.x + deltaX;
                     let rawY = match.y + deltaY;
 
-                    if (snapToGrid) {
-                        rawX = Math.round(rawX / 10) * 10;
-                        rawY = Math.round(rawY / 10) * 10;
-                    }
-
-                    if (showGuides && match.id === selectedElementId) {
+                    if (match.id === selectedElementId) {
                         const centerX = rawX + el.width / 2;
                         const canvasCenterX = canvasWidth / 2;
                         if (Math.abs(centerX - canvasCenterX) <= 5) {
@@ -853,13 +781,6 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                     const candidateH = Math.max(10, Math.round(resizingInfo.h - deltaY));
                     nextY = resizingInfo.elemY + (resizingInfo.h - candidateH);
                     nextH = candidateH;
-                }
-
-                if (snapToGrid) {
-                    nextW = Math.round(nextW / 10) * 10;
-                    nextH = Math.round(nextH / 10) * 10;
-                    nextX = Math.round(nextX / 10) * 10;
-                    nextY = Math.round(nextY / 10) * 10;
                 }
 
                 setDesign((prev) => ({
@@ -953,8 +874,6 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
         marquee,
         zoom,
         design,
-        snapToGrid,
-        showGuides,
         selectedElementId,
         canvasWidth,
         canvasHeight,
@@ -972,6 +891,12 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
             if (isInput) {
                 if (e.key === "Escape") {
                     (e.target as HTMLElement).blur();
+                    if (showShortcutsModal || showCustomAttrModal) {
+                        setShowShortcutsModal(false);
+                        setShowCustomAttrModal(false);
+                    } else if (isFullScreen) {
+                        setIsFullScreen(false);
+                    }
                 }
                 return;
             }
@@ -1019,10 +944,15 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
             }
 
             if (e.key === "Escape") {
+                if (showShortcutsModal || showCustomAttrModal) {
+                    setShowShortcutsModal(false);
+                    setShowCustomAttrModal(false);
+                    return;
+                }
+                if (isFullScreen) {
+                    setIsFullScreen(false);
+                }
                 setSelectedElementIds([]);
-                setShowShortcutsModal(false);
-                setShowAuditModal(false);
-                setShowCustomAttrModal(false);
                 return;
             }
 
@@ -1082,7 +1012,20 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
         toggleHide,
         updateDesignWithHistory,
         toast,
+        showShortcutsModal,
+        showCustomAttrModal,
+        isFullScreen,
     ]);
+
+    // Lock body scrolling when Certificate Studio is maximized full-screen
+    useEffect(() => {
+        if (!isFullScreen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [isFullScreen]);
 
     // Test PDF preview
     const handlePreviewPdf = async () => {
@@ -1210,13 +1153,6 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
         };
     }, [flushAutoSave]);
 
-    const handleBackWithFlush = () => {
-        if (pendingSaveRef.current) {
-            void flushAutoSave();
-        }
-        onBack();
-    };
-
     const handleProceedWithFlush = () => {
         if (pendingSaveRef.current) {
             void flushAutoSave();
@@ -1243,30 +1179,15 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
     };
 
     return (
-        <div className="flex min-w-0 flex-col 2xl:h-[88dvh] bg-[#FAF6EE] rounded-2xl border-4 border-black overflow-hidden shadow-[8px_8px_0px_#000]">
+        <div
+            className={
+                isFullScreen
+                    ? "fixed inset-0 z-[9995] flex h-dvh w-screen min-w-0 flex-col bg-[#FAF6EE] rounded-none border-0 overflow-hidden shadow-none"
+                    : "flex min-w-0 flex-col 2xl:h-[88dvh] bg-[#FAF6EE] rounded-2xl border-4 border-black overflow-hidden shadow-[8px_8px_0px_#000]"
+            }
+        >
             {/* Top Toolbar */}
             <div className="px-5 py-3 bg-white border-b-3 border-black flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3">
-                    <button
-                        onClick={handleBackWithFlush}
-                        className="p-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                        title="Back to Templates"
-                    >
-                        <ArrowLeft className="w-4 h-4 text-black" />
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                        <Award className="w-5 h-5 text-black" />
-                        <input
-                            type="text"
-                            value={templateName}
-                            onChange={(e) => setTemplateName(e.target.value)}
-                            className="font-black text-sm sm:text-base text-black bg-transparent border-b-2 border-transparent hover:border-black/30 focus:border-black focus:outline-none px-1 py-0.5"
-                            placeholder="Certificate Template Name"
-                        />
-                    </div>
-                </div>
-
                 <div className="flex items-center gap-2 flex-wrap">
                     {/* Undo / Redo */}
                     <div className="flex items-center border-2 border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000] bg-white">
@@ -1318,136 +1239,48 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                             {"{ }"}
                         </button>
                     </div>
+                </div>
 
-                    {/* Snap to grid, guides & visual grid */}
-                    <div className="flex items-center border-2 border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000] bg-white">
-                        <button
-                            onClick={() => {
-                                setSnapToGrid((prev) => !prev);
-                                toast.info(snapToGrid ? "Snap-to-Grid Disabled" : "Snap-to-Grid Enabled (10pt)");
-                            }}
-                            className={`px-2 py-1 text-xs font-bold flex items-center gap-1 border-r border-black ${
-                                snapToGrid ? "bg-[#FFE566] text-black" : "text-neutral-700 hover:bg-neutral-100"
-                            }`}
-                            title="Toggle Snap-to-Grid (10pt)"
-                        >
-                            <span>Snap</span>
-                        </button>
-                        <button
-                            onClick={() => {
-                                setShowGuides((prev) => !prev);
-                                toast.info(showGuides ? "Smart Alignment Guides Disabled" : "Smart Alignment Guides Enabled");
-                            }}
-                            className={`px-2 py-1 text-xs font-bold flex items-center gap-1 border-r border-black ${
-                                showGuides ? "bg-[#FFE566] text-black" : "text-neutral-700 hover:bg-neutral-100"
-                            }`}
-                            title="Toggle Smart Alignment Guides"
-                        >
-                            <span>Guides</span>
-                        </button>
-                        <button
-                            onClick={() => setShowGrid((prev) => !prev)}
-                            className={`p-1.5 ${
-                                showGrid ? "bg-[#FFE566] text-black" : "text-neutral-700 hover:bg-neutral-100"
-                            }`}
-                            title="Toggle Grid Dots"
-                        >
-                            <Grid className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
-
-                    {/* Zoom & Fit-to-Screen Controls */}
-                    <div className="flex items-center border-2 border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000] bg-white">
-                        <button
-                            onClick={() => changeZoom(-0.1)}
-                            className="p-1.5 hover:bg-neutral-100 border-r border-black"
-                            title="Zoom Out"
-                        >
-                            <ZoomOut className="w-3.5 h-3.5 text-black" />
-                        </button>
-                        <span className="px-2 text-xs font-black text-black select-none">
-                            {Math.round(zoom * 100)}%
-                        </span>
-                        <button
-                            onClick={() => changeZoom(0.1)}
-                            className="p-1.5 hover:bg-neutral-100 border-r border-black"
-                            title="Zoom In"
-                        >
-                            <ZoomIn className="w-3.5 h-3.5 text-black" />
-                        </button>
-                        <button
-                            onClick={handleFitToScreen}
-                            className="p-1.5 hover:bg-neutral-100 text-black"
-                            title="Fit Canvas to Screen"
-                        >
-                            <Maximize className="w-3.5 h-3.5 text-black" />
-                        </button>
-                    </div>
-
-                    {/* Phase 6.4: Data Audit & Verification Button */}
-                    <button
-                        onClick={() => setShowAuditModal(true)}
-                        className={`px-2.5 py-1.5 rounded-lg border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 ${
-                            auditReport.hasIssues
-                                ? "bg-[#FFE566] hover:bg-[#FDD835] text-black"
-                                : "bg-white hover:bg-neutral-100 text-black"
-                        }`}
-                        title="Audit Dynamic Field Mapping & Fallbacks"
-                    >
-                        {auditReport.hasIssues ? (
-                            <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
-                        ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-green-700" />
-                        )}
-                        <span>Audit Fields</span>
-                    </button>
-
-                    {/* Shortcuts Modal Trigger */}
-                    <button
-                        onClick={() => setShowShortcutsModal(true)}
-                        className="p-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_#000]"
-                        title="Keyboard Shortcuts (?)"
-                    >
-                        <HelpCircle className="w-4 h-4 text-black" />
-                    </button>
-
-                    {/* Test PDF Preview */}
-                    <button
-                        onClick={handlePreviewPdf}
-                        disabled={isPreviewLoading}
-                        className="px-3 py-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
-                    >
-                        <FileDown className="w-3.5 h-3.5 text-black" />
-                        <span className="hidden sm:inline">Test PDF</span>
-                    </button>
-
-                    {/* Phase 7: Dedicated Preview & Validation Studio */}
-                    <button
-                        onClick={handleProceedWithFlush}
-                        className="px-3 py-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
-                        title="Mandatory Pre-Issuance Preview & Validation Studio"
-                    >
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="hidden sm:inline">Preview Studio</span>
-                    </button>
-
-                    {/* Continuous Background Autosave Status Text */}
+                <div className="ml-auto flex items-center gap-2 flex-wrap">
+                    {/* Continuous Background Autosave Status Indicator */}
                     <span
                         role="status"
                         aria-live="polite"
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-bold select-none ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold select-none ${
                             effectiveSaveStatus === "saving"
-                                ? "bg-[#FAF6EE] border-neutral-300 text-neutral-700"
+                                ? "bg-amber-50 text-amber-800"
                                 : effectiveSaveStatus === "error"
-                                ? "bg-red-50 border-red-300 text-red-700"
-                                : "bg-emerald-50 border-emerald-300 text-emerald-800"
+                                ? "bg-red-50 text-red-700"
+                                : "bg-emerald-50 text-emerald-700"
                         }`}
                     >
-                        {effectiveSaveStatus === "saving"
-                            ? "Saving..."
-                            : effectiveSaveStatus === "error"
-                            ? "Save failed"
-                            : "Saved"}
+                        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                            <span
+                                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                                    effectiveSaveStatus === "saving"
+                                        ? "bg-amber-400"
+                                        : effectiveSaveStatus === "error"
+                                        ? "bg-red-400"
+                                        : "bg-emerald-400"
+                                }`}
+                            />
+                            <span
+                                className={`relative inline-flex h-2 w-2 rounded-full ${
+                                    effectiveSaveStatus === "saving"
+                                        ? "bg-amber-500"
+                                        : effectiveSaveStatus === "error"
+                                        ? "bg-red-500"
+                                        : "bg-emerald-500"
+                                }`}
+                            />
+                        </span>
+                        <span>
+                            {effectiveSaveStatus === "saving"
+                                ? "Saving..."
+                                : effectiveSaveStatus === "error"
+                                ? "Save failed"
+                                : "Saved"}
+                        </span>
                     </span>
 
                     {/* Proceed to Issuance (Navigates to Preview & Validation Studio) */}
@@ -1457,13 +1290,71 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                     >
                         <span>Preview & Issue</span> &rarr;
                     </button>
+
+                    {/* Studio Actions Menu (Test PDF, Preview Studio, Full Screen, Keyboard Shortcuts) */}
+                    <NeoSelect
+                        variant="menu"
+                        triggerVariant="ghost"
+                        align="right"
+                        portal
+                        dropdownWidth={232}
+                        aria-label="Studio options"
+                        triggerContent={<MoreVertical className="w-4 h-4 text-black" />}
+                        onChange={(action) => {
+                            if (action === "test-pdf") void handlePreviewPdf();
+                            else if (action === "preview-studio") handleProceedWithFlush();
+                            else if (action === "fullscreen") setIsFullScreen((prev) => !prev);
+                            else if (action === "shortcuts") setShowShortcutsModal(true);
+                        }}
+                        options={[
+                            {
+                                value: "test-pdf",
+                                label: isPreviewLoading ? "Generating PDF..." : "Test PDF",
+                                description: "Preview generated sample PDF",
+                                icon: <FileDown className="w-4 h-4 text-black" />,
+                                disabled: isPreviewLoading,
+                            },
+                            {
+                                value: "preview-studio",
+                                label: "Preview Studio",
+                                description: "Pre-issuance validation studio",
+                                icon: <ShieldCheck className="w-4 h-4 text-emerald-600" />,
+                            },
+                            {
+                                value: "fullscreen",
+                                label: isFullScreen ? "Minimize" : "Maximize",
+                                description: isFullScreen ? "Exit full screen (Esc)" : "Full screen studio",
+                                icon: isFullScreen
+                                    ? <Minimize2 className="w-4 h-4 text-black" />
+                                    : <Maximize2 className="w-4 h-4 text-black" />,
+                            },
+                            {
+                                value: "shortcuts",
+                                label: "Keyboard Shortcuts",
+                                description: "View studio hotkeys (?)",
+                                icon: <HelpCircle className="w-4 h-4 text-black" />,
+                            },
+                        ]}
+                    />
                 </div>
             </div>
 
             {/* Main 3-Column Workspace */}
-            <div className="flex min-h-0 flex-1 flex-col 2xl:flex-row 2xl:overflow-hidden">
+            <div
+                className={
+                    isFullScreen
+                        ? "flex min-h-0 flex-1 flex-col lg:flex-row overflow-hidden"
+                        : "flex min-h-0 flex-1 flex-col 2xl:flex-row 2xl:overflow-hidden"
+                }
+            >
                 {/* LEFT PANEL: Elements & Layers */}
-                <div className="flex max-h-[48dvh] min-h-0 w-full shrink-0 flex-col overflow-hidden border-t-2 border-black bg-white 2xl:max-h-none 2xl:w-80 2xl:border-r-3 2xl:border-t-0">
+                <div
+                    className={
+                        isFullScreen
+                            ? "flex max-h-[38dvh] min-h-0 w-full shrink-0 flex-col overflow-hidden border-t-2 border-black bg-white lg:max-h-none lg:w-80 lg:border-r-3 lg:border-t-0"
+                            : "flex max-h-[48dvh] min-h-0 w-full shrink-0 flex-col overflow-hidden border-t-2 border-black bg-white 2xl:max-h-none 2xl:w-80 2xl:border-r-3 2xl:border-t-0"
+                    }
+                >
                     {/* Left Sub-tabs */}
                     <div className="grid grid-cols-4 border-b-2 border-black bg-[#F5F1E6]">
                         <button
@@ -2190,36 +2081,31 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
 
                 {/* CENTER PANEL: Interactive Canvas Workspace with Drag & Drop */}
                 <div
-                    ref={canvasContainerRef}
-                    className="relative order-first flex h-[min(54dvh,36rem)] min-w-0 select-none overflow-auto bg-neutral-200 p-3 sm:p-5 2xl:order-none 2xl:h-auto 2xl:flex-1"
-                    onMouseDown={handleMouseDownCanvas}
-                    onDragOver={(e) => {
-                        e.preventDefault();
-                        e.dataTransfer.dropEffect = "copy";
-                    }}
-                    onDrop={handleDropCanvas}
+                    className={
+                        isFullScreen
+                            ? "relative order-first flex min-h-0 flex-1 min-w-0 flex-col bg-neutral-200 lg:order-none"
+                            : "relative order-first flex h-[min(54dvh,36rem)] min-w-0 flex-col bg-neutral-200 2xl:order-none 2xl:h-auto 2xl:flex-1"
+                    }
                 >
                     <div
-                        ref={canvasRef}
-                        style={{
-                            width: `${canvasWidth * zoom}px`,
-                            height: `${canvasHeight * zoom}px`,
+                        ref={canvasContainerRef}
+                        className="relative z-0 flex h-full w-full min-w-0 flex-1 select-none overflow-auto p-3 sm:p-5"
+                        onMouseDown={handleMouseDownCanvas}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "copy";
                         }}
-                        className="relative m-auto shrink-0 origin-center bg-white shadow-2xl ring-2 ring-black"
+                        onDrop={handleDropCanvas}
                     >
-                        {/* Dot Grid Pattern Layer */}
-                        {showGrid && (
-                            <div
-                                className="absolute inset-0 pointer-events-none z-0"
-                                style={{
-                                    backgroundImage: "radial-gradient(#000000 1px, transparent 1px)",
-                                    backgroundSize: `${20 * zoom}px ${20 * zoom}px`,
-                                    opacity: 0.18,
-                                }}
-                            />
-                        )}
-
-                        {/* Background Container */}
+                        <div
+                            ref={canvasRef}
+                            style={{
+                                width: `${canvasWidth * zoom}px`,
+                                height: `${canvasHeight * zoom}px`,
+                            }}
+                            className="relative m-auto shrink-0 origin-center bg-white shadow-2xl ring-2 ring-black"
+                        >
+                            {/* Background Container */}
                         <div
                             className="absolute inset-0 pointer-events-none z-0"
                             style={{
@@ -2518,23 +2404,64 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                             );
                         })}
 
-                        {/* Marquee Selection Rectangle */}
-                        {marquee && (
-                            <div
-                                className="absolute pointer-events-none border-2 border-blue-600 bg-blue-500/15 z-50"
-                                style={{
-                                    left: `${Math.min(marquee.startX, marquee.currentX) * zoom}px`,
-                                    top: `${Math.min(marquee.startY, marquee.currentY) * zoom}px`,
-                                    width: `${Math.abs(marquee.currentX - marquee.startX) * zoom}px`,
-                                    height: `${Math.abs(marquee.currentY - marquee.startY) * zoom}px`,
-                                }}
-                            />
-                        )}
+                            {/* Marquee Selection Rectangle */}
+                            {marquee && (
+                                <div
+                                    className="absolute pointer-events-none border-2 border-blue-600 bg-blue-500/15 z-50"
+                                    style={{
+                                        left: `${Math.min(marquee.startX, marquee.currentX) * zoom}px`,
+                                        top: `${Math.min(marquee.startY, marquee.currentY) * zoom}px`,
+                                        width: `${Math.abs(marquee.currentX - marquee.startX) * zoom}px`,
+                                        height: `${Math.abs(marquee.currentY - marquee.startY) * zoom}px`,
+                                    }}
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Bottom-Right Workbench Zoom & Fit-to-Screen Controls */}
+                    <div
+                        onMouseDown={(e) => e.stopPropagation()}
+                        className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 flex items-center border-2 border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000] bg-white"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => changeZoom(-0.1)}
+                            className="p-1.5 hover:bg-neutral-100 border-r border-black cursor-pointer"
+                            title="Zoom Out"
+                        >
+                            <ZoomOut className="w-3.5 h-3.5 text-black" />
+                        </button>
+                        <span className="px-2 text-xs font-black text-black select-none">
+                            {Math.round(zoom * 100)}%
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => changeZoom(0.1)}
+                            className="p-1.5 hover:bg-neutral-100 border-r border-black cursor-pointer"
+                            title="Zoom In"
+                        >
+                            <ZoomIn className="w-3.5 h-3.5 text-black" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleFitToScreen}
+                            className="p-1.5 hover:bg-neutral-100 text-black cursor-pointer"
+                            title="Fit Canvas to Screen"
+                        >
+                            <Maximize className="w-3.5 h-3.5 text-black" />
+                        </button>
                     </div>
                 </div>
 
                 {/* RIGHT PANEL: Property Inspector */}
-                <div className="flex max-h-[48dvh] min-h-0 w-full shrink-0 flex-col border-t-2 border-black bg-white 2xl:max-h-none 2xl:w-80 2xl:border-l-3 2xl:border-t-0 overflow-y-auto p-4 space-y-4">
+                <div
+                    className={
+                        isFullScreen
+                            ? "flex max-h-[38dvh] min-h-0 w-full shrink-0 flex-col border-t-2 border-black bg-white lg:max-h-none lg:w-80 lg:border-l-3 lg:border-t-0 overflow-y-auto p-4 space-y-4"
+                            : "flex max-h-[48dvh] min-h-0 w-full shrink-0 flex-col border-t-2 border-black bg-white 2xl:max-h-none 2xl:w-80 2xl:border-l-3 2xl:border-t-0 overflow-y-auto p-4 space-y-4"
+                    }
+                >
                     {/* Header */}
                     <div className="flex items-center justify-between border-b-2 border-black/15 pb-2">
                         <h4 className="text-xs font-black text-black uppercase tracking-wider flex items-center gap-1.5">
@@ -3443,152 +3370,6 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                     )}
                 </div>
             </div>
-
-            {/* Phase 6.4: Certificate Data Audit & Fallback Diagnostics Modal */}
-            {showAuditModal && (
-                <div
-                    className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
-                    onClick={() => setShowAuditModal(false)}
-                >
-                    <div
-                        className="bg-white rounded-2xl border-4 border-black p-6 max-w-2xl w-full shadow-[8px_8px_0px_#000] space-y-4 max-h-[85vh] flex flex-col"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between border-b-2 border-black pb-3 shrink-0">
-                            <div className="flex items-center gap-2">
-                                <CheckCircle2 className="w-5 h-5 text-blue-600" />
-                                <h3 className="text-base font-black text-black">
-                                    Certificate Data Mapping &amp; Diagnostics Audit
-                                </h3>
-                            </div>
-                            <button
-                                onClick={() => setShowAuditModal(false)}
-                                className="p-1 rounded-lg hover:bg-neutral-100 border border-black"
-                            >
-                                <X className="w-4 h-4 text-black" />
-                            </button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                            {auditReport.issues.length === 0 ? (
-                                <div className="p-5 rounded-xl border-2 border-black bg-[#DCFCE7] text-center space-y-2 shadow-[2px_2px_0px_#000]">
-                                    <CheckCircle2 className="w-8 h-8 text-green-700 mx-auto" />
-                                    <div className="text-sm font-black text-green-900">
-                                        All Dynamic Data Fields Are Validated
-                                    </div>
-                                    <div className="text-xs text-green-800 max-w-md mx-auto">
-                                        All {auditReport.totalDynamic} mapped dynamic fields on your canvas have valid tokens and fallbacks configured. This certificate is ready for automatic and manual bulk issuance.
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="space-y-3">
-                                    <div className="p-3 bg-[#FFE566] border-2 border-black rounded-xl text-xs font-black text-black flex items-center justify-between shadow-[2px_2px_0px_#000]">
-                                        <div className="flex items-center gap-2">
-                                            <AlertTriangle className="w-4 h-4 text-amber-800" />
-                                            <span>
-                                                {auditReport.issues.length} Potential Data Issue(s) Detected
-                                            </span>
-                                        </div>
-                                        <button
-                                            onClick={handleApplyDefaultFallbacks}
-                                            className="px-2.5 py-1 rounded-lg bg-white border border-black hover:bg-neutral-100 text-[11px] font-black shadow-[1px_1px_0px_#000]"
-                                        >
-                                            Auto-Apply Default Fallbacks
-                                        </button>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        {auditReport.issues.map((issue, idx) => (
-                                            <div
-                                                key={idx}
-                                                className="p-3 rounded-xl border-2 border-black bg-[#FAF6EE] text-xs flex items-center justify-between gap-3 shadow-[1.5px_1.5px_0px_#000]"
-                                            >
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-black text-black">{issue.label}</span>
-                                                        <span className="font-mono text-[10px] text-neutral-500">
-                                                            {"{{"}{issue.fieldKey}{"}}"}
-                                                        </span>
-                                                        <span
-                                                            className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${
-                                                                issue.severity === "error"
-                                                                    ? "bg-red-100 text-red-800 border border-red-300"
-                                                                    : "bg-amber-100 text-amber-800 border border-amber-300"
-                                                            }`}
-                                                        >
-                                                            {issue.severity}
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-[11px] text-neutral-600 mt-1">
-                                                        {issue.message}
-                                                    </div>
-                                                </div>
-
-                                                <button
-                                                    onClick={() => {
-                                                        setSelectedElementIds([issue.elemId]);
-                                                        setShowAuditModal(false);
-                                                    }}
-                                                    className="px-2.5 py-1 rounded-lg border border-black bg-white hover:bg-neutral-100 text-xs font-bold shrink-0 shadow-[1px_1px_0px_#000]"
-                                                >
-                                                    Inspect
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Mapped Elements Roster */}
-                            <div className="border-t border-black/10 pt-3">
-                                <h4 className="text-xs font-black text-neutral-700 uppercase tracking-wider mb-2">
-                                    All Mapped Dynamic Tokens ({auditReport.totalDynamic})
-                                </h4>
-                                <div className="space-y-1.5">
-                                    {design.elements
-                                        .filter((el) => el.type === "dynamic-text")
-                                        .map((el) => {
-                                            const def = allDynamicFields.find((f) => f.key === el.fieldKey);
-                                            return (
-                                                <div
-                                                    key={el.id}
-                                                    className="p-2 rounded-lg border border-neutral-300 bg-white text-xs flex items-center justify-between"
-                                                >
-                                                    <div className="flex items-center gap-2">
-                                                        <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                                                        <span className="font-bold text-black">{def?.label || el.fieldKey}</span>
-                                                        <span className="font-mono text-[10px] text-neutral-500">
-                                                            {"{{"}{el.fieldKey}{"}}"}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-[10px] text-neutral-500">
-                                                            Fallback: <span className="font-semibold">{el.fallbackValue || "None"}</span>
-                                                        </span>
-                                                        {el.isRequired && (
-                                                            <span className="px-1.5 py-0.5 rounded bg-black text-[#FFE566] text-[9px] font-bold">
-                                                                REQUIRED
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="text-right border-t border-black/10 pt-3 shrink-0">
-                            <button
-                                onClick={() => setShowAuditModal(false)}
-                                className="px-4 py-1.5 rounded-lg border-2 border-black bg-[#FFE566] text-xs font-black shadow-[2px_2px_0px_#000]"
-                            >
-                                Done
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Phase 6.5: Custom Attribute Creator Modal */}
             {showCustomAttrModal && (

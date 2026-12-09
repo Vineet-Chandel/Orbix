@@ -144,7 +144,7 @@ const IssueCertificatesShaderButton: React.FC<IssueCertificatesShaderButtonProps
                                     : { rotate: 0, scale: 1 }
                         }
                         transition={{ type: "spring", stiffness: 380, damping: 22 }}
-                        className="w-12 h-12 rounded-xl bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#fff] flex items-center justify-center shrink-0"
+                        className="w-12 h-12 rounded-xl bg-[#FFE566] text-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0"
                     >
                         <Award className="w-6 h-6 stroke-[2.3]" />
                     </motion.div>
@@ -175,7 +175,7 @@ const IssueCertificatesShaderButton: React.FC<IssueCertificatesShaderButtonProps
                                 : { x: 0, scale: 1 }
                     }
                     transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                    className="w-11 h-11 rounded-xl bg-black text-[#a2ff86] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_rgba(255,255,255,0.65)]"
+                    className="w-11 h-11 rounded-xl bg-white text-black border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]"
                 >
                     <ArrowRight className="w-5 h-5 stroke-[2.8]" />
                 </motion.div>

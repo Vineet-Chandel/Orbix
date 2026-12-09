@@ -168,8 +168,8 @@ export const ClubEventAnalyticsSection: React.FC<ClubEventAnalyticsSectionProps>
             <header className="flex flex-col items-start justify-between gap-4 border-b-2 border-black/55 pb-5 lg:flex-row lg:items-center">
                 <div className="space-y-1">
                     <div className="flex items-center gap-3">
-                        <span className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000] lg:flex">
-                            <TrendingUp aria-hidden="true" className="h-4 w-4 stroke-[2.5]" />
+                        <span className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-[#38BDF8] text-black shadow-[2px_2px_0px_#000]">
+                            <TrendingUp aria-hidden="true" className="h-4 w-4 sm:h-[18px] sm:w-[18px] stroke-[2.5]" />
                         </span>
                         <h1 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                             Event Tracking &amp; Analytics

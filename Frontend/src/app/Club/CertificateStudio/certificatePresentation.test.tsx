@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { registerHooks } from "node:module";
+import { NeoSelect } from "../../../components/NeoSelect";
 import { RecipientRosterTable } from "./RecipientRosterTable";
 import { EligibilityRecipientsStep } from "./EligibilityRecipientsStep";
 import type { EventEligibilityReport } from "../../../api/certificateStudioApi";
@@ -120,4 +121,23 @@ test("legacy flat and nested typography render with the shared PDF parity fixtur
     const html = renderToStaticMarkup(<CertificateThumbnailPreview design={certificateTypographyFixture} />);
     assert.match(html, /font-size="32"/);
     assert.match(html, /font-size="24"/);
+});
+
+test("NeoSelect menu variant renders custom three-dot trigger safely for SSR", () => {
+    const html = renderToStaticMarkup(
+        <NeoSelect
+            variant="menu"
+            align="right"
+            aria-label="Studio options"
+            triggerContent={<span data-testid="dots-icon">...</span>}
+            options={[
+                { value: "test-pdf", label: "Test PDF" },
+                { value: "preview-studio", label: "Preview Studio" },
+                { value: "shortcuts", label: "Keyboard Shortcuts" },
+            ]}
+        />
+    );
+    assert.match(html, /aria-haspopup="menu"/);
+    assert.match(html, /data-testid="dots-icon"/);
+    assert.doesNotMatch(html, /Select an option/);
 });

@@ -5,7 +5,6 @@ import {
     Palette,
     ShieldCheck,
     CalendarDays,
-    Clock,
     AlertCircle,
     UploadCloud,
     UserCheck,
@@ -49,9 +48,6 @@ const IssuanceConsoleView = lazyWithRetry(() =>
 );
 const ManualIssuanceView = lazyWithRetry(() =>
     import("./ManualIssuanceView").then((m) => ({ default: m.ManualIssuanceView }))
-);
-const IssuanceHistoryView = lazyWithRetry(() =>
-    import("./IssuanceHistoryView").then((m) => ({ default: m.IssuanceHistoryView }))
 );
 const BatchesAndRegistryView = lazyWithRetry(() =>
     import("./BatchesAndRegistryView").then((m) => ({ default: m.BatchesAndRegistryView }))
@@ -215,7 +211,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
         id: "certificate-template-overview" | "reusable-design-presets";
         nonce: number;
     } | null>(null);
-    const [recordsModalTab, setRecordsModalTab] = useState<"batches" | "history" | null>(null);
+    const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
     const isIssuanceMode = searchParams.get("view") === "issuance" || activeTab !== "overview";
 
@@ -280,13 +276,13 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
     }, [clubId, dispatch]);
 
     useEffect(() => {
-        if (!recordsModalTab) return;
+        if (!isHistoryModalOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setRecordsModalTab(null);
+            if (e.key === "Escape") setIsHistoryModalOpen(false);
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [recordsModalTab]);
+    }, [isHistoryModalOpen]);
 
     // Active design document and template reference
     const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
@@ -622,7 +618,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                         onBatchIssued={() => {
                                             invalidateAfterIssuance();
                                             setActiveTab("settings");
-                                            setRecordsModalTab("history");
+                                            setIsHistoryModalOpen(true);
                                         }}
                                         onBackToEditor={() => setActiveTab("studio")}
                                         onOpenPreview={() => setActiveTab("preview-studio")}
@@ -641,7 +637,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                         onBatchIssued={() => {
                                             invalidateAfterIssuance();
                                             setActiveTab("settings");
-                                            setRecordsModalTab("history");
+                                            setIsHistoryModalOpen(true);
                                         }}
                                         onNavigateToTemplates={handleActionChooseTemplate}
                                         onOpenPreview={() => setActiveTab("preview-studio")}
@@ -654,7 +650,10 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                     {/* LEFT COLUMN: Club Credential & Issuance Defaults */}
                                     <div className="lg:col-span-7">
-                                        <CertificateSettingsView clubId={clubId} />
+                                        <CertificateSettingsView
+                                            clubId={clubId}
+                                            suppressSaveNotice={isHistoryModalOpen}
+                                        />
                                     </div>
 
                                     {/* RIGHT COLUMN: Credential Verification Tester */}
@@ -777,53 +776,24 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                             </div>
                                         )}
 
-                                        <div className="p-5 rounded-2xl bg-[#FAF6EE] border-3 border-black shadow-[3px_3px_0px_#000] space-y-3">
-                                            <div className="flex items-center gap-2">
-                                                <span className="w-7 h-7 rounded-lg bg-black text-[#FFE566] flex items-center justify-center">
-                                                    <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-                                                </span>
-                                                <h4 className="text-xs font-black uppercase tracking-wider text-black">
-                                                    Public Verification Architecture
-                                                </h4>
-                                            </div>
-                                            <p className="text-xs text-neutral-600 font-semibold leading-relaxed">
-                                                Every issued certificate is cryptographically anchored with an immutable SHA-256 fingerprint. External institutions and LinkedIn recruiters can verify validity instantly without requiring student login.
-                                            </p>
-                                            <div className="pt-1 flex items-center justify-between text-[11px] font-bold text-neutral-500 border-t border-black/10">
-                                                <span>Status: Registry Online</span>
-                                                <span className="text-emerald-700 font-black flex items-center gap-1">
-                                                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                                                    Tamper-Proof Protected
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {/* Certificate Batches & Issuance History Section inside Settings */}
+                                        {/* Certificate History Section inside Settings */}
                                         <div className="p-5 rounded-2xl bg-white border-3 border-black shadow-[4px_4px_0px_#000] space-y-3">
                                             <div className="space-y-1">
                                                 <h4 className="text-sm font-black text-black">
-                                                    Issuance Ledger &amp; Batches
+                                                    Certificate History
                                                 </h4>
                                                 <p className="text-xs font-semibold text-neutral-600">
-                                                    Inspect certificate batches, issued credentials registry, and historical issuance records.
+                                                    Inspect issued credentials registry, certificate batches, and historical issuance records.
                                                 </p>
                                             </div>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                            <div className="pt-1">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setRecordsModalTab("batches")}
-                                                    className="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                                >
-                                                    <Clock className="w-4 h-4 text-black stroke-[2.5]" />
-                                                    <span>Certificate Batches</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setRecordsModalTab("history")}
-                                                    className="px-4 py-2.5 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#8ee673] text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
+                                                    onClick={() => setIsHistoryModalOpen(true)}
+                                                    className="w-full px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5"
                                                 >
                                                     <History className="w-4 h-4 text-black stroke-[2.5]" />
-                                                    <span>Issuance History</span>
+                                                    <span>Certificate History</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -835,50 +805,30 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                 )}
             </AnimatePresence>
 
-            {/* Full-screen modal displaying Certificate Batches / Issuance History centered */}
-            {recordsModalTab && (
+            {/* Full-screen modal displaying Certificate History centered */}
+            {isHistoryModalOpen && (
                 <div
                     role="dialog"
                     aria-modal="true"
-                    aria-label={recordsModalTab === "batches" ? "Certificate Batches" : "Issuance History"}
+                    aria-label="Certificate History"
                     className="fixed inset-0 z-[9990] bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 md:p-10"
-                    onClick={() => setRecordsModalTab(null)}
+                    onClick={() => setIsHistoryModalOpen(false)}
                 >
                     <div
                         className="w-full max-w-6xl max-h-[88vh] flex flex-col rounded-2xl border-4 border-black bg-[#FAF6EE] shadow-[8px_8px_0px_#000] overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="bg-white border-b-3 border-black px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <button
-                                    type="button"
-                                    onClick={() => setRecordsModalTab("batches")}
-                                    className={`px-3.5 py-1.5 rounded-xl border-2 border-black text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all ${
-                                        recordsModalTab === "batches"
-                                            ? "bg-[#FFE566] shadow-[2px_2px_0px_#000]"
-                                            : "bg-white hover:bg-neutral-100"
-                                    }`}
-                                >
-                                    <Clock className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    <span>Certificate Batches</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setRecordsModalTab("history")}
-                                    className={`px-3.5 py-1.5 rounded-xl border-2 border-black text-xs font-black flex items-center gap-1.5 cursor-pointer transition-all ${
-                                        recordsModalTab === "history"
-                                            ? "bg-[#a2ff86] shadow-[2px_2px_0px_#000]"
-                                            : "bg-white hover:bg-neutral-100"
-                                    }`}
-                                >
+                            <div className="flex items-center gap-2">
+                                <span className="px-3.5 py-1.5 rounded-xl border-2 border-black bg-[#FFE566] shadow-[2px_2px_0px_#000] text-xs font-black text-black flex items-center gap-1.5">
                                     <History className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    <span>Issuance History</span>
-                                </button>
+                                    <span>Certificate History</span>
+                                </span>
                             </div>
 
                             <button
                                 type="button"
-                                onClick={() => setRecordsModalTab(null)}
+                                onClick={() => setIsHistoryModalOpen(false)}
                                 aria-label="Close modal"
                                 className="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer"
                             >
@@ -889,17 +839,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
 
                         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
                             <Suspense fallback={<WorkspacePanelLoader label="Loading records…" />}>
-                                {recordsModalTab === "batches" ? (
-                                    <BatchesAndRegistryView />
-                                ) : (
-                                    <IssuanceHistoryView
-                                        clubId={clubId}
-                                        onNavigateToIssue={() => {
-                                            setRecordsModalTab(null);
-                                            setActiveTab("event-issuance");
-                                        }}
-                                    />
-                                )}
+                                <BatchesAndRegistryView />
                             </Suspense>
                         </div>
                     </div>

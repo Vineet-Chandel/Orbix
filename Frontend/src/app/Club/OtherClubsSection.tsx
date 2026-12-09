@@ -221,6 +221,9 @@ export const OtherClubsSection: React.FC<OtherClubsSectionProps> = ({
             <header className="space-y-2 border-b-2 border-black/55 pb-5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFE566] text-black flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] shrink-0">
+                            <Building2 className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.5]" />
+                        </div>
                         <h1 className="text-xl font-semibold tracking-tight text-black sm:text-3xl">
                             Campus Chapters &amp; Directory
                         </h1>

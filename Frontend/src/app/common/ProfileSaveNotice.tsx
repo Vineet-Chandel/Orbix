@@ -4,6 +4,8 @@ import { ToastActionNotice } from "../../context/ToastContext";
 type ProfileSaveNoticeProps = {
     open: boolean;
     saveLabel?: string;
+    unsavedTitle?: string;
+    savingTitle?: string;
     isSaving: boolean;
     onCancel: () => void;
 } & (
@@ -11,11 +13,20 @@ type ProfileSaveNoticeProps = {
     | { formId?: never; onSave: () => void }
 );
 
-export function ProfileSaveNotice({ open, isSaving, onCancel, formId, onSave, saveLabel = "Save changes" }: ProfileSaveNoticeProps) {
+export function ProfileSaveNotice({
+    open,
+    isSaving,
+    onCancel,
+    formId,
+    onSave,
+    saveLabel = "Save changes",
+    unsavedTitle = "Unsaved profile changes",
+    savingTitle = "Saving profile changes…",
+}: ProfileSaveNoticeProps) {
     return (
         <ToastActionNotice
             open={open}
-            title={isSaving ? "Saving profile changes…" : "Unsaved profile changes"}
+            title={isSaving ? savingTitle : unsavedTitle}
             actions={
                 <>
                     <button

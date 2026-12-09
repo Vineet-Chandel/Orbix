@@ -58,6 +58,22 @@ import { DashboardRouteSkeleton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
 
+const CLUB_SECTION_HEADERS: Partial<Record<ClubTab, {
+    title: string;
+    bg: string;
+    Icon: typeof Users;
+}>> = {
+    team: { title: "Club Team & Organisation", bg: "bg-[#a2ff86]", Icon: Users },
+    "team-workspace": { title: "Team Workspace", bg: "bg-[#38BDF8]", Icon: Layers },
+    recruitment: { title: "Recruitment & Member Drives", bg: "bg-[#FFE566]", Icon: UserPlus },
+    events: { title: "Events & Workshops", bg: "bg-[#38BDF8]", Icon: CalendarDays },
+    certificates: { title: "Certificates & Credentials", bg: "bg-[#a2ff86]", Icon: Award },
+    "feedback-surveys": { title: "Feedback & Surveys", bg: "bg-[#FF6B6B]", Icon: MessageSquareQuote },
+    announcements: { title: "Announcements", bg: "bg-[#FFE566]", Icon: Megaphone },
+    profile: { title: "Manage Club Profile", bg: "bg-[#FF6B6B]", Icon: Edit3 },
+    settings: { title: "Club Settings", bg: "bg-[#38BDF8]", Icon: Settings },
+};
+
 interface VerifiedClub {
     id: string;
     auth_user_id: string;
@@ -504,105 +520,23 @@ export default function ClubDashboardPage() {
                                         </h1>
                                     )}
 
-                                    {activeTab === "team" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Users className="w-4 h-4 stroke-[2.5]" />
+                                    {(() => {
+                                        const sectionHeader = CLUB_SECTION_HEADERS[activeTab];
+                                        if (!sectionHeader) return null;
+                                        const SectionIcon = sectionHeader.Icon;
+                                        return (
+                                            <div className="flex items-center gap-2.5">
+                                                <div
+                                                    className={`orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${sectionHeader.bg} text-black flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] shrink-0`}
+                                                >
+                                                    <SectionIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.5]" />
+                                                </div>
+                                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
+                                                    {sectionHeader.title}
+                                                </h1>
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Club Team & Organisation
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "team-workspace" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Layers className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Team Workspace
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "recruitment" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <UserPlus className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Recruitment & Member Drives
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "events" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#38BDF8] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <CalendarDays className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Events & Workshops
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "certificates" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Award className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Certificates & Credentials
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "feedback-surveys" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <MessageSquareQuote className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Feedback & Surveys
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "announcements" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Megaphone className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Announcements
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "profile" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Edit3 className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Manage Club Profile
-                                            </h1>
-                                        </div>
-                                    )}
-
-
-                                    {activeTab === "settings" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Settings className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Club Settings
-                                            </h1>
-                                        </div>
-                                    )}
+                                        );
+                                    })()}
                                 </div>
 
                                 {/* Dynamic Contextual Badges & Subtitle */}
