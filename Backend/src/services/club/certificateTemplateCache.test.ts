@@ -213,10 +213,12 @@ describe("Certificate Studio distributed Redis caching", () => {
         }
     });
 
-    test("updateTemplate sanitizes page dimensions/JSON and returns typed 4xx errors when not modifiable", async () => {
+    test("updateTemplate sanitizes page dimensions/JSON, casts $9 for null status, and returns typed 4xx errors when not modifiable", async () => {
+        let capturedSql = "";
         let capturedParams: any[] = [];
         (pool as any).query = async (sql: string, params: any[] = []) => {
             if (sql.includes("UPDATE certificate_templates SET")) {
+                capturedSql = sql;
                 capturedParams = params;
                 return {
                     rows: [{
@@ -250,6 +252,9 @@ describe("Certificate Studio distributed Redis caching", () => {
             },
         });
 
+        assert.equal(capturedSql.includes("$9::varchar IS NOT NULL"), true);
+        assert.equal(capturedSql.includes("$9 IS NOT NULL"), false);
+        assert.equal(capturedParams[8], null);
         assert.equal(capturedParams[6], 842);
         assert.equal(capturedParams[7], 596);
         assert.equal(capturedParams[2].includes("\\u0000"), false);

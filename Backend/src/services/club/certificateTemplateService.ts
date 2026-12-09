@@ -412,9 +412,9 @@ export class CertificateTemplateService {
                 version = version + CASE WHEN $3::jsonb IS DISTINCT FROM design AND $3::jsonb IS NOT NULL AND EXISTS (
                     SELECT 1 FROM club_certificates WHERE template_id = $10
                 ) THEN 1 ELSE 0 END,
-                status = COALESCE($9, status),
+                status = COALESCE($9::varchar, status),
                 updated_at = NOW()
-            WHERE id = $10 AND club_id = $11 AND NOT is_system AND (status <> 'archived' OR $9 IS NOT NULL)
+            WHERE id = $10 AND club_id = $11 AND NOT is_system AND (status <> 'archived' OR $9::varchar IS NOT NULL)
             RETURNING *;`,
             [
                 sanitizedName,
