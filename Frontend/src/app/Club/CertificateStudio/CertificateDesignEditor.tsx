@@ -1115,6 +1115,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
     const pendingSaveRef = useRef(false);
     const autosaveTimerRef = useRef<number | null>(null);
     const retryTimerRef = useRef<number | null>(null);
+    const retryCountRef = useRef(0);
 
     const flushAutoSave = useCallback(async (options?: { keepalive?: boolean }) => {
         if (autosaveTimerRef.current !== null) {
@@ -1133,15 +1134,21 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
 
         try {
             await onSaveRef.current(nextDesign, nextName, options);
+            retryCountRef.current = 0;
             lastCommittedRef.current = { design: nextDesign, name: nextName };
             setLocalSaveStatus("saved");
-        } catch (err) {
+        } catch (err: any) {
             console.error("Background certificate autosave error:", err);
             setLocalSaveStatus("error");
-            if (!options?.keepalive) {
+            const status = typeof err?.status === "number" ? err.status : undefined;
+            const isClientError = status !== undefined && status >= 400 && status < 500 && status !== 429;
+            if (!options?.keepalive && !isClientError && retryCountRef.current < 3) {
+                const attempt = retryCountRef.current;
+                retryCountRef.current += 1;
+                const delayMs = 2500 * Math.pow(2, attempt);
                 retryTimerRef.current = window.setTimeout(() => {
                     void flushAutoSave();
-                }, 2500);
+                }, delayMs);
             }
         }
     }, []);
@@ -1153,6 +1160,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
             design === lastCommittedRef.current.design && templateName === lastCommittedRef.current.name;
         if (unchanged) return;
 
+        retryCountRef.current = 0;
         pendingSaveRef.current = true;
         setLocalSaveStatus("saving");
         onDirtyRef.current?.();
@@ -2015,7 +2023,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                                             defaultValue={canvasWidth}
                                             onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
                                             onBlur={(event) => {
-                                                const w = Math.max(400, Math.min(2000, Number(event.currentTarget.value) || 842));
+                                                const w = Math.max(400, Math.min(2000, Math.round(Number(event.currentTarget.value) || 842)));
                                                 event.currentTarget.value = String(w);
                                                 if (w !== canvasWidth) updateDesignWithHistory(resizeCertificateDesign(design, w, canvasHeight));
                                             }}
@@ -2035,7 +2043,7 @@ export const CertificateDesignEditor: React.FC<CertificateDesignEditorProps> = (
                                             defaultValue={canvasHeight}
                                             onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
                                             onBlur={(event) => {
-                                                const h = Math.max(400, Math.min(2000, Number(event.currentTarget.value) || 595));
+                                                const h = Math.max(400, Math.min(2000, Math.round(Number(event.currentTarget.value) || 595)));
                                                 event.currentTarget.value = String(h);
                                                 if (h !== canvasHeight) updateDesignWithHistory(resizeCertificateDesign(design, canvasWidth, h));
                                             }}

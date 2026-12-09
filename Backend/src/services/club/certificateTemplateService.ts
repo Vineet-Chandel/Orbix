@@ -378,6 +378,27 @@ export class CertificateTemplateService {
             status?: "draft" | "published" | "archived";
         }
     ): Promise<CertificateTemplateRecord> {
+        const sanitizedName = data.name?.trim().slice(0, 255) || null;
+        const sanitizedCategory = data.category?.trim().slice(0, 100) || null;
+        const sanitizedDesign = data.design ? JSON.stringify(data.design).replace(/\\u0000/g, "") : null;
+        const sanitizedFit =
+            data.backgroundFit === "cover" || data.backgroundFit === "contain" || data.backgroundFit === "stretch"
+                ? data.backgroundFit
+                : null;
+        const rawOrientation = data.design?.page?.orientation;
+        const sanitizedOrientation =
+            rawOrientation === "landscape" || rawOrientation === "portrait" ? rawOrientation : null;
+        const rawWidth = data.design?.page?.width;
+        const sanitizedWidth =
+            typeof rawWidth === "number" && Number.isFinite(rawWidth) && rawWidth > 0 ? Math.round(rawWidth) : null;
+        const rawHeight = data.design?.page?.height;
+        const sanitizedHeight =
+            typeof rawHeight === "number" && Number.isFinite(rawHeight) && rawHeight > 0 ? Math.round(rawHeight) : null;
+        const sanitizedStatus =
+            data.status === "draft" || data.status === "published" || data.status === "archived"
+                ? data.status
+                : null;
+
         const updateRes = await query(
             `UPDATE certificate_templates SET
                 name = COALESCE($1, name),
@@ -396,22 +417,41 @@ export class CertificateTemplateService {
             WHERE id = $10 AND club_id = $11 AND NOT is_system AND (status <> 'archived' OR $9 IS NOT NULL)
             RETURNING *;`,
             [
-                data.name?.trim() || null,
-                data.category || null,
-                data.design ? JSON.stringify(data.design) : null,
+                sanitizedName,
+                sanitizedCategory,
+                sanitizedDesign,
                 data.backgroundAssetUrl !== undefined ? data.backgroundAssetUrl : null,
-                data.backgroundFit || null,
-                data.design?.page?.orientation || null,
-                data.design?.page?.width || null,
-                data.design?.page?.height || null,
-                data.status || null,
+                sanitizedFit,
+                sanitizedOrientation,
+                sanitizedWidth,
+                sanitizedHeight,
+                sanitizedStatus,
                 templateId,
                 clubId,
             ]
         );
 
         const r = updateRes.rows[0];
-        if (!r) throw new Error("Template not found or cannot be modified.");
+        if (!r) {
+            const existingRes = await query(
+                `SELECT club_id, is_system, status FROM certificate_templates WHERE id = $1 LIMIT 1;`,
+                [templateId]
+            );
+            const existing = existingRes.rows[0];
+            if (!existing) {
+                throw Object.assign(new Error("Template not found."), { statusCode: 404 });
+            }
+            if (existing.is_system) {
+                throw Object.assign(new Error("System templates cannot be modified directly."), { statusCode: 403 });
+            }
+            if (existing.club_id !== clubId) {
+                throw Object.assign(new Error("Access forbidden."), { statusCode: 403 });
+            }
+            if (existing.status === "archived") {
+                throw Object.assign(new Error("Archived templates cannot be modified."), { statusCode: 409 });
+            }
+            throw Object.assign(new Error("Template not found or cannot be modified."), { statusCode: 404 });
+        }
         await Promise.all([
             this.invalidateClubTemplatesCache(clubId, r.category),
             invalidateClubTemplateUsedCache(clubId),

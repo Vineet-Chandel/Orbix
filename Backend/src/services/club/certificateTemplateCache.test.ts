@@ -212,4 +212,65 @@ describe("Certificate Studio distributed Redis caching", () => {
             assert.ok(idx < paramRouteIdx, `${pathSegment} must be registered before /templates/:templateId`);
         }
     });
+
+    test("updateTemplate sanitizes page dimensions/JSON and returns typed 4xx errors when not modifiable", async () => {
+        let capturedParams: any[] = [];
+        (pool as any).query = async (sql: string, params: any[] = []) => {
+            if (sql.includes("UPDATE certificate_templates SET")) {
+                capturedParams = params;
+                return {
+                    rows: [{
+                        id: "tpl-1",
+                        club_id: "club-1",
+                        is_system: false,
+                        name: params[0],
+                        category: "event",
+                        design: JSON.parse(params[2]),
+                        background_asset_url: null,
+                        background_fit: "cover",
+                        orientation: "landscape",
+                        page_width: params[6],
+                        page_height: params[7],
+                        version: 1,
+                        status: "published",
+                        created_at: new Date(),
+                        updated_at: new Date(),
+                    }],
+                };
+            }
+            return { rows: [] };
+        };
+
+        await CertificateTemplateService.updateTemplate("tpl-1", "club-1", "user-1", {
+            name: "  My\u0000 Cert  ",
+            design: {
+                page: { width: 842.4, height: 595.6, orientation: "landscape", unit: "pt" },
+                background: { type: "color", color: "#fff" },
+                elements: [{ id: "1", type: "static-text", x: 0, y: 0, width: 10, height: 10, zIndex: 1, text: "hi\u0000" }],
+            },
+        });
+
+        assert.equal(capturedParams[6], 842);
+        assert.equal(capturedParams[7], 596);
+        assert.equal(capturedParams[2].includes("\\u0000"), false);
+
+        for (const [label, row, expectedStatus] of [
+            ["missing", undefined, 404],
+            ["system", { club_id: null, is_system: true, status: "published" }, 403],
+            ["other-club", { club_id: "club-2", is_system: false, status: "published" }, 403],
+            ["archived", { club_id: "club-1", is_system: false, status: "archived" }, 409],
+        ] as const) {
+            (pool as any).query = async (sql: string) => {
+                if (sql.includes("SELECT club_id, is_system, status FROM certificate_templates")) {
+                    return { rows: row ? [row] : [] };
+                }
+                return { rows: [] };
+            };
+            await assert.rejects(
+                () => CertificateTemplateService.updateTemplate("tpl-1", "club-1", "user-1", { name: "Test" }),
+                (err: any) => err?.statusCode === expectedStatus,
+                `Expected ${label} template to fail with statusCode ${expectedStatus}`
+            );
+        }
+    });
 });

@@ -444,8 +444,12 @@ export async function updateCertificateTemplate(
         keepalive: Boolean(options?.keepalive) && body.length < 60000,
         body,
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.message || "Failed to update template.");
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+        const err = new Error(data?.message || "Failed to update template.") as Error & { status?: number };
+        err.status = res.status;
+        throw err;
+    }
     return data.template;
 }
 

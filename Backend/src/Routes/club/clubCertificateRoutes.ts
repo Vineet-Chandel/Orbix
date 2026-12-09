@@ -276,6 +276,9 @@ certificateRouter.put("/templates/:templateId", authenticate, requireClubAccount
         if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
 
         const templateId = String(req.params.templateId);
+        if (!templateUuid.test(templateId)) {
+            return res.status(400).json({ success: false, message: "Invalid template ID." });
+        }
         const { name, category, design, backgroundAssetUrl, backgroundFit, status } = req.body;
 
         const updated = await CertificateTemplateService.updateTemplate(templateId, club.id, req.user!.id, {
@@ -289,8 +292,13 @@ certificateRouter.put("/templates/:templateId", authenticate, requireClubAccount
 
         return res.json({ success: true, template: updated });
     } catch (err: any) {
-        console.error("Update template error:", err);
-        return res.status(500).json({ success: false, message: err.message || "Failed to update template." });
+        const statusCode = typeof err?.statusCode === "number" && err.statusCode >= 400 && err.statusCode < 500
+            ? err.statusCode
+            : 500;
+        if (statusCode >= 500) {
+            console.error("Update template error:", err);
+        }
+        return res.status(statusCode).json({ success: false, message: err.message || "Failed to update template." });
     }
 });
 
