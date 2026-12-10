@@ -57,9 +57,9 @@ test("developer identities preserve long Unicode names, handles, Top-10 crowns a
 
     const scoreMarkup = renderToStaticMarkup(<ExploreScoreTag candidate={candidate} />);
     assert.ok(scoreMarkup.includes(candidate.orbixScore.toLocaleString()));
-    assert.match(scoreMarkup, /role="tooltip"/);
-    assert.match(scoreMarkup, /#4/);
-    assert.match(scoreMarkup, /Top 10/);
+    assert.doesNotMatch(scoreMarkup, /role="tooltip"/);
+    assert.match(scoreMarkup, /Rank #4/);
+    assert.match(scoreMarkup, /grid-cols-1 grid-rows-1/);
     assert.match(exploreCardFooterClass, /justify-between/);
 
     assert.equal(resolveExploreLeaderboardRank({ id: "fixture", username: "missing", leaderboardRank: 2 }), 2);
