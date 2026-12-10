@@ -6,6 +6,7 @@ import { OrbixLoader } from "../ui/loader";
 import { EventShareModal } from "./EventShareModal";
 
 export type EventActionRowSize = "sm" | "md" | "lg" | "xl";
+export type EventActionRowVariant = "inline" | "pill";
 
 export interface EventActionRowProps {
     eventId: string;
@@ -15,6 +16,7 @@ export interface EventActionRowProps {
     initialLiked?: boolean;
     initialShareCount?: number;
     size?: EventActionRowSize;
+    variant?: EventActionRowVariant;
     className?: string;
 }
 
@@ -76,6 +78,7 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
     initialLiked,
     initialShareCount,
     size = "sm",
+    variant = "inline",
     className = "",
 }) => {
     const {
@@ -100,7 +103,7 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
     return (
-        <EngagementActionButtons resource="event" size={size} className={className} likeCount={likeCount} likedByViewer={likedByViewer}
+        <EngagementActionButtons resource="event" size={size} variant={variant} className={className} likeCount={likeCount} likedByViewer={likedByViewer}
             shareCount={shareCount} loading={loading} isLiking={isLiking} isSharing={isSharing}
             onLike={toggleLike} onShare={() => setIsShareModalOpen(true)}>
             <EventShareModal
@@ -118,10 +121,11 @@ export const EventActionRow: React.FC<EventActionRowProps> = ({
     );
 };
 
-export function EngagementActionButtons({ resource, size = "sm", className = "", likeCount, likedByViewer, shareCount, loading = false,
+export function EngagementActionButtons({ resource, size = "sm", variant = "inline", className = "", likeCount, likedByViewer, shareCount, loading = false,
     isLiking = false, isSharing = false, onLike, onShare, children }: {
     resource: "event" | "folder";
     size?: EventActionRowSize;
+    variant?: EventActionRowVariant;
     className?: string;
     likeCount: number;
     likedByViewer: boolean;
@@ -134,6 +138,7 @@ export function EngagementActionButtons({ resource, size = "sm", className = "",
     children?: React.ReactNode;
 }) {
     const config = SIZE_CONFIG[size];
+    const isPill = variant === "pill";
     const formattedLikeCount = formatCompactNumber(likeCount);
     const formattedShareCount = formatCompactNumber(shareCount);
 
@@ -151,7 +156,7 @@ export function EngagementActionButtons({ resource, size = "sm", className = "",
 
     return (
         <div
-            className={`inline-flex items-center ${config.rowGap} ${className}`}
+            className={`${isPill ? "flex items-center gap-1.5 shrink-0" : `inline-flex items-center ${config.rowGap}`} ${className}`.trim()}
             onClick={(e) => e.stopPropagation()}
             role="toolbar"
             aria-label={`${resource} actions`}
@@ -161,9 +166,13 @@ export function EngagementActionButtons({ resource, size = "sm", className = "",
                 type="button"
                 onClick={handleLikeClick}
                 disabled={isLiking}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.9 }}
-                className={`group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`}
+                whileHover={{ scale: isPill ? 1.03 : 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                className={
+                    isPill
+                        ? "group inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FAF8F5] border border-black/15 hover:border-black hover:bg-white text-xs font-bold tabular-nums select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 disabled:opacity-60 transition-colors"
+                        : `group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`
+                }
                 aria-label={likedByViewer ? `Unlike ${resource}` : `Appreciate ${resource}`}
                 aria-pressed={likedByViewer}
                 title={likedByViewer ? `Unlike ${resource}` : `Appreciate ${resource}`}
@@ -176,23 +185,23 @@ export function EngagementActionButtons({ resource, size = "sm", className = "",
                     className="flex items-center justify-center shrink-0"
                 >
                     <Heart
-                        className={`${config.icon} transition-colors duration-150 drop-shadow-sm ${
+                        className={`${isPill ? "w-3.5 h-3.5" : config.icon} transition-colors duration-150 ${
                             likedByViewer
                                 ? "fill-rose-500 text-rose-500 stroke-rose-500 stroke-[2]"
-                                : "fill-none text-rose-500 dark:text-rose-400 group-hover:fill-rose-500/20 stroke-[2.5]"
+                                : "fill-none text-rose-500 dark:text-rose-400 group-hover:fill-rose-500/20 stroke-[2.25]"
                         }`}
                     />
                 </motion.div>
                 <span
-                    className={`font-mono ${config.text} tracking-tight tabular-nums transition-colors duration-150 leading-none inline-flex items-center justify-center min-w-[1ch] drop-shadow-sm ${
+                    className={`${isPill ? "text-xs font-bold tabular-nums leading-none" : `font-mono ${config.text} tracking-tight tabular-nums leading-none drop-shadow-sm`} transition-colors duration-150 inline-flex items-center justify-center min-w-[1ch] ${
                         likedByViewer
-                            ? "text-rose-600 dark:text-rose-400 font-black"
-                            : "text-neutral-900 dark:text-neutral-100 group-hover:text-black dark:group-hover:text-white font-black"
+                            ? "text-rose-600 dark:text-rose-400 font-bold"
+                            : "text-neutral-900 dark:text-neutral-100 group-hover:text-black dark:group-hover:text-white"
                     }`}
                 >
                     {loading ? (
                         <OrbixLoader
-                            size={config.loaderSize}
+                            size={isPill ? 12 : config.loaderSize}
                             variant="minimal"
                             color="currentColor"
                         />
@@ -207,23 +216,27 @@ export function EngagementActionButtons({ resource, size = "sm", className = "",
                 type="button"
                 onClick={handleShareClick}
                 disabled={isSharing}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.9 }}
-                className={`group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`}
+                whileHover={{ scale: isPill ? 1.03 : 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                className={
+                    isPill
+                        ? "group inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#FAF8F5] border border-black/15 hover:border-black hover:bg-white text-xs font-bold tabular-nums select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 disabled:opacity-60 transition-colors"
+                        : `group inline-flex items-center ${config.gap} bg-transparent border-0 shadow-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 hover:opacity-90 active:scale-95 disabled:opacity-60 transition-all`
+                }
                 aria-label={`Share ${resource}`}
                 title={`Share ${resource} link`}
             >
                 <div className="flex items-center justify-center shrink-0">
                     <Share2
-                        className={`${config.icon} transition-colors duration-150 text-blue-500 dark:text-blue-400 group-hover:text-blue-600 stroke-[2.5] drop-shadow-sm`}
+                        className={`${isPill ? "w-3.5 h-3.5" : config.icon} transition-colors duration-150 text-blue-600 dark:text-blue-400 group-hover:text-blue-700 stroke-[2.25]`}
                     />
                 </div>
                 <span
-                    className={`font-mono ${config.text} tracking-tight tabular-nums transition-colors duration-150 leading-none inline-flex items-center justify-center min-w-[1ch] text-neutral-900 dark:text-neutral-100 group-hover:text-black dark:group-hover:text-white font-black drop-shadow-sm`}
+                    className={`${isPill ? "text-xs font-bold tabular-nums leading-none" : `font-mono ${config.text} tracking-tight tabular-nums leading-none drop-shadow-sm`} transition-colors duration-150 inline-flex items-center justify-center min-w-[1ch] text-neutral-900 dark:text-neutral-100 group-hover:text-black dark:group-hover:text-white`}
                 >
                     {loading ? (
                         <OrbixLoader
-                            size={config.loaderSize}
+                            size={isPill ? 12 : config.loaderSize}
                             variant="minimal"
                             color="currentColor"
                         />

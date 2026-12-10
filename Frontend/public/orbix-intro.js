@@ -85,16 +85,46 @@
     if (exiting) return;
     recovering = true;
     cancelAnimationFrame(frame);
+    if (typeof intro.setAttribute === 'function') {
+      intro.setAttribute('data-orbix-intro-timed-out', 'true');
+    }
+
+    var handled = false;
+    if (typeof window.dispatchEvent === 'function') {
+      var ev = typeof CustomEvent === 'function'
+        ? new CustomEvent('orbix:intro-timeout', { cancelable: true })
+        : (typeof document.createEvent === 'function' ? (function () {
+            var e = document.createEvent('Event');
+            e.initEvent('orbix:intro-timeout', false, true);
+            return e;
+          }()) : null);
+      if (ev) handled = !window.dispatchEvent(ev);
+    }
+    if (handled) return;
+
+    // Pre-React fallback only if ToastProvider has not mounted yet (e.g., JS bundle failed to load).
+    if (typeof document.createElement !== 'function' || typeof intro.appendChild !== 'function') return;
     var recovery = document.createElement('div');
     recovery.className = 'orbix-intro__recovery';
     recovery.setAttribute('role', 'alert');
-    var message = document.createElement('span');
+
+    var copy = document.createElement('div');
+    copy.className = 'orbix-intro__recovery-copy';
+    var title = document.createElement('h4');
+    title.className = 'orbix-intro__recovery-title';
+    title.textContent = 'Loading Delayed';
+    var message = document.createElement('p');
+    message.className = 'orbix-intro__recovery-message';
     message.textContent = 'Orbix is taking longer than expected.';
+    copy.append(title, message);
+
     var retry = document.createElement('button');
     retry.type = 'button';
+    retry.className = 'orbix-intro__recovery-btn';
     retry.textContent = 'Reload page';
     retry.addEventListener('click', function () { window.location.reload(); });
-    recovery.append(message, retry);
+
+    recovery.append(copy, retry);
     intro.appendChild(recovery);
   }
   window.addEventListener('orbix:ready', ready);

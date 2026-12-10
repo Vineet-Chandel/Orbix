@@ -7,6 +7,7 @@ import {
     SlidersHorizontal,
     GraduationCap,
     MapPin,
+    ArrowLeft,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -557,56 +558,59 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                 {selectedUsername ? (
                     <>
                         {/* Top Inspection Navigation Bar */}
-                        <div className="relative z-10 p-3 sm:p-4 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-3 overflow-hidden">
-                            <div className="flex items-center gap-3 flex-wrap">
+                        <nav
+                            aria-label="Developer profile navigation"
+                            className="relative z-10 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]"
+                        >
+                            <button
+                                ref={backToCatalogRef}
+                                type="button"
+                                onClick={() => setSelectedUsername(null)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black text-[#86EFAC] hover:bg-neutral-900 border-2 border-black text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-transform hover:-translate-x-0.5 active:translate-x-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0"
+                            >
+                                <ArrowLeft className="w-3.5 h-3.5 shrink-0 stroke-[2.5]" aria-hidden="true" />
+                                <span className="sm:hidden">
+                                    <span className="sr-only">Back to Developers </span>Catalog
+                                </span>
+                                <span className="hidden sm:inline">Back to Developers Catalog</span>
+                            </button>
+
+                            <div className="hidden md:flex items-center gap-2 min-w-0 text-xs font-bold text-neutral-800">
+                                <span className="text-neutral-500 font-medium whitespace-nowrap">Viewing:</span>
+                                <span className="font-mono font-bold text-black truncate">@{selectedUsername}</span>
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#86EFAC] border border-black text-black whitespace-nowrap shrink-0">
+                                    Public Profile
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
                                 <button
-                                    ref={backToCatalogRef}
                                     type="button"
-                                    onClick={() => setSelectedUsername(null)}
-                                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer transition-transform hover:-translate-x-0.5"
+                                    onClick={handlePreviousCandidate}
+                                    disabled={currentCandidateIndex <= 0}
+                                    aria-label="Previous developer"
+                                    title="Previous Candidate"
+                                    className="w-8 h-8 rounded-full bg-white text-black hover:bg-neutral-100 border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
                                 >
-                                    <ChevronLeft className="w-4 h-4 stroke-[3]" />
-                                    <span>Back to Developers Catalog</span>
+                                    <ChevronLeft className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                                 </button>
-
-                                <div className="h-5 w-px bg-black/20 hidden sm:block" />
-
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
-                                    <span className="text-neutral-500 font-mono">Viewing:</span>
-                                    <span className="font-black text-black">@{selectedUsername}</span>
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#a2ff86] border border-black text-black">
-                                        Public Profile
+                                {currentCandidateIndex >= 0 && (
+                                    <span className="tabular-nums text-xs font-bold text-black px-1 whitespace-nowrap">
+                                        {currentCandidateIndex + 1} / {filteredDevelopers.length}
                                     </span>
-                                </div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={handleNextCandidate}
+                                    disabled={currentCandidateIndex < 0 || currentCandidateIndex >= filteredDevelopers.length - 1}
+                                    aria-label="Next developer"
+                                    title="Next Candidate"
+                                    className="w-8 h-8 rounded-full bg-white text-black hover:bg-neutral-100 border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
+                                >
+                                    <ChevronRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                                </button>
                             </div>
-
-                            {/* Candidate Navigation */}
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                                <div className="flex items-center gap-1">
-                                    <button
-                                        type="button"
-                                        onClick={handlePreviousCandidate}
-                                        disabled={currentCandidateIndex <= 0}
-                                        className="p-2 rounded-xl bg-white text-black hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                                        title="Previous Candidate"
-                                    >
-                                        <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    </button>
-                                    <span className="text-xs font-mono font-bold px-2">
-                                        {currentCandidateIndex >= 0 ? `${currentCandidateIndex + 1} / ${filteredDevelopers.length}` : ""}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={handleNextCandidate}
-                                        disabled={currentCandidateIndex < 0 || currentCandidateIndex >= filteredDevelopers.length - 1}
-                                        className="p-2 rounded-xl bg-white text-black hover:bg-neutral-100 border-2 border-black shadow-[2px_2px_0px_#000] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                                        title="Next Candidate"
-                                    >
-                                        <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        </nav>
 
                         <React.Suspense fallback={<div className="flex min-h-64"><WorkspacePanelLoader label="Loading profile…" /></div>}>
                             <PublicProfilePage

@@ -129,16 +129,20 @@ export function ProfileBioPreview({
         const text = textRef.current;
         const card = details.current;
         const left = showcase.current;
-        const cardContent = card?.firstElementChild;
-        if (!preview || !text || !card || !left || !cardContent) return;
+        const cardChildren = card ? Array.from(card.children) : [];
+        if (!preview || !text || !card || !left || cardChildren.length === 0) return;
 
         const desktop = window.matchMedia("(min-width: 1024px)");
         const measure = () => {
             if (alignToShowcase && desktop.matches) {
+                const styles = getComputedStyle(card);
                 const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-                const { paddingTop, paddingBottom } = getComputedStyle(card);
+                const { paddingTop, paddingBottom, rowGap } = styles;
+                const parsedGap = Number.isFinite(parseFloat(rowGap)) ? parseFloat(rowGap) : 0;
+                const childrenHeight = cardChildren.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+                const totalGapHeight = parsedGap * Math.max(0, cardChildren.length - 1);
                 const cardChrome = card.offsetHeight - card.clientHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
-                const otherContent = cardContent.getBoundingClientRect().height - preview.getBoundingClientRect().height;
+                const otherContent = childrenHeight + totalGapHeight - preview.getBoundingClientRect().height;
                 const available = left.offsetHeight - cardChrome - otherContent;
                 preview.style.maxHeight = `${Math.max(lineHeight * 3, Math.floor(available))}px`;
             } else {
@@ -149,13 +153,40 @@ export function ProfileBioPreview({
 
         measure();
         const observer = new ResizeObserver(measure);
-        for (const element of [left, cardContent, text]) observer.observe(element);
+        for (const element of [left, ...cardChildren, text]) observer.observe(element);
         desktop.addEventListener("change", measure);
         return () => {
             observer.disconnect();
             desktop.removeEventListener("change", measure);
         };
     }, [alignToShowcase, bio, details, showcase]);
+
+    return <BioPreviewBody bio={bio} truncated={truncated} previewRef={previewRef} textRef={textRef} />;
+}
+
+/**
+ * Responsive bio preview for mobile/standalone cards where height isn't synchronized to a side card.
+ */
+export function MobileBioPreview({ bio }: { bio: string }) {
+    const previewRef = useRef<HTMLDivElement>(null);
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const [truncated, setTruncated] = useState(false);
+
+    useEffect(() => {
+        const preview = previewRef.current;
+        const text = textRef.current;
+        if (!preview || !text) return;
+
+        const measure = () => {
+            setTruncated(text.offsetHeight > preview.clientHeight);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(preview);
+        observer.observe(text);
+        return () => observer.disconnect();
+    }, [bio]);
 
     return <BioPreviewBody bio={bio} truncated={truncated} previewRef={previewRef} textRef={textRef} />;
 }

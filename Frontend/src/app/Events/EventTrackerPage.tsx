@@ -483,7 +483,7 @@ export const EventTrackerPage: React.FC = () => {
                     aria-label="Event Tracker"
                     className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+                    <div className="p-4 sm:p-6 lg:p-8 pb-[var(--mobile-dock-clearance)] lg:pb-8 flex-1 space-y-6">
                         {/* 1. Header Bar */}
                         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black/55 pb-5">
                             <div className="flex items-center gap-3">

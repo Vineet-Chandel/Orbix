@@ -7,7 +7,6 @@ import {
     Search,
     X,
     ExternalLink,
-    Building2,
     Users,
     CheckCircle2,
     SlidersHorizontal,
@@ -22,15 +21,25 @@ import {
     ArrowUpRight,
     Trophy,
     Flame,
-    Bell,
     Lock,
 } from "lucide-react";
 import { useToast } from "../../context/ToastContext";
 import type { CollegeEventItem } from "../../api/collegeEventsApi";
 import { EventActionRow, EngagementActionButtons } from "../../components/events/EventActionRow";
-import { NeoSelect } from "../../components/NeoSelect";
 import { SectionBottomIllustration } from "../common/SectionBottomIllustration";
 import { OrbixLoader } from "../../components/ui/loader";
+import {
+    PixelButton,
+    type PixelButtonAnimation,
+    type PixelButtonPresetColor,
+} from "../../components/buttons";
+import { HorizontalEventCarousel } from "./HorizontalEventCarousel";
+import {
+    isEventCompleted,
+    isEventRegistrationClosed,
+    partitionHubEvents,
+    type HubTimeFilter,
+} from "./collegeEventsHubUtils";
 import {
     InviteCampusLeadsModal,
     getInviteUrl,
@@ -57,45 +66,121 @@ export interface CollegeEventsPureViewProps {
 }
 
 const DEFAULT_SECTION_CLASS =
-    "flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between";
+    "flex-1 w-full min-w-0 min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between";
 
 /** Helper: is an event truly completed? */
-export function checkEventIsCompleted(ev: CollegeEventItem): boolean {
-    if (ev.status === "completed" || ev.status === "cancelled") return true;
-    const nowMs = new Date().getTime();
-
-    if (ev.endsAt) {
-        const endsMs = new Date(ev.endsAt).getTime();
-        if (!isNaN(endsMs)) return endsMs < nowMs;
-    }
-
-    if (ev.startsAt) {
-        const startsDate = new Date(ev.startsAt);
-        const startsMs = startsDate.getTime();
-        if (!isNaN(startsMs)) {
-            if (startsMs > nowMs) return false;
-            if (startsDate.toDateString() === new Date().toDateString()) return false;
-            const endOfDay = new Date(startsDate);
-            endOfDay.setHours(23, 59, 59, 999);
-            return endOfDay.getTime() < nowMs;
-        }
-    }
-    return false;
-}
+export const checkEventIsCompleted = isEventCompleted;
 
 /** Helper: has the registration deadline passed for this event? */
-export function checkEventIsRegistrationClosed(ev: CollegeEventItem): boolean {
-    if (checkEventIsCompleted(ev)) return true;
-    if (typeof ev.isRegistrationClosed === "boolean") return ev.isRegistrationClosed;
-    if (ev.registrationDeadline) {
-        const deadlineMs = new Date(ev.registrationDeadline).getTime();
-        if (!isNaN(deadlineMs)) return deadlineMs < Date.now();
+export const checkEventIsRegistrationClosed = isEventRegistrationClosed;
+
+type EventFooterActionKind = "viewPass" | "register" | "details";
+
+interface EventFooterActionConfig {
+    label: string;
+    color: PixelButtonPresetColor;
+    animation: PixelButtonAnimation;
+    action: EventFooterActionKind;
+    title: string;
+    iconLeft?: React.ReactNode;
+    iconRight?: React.ReactNode;
+    twinkling?: boolean;
+}
+
+/** Map event & user registration stage to a distinct PixelButton color, animation, and action. */
+function getEventFooterAction(params: {
+    isRegistered: boolean;
+    isPending: boolean;
+    isRejected: boolean;
+    isCompleted: boolean;
+    isRegClosed: boolean;
+    isRegUpcoming: boolean;
+    isPanIndia: boolean;
+}): EventFooterActionConfig {
+    if (params.isRegistered) {
+        return {
+            label: "View Pass",
+            color: "lime",
+            animation: "sparkle",
+            action: "viewPass",
+            title: "View your event pass",
+            iconLeft: <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />,
+            twinkling: true,
+        };
     }
-    if (ev.endsAt) {
-        const endsMs = new Date(ev.endsAt).getTime();
-        if (!isNaN(endsMs)) return endsMs < Date.now();
+    if (params.isPending) {
+        return {
+            label: "Under Review",
+            color: "yellow",
+            animation: "wave",
+            action: "details",
+            title: "Application submitted to coordinators for review",
+            iconLeft: <Clock className="w-3.5 h-3.5" aria-hidden="true" />,
+            twinkling: true,
+        };
     }
-    return false;
+    if (params.isRejected) {
+        return {
+            label: "Re-Apply",
+            color: "pink",
+            animation: "gather",
+            action: "register",
+            title: "Application was not selected. Click to re-apply.",
+            twinkling: true,
+        };
+    }
+    if (params.isCompleted) {
+        return {
+            label: "Completed",
+            color: "purple",
+            animation: "orbit",
+            action: "details",
+            title: "Event completed — view event recap",
+            twinkling: true,
+        };
+    }
+    if (params.isRegClosed) {
+        return {
+            label: "Reg Closed",
+            color: "red",
+            animation: "matrix",
+            action: "details",
+            title: "Registrations closed — view event details",
+            iconLeft: <Lock className="w-3 h-3" aria-hidden="true" />,
+            twinkling: true,
+        };
+    }
+    if (params.isRegUpcoming) {
+        return {
+            label: "Opens Soon",
+            color: "cyan",
+            animation: "aurora",
+            action: "details",
+            title: "Registrations open soon — view schedule",
+            iconLeft: <Clock className="w-3 h-3" aria-hidden="true" />,
+            twinkling: true,
+        };
+    }
+    if (params.isPanIndia) {
+        return {
+            label: "Register",
+            color: "orange",
+            animation: "sparkle",
+            action: "register",
+            title: "Register for this national event",
+            iconRight: <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />,
+            twinkling: true,
+        };
+    }
+    return {
+        label: "Enroll Now",
+        color: "blue",
+        animation: "aurora",
+        action: "register",
+        title: "Enroll in this campus event",
+        iconRight: <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />,
+        twinkling: true,
+    };
 }
 
 /**
@@ -122,8 +207,7 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
     const HeadingTag = headingAs;
     const toast = useToast();
     const [searchQuery, setSearchQuery] = useState("");
-    const [timeFilter, setTimeFilter] = useState<"live" | "today" | "closed" | "completed" | "passes" | "all">("live");
-    const [selectedClubId, setSelectedClubId] = useState<string>("all");
+    const [timeFilter, setTimeFilter] = useState<HubTimeFilter>("live");
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const filterContainerRef = useRef<HTMLDivElement>(null);
 
@@ -152,17 +236,6 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
     const [inviteModalTab, setInviteModalTab] = useState<"wakeUpCall" | "official" | "panIndiaChallenge">("wakeUpCall");
     const [copiedWidgetLink, setCopiedWidgetLink] = useState(false);
 
-    // Unique clubs for the filter dropdown
-    const availableClubs = useMemo(() => {
-        const map = new Map<string, string>();
-        events.forEach((ev) => {
-            if (ev.clubId && ev.clubName) {
-                map.set(ev.clubId, ev.clubName);
-            }
-        });
-        return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-    }, [events]);
-
     const checkIsLiveNow = (ev: CollegeEventItem): boolean => {
         if (checkEventIsCompleted(ev)) return false;
         const nowMs = new Date().getTime();
@@ -187,80 +260,34 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
         return false;
     };
 
-    // Subsets
-    const registrationClosedEvents = useMemo(
-        () => events.filter((e) => !checkEventIsCompleted(e) && checkEventIsRegistrationClosed(e)),
-        [events]
-    );
-    const activeEvents = useMemo(
-        () => events.filter((e) => !checkEventIsCompleted(e) && !checkEventIsRegistrationClosed(e)),
-        [events]
-    );
-    const completedEvents = useMemo(
-        () => events.filter((e) => checkEventIsCompleted(e)),
-        [events]
-    );
-    const todayEvents = useMemo(
-        () => events.filter((e) => checkIsToday(e) && !checkEventIsCompleted(e)),
-        [events]
-    );
-    const myRegisteredEvents = useMemo(
-        () => events.filter((e) => e.isRegistered),
-        [events]
+    const hubData = useMemo(
+        () =>
+            partitionHubEvents({
+                events,
+                timeFilter,
+                selectedClubId: "all",
+                searchQuery,
+            }),
+        [events, timeFilter, searchQuery]
     );
 
-    const myRegisteredEventsCount = myRegisteredEvents.length;
+    const {
+        panIndiaEvents: filteredPanIndiaEvents,
+        campusEvents: filteredCampusEvents,
+        recentEvents: filteredRecentEvents,
+        allFilteredEvents: filteredEvents,
+        activeEventsCount,
+        todayEventsCount,
+        registrationClosedCount,
+        completedCount,
+        myRegisteredCount: myRegisteredEventsCount,
+        panIndiaTotalCount,
+        campusTotalCount,
+        hasActiveOrClosedPool,
+    } = hubData;
 
-    const allPanIndiaEvents = useMemo(() => events.filter((e) => e.scope === "PAN_INDIA"), [events]);
-    const allCampusEvents = useMemo(() => events.filter((e) => e.scope !== "PAN_INDIA"), [events]);
-    const hasAnyPanIndia = allPanIndiaEvents.length > 0;
-    const hasAnyCampus = allCampusEvents.length > 0;
-
-    // Filtered events
-    const filteredEvents = useMemo(() => {
-        let list: CollegeEventItem[] = [];
-
-        if (timeFilter === "completed") {
-            list = completedEvents;
-        } else if (timeFilter === "today") {
-            list = todayEvents;
-        } else if (timeFilter === "closed") {
-            list = registrationClosedEvents;
-        } else if (timeFilter === "passes") {
-            list = myRegisteredEvents;
-        } else {
-            list = activeEvents.length > 0 ? activeEvents : (registrationClosedEvents.length > 0 ? registrationClosedEvents : completedEvents);
-        }
-
-        if (selectedClubId !== "all") {
-            list = list.filter((e) => e.clubId === selectedClubId);
-        }
-
-        if (searchQuery.trim()) {
-            const q = searchQuery.toLowerCase();
-            list = list.filter(
-                (e) =>
-                    e.title.toLowerCase().includes(q) ||
-                    (e.summary && e.summary.toLowerCase().includes(q)) ||
-                    (e.description && e.description.toLowerCase().includes(q)) ||
-                    (e.venueOrLocation && e.venueOrLocation.toLowerCase().includes(q)) ||
-                    e.clubName.toLowerCase().includes(q) ||
-                    (e.clubCategory && e.clubCategory.toLowerCase().includes(q))
-            );
-        }
-
-        return list;
-    }, [timeFilter, activeEvents, registrationClosedEvents, completedEvents, todayEvents, myRegisteredEvents, selectedClubId, searchQuery]);
-
-    const filteredPanIndiaEvents = useMemo(
-        () => filteredEvents.filter((e) => e.scope === "PAN_INDIA"),
-        [filteredEvents]
-    );
-    const filteredCampusEvents = useMemo(
-        () => filteredEvents.filter((e) => e.scope !== "PAN_INDIA"),
-        [filteredEvents]
-    );
-
+    const hasAnyPanIndia = panIndiaTotalCount > 0;
+    const hasAnyCampus = campusTotalCount > 0;
     const shouldElevateCampus = !hasAnyPanIndia && hasAnyCampus;
 
     // Invite Helpers
@@ -297,146 +324,134 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
             (ev.isRegistered && ev.registrationStatus !== "pending");
         const isPending = ev.registrationStatus === "pending" || ev.isPending;
 
+        const venueText =
+            ev.venueOrLocation ||
+            (ev.locationType === "virtual"
+                ? "Virtual National Arena"
+                : ev.locationType === "hybrid"
+                ? "Hybrid Session"
+                : "Campus Hall");
+
+        const teamFormatText = ev.isTeamEvent
+            ? `${ev.minTeamSize || 2}–${ev.maxTeamSize || 4} Members`
+            : "Individual Participation";
+
+        const registrationsCount = ev.registrationsCount || 0;
+        const footerAction = getEventFooterAction({
+            isRegistered: Boolean(isRegistered),
+            isPending: Boolean(isPending),
+            isRejected: ev.registrationStatus === "rejected",
+            isCompleted,
+            isRegClosed,
+            isRegUpcoming,
+            isPanIndia,
+        });
+
+        const statusLabel = isCompleted
+            ? "COMPLETED"
+            : isRegClosed
+            ? "CLOSED"
+            : isRegUpcoming
+            ? "OPENS SOON"
+            : isLiveNow
+            ? "LIVE NOW"
+            : isToday
+            ? "OPEN"
+            : "OPEN";
+
+        const statusBadgeClass = isCompleted
+            ? "bg-neutral-100 text-neutral-600"
+            : isRegClosed
+            ? "bg-neutral-200 text-neutral-700"
+            : isRegUpcoming
+            ? "bg-[#FDE047] text-black"
+            : "bg-[#86EFAC] text-black";
+
         return (
             <div
                 key={ev.id}
                 onClick={() => onSelectEvent?.(ev)}
-                className={`relative overflow-hidden p-5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer group ${
-                    isPanIndia ? "hover:border-[#FF9933]" : "hover:border-black"
-                }`}
+                className="relative w-[min(85vw,336px)] sm:w-[340px] md:w-[356px] lg:w-[364px] shrink-0 snap-start group flex flex-col h-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] overflow-hidden cursor-pointer"
             >
                 {/* Scope Architectural SVG Backdrop */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
+                <div className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0">
                     {isPanIndia ? (
-                        <div className="absolute -right-6 -bottom-6 w-48 sm:w-56 h-48 sm:h-56 opacity-[0.05] group-hover:opacity-[0.13] transition-opacity duration-300 text-neutral-950">
+                        <div className="absolute -right-6 -bottom-6 w-48 sm:w-56 h-48 sm:h-56 opacity-[0.06] group-hover:opacity-[0.13] transition-opacity duration-300 text-neutral-950">
                             <IndiaMapBackdrop className="w-full h-full object-contain" />
                         </div>
                     ) : (
-                        <div className="absolute -right-4 -bottom-6 w-40 sm:w-48 h-40 sm:h-48 opacity-[0.06] group-hover:opacity-[0.14] transition-opacity duration-300 text-neutral-900">
+                        <div className="absolute -right-4 -bottom-6 w-40 sm:w-48 h-40 sm:h-48 opacity-[0.07] group-hover:opacity-[0.14] transition-opacity duration-300 text-neutral-900">
                             <CampusPillarsBackdrop className="w-full h-full object-contain" />
                         </div>
                     )}
                 </div>
 
-                <div className="relative z-10 flex flex-col justify-between h-full">
-                    <div>
-                        {/* Cover Banner */}
-                        <div className="relative w-full aspect-[2.4/1] rounded-xl border-2 border-black overflow-hidden mb-3.5 bg-neutral-950 shadow-[2px_2px_0px_#000] flex items-center justify-center">
-                            {ev.coverImageUrl ? (
-                                <img
-                                    src={ev.coverImageUrl}
-                                    alt={ev.title}
-                                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                                />
-                            ) : (
-                                <div className="w-full h-full bg-[#FAF6EE] flex items-center justify-center font-black text-neutral-400 text-sm">
-                                    {ev.clubName}
-                                </div>
-                            )}
-
-                            {/* Compact Action Row Overlay (Like & Share) */}
-                            <div className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full border-2 border-black bg-white/95 shadow-[2px_2px_0px_#000] flex items-center backdrop-blur-sm">
-                                {staticEngagement ? (
-                                    <EngagementActionButtons
-                                        resource="event"
-                                        size="sm"
-                                        likeCount={ev.likesCount}
-                                        likedByViewer={Boolean(ev.hasLiked)}
-                                        shareCount={(ev as any).sharesCount || 0}
-                                        onLike={() => onToggleLike?.(ev)}
-                                        onShare={() => {
-                                            if (typeof window !== "undefined") {
-                                                const url = `${window.location.origin}/college-events/${ev.id}${ev.slug ? `/${ev.slug}` : ""}`;
-                                                navigator.clipboard?.writeText(url).catch(() => {});
-                                                toast.success("Event link copied!", { title: "Link Copied" });
-                                            }
-                                        }}
-                                    />
-                                ) : (
-                                    <EventActionRow
-                                        eventId={ev.id}
-                                        eventTitle={ev.title}
-                                        eventSummary={ev.summary || undefined}
-                                        initialLikeCount={ev.likesCount}
-                                        initialLiked={ev.hasLiked}
-                                        initialShareCount={(ev as any).sharesCount}
-                                        size="sm"
-                                    />
-                                )}
+                <div className="relative z-10 flex flex-col flex-1 min-w-0">
+                    {/* Full-Width, Bottom-Rounded Unobstructed Artwork Banner */}
+                    <div className="w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-neutral-900 rounded-b-2xl border-b-2 border-black shrink-0">
+                        {ev.coverImageUrl ? (
+                            <img
+                                src={ev.coverImageUrl}
+                                alt={ev.title}
+                                className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-[#FAF8F5] flex items-center justify-center font-black text-neutral-400 text-sm px-4 text-center">
+                                {ev.clubName}
                             </div>
+                        )}
+                    </div>
 
-                            {/* Timeline Status Badge & Scope Indicator */}
-                            <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
-                                <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-black shadow-[1px_1px_0px_#000] flex items-center gap-1 ${
-                                        isCompleted
-                                            ? "bg-neutral-200 text-neutral-800"
-                                            : isRegClosed
-                                            ? "bg-neutral-200 text-neutral-800"
-                                            : isLiveNow
-                                            ? "bg-emerald-300 text-black animate-pulse"
-                                            : isToday
-                                            ? "bg-amber-300 text-black"
-                                            : "bg-[#a2ff86] text-black"
-                                    }`}
-                                >
-                                    {isCompleted ? (
-                                        "Completed"
-                                    ) : isRegClosed ? (
-                                        <>
-                                            <Lock className="w-2.5 h-2.5" />
-                                            Reg Closed
-                                        </>
-                                    ) : isLiveNow ? (
-                                        <>
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-ping inline-block" />
-                                            Live Now
-                                        </>
-                                    ) : isToday ? (
-                                        "Live Today"
-                                    ) : (
-                                        "Upcoming"
-                                    )}
-                                </span>
-
-                                <span
-                                    className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-black shadow-[1px_1px_0px_#000] flex items-center gap-1 ${
-                                        isPanIndia ? "bg-[#FF9933] text-black" : "bg-sky-200 text-sky-950"
-                                    }`}
-                                >
-                                    {isPanIndia ? (
-                                        <>
-                                            <Globe2 className="w-2.5 h-2.5" />
-                                            Pan India
-                                        </>
-                                    ) : (
-                                        <>
-                                            <GraduationCap className="w-2.5 h-2.5" />
-                                            Campus
-                                        </>
-                                    )}
-                                </span>
-
-                                {ev.isTeamEvent ? (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#a2ff86] text-black border-2 border-black shadow-[1px_1px_0px_#000] flex items-center gap-1">
-                                        <Users className="w-2.5 h-2.5" />
-                                        Team ({ev.minTeamSize || 2} - {ev.maxTeamSize || 4})
-                                    </span>
-                                ) : (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white text-neutral-800 border-2 border-black shadow-[1px_1px_0px_#000] flex items-center gap-1">
-                                        <Users className="w-2.5 h-2.5" />
-                                        Individual
-                                    </span>
-                                )}
-                            </div>
+                    {/* Below-Banner Status & Social Row */}
+                    <div className="px-4 pt-3 flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span
+                                className={`px-2 py-0.5 rounded-md border border-black text-[10px] font-extrabold uppercase tracking-wider ${statusBadgeClass}`}
+                            >
+                                {statusLabel}
+                            </span>
                         </div>
 
-                        {/* Club Info Ribbon */}
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-1.5 shrink-0">
+                            {staticEngagement ? (
+                                <EngagementActionButtons
+                                    resource="event"
+                                    size="sm"
+                                    variant="pill"
+                                    likeCount={ev.likesCount}
+                                    likedByViewer={Boolean(ev.hasLiked)}
+                                    shareCount={ev.sharesCount || 0}
+                                    onLike={() => onToggleLike?.(ev)}
+                                    onShare={() => {
+                                        if (typeof window !== "undefined") {
+                                            const url = `${window.location.origin}/college-events/${ev.id}${ev.slug ? `/${ev.slug}` : ""}`;
+                                            navigator.clipboard?.writeText(url).catch(() => {});
+                                            toast.success("Event link copied!", { title: "Link Copied" });
+                                        }
+                                    }}
+                                />
+                            ) : (
+                                <EventActionRow
+                                    eventId={ev.id}
+                                    eventTitle={ev.title}
+                                    eventSummary={ev.summary || undefined}
+                                    initialLikeCount={ev.likesCount}
+                                    initialLiked={ev.hasLiked}
+                                    initialShareCount={ev.sharesCount}
+                                    size="sm"
+                                    variant="pill"
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Club, Title & Description */}
+                    <div className="px-4 pt-2.5 min-w-0">
+                        <div className="flex items-center gap-2 text-xs text-neutral-600 font-semibold min-w-0">
                             <Link
                                 to={`/clubs/${ev.clubSlug}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="flex items-center gap-2 group min-w-0"
+                                className="inline-flex items-center gap-2 min-w-0 hover:text-black transition-colors"
                             >
                                 {ev.clubLogoUrl ? (
                                     <img
@@ -445,223 +460,141 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                                         className="w-5 h-5 rounded-md border border-black object-cover shrink-0"
                                     />
                                 ) : (
-                                    <div className="w-5 h-5 rounded-md border border-black bg-[#a2ff86] flex items-center justify-center font-black text-[9px] shrink-0">
+                                    <span className="w-5 h-5 rounded-md border border-black bg-[#86EFAC] flex items-center justify-center font-black text-[9px] text-black shrink-0">
                                         {ev.clubName.slice(0, 2).toUpperCase()}
-                                    </div>
+                                    </span>
                                 )}
-                                <span className="text-xs font-black text-black group-hover:underline truncate">
-                                    {ev.clubName}
-                                </span>
+                                <span className="truncate font-bold text-neutral-800">{ev.clubName}</span>
                             </Link>
-
-                            <span
-                                suppressHydrationWarning
-                                className="text-[11px] font-bold text-neutral-500 shrink-0"
-                            >
-                                {new Date(ev.startsAt).toLocaleDateString(undefined, {
-                                    month: "short",
+                            <span aria-hidden="true" className="text-neutral-400">
+                                •
+                            </span>
+                            <span suppressHydrationWarning className="shrink-0 whitespace-nowrap tabular-nums">
+                                {new Date(ev.startsAt).toLocaleDateString("en-GB", {
                                     day: "numeric",
+                                    month: "short",
                                 })}
                             </span>
                         </div>
 
-                        {/* Title & Summary */}
-                        <h3 className="text-base font-semibold text-neutral-900 line-clamp-1 group-hover:text-black">
+                        <h3 className="mt-1.5 text-base sm:text-lg font-black text-neutral-950 leading-snug line-clamp-2">
                             {ev.title}
                         </h3>
-                        <p className="text-xs text-neutral-600 line-clamp-2 mt-1 leading-relaxed">
-                            {ev.summary || ev.description || (isPanIndia ? "Compete against students across India." : "Join this chapter meetup on campus.")}
+                        <p className="mt-1 text-xs sm:text-sm text-neutral-600 leading-relaxed line-clamp-2">
+                            {ev.summary ||
+                                ev.description ||
+                                (isPanIndia ? "Compete against students across India." : "Join this chapter meetup on campus.")}
                         </p>
+                    </div>
 
-                        {/* Timing and Location */}
-                        <div className="mt-3.5 space-y-1.5 text-xs text-neutral-600 font-medium">
-                            <div className="flex items-center gap-1.5 font-bold">
-                                <Clock className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
-                                <span suppressHydrationWarning>
-                                    {new Date(ev.startsAt).toLocaleTimeString(undefined, {
+                    {/* Compact Logistics Box */}
+                    <div className="mx-4 mt-3 mb-3.5 p-2.5 rounded-xl bg-[#FAF8F5]/90 border border-black/15 grid grid-cols-2 gap-2 text-xs">
+                    <div className="flex items-center gap-1.5 min-w-0 font-semibold text-neutral-700">
+                        <Clock className="w-3.5 h-3.5 text-neutral-500 shrink-0" aria-hidden="true" />
+                        <span suppressHydrationWarning className="truncate tabular-nums">
+                            {new Date(ev.startsAt).toLocaleTimeString("en-GB", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                            })}
+                            {ev.endsAt && (
+                                <span>
+                                    {" "}
+                                    –{" "}
+                                    {new Date(ev.endsAt).toLocaleTimeString("en-GB", {
                                         hour: "2-digit",
                                         minute: "2-digit",
                                     })}
-                                    {ev.endsAt && (
-                                        <span>
-                                            {" "}
-                                            –{" "}
-                                            {new Date(ev.endsAt).toLocaleTimeString(undefined, {
-                                                hour: "2-digit",
-                                                minute: "2-digit",
-                                            })}
-                                        </span>
-                                    )}
                                 </span>
-                            </div>
+                            )}
+                        </span>
+                    </div>
 
-                            <div className="flex items-center gap-1.5 font-bold truncate">
-                                <MapPin className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
-                                <span className="truncate">
-                                    {ev.venueOrLocation ||
-                                        (ev.locationType === "virtual"
-                                            ? "Virtual National Arena"
-                                            : ev.locationType === "hybrid"
-                                            ? "Hybrid Session"
-                                            : "Campus Hall")}
-                                </span>
-                            </div>
-                        </div>
+                    <div className="flex items-center gap-1.5 min-w-0 font-semibold text-neutral-700">
+                        <MapPin className="w-3.5 h-3.5 text-neutral-500 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{venueText}</span>
+                    </div>
 
-                        {/* Team Size Widget */}
-                        <div className="mt-3 flex items-center gap-2">
-                            <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000]">
-                                <div className="w-6 h-6 rounded-lg border border-black bg-[#FAF6EE] flex items-center justify-center shrink-0">
-                                    <Users className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                                </div>
-                                <div className="flex items-center gap-1.5 text-xs">
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
-                                        Team Size:
-                                    </span>
-                                    <span className="font-black text-black">
-                                        {ev.isTeamEvent
-                                            ? `${ev.minTeamSize || 2} - ${ev.maxTeamSize || 4} Members`
-                                            : "Individual Participation"}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Pan-India Tracking Status Banner */}
-                        {isPanIndia && (
-                            <div className="mt-3 p-2 rounded-xl bg-[#FAF6EE] border border-black/30 flex items-center justify-between text-[10px] font-bold">
-                                <span className="flex items-center gap-1 text-neutral-700 truncate">
-                                    <Bell className="w-3 h-3 text-[#FF9933] shrink-0" />
-                                    <span className="truncate">
-                                        {isRegistered
-                                            ? "Live Tracking Active • Pass Synced"
-                                            : "Registration required for start & deadline tracking"}
-                                    </span>
-                                </span>
-                                {isRegistered && (
-                                    <span className="text-emerald-700 font-black shrink-0 inline-flex items-center gap-1">
-                                        <Check className="w-3 h-3 stroke-[2.5]" />
-                                        <span>Synced</span>
-                                    </span>
-                                )}
-                            </div>
+                    <div className="col-span-2 pt-1.5 border-t border-black/10 flex items-center justify-between gap-2 font-semibold text-neutral-700">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <Users className="w-3.5 h-3.5 text-neutral-500 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{teamFormatText}</span>
+                        </span>
+                        {isPanIndia && isRegistered && (
+                            <span className="text-[10px] font-bold text-emerald-700 inline-flex items-center gap-1 shrink-0">
+                                <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                                <span>Synced</span>
+                            </span>
                         )}
                     </div>
-
-                    {/* Footer Action Bar */}
-                    <div className="mt-4 pt-3 border-t-2 border-black/10 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-600">
-                            <Users className="w-3.5 h-3.5 text-neutral-500" />
-                            <span>{ev.registrationsCount || 0} registered</span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                            {isRegistered ? (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onViewPass?.(ev);
-                                    }}
-                                    className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border-2 border-black text-xs font-black shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 cursor-pointer transition-transform active:scale-95"
-                                >
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                                    <span>View Pass</span>
-                                </button>
-                            ) : isPending ? (
-                                <span
-                                    className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 border-2 border-black text-xs font-black shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 select-none"
-                                    title="Application submitted to coordinators for review"
-                                >
-                                    <Clock className="w-3.5 h-3.5 text-amber-700" />
-                                    <span>Under Review</span>
-                                </span>
-                            ) : ev.registrationStatus === "rejected" ? (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onInitiateRegistration?.(ev);
-                                    }}
-                                    className="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 border-2 border-black text-xs font-black shadow-[1.5px_1.5px_0px_#000] flex items-center gap-1 cursor-pointer transition-transform active:scale-95"
-                                    title="Application was not selected. Click to re-apply."
-                                >
-                                    <span>Re-Apply</span>
-                                </button>
-                            ) : isCompleted ? (
-                                <span className="px-3 py-1.5 rounded-xl bg-neutral-100 text-neutral-500 border border-black/30 text-xs font-bold select-none">
-                                    Completed
-                                </span>
-                            ) : isRegClosed ? (
-                                <span className="px-3 py-1.5 rounded-xl bg-neutral-200 text-neutral-700 border-2 border-neutral-400 text-xs font-black shadow-[1.5px_1.5px_0px_#000] inline-flex items-center gap-1 select-none">
-                                    <Lock className="w-3 h-3 text-neutral-600" />
-                                    <span>Registration Closed</span>
-                                </span>
-                            ) : isRegUpcoming ? (
-                                <span className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-2 border-amber-300 text-xs font-black shadow-[1.5px_1.5px_0px_#000] inline-flex items-center gap-1 select-none">
-                                    <Clock className="w-3 h-3 text-amber-700" />
-                                    <span>Opens Soon</span>
-                                </span>
-                            ) : isPanIndia ? (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onInitiateRegistration?.(ev);
-                                    }}
-                                    className="px-3.5 py-1.5 rounded-xl bg-[#FF9933] hover:bg-[#ff881a] text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1"
-                                >
-                                    <span>Register & Track</span>
-                                    <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onInitiateRegistration?.(ev);
-                                    }}
-                                    className="px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ee673] text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-                                >
-                                    Apply
-                                </button>
-                            )}
-
-                            {ev.registrationUrl && (
-                                <a
-                                    href={ev.registrationUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="p-1.5 rounded-xl bg-white hover:bg-neutral-100 text-black border-2 border-black shadow-[1.5px_1.5px_0px_#000]"
-                                    title="External RSVP / Portal Link"
-                                >
-                                    <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                            )}
-                        </div>
-                    </div>
                 </div>
+
+                {/* Pinned Action Footer */}
+                <div className="mt-auto px-4 py-3 border-t border-black/10 flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-neutral-600 tabular-nums truncate">
+                        {registrationsCount === 0 ? "Be first to join" : `${registrationsCount} registered`}
+                    </span>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <PixelButton
+                            type="button"
+                            size="sm"
+                            rounded="xl"
+                            surface="brutal"
+                            color={footerAction.color}
+                            animation={footerAction.animation}
+                            twinkling={footerAction.twinkling}
+                            sparkRate={0.22}
+                            iconLeft={footerAction.iconLeft}
+                            iconRight={footerAction.iconRight}
+                            title={footerAction.title}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (footerAction.action === "viewPass") {
+                                    onViewPass?.(ev);
+                                } else if (footerAction.action === "register") {
+                                    onInitiateRegistration?.(ev);
+                                } else {
+                                    onSelectEvent?.(ev);
+                                }
+                            }}
+                            className="font-extrabold"
+                        >
+                            {footerAction.label}
+                        </PixelButton>
+
+                        {ev.registrationUrl && (
+                            <a
+                                href={ev.registrationUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="p-1.5 rounded-xl bg-white hover:bg-[#FAF8F5] text-black border border-black/30 hover:border-black transition-colors"
+                                title="External RSVP / Portal Link"
+                                aria-label="External RSVP or Portal Link"
+                            >
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                    )}
+                </div>
+            </div>
+            </div>
             </div>
         );
     };
 
-    const hasActiveFilters = timeFilter !== "live" || selectedClubId !== "all";
+    const hasActiveFilters = timeFilter !== "live";
 
     const resetEventFilters = () => {
         setTimeFilter("live");
-        setSelectedClubId("all");
     };
 
-    // SECTION 1: Pan-India National Arenas
+    // SECTION 1: Pan-India National Arenas (Horizontal Scroll)
     const renderPanIndiaSection = () => (
-        <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
-                <span className="sm:hidden">Inter-College Programs</span>
-                <span className="hidden sm:inline">Inter-College Hackathons &amp; Competitions</span>
-            </h2>
-
-            {filteredPanIndiaEvents.length === 0 ? (
+        <HorizontalEventCarousel
+            title="Inter-College Hackathons"
+            items={filteredPanIndiaEvents}
+            renderItem={(ev) => renderEventCard(ev, true)}
+            emptyState={
                 <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black text-center space-y-2">
                     <Globe2 className="w-7 h-7 text-neutral-400 mx-auto" />
                     <h4 className="text-sm font-semibold text-black">No Pan-India Events Match Current Filters</h4>
@@ -675,30 +608,24 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                                 setSearchQuery("");
                                 resetEventFilters();
                             }}
-                            className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ee673] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
+                            className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#86EFAC] hover:bg-[#4ADE80] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
                         >
                             <RotateCcw className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
                             <span>Reset Filters</span>
                         </button>
                     )}
                 </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {filteredPanIndiaEvents.map((ev) => renderEventCard(ev, true))}
-                </div>
-            )}
-        </div>
+            }
+        />
     );
 
-    // SECTION 2: Campus Events
+    // SECTION 2: Campus Events (Horizontal Scroll)
     const renderCampusSection = () => (
-        <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
-                <span className="sm:hidden">Campus Sessions</span>
-                <span className="hidden sm:inline">Campus Club Sessions &amp; Workshops</span>
-            </h2>
-
-            {filteredCampusEvents.length === 0 ? (
+        <HorizontalEventCarousel
+            title="Campus Sessions"
+            items={filteredCampusEvents}
+            renderItem={(ev) => renderEventCard(ev, false)}
+            emptyState={
                 <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black text-center space-y-2">
                     <GraduationCap className="w-7 h-7 text-neutral-400 mx-auto" />
                     <h4 className="text-sm font-semibold text-black">No Campus Sessions Match Current Filters</h4>
@@ -712,20 +639,28 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                                 setSearchQuery("");
                                 resetEventFilters();
                             }}
-                            className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#a2ff86] hover:bg-[#8ee673] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
+                            className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#86EFAC] hover:bg-[#4ADE80] text-black border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000] cursor-pointer"
                         >
                             <RotateCcw className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
                             <span>Reset Filters</span>
                         </button>
                     )}
                 </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {filteredCampusEvents.map((ev) => renderEventCard(ev, false))}
-                </div>
-            )}
-        </div>
+            }
+        />
     );
+
+    // SECTION 3: Most Recent Hackathons & Organized Events (Only shown when populated)
+    const renderRecentSection = () => {
+        if (filteredRecentEvents.length === 0) return null;
+        return (
+            <HorizontalEventCarousel
+                title="Recent Events"
+                items={filteredRecentEvents}
+                renderItem={(ev) => renderEventCard(ev, ev.scope === "PAN_INDIA")}
+            />
+        );
+    };
 
     // SMART SWAP WIDGET A: Pan-India National Spotlight & Host Callout
     const renderPanIndiaSpotlightWidget = () => (
@@ -850,215 +785,185 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
             aria-label="College Events Hub"
             className={sectionClassName}
         >
-            <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
-                {/* Header Banner */}
-                <div className="pb-5 border-b-2 border-black/55 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            {onOpenMobileSidebar && (
-                                <button
-                                    type="button"
-                                    onClick={onOpenMobileSidebar}
-                                    className="lg:hidden p-2 bg-white text-black rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-100 cursor-pointer shrink-0"
-                                    aria-label="Open sidebar"
-                                >
-                                    <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <line x1="3" y1="12" x2="21" y2="12" />
-                                        <line x1="3" y1="6" x2="21" y2="6" />
-                                        <line x1="3" y1="18" x2="21" y2="18" />
-                                    </svg>
-                                </button>
-                            )}
-                            <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p5-b2 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
-                                <Calendar className="w-5 h-5 text-black stroke-[2.5]" />
-                            </div>
-                            <HeadingTag className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight leading-tight">
+            <div className={`p-4 sm:p-6 lg:p-8 flex-1 min-w-0 space-y-6 ${showBottomIllustration ? "pb-[var(--mobile-dock-clearance)] lg:pb-8" : ""}`}>
+                {/* Header Banner (left on lg+) & Compact Search/Filter Bar (right on lg+, below on < lg) */}
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="flex items-start gap-3 min-w-0 lg:flex-1">
+                        {onOpenMobileSidebar && (
+                            <button
+                                type="button"
+                                onClick={onOpenMobileSidebar}
+                                className="lg:hidden mt-1 p-2 bg-white text-black rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-100 cursor-pointer shrink-0"
+                                aria-label="Open sidebar"
+                            >
+                                <svg className="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <line x1="3" y1="12" x2="21" y2="12" />
+                                    <line x1="3" y1="6" x2="21" y2="6" />
+                                    <line x1="3" y1="18" x2="21" y2="18" />
+                                </svg>
+                            </button>
+                        )}
+                        <div className="w-11 h-11 shrink-0 mt-0.5 rounded-xl bg-[#FDE047] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
+                            <Calendar className="w-5 h-5 text-black stroke-[2.5]" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <HeadingTag className="text-xl sm:text-2xl font-black tracking-tight leading-tight text-black">
                                 College &amp; National Events Hub
                             </HeadingTag>
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600 pt-0.5">
-                            <span className="inline-flex items-center gap-1.5">
-                                <Building2 className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
-                                <span>Campus: <strong className="font-black text-black">{collegeName}</strong></span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF9933]/20 border border-[#FF9933] text-black text-[11px] font-black">
-                                <Globe2 className="w-3 h-3 text-[#FF9933]" />
-                                {allPanIndiaEvents.length} Pan India
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 border border-sky-400 text-sky-950 text-[11px] font-black">
-                                <GraduationCap className="w-3 h-3 text-sky-700" />
-                                {allCampusEvents.length} Campus
-                            </span>
+                            <p className="mt-1 text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
+                                Discover flagship hackathons, hands-on club workshops, and inter-college competitions.
+                            </p>
                         </div>
                     </div>
 
-                    {/* Right Header Controls: Search Input + Icon-Only Filter Dropdown */}
+                    {/* Grounded Search & Filter Foundation Card */}
                     {!hasNoCollege && (
-                        <div className="w-full lg:w-auto lg:ml-auto flex items-center gap-2 shrink-0">
-                            <div className="relative flex-1 lg:w-72 xl:w-80">
-                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 stroke-[2.5]" aria-hidden="true" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search by title, topics, hackathons, clubs, or location..."
-                                    aria-label="Search events by title, topics, hackathons, clubs, or location"
-                                    className="w-full h-10 pl-9 pr-8 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-bold text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#a2ff86] transition-all"
-                                />
-                                {searchQuery && (
+                        <div className="w-full lg:w-[23rem] xl:w-[27rem] shrink-0 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] p-2 sm:p-2.5">
+                            {/* Top Row: Search Input + Compact Filter Button */}
+                            <div className="flex items-center gap-2">
+                                <div className="h-10 flex-1 min-w-0 rounded-xl bg-[#FAF8F5] border border-black/15 px-3 text-xs sm:text-sm focus-within:border-black focus-within:bg-white flex items-center gap-2 transition-colors">
+                                    <Search className="w-4 h-4 text-neutral-500 stroke-[2.5] shrink-0" aria-hidden="true" />
+                                    <input
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder="Search events, clubs, topics..."
+                                        aria-label="Search events, clubs, and topics"
+                                        className="w-full min-w-0 bg-transparent text-xs sm:text-sm font-medium text-black placeholder:text-neutral-500 focus:outline-none"
+                                    />
+                                    {searchQuery && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setSearchQuery("")}
+                                            className="text-neutral-500 hover:text-black cursor-pointer p-0.5 shrink-0"
+                                            aria-label="Clear search"
+                                            title="Clear search"
+                                        >
+                                            <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="relative shrink-0" ref={filterContainerRef}>
                                     <button
                                         type="button"
-                                        onClick={() => setSearchQuery("")}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-black cursor-pointer p-0.5"
-                                        aria-label="Clear search"
-                                        title="Clear search"
+                                        onClick={() => setIsFilterOpen((prev) => !prev)}
+                                        aria-label="Filter events and invite club leads"
+                                        aria-expanded={isFilterOpen}
+                                        aria-haspopup="dialog"
+                                        title="Filters & Invite Club Leads"
+                                        className={`relative h-10 px-3 shrink-0 rounded-xl border-[1.5px] border-black text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                                            isFilterOpen || hasActiveFilters
+                                                ? "bg-[#FDE047] text-black"
+                                                : "bg-white hover:bg-[#FDE047] text-black"
+                                        }`}
                                     >
-                                        <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    </button>
-                                )}
-                            </div>
-
-                            <div className="relative shrink-0" ref={filterContainerRef}>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsFilterOpen((prev) => !prev)}
-                                    aria-label="Filter events, select club, and invite club leads"
-                                    aria-expanded={isFilterOpen}
-                                    aria-haspopup="dialog"
-                                    title="Filters & Invite Club Leads"
-                                    className={`relative w-10 h-10 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] flex items-center justify-center transition-all cursor-pointer ${
-                                        isFilterOpen || hasActiveFilters
-                                            ? "bg-[#a2ff86] text-black"
-                                            : "bg-[#FAF6EE] hover:bg-white text-black"
-                                    }`}
-                                >
-                                    <Filter className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-                                    {hasActiveFilters && (
-                                        <span
-                                            className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-black border border-white"
-                                            aria-hidden="true"
-                                        />
-                                    )}
-                                </button>
-
-                                {isFilterOpen && (
-                                    <div
-                                        role="dialog"
-                                        aria-label="Event filters and club actions"
-                                        className="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-3.5 space-y-3.5 z-[100]"
-                                    >
-                                        {/* Top Summary & Reset */}
-                                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/15">
-                                            <div className="flex items-center gap-1.5">
-                                                <SlidersHorizontal className="w-3.5 h-3.5 text-black stroke-[2.5]" aria-hidden="true" />
-                                                <span className="text-[11px] font-black uppercase tracking-wider text-black">
-                                                    Event Filters
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-[10px] font-mono font-bold text-neutral-600 bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black/25">
-                                                    {filteredEvents.length} shown
-                                                </span>
-                                                {hasActiveFilters && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={resetEventFilters}
-                                                        className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-700 hover:text-black cursor-pointer"
-                                                    >
-                                                        <RotateCcw className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
-                                                        <span>Reset</span>
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Timeline / Event Status Filter */}
-                                        <div className="space-y-1.5">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
-                                                Event Timeline
-                                            </span>
-                                            <div className="space-y-1">
-                                                {[
-                                                    { id: "live" as const, label: "Live & Upcoming", count: activeEvents.length },
-                                                    { id: "today" as const, label: "Today", count: todayEvents.length },
-                                                    { id: "closed" as const, label: "Registration Closed", count: registrationClosedEvents.length },
-                                                    { id: "completed" as const, label: "Completed", count: completedEvents.length },
-                                                    { id: "passes" as const, label: "My Passes", count: myRegisteredEventsCount },
-                                                ].map((item) => {
-                                                    const isSelected =
-                                                        item.id === "live"
-                                                            ? timeFilter === "live" || timeFilter === "all"
-                                                            : timeFilter === item.id;
-                                                    return (
-                                                        <button
-                                                            key={item.id}
-                                                            type="button"
-                                                            onClick={() => setTimeFilter(item.id)}
-                                                            className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none ${
-                                                                isSelected
-                                                                    ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
-                                                                    : "text-neutral-800 font-bold hover:bg-[#FAF6EE] hover:text-black border border-transparent"
-                                                            }`}
-                                                        >
-                                                            <span className="flex items-center gap-2 truncate">
-                                                                <span className="truncate">{item.label}</span>
-                                                                <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono border ${
-                                                                    isSelected
-                                                                        ? "bg-white border-black text-black"
-                                                                        : "bg-[#FAF6EE] border-black/20 text-neutral-600"
-                                                                }`}>
-                                                                    {item.count}
-                                                                </span>
-                                                            </span>
-                                                            {isSelected && (
-                                                                <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
-                                                            )}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-
-                                        {/* Campus Club Filter */}
-                                        {availableClubs.length > 0 && (
-                                            <div className="pt-2.5 border-t border-black/15 space-y-1.5">
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
-                                                    Campus Club
-                                                </span>
-                                                <NeoSelect
-                                                    value={selectedClubId}
-                                                    onChange={(val) => setSelectedClubId(val)}
-                                                    size="sm"
-                                                    placement="bottom"
-                                                    aria-label="Filter by campus club"
-                                                    options={[
-                                                        { value: "all", label: "All Campus Clubs" },
-                                                        ...availableClubs.map((c) => ({
-                                                            value: c.id,
-                                                            label: c.name,
-                                                        })),
-                                                    ]}
-                                                />
-                                            </div>
+                                        <Filter className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                        <span>Filter</span>
+                                        {hasActiveFilters && (
+                                            <span
+                                                className="w-2 h-2 rounded-full bg-black"
+                                                aria-hidden="true"
+                                            />
                                         )}
+                                    </button>
 
-                                        {/* Invite Club Leads Action */}
-                                        <div className="pt-2.5 border-t-2 border-black/15">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsFilterOpen(false);
-                                                    handleOpenInviteModal("wakeUpCall");
-                                                }}
-                                                className="w-full px-3 py-2 rounded-xl bg-[#FFE566] hover:bg-yellow-300 text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1.5 transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-                                                title="Invite club presidents and societies to publish on Orbix"
-                                            >
-                                                <Share2 className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                                                <span>Invite Club Leads</span>
-                                            </button>
+                                    {isFilterOpen && (
+                                        <div
+                                            role="dialog"
+                                            aria-label="Event filters and club actions"
+                                            className="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-3.5 space-y-3.5 z-[100]"
+                                        >
+                                            {/* Top Summary & Reset */}
+                                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/15">
+                                                <div className="flex items-center gap-1.5">
+                                                    <SlidersHorizontal className="w-3.5 h-3.5 text-black stroke-[2.5]" aria-hidden="true" />
+                                                    <span className="text-[11px] font-black uppercase tracking-wider text-black">
+                                                        Event Filters
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[10px] font-mono font-bold text-neutral-600 bg-[#FAF8F5] px-2 py-0.5 rounded-md border border-black/25">
+                                                        {filteredEvents.length} shown
+                                                    </span>
+                                                    {hasActiveFilters && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={resetEventFilters}
+                                                            className="inline-flex items-center gap-1 text-[10px] font-black text-neutral-700 hover:text-black cursor-pointer"
+                                                        >
+                                                            <RotateCcw className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+                                                            <span>Reset</span>
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Timeline / Event Status Filter */}
+                                            <div className="space-y-1.5">
+                                                <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                                                    Event Timeline
+                                                </span>
+                                                <div className="space-y-1">
+                                                    {[
+                                                        { id: "live" as const, label: "Live & Upcoming", count: activeEventsCount },
+                                                        { id: "today" as const, label: "Today", count: todayEventsCount },
+                                                        { id: "closed" as const, label: "Registration Closed", count: registrationClosedCount },
+                                                        { id: "completed" as const, label: "Completed", count: completedCount },
+                                                        { id: "passes" as const, label: "My Passes", count: myRegisteredEventsCount },
+                                                    ].map((item) => {
+                                                        const isSelected =
+                                                            item.id === "live"
+                                                                ? timeFilter === "live" || timeFilter === "all"
+                                                                : timeFilter === item.id;
+                                                        return (
+                                                            <button
+                                                                key={item.id}
+                                                                type="button"
+                                                                onClick={() => setTimeFilter(item.id)}
+                                                                className={`w-full px-3 py-2 text-xs rounded-xl cursor-pointer flex items-center justify-between gap-2 transition-colors select-none ${
+                                                                    isSelected
+                                                                        ? "bg-[#86EFAC] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                                                        : "text-neutral-800 font-bold hover:bg-[#FAF8F5] hover:text-black border border-transparent"
+                                                                }`}
+                                                            >
+                                                                <span className="flex items-center gap-2 truncate">
+                                                                    <span className="truncate">{item.label}</span>
+                                                                    <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono border ${
+                                                                        isSelected
+                                                                            ? "bg-white border-black text-black"
+                                                                            : "bg-[#FAF8F5] border-black/20 text-neutral-600"
+                                                                    }`}>
+                                                                        {item.count}
+                                                                    </span>
+                                                                </span>
+                                                                {isSelected && (
+                                                                    <Check className="w-3.5 h-3.5 stroke-[3] text-black shrink-0" aria-hidden="true" />
+                                                                )}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+
+                                            {/* Invite Club Leads Action */}
+                                            <div className="pt-2.5 border-t-2 border-black/15">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsFilterOpen(false);
+                                                        handleOpenInviteModal("wakeUpCall");
+                                                    }}
+                                                    className="w-full px-3 py-2 rounded-xl bg-[#FDE047] hover:bg-yellow-300 text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1.5 transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+                                                    title="Invite club presidents and societies to publish on Orbix"
+                                                >
+                                                    <Share2 className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                                    <span>Invite Club Leads</span>
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
+                                    )}
+                                </div>
                             </div>
                         </div>
                     )}
@@ -1130,18 +1035,40 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                                 {renderCampusWakeUpCallWidget()}
                             </div>
                         ) : (
-                            <div className="space-y-8">
-                                {shouldElevateCampus ? (
-                                    <>
-                                        {renderCampusSection()}
-                                        {renderPanIndiaSpotlightWidget()}
-                                    </>
-                                ) : (
-                                    <>
-                                        {renderPanIndiaSection()}
-                                        {hasAnyCampus ? renderCampusSection() : renderCampusWakeUpCallWidget()}
-                                    </>
-                                )}
+                            <div className="space-y-8 min-w-0">
+                                {(() => {
+                                    const hasRecent = filteredRecentEvents.length > 0;
+                                    const hasQueryOrFilter = hasActiveFilters || Boolean(searchQuery.trim());
+                                    const noMatchesAnywhere = filteredEvents.length === 0;
+                                    const showPanIndia =
+                                        filteredPanIndiaEvents.length > 0 ||
+                                        noMatchesAnywhere ||
+                                        (hasActiveOrClosedPool && !hasQueryOrFilter) ||
+                                        (!hasRecent && !hasQueryOrFilter);
+                                    const showCampus =
+                                        filteredCampusEvents.length > 0 ||
+                                        noMatchesAnywhere ||
+                                        (hasActiveOrClosedPool && !hasQueryOrFilter) ||
+                                        (!hasRecent && !hasQueryOrFilter);
+
+                                    if (shouldElevateCampus) {
+                                        return (
+                                            <>
+                                                {showCampus && renderCampusSection()}
+                                                {renderRecentSection()}
+                                                {renderPanIndiaSpotlightWidget()}
+                                            </>
+                                        );
+                                    }
+
+                                    return (
+                                        <>
+                                            {showPanIndia && renderPanIndiaSection()}
+                                            {hasAnyCampus ? showCampus && renderCampusSection() : renderCampusWakeUpCallWidget()}
+                                            {renderRecentSection()}
+                                        </>
+                                    );
+                                })()}
                             </div>
                         )}
                     </>

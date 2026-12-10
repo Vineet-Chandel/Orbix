@@ -14,8 +14,9 @@ import {
 
 export { PIXEL_BUTTON_ANIMATIONS, type PixelButtonAnimation };
 
-export type PixelButtonSize = "xs" | "sm" | "md" | "lg" | "nav";
+export type PixelButtonSize = "xs" | "sm" | "md" | "lg" | "nav" | "tag";
 export type PixelButtonSurface = "glossy" | "brutal";
+export type PixelButtonRounded = "full" | "xl";
 export type PixelButtonCopyState = "idle" | "writing" | "copied" | "error";
 
 export interface PixelButtonProps
@@ -47,6 +48,11 @@ export interface PixelButtonProps
      * Button size preset. Defaults to "md".
      */
     size?: PixelButtonSize;
+
+    /**
+     * Border radius preset for the button frame and pixel canvas layer. Defaults to "full".
+     */
+    rounded?: PixelButtonRounded;
 
     /**
      * Tiny pixel cell size in CSS pixels. Defaults to 4.
@@ -160,6 +166,12 @@ const SIZE_CLASSES: Record<PixelButtonSize, string> = {
     md: "min-h-[40px] px-4.5 py-2 gap-2 text-sm font-semibold",
     lg: "min-h-[44px] px-5.5 py-2.5 gap-2.5 text-base font-semibold",
     nav: "min-h-[34px] sm:min-h-[36px] lg:min-h-[40px] py-1 gap-2 sm:gap-2.5 lg:gap-3 text-xs lg:text-sm font-black",
+    tag: "min-h-[34px] px-2.5 py-1.5 gap-1.5 text-xs font-black",
+};
+
+const ROUNDED_CLASSES: Record<PixelButtonRounded, string> = {
+    full: "rounded-full",
+    xl: "rounded-xl",
 };
 
 let lastLiveAnnouncement = "";
@@ -217,6 +229,7 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
             animation = "sparkle",
             surface = "glossy",
             size = "md",
+            rounded = "full",
             pixelSize = 4,
             pixelGap = 1,
             glowRadius = 72,
@@ -400,18 +413,23 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
                 }
             };
 
-            const rect = btn.getBoundingClientRect();
-            rebuildPixelGrid(sim, canvas, rect.width, rect.height, configRef.current);
+            const measureCanvasBox = () => ({
+                width: canvas.clientWidth || btn.clientWidth,
+                height: canvas.clientHeight || btn.clientHeight,
+            });
+
+            const initialBox = measureCanvasBox();
+            rebuildPixelGrid(sim, canvas, initialBox.width, initialBox.height, configRef.current);
             syncLoopState();
 
             let resizeObserver: ResizeObserver | null = null;
             if (typeof ResizeObserver !== "undefined") {
-                resizeObserver = new ResizeObserver((entries) => {
-                    const entry = entries[0];
-                    const nextW = entry ? entry.contentRect.width : btn.clientWidth;
-                    const nextH = entry ? entry.contentRect.height : btn.clientHeight;
-                    rebuildPixelGrid(sim, canvas, nextW, nextH, configRef.current);
-                    syncLoopState();
+                resizeObserver = new ResizeObserver(() => {
+                    const { width: nextW, height: nextH } = measureCanvasBox();
+                    if (nextW !== sim.width || nextH !== sim.height) {
+                        rebuildPixelGrid(sim, canvas, nextW, nextH, configRef.current);
+                        syncLoopState();
+                    }
                 });
                 resizeObserver.observe(btn);
             }
@@ -442,9 +460,10 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
             const btn = buttonRef.current;
             const canvas = canvasRef.current;
             if (!btn || !canvas || typeof window === "undefined") return;
-            const rect = btn.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-                rebuildPixelGrid(simRef.current, canvas, rect.width, rect.height, configRef.current);
+            const nextW = canvas.clientWidth || btn.clientWidth;
+            const nextH = canvas.clientHeight || btn.clientHeight;
+            if (nextW > 0 && nextH > 0) {
+                rebuildPixelGrid(simRef.current, canvas, nextW, nextH, configRef.current);
             }
             if (simRef.current.reducedMotion) {
                 drawStatic();
@@ -752,6 +771,7 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
                     ? copiedLabel
                     : children;
 
+        const roundedClass = ROUNDED_CLASSES[rounded];
         const isBrutal = surface === "brutal";
         const boxShadowValue = isBrutal
             ? undefined
@@ -782,7 +802,7 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
                     ["--pixel-focus-ring" as string]: palette.focusRing,
                     ...style,
                 }}
-                className={`orbix-pixel-button orbix-square-press group relative inline-flex items-center justify-center rounded-full tracking-tight select-none whitespace-nowrap transition-[transform,box-shadow,filter] duration-150 ${
+                className={`orbix-pixel-button orbix-square-press group relative inline-flex items-center justify-center ${roundedClass} tracking-tight select-none whitespace-nowrap transition-[transform,box-shadow,filter] duration-150 ${
                     isBrutal
                         ? "border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000]"
                         : "border hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985]"
@@ -797,7 +817,7 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
             >
                 <span
                     aria-hidden="true"
-                    className="orbix-pixel-canvas-layer pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+                    className={`orbix-pixel-canvas-layer pointer-events-none absolute inset-0 overflow-hidden ${roundedClass}`}
                 >
                     <canvas
                         ref={canvasRef}
@@ -805,7 +825,7 @@ export const PixelButton = React.forwardRef<HTMLButtonElement, PixelButtonProps>
                         className="block w-full h-full pointer-events-none"
                     />
                     <span
-                        className="pointer-events-none absolute inset-0 rounded-full"
+                        className={`pointer-events-none absolute inset-0 ${roundedClass}`}
                         style={{
                             boxShadow: `inset 0 1px 0 ${palette.innerHighlight}, inset 0 -1px 0 rgba(0, 0, 0, 0.22), inset 0 0 0 1px ${palette.innerRing}`,
                         }}

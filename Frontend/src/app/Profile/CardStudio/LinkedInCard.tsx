@@ -257,10 +257,10 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                     </div>
 
                     {/* Middle Content Section - Naturally Fills Height */}
-                    <div className="px-9 flex-1 flex flex-col justify-between -mt-14 relative z-20 pb-3 pt-1">
+                    <div className="px-9 flex-1 flex flex-col justify-between -mt-14 relative z-20 pb-3 pt-1 min-w-0">
                         {/* Avatar & Identity Header Row (Image 1 Structure) */}
-                        <div className="flex items-end justify-between gap-6">
-                            <div className="flex items-center gap-5">
+                        <div className="flex items-end justify-between gap-6 min-w-0">
+                            <div className="flex items-center gap-5 min-w-0">
                                 {/* Profile Avatar */}
 
                                 <div className="relative flex-shrink-0 w-36 h-36">
@@ -308,7 +308,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
 
 
                                 {/* Identity & Classification Settlement */}
-                                <div className="flex flex-col gap-1.5 justify-center">
+                                <div className="flex flex-col gap-1.5 justify-center min-w-0">
                                     {/* Line 1: Name + Verified Badge + Open To Work Badge (Image 2) */}
                                     <div className="flex items-center gap-2.5 flex-wrap">
                                         <h2 className="text-5xl font-semibold text-white tracking-tight leading-none">
@@ -419,9 +419,9 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                         </div>
 
                         {/* Two Columns Dashboard Content - Full Height Rich Blocks */}
-                        <div className="grid grid-cols-12 gap-5 mt-3 flex-1 items-stretch">
+                        <div className="grid grid-cols-12 gap-5 mt-3 flex-1 items-stretch min-w-0">
                             {/* Left Column (7 cols): Coding Submissions Heatmap + 4 Stats Tiles */}
-                            <div className="col-span-7 flex flex-col justify-between space-y-3">
+                            <div className="col-span-7 flex flex-col justify-between space-y-3 min-w-0">
                                 {/* Coding Submissions Chart (4-Month Multi-Platform Submissions, excl. GitHub) */}
                                 <CodingSubmissionsChart
                                     connectedPortals={connectedPortals || {}}
@@ -431,7 +431,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                 />
 
                                 {/* 4 Key Stats Row */}
-                                <div className="grid grid-cols-4 gap-3">
+                                <div className="grid grid-cols-4 gap-3 min-w-0">
                                     {/* Total Solved */}
                                     <div className="rounded-2xl bg-white/[0.05] p-3.5 flex flex-col items-center justify-center text-center">
                                         <span className="text-2xl font-black text-white tracking-tight font-mono">
@@ -495,7 +495,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                             </div>
 
                             {/* Right Column (5 cols): Showcased Platform or Contest Slots */}
-                            <div className="col-span-5 flex flex-col justify-between space-y-2.5">
+                            <div className="col-span-5 flex flex-col justify-between space-y-2.5 min-w-0">
                                 {showcaseMode === "contests" ? (
                                     <div className="space-y-2 flex-1 flex flex-col justify-between">
                                         <div className="flex items-center justify-between text-xs font-black text-neutral-400 px-1">
@@ -682,7 +682,7 @@ export const LinkedInCard: React.FC<LinkedInCardProps> = React.memo(({
                                                         </div>
 
                                                         {/* 3-Column Engineering Metrics Grid */}
-                                                        <div className="grid grid-cols-3 gap-2 flex-1">
+                                                        <div className="grid grid-cols-3 gap-2 flex-1 min-w-0">
                                                             <div className="rounded-xl bg-white/[0.05] p-2.5 flex flex-col justify-between">
                                                                 <div className="flex items-center justify-between">
                                                                     <span className="text-[10px] font-mono uppercase text-neutral-400 font-bold">Commits</span>

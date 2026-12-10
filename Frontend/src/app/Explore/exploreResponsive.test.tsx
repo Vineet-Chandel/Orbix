@@ -17,10 +17,16 @@ test("shared workspace frame retains all boundaries and a larger inset than its 
     assert.match(personalWorkspaceFrameClass, /rounded-2xl border-2 border-black shadow-\[6px_6px_0px_#000\]/);
     assert.match(personalWorkspaceFrameClass, /overflow-y-auto/);
     assert.match(personalWorkspaceInsetClass, /p-2 sm:p-3/);
+    assert.doesNotMatch(personalWorkspaceInsetClass, /mobile-dock-clearance/);
     const dashboard = readFileSync(new URL("../Dashboard/Landing.tsx", import.meta.url), "utf8");
     const explore = readFileSync(new URL("./ExploreView.tsx", import.meta.url), "utf8");
+    const clubDashboard = readFileSync(new URL("../Club/ClubDashboardPage.tsx", import.meta.url), "utf8");
+    const educatorWorkspace = readFileSync(new URL("../Educator/EducatorWorkspace.tsx", import.meta.url), "utf8");
     assert.match(dashboard, /aria-label="Orbix Developer Dashboard"\s+className=\{personalWorkspaceFrameClass\}/);
     assert.match(explore, /aria-label="Orbix Explore"\s+className=\{personalWorkspaceFrameClass\}/);
+    assert.match(explore, /pb-\[calc\(var\(--mobile-dock-clearance\)\+24px\)\]/);
+    assert.match(clubDashboard, /<div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 p-2 sm:p-3">\s*<section\s+aria-label="Orbix Club Space"/);
+    assert.doesNotMatch(educatorWorkspace, /mb-\[var\(--mobile-dock-clearance\)\]/);
 });
 
 test("fluid track sizing never forces cards below 320px when enough content width exists", () => {
@@ -60,6 +66,12 @@ test("developer identities preserve long Unicode names, handles, Top-10 crowns a
     assert.doesNotMatch(scoreMarkup, /role="tooltip"/);
     assert.match(scoreMarkup, /Rank #4/);
     assert.match(scoreMarkup, /grid-cols-1 grid-rows-1/);
+    assert.match(scoreMarkup, /data-pixel-color="yellow"/);
+    assert.match(scoreMarkup, /data-pixel-animation="sparkle"/);
+    assert.match(scoreMarkup, /<canvas/);
+    assert.match(scoreMarkup, /rounded-xl/);
+    assert.doesNotMatch(scoreMarkup, /rounded-full/);
+    assert.match(scoreMarkup, /min-h-\[34px\]/);
     assert.match(exploreCardFooterClass, /justify-between/);
 
     assert.equal(resolveExploreLeaderboardRank({ id: "fixture", username: "missing", leaderboardRank: 2 }), 2);

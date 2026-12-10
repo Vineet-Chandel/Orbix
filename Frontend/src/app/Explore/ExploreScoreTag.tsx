@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Award, Crown, Trophy } from "lucide-react";
+import { PixelButton } from "../../components/buttons";
 import { CROWN_TIER_PALETTES, getCrownTier } from "../../components/leaderboard/crownTiers";
 import type { ExploreDeveloper } from "../../utils/profileApi";
 import { resolveExploreLeaderboardRank } from "./exploreRank";
@@ -30,8 +31,15 @@ export const ExploreScoreTag: React.FC<ExploreScoreTagProps> = ({ candidate, ran
     const tierPalette = crownTier ? CROWN_TIER_PALETTES[crownTier] : null;
 
     return (
-        <button
+        <PixelButton
             type="button"
+            color="yellow"
+            animation="sparkle"
+            surface="brutal"
+            size="tag"
+            rounded="xl"
+            squashOnHit={false}
+            className="overflow-hidden"
             aria-pressed={toggled || undefined}
             aria-label={`Orbix Score ${formattedScore}, ${rankSummary}`}
             onMouseEnter={() => setHovered(true)}
@@ -56,7 +64,6 @@ export const ExploreScoreTag: React.FC<ExploreScoreTagProps> = ({ candidate, ran
                 e.stopPropagation();
                 setToggled((prev) => !prev);
             }}
-            className="relative inline-flex min-h-[34px] items-center justify-center overflow-hidden rounded-xl border-2 border-black bg-[#FFE566] px-2.5 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_#000] transition-colors duration-150 hover:bg-[#ffd91a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black cursor-pointer"
         >
             <span className="grid grid-cols-1 grid-rows-1 items-center justify-items-center">
                 {/* Default Layer: Orbix Score */}
@@ -99,6 +106,6 @@ export const ExploreScoreTag: React.FC<ExploreScoreTagProps> = ({ candidate, ran
                     )}
                 </span>
             </span>
-        </button>
+        </PixelButton>
     );
 };

@@ -254,7 +254,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
             aria-label="Orbix Resume Intelligence & Profile Resume"
             className={`flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between ${className}`}
         >
-            <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+            <div className="p-4 sm:p-6 lg:p-8 pb-[var(--mobile-dock-clearance)] lg:pb-8 flex-1 space-y-6">
                 <div className="mx-auto w-full max-w-7xl my-1">
                     {/* ========================================================================= */}
                     {/* PAGE HEADER: Product Title, Value Promise & Top Action Buttons */}

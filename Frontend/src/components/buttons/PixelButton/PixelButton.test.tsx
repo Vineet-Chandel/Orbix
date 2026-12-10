@@ -69,3 +69,17 @@ test("PixelPromptButton renders live status region outside the button and prompt
     // Live status region must live outside the <button> element
     assert.match(html, /<\/button><span[^>]*role="status"/);
 });
+
+test("PixelButton supports rounded-xl brutal tag sizing without rounded-full clipping", () => {
+    const html = renderToStaticMarkup(
+        <PixelButton color="yellow" animation="sparkle" surface="brutal" size="tag" rounded="xl">
+            <span>3,049</span>
+        </PixelButton>
+    );
+
+    assert.match(html, /data-pixel-color="yellow"/);
+    assert.match(html, /data-pixel-animation="sparkle"/);
+    assert.match(html, /min-h-\[34px\]/);
+    assert.match(html, /rounded-xl/);
+    assert.doesNotMatch(html, /rounded-full/);
+});

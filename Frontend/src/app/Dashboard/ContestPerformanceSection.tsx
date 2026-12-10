@@ -1241,7 +1241,7 @@ export const ContestPerformanceView: React.FC<ContestPerformanceViewProps> = ({
                 </div>
 
                 {/* Right Side: Recent Contests */}
-                <div className="w-full">
+                <div className="w-full min-w-0">
                     {staticRecentContests ? (
                         <RecentContestsCardView
                             remoteData={contestData}

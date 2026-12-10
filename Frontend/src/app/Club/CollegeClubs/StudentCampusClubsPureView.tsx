@@ -180,7 +180,7 @@ export const StudentCampusClubsPureView: React.FC<StudentCampusClubsPureViewProp
             aria-label="Campus Clubs and Chapters"
             className={sectionClassName}
         >
-            <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+            <div className={`p-4 sm:p-6 lg:p-8 flex-1 space-y-6 ${showBottomIllustration ? "pb-[var(--mobile-dock-clearance)] lg:pb-8" : ""}`}>
                 {/* Header Bar */}
                 <header className="pb-5 border-b-2 border-black/55 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">

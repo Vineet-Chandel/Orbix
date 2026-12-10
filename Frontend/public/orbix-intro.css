@@ -73,8 +73,43 @@
   transform: translate3d(0, -18px, 0);
 }
 .orbix-intro--contained { position: relative; min-height: 100svh; }
-.orbix-intro__recovery { position: absolute; top: 50%; left: var(--intro-gutter); display: flex; gap: 24px; font-size: 13px; }
-.orbix-intro__recovery button { color: inherit; font: inherit; background: none; border: 0; text-decoration: underline; padding: 8px 0; cursor: pointer; }
+.orbix-intro__recovery {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 99999;
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 1.5rem));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid #000;
+  background: #fffbeb;
+  color: #111;
+  font-family: var(--font-ui, system-ui, sans-serif);
+  box-shadow: 4px 4px 0 #000;
+}
+.orbix-intro__recovery-copy { min-width: 0; }
+.orbix-intro__recovery-title { margin: 0; font-size: 14px; font-weight: 900; line-height: 1.25; }
+.orbix-intro__recovery-message { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: #262626; line-height: 1.4; }
+.orbix-intro__recovery-btn {
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px solid #000;
+  background: #ffe566;
+  color: #000;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 6px 12px;
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+}
+.orbix-intro__recovery-btn:hover { background: #ffd91a; }
 @keyframes orbix-letter-in {
   from { transform: translateY(125%) rotate(8deg); }
   to { transform: translateY(0) rotate(0); }

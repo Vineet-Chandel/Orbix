@@ -5,17 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
     Code2,
     GitBranch,
-    Briefcase,
-    Mail,
-    MapPin,
     ExternalLink,
-    CreditCard,
     ArrowRight,
     FileText,
     Download,
-    Eye,
     X,
-    GraduationCap,
     ShieldCheck,
     WifiOff,
     ServerCrash,
@@ -27,17 +21,14 @@ import {
     Home,
     Clock,
     Settings,
-    ShieldAlert,
     Sparkles,
     FolderKanban,
 } from "lucide-react";
 import { ProjectCard } from "../../components/projects/ProjectCard";
 import { ProjectDetailModal } from "../../components/projects/ProjectDetailModal";
-import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { fetchUserProjects } from "../../api/projectApi";
 import type { ProjectItem } from "../../types/project";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
-import { RelationshipActionButton } from "../../components/RelationshipActionButton";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { OrbixLogo } from "../../components/OrbixLogo";
 import { blockTargetUser } from "../../api/relationshipApi";
@@ -50,16 +41,12 @@ import {
 } from "../../utils/profileApi";
 import { isDemoProfileUsername, demoPublicProfile, demoConnectedPortals, demoProjects } from "../../data/demoProfileData";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
-import { LinkedInCard } from "./CardStudio/LinkedInCard";
 import { HireMeModal } from "./HireMeModal";
-import { VerifiedBadge } from "../../components/VerifiedBadge";
 import { useModalDismiss } from "../../hooks/useModalDismiss";
 import { GetTheCardModal } from "./GetTheCardModal";
-import { CARD_THEMES } from "./CardStudio/types";
 import { useToast } from "../../context/ToastContext";
 import { useAppSelector } from "../../store";
 import { Sidebar } from "../Dashboard/Sidebar";
-import { getPlatformIcon, sanitizePlatformUrl } from "../../utils/platformLinks";
 import {
     aggregateCodingStats,
     getCoderType,
@@ -74,7 +61,8 @@ import { ContestPerformanceSection } from "../Dashboard/ContestPerformanceSectio
 import { DevelopmentContributionsTable } from "../Dashboard/DevelopmentContributionsTable";
 import { DevelopmentAnalyticsSection } from "../Dashboard/DevelopmentAnalytics/DevelopmentAnalyticsSection";
 import { ConnectedAccountsSection } from "./ConnectedAccountsSection";
-import { ProfileBioPreview, getCleanDisplayHandle } from "./profileShowcaseShared";
+import { PublicProfileTopSection } from "./PublicProfileTopSection";
+import { getCleanDisplayHandle } from "./profileShowcaseShared";
 export { getCleanDisplayHandle };
 
 export interface ProfileDiagnosis {
@@ -1009,597 +997,32 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                 aria-label={inExplore ? `${profile.displayName}’s developer profile` : undefined}
                 className={`w-full min-w-0 ${inExplore ? "" : `px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 ${isShowcase ? "pb-4" : "pb-16"}`}`}
             >
-                {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
-                <div className={`${contentWidth} mb-10`}>
-                    {/* Split Layout: 3/4 Main Card + 1/4 Details, Bio & Links Card */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                        {/* LEFT (3/4 Screen Width on Large Screens): Main Developer Card with 3D Flip Animation */}
-                        <div ref={cardContainerRef} className={`lg:col-span-9 flex flex-col justify-start items-center min-w-0 ${profile.isPublic !== false || profile.isOwner ? "self-start" : ""}`}>
-                            {profile.isPublic === false && !profile.isOwner ? (
-                                <div className="w-full h-full min-h-[420px] rounded-3xl bg-white border-2 sm:border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] flex flex-col justify-between space-y-6">
-                                    {/* Top Status Header */}
-                                    <div className="flex items-center justify-between flex-wrap gap-2.5 pb-4 border-b-2 border-black/15">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black animate-pulse" />
-                                            <span className="text-xs font-black uppercase tracking-wider text-black">
-                                                Profile (Private Mode)
-                                            </span>
-                                        </div>
-                                        {Boolean(profile.isEmailVerified || profile.isVerified || profile.isVerifiedCoder) ? (
-                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-black text-black font-black text-xs shadow-[1.5px_1.5px_0px_#000]">
-                                                <VerifiedBadge size="xs" />
-                                                <span>Verified Orbix Profile</span>
-                                            </div>
-                                        ) : (
-                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border-2 border-black text-black font-black text-xs shadow-[1.5px_1.5px_0px_#000]">
-                                                <span>Standard Profile</span>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Main Identity: Photo, Name, Headline, Location, College */}
-                                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 text-center sm:text-left">
-                                        <div className="relative shrink-0">
-                                            {avatarSrc ? (
-                                                <EnlargeableAvatar
-                                                    src={avatarSrc}
-                                                    alt={profile.displayName || profile.username}
-                                                    displayName={profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                                    username={profile.username}
-                                                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#FAF6EE] border-[3px] border-black shadow-[4px_4px_0px_#000] overflow-hidden flex items-center justify-center"
-                                                />
-                                            ) : (
-                                                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#FAF6EE] border-[3px] border-black shadow-[4px_4px_0px_#000] overflow-hidden flex items-center justify-center">
-                                                    <span className="text-3xl font-black text-black">
-                                                        {(profile.firstName?.[0] || profile.username?.[0] || "U").toUpperCase()}
-                                                    </span>
-                                                </div>
-                                            )}
-                                            <div className="absolute -bottom-2 -right-2 p-1.5 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000]" title="Private Profile">
-                                                <Lock className="w-3.5 h-3.5 text-black stroke-[3]" />
-                                            </div>
-                                        </div>
-
-                                        <div className="min-w-0 flex-1 space-y-2">
-                                            <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-                                                <h2 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                    {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                                </h2>
-                                                <span className="text-xs font-mono font-bold text-neutral-700 bg-[#FAF6EE] px-2.5 py-0.5 rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
-                                                    @{profile.username}
-                                                </span>
-                                            </div>
-
-                                            {profile.headline ? (
-                                                <p className="text-sm sm:text-base font-bold text-neutral-800 leading-snug">
-                                                    {profile.headline}
-                                                </p>
-                                            ) : (
-                                                <p className="text-xs font-mono font-bold text-neutral-500">
-                                                    Developer on Orbix
-                                                </p>
-                                            )}
-
-                                            {/* Location & College Quick Chips */}
-                                            <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap pt-1 text-xs font-bold text-neutral-800">
-                                                {profile.location && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
-                                                        <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                                                        <span>{profile.location}</span>
-                                                    </span>
-                                                )}
-                                                {profile.college && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
-                                                        <GraduationCap className="w-3.5 h-3.5 text-black stroke-[2.5]" />
-                                                        <span className="truncate max-w-xs">{profile.college.officialName}</span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Biography and Skills Blocks */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                                        <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-1.5">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-black block">
-                                                Biography
-                                            </span>
-                                            {profile.bio ? (
-                                                <p className="text-xs font-bold text-neutral-800 leading-relaxed whitespace-pre-line line-clamp-4">
-                                                    {profile.bio}
-                                                </p>
-                                            ) : (
-                                                <p className="text-xs text-neutral-400 italic font-medium">
-                                                    No biography provided.
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] space-y-1.5">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-black block">
-                                                Skills & Technologies
-                                            </span>
-                                            {profile.skills && profile.skills.length > 0 ? (
-                                                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                                                    {profile.skills.map((skill) => (
-                                                        <span
-                                                            key={skill}
-                                                            className="px-2.5 py-1 rounded-lg bg-white border-2 border-black text-xs font-black text-black shadow-[1.5px_1.5px_0px_#000]"
-                                                        >
-                                                            {skill}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="text-xs text-neutral-400 italic font-medium">
-                                                    No skills listed yet.
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Bottom Notice */}
-                                    <div className="p-3.5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-xl bg-[#FFE566] border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0">
-                                            <Lock className="w-4 h-4 text-black stroke-[2.5]" />
-                                        </div>
-                                        <p className="text-xs text-neutral-700 font-bold leading-relaxed">
-                                            Platform metrics, multi-platform coding activity, contest ratings, and resume downloads are kept confidential by this developer.
-                                        </p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <>
-                                    {/* Mobile Native Identity & Key Stats Card (<sm) */}
-                                    <div className="w-full sm:hidden rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-4 space-y-3.5">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                {avatarSrc ? (
-                                                    <EnlargeableAvatar
-                                                        src={avatarSrc}
-                                                        alt={profile.displayName || profile.username}
-                                                        displayName={profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                                        username={profile.username}
-                                                        className="w-16 h-16 rounded-2xl bg-[#FAF6EE] border-2 border-black overflow-hidden shrink-0 flex items-center justify-center"
-                                                    />
-                                                ) : (
-                                                    <div className="w-16 h-16 rounded-2xl bg-[#FAF6EE] border-2 border-black overflow-hidden shrink-0 flex items-center justify-center">
-                                                        <span className="text-xl font-black text-black">
-                                                            {(profile.firstName?.[0] || profile.username?.[0] || "U").toUpperCase()}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                <div className="min-w-0">
-                                                    <h1 className="text-lg font-semibold text-black leading-tight break-words">
-                                                        {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                                    </h1>
-                                                    <p className="text-xs font-mono font-bold text-neutral-600 mt-0.5 truncate">
-                                                        @{profile.username}
-                                                    </p>
-                                                    {coderType?.title && (
-                                                        <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[10px] font-black text-black">
-                                                            {coderType.title}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-3 gap-2">
-                                            <div className="rounded-xl bg-[#FAF6EE] border-2 border-black p-2.5 text-center">
-                                                <p className="text-[10px] font-black uppercase tracking-wider text-neutral-600">Solved</p>
-                                                <p className="text-base font-black text-black mt-0.5">{stats.totalSolved.toLocaleString()}</p>
-                                            </div>
-                                            <div className="rounded-xl bg-[#a2ff86] border-2 border-black p-2.5 text-center">
-                                                <p className="text-[10px] font-black uppercase tracking-wider text-black">Contests</p>
-                                                <p className="text-base font-black text-black mt-0.5">{stats.contests.toLocaleString()}</p>
-                                            </div>
-                                            <div className="rounded-xl bg-[#FAF6EE] border-2 border-black p-2.5 text-center">
-                                                <p className="text-[10px] font-black uppercase tracking-wider text-neutral-600">Platforms</p>
-                                                <p className="text-base font-black text-black mt-0.5">{allConnectedPlatforms.length}</p>
-                                            </div>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsCardModalOpen(true)}
-                                            className="w-full min-h-[42px] flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-black text-white text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
-                                        >
-                                            <CreditCard className="w-4 h-4 shrink-0" />
-                                            <span>Preview & Download 3D Social Card</span>
-                                        </button>
-                                    </div>
-
-                                    {/* 3D Motion Card Container (Tablet & Desktop, crisp legibility) */}
-                                    <div style={{ perspective: 1800, aspectRatio: containerWidth === 0 ? "1200 / 627" : undefined }} className="hidden sm:flex w-full min-w-0 justify-center">
-                                        <motion.div
-                                            className="relative cursor-pointer select-none"
-                                            style={{
-                                                width: 1200 * cardScale,
-                                                height: 627 * cardScale,
-                                                transformStyle: "preserve-3d",
-                                            }}
-                                            animate={{ rotateY: cardFace === "back" ? 180 : 0 }}
-                                            transition={{ duration: 0.75, ease: [0.23, 1, 0.32, 1] }}
-                                            onClick={() => setCardFace((f) => (f === "front" ? "back" : "front"))}
-                                            role="button"
-                                            tabIndex={0}
-                                            aria-label="Flip Profile Card in 3D"
-                                            onKeyDown={(e) => {
-                                                if (e.key === "Enter" || e.key === " ") {
-                                                    e.preventDefault();
-                                                    setCardFace((f) => (f === "front" ? "back" : "front"));
-                                                }
-                                            }}
-                                        >
-                                            {/* Front Face */}
-                                            <div
-                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-neutral-800 shadow-[6px_6px_0px_#000]"
-                                                style={{
-                                                    backfaceVisibility: "hidden",
-                                                    WebkitBackfaceVisibility: "hidden",
-                                                }}
-                                            >
-                                                <div
-                                                    style={{
-                                                        width: 1200,
-                                                        height: 627,
-                                                        transform: `scale(${cardScale})`,
-                                                        transformOrigin: "top left",
-                                                    }}
-                                                >
-                                                    <LinkedInCard
-                                                        user={{
-                                                            ...profile,
-                                                            photoUrl: avatarSrc,
-                                                        }}
-                                                        stats={stats}
-                                                        coderType={coderType}
-                                                        topPlatforms={showcasedPlatforms}
-                                                        allConnectedPlatforms={allConnectedPlatforms}
-                                                        githubStats={githubStats}
-                                                        includeGitHub={false}
-                                                        theme={CARD_THEMES.indigo}
-                                                        face="front"
-                                                        publicProfileUrl={profilePageUrl}
-                                                        connectedPortals={connectedPortals}
-                                                        topContests={showcasedContests}
-                                                        showSocialLinks={false}
-                                                        onHireMeClick={() => setIsHireModalOpen(true)}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            {/* Back Face (Rotated 180 deg) */}
-                                            <div
-                                                className="absolute inset-0 w-full h-full rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-neutral-800 shadow-[6px_6px_0px_#000]"
-                                                style={{
-                                                    backfaceVisibility: "hidden",
-                                                    WebkitBackfaceVisibility: "hidden",
-                                                    transform: "rotateY(180deg)",
-                                                }}
-                                            >
-                                                <div
-                                                    style={{
-                                                        width: 1200,
-                                                        height: 627,
-                                                        transform: `scale(${cardScale})`,
-                                                        transformOrigin: "top left",
-                                                    }}
-                                                >
-                                                    <LinkedInCard
-                                                        user={{
-                                                            ...profile,
-                                                            photoUrl: avatarSrc,
-                                                        }}
-                                                        stats={stats}
-                                                        coderType={coderType}
-                                                        topPlatforms={showcasedPlatforms}
-                                                        allConnectedPlatforms={allConnectedPlatforms}
-                                                        githubStats={githubStats}
-                                                        includeGitHub={false}
-                                                        theme={CARD_THEMES.indigo}
-                                                        face="back"
-                                                        publicProfileUrl={profilePageUrl}
-                                                        connectedPortals={connectedPortals}
-                                                        topContests={showcasedContests}
-                                                        showSocialLinks={false}
-                                                        onHireMeClick={() => setIsHireModalOpen(true)}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </motion.div>
-                                    </div>
-
-                                    {/* Smart Connected Links Strip */}
-                                    {displayLinks.length > 0 && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 12 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.35, delay: 0.1 }}
-                                            className="mt-4 sm:mt-8 w-full relative z-10"
-                                        >
-                                            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                                                {displayLinks.map((item, idx) => {
-                                                    const formattedUrl = sanitizePlatformUrl(item.url);
-                                                    const cleanHandle = getCleanDisplayHandle(item.url, item.label, item.platform);
-                                                    return (
-                                                        <motion.a
-                                                            key={idx}
-                                                            href={formattedUrl}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            whileHover={{ y: -2 }}
-                                                            whileTap={{ scale: 0.98 }}
-                                                            transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                                                            className="flex items-center justify-between gap-2.5 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black text-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer group min-w-0"
-                                                            title={formattedUrl}
-                                                        >
-                                                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FAF6EE] border border-black flex items-center justify-center shrink-0 group-hover:bg-[#FFE566] transition-colors">
-                                                                    {getPlatformIcon(
-                                                                        item.platform || item.label || formattedUrl,
-                                                                        "w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                                                                    )}
-                                                                </div>
-                                                                <div className="min-w-0 text-left">
-                                                                    <span className="text-xs sm:text-sm font-black text-black block truncate tracking-tight">
-                                                                        {item.label || item.platform || "Link"}
-                                                                    </span>
-                                                                    <span className="text-[11px] font-mono text-neutral-600 font-bold block truncate">
-                                                                        {cleanHandle}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform stroke-[2.5] shrink-0" />
-                                                        </motion.a>
-                                                    );
-                                                })}
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </>
-                            )}
-                        </div>
-
-                        {/* RIGHT (1/4 Screen Width on Large Screens): Bio, Location & Developer Info Card */}
-                        <div className="lg:col-span-3 flex flex-col min-w-0">
-                            <div ref={developerInfoRef} className="w-full rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3.5 xs:p-4 sm:p-5 md:p-6 flex flex-col lg:flex-1">
-                                <div className="space-y-4">
-                                    {/* Card Subheader */}
-                                    <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
-                                        <h3 className="text-xs font-semibold tracking-wider uppercase text-black">
-                                            Developer Info
-                                        </h3>
-                                        <span className="text-xs font-mono font-bold text-neutral-600 bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black/25">
-                                            @{profile.username}
-                                        </span>
-                                    </div>
-
-                                    {/* Developer Identity Block (Hidden on <sm where Mobile Hero Card shows it cleanly) */}
-                                    <div className="hidden sm:flex items-center gap-3 pb-3 border-b-2 border-black/10">
-                                        {avatarSrc ? (
-                                            <EnlargeableAvatar
-                                                src={avatarSrc}
-                                                alt={profile.displayName || profile.username}
-                                                displayName={profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                                username={profile.username}
-                                                className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] overflow-hidden shrink-0 flex items-center justify-center"
-                                            />
-                                        ) : (
-                                            <div className="w-12 h-12 rounded-xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] overflow-hidden shrink-0 flex items-center justify-center">
-                                                <span className="text-base font-black text-black">
-                                                    {(profile.firstName?.[0] || profile.username?.[0] || "U").toUpperCase()}
-                                                </span>
-                                            </div>
-                                        )}
-                                        <div className="min-w-0 flex-1">
-                                            <h4 className="text-sm font-semibold text-black truncate leading-tight">
-                                                {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
-                                            </h4>
-                                            {profile.headline ? (
-                                                <p className="text-[11px] font-bold text-neutral-600 truncate mt-0.5">
-                                                    {profile.headline}
-                                                </p>
-                                            ) : (
-                                                <p className="text-[10px] font-mono font-bold text-neutral-400 mt-0.5">
-                                                    Developer on Orbix
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Headline (Dedicated Section if present) */}
-                                    {profile.headline && (
-                                        <div>
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-black block mb-1">
-                                                Headline
-                                            </span>
-                                            <p className="text-xs font-bold text-neutral-800 leading-snug">
-                                                {profile.headline}
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {/* Bio */}
-                                    <div>
-                                        <span className="text-[10px] font-black uppercase tracking-wider text-black block mb-1">
-                                            Bio
-                                        </span>
-                                        {profile.bio ? (
-                                            <ProfileBioPreview bio={profile.bio} showcase={cardContainerRef} details={developerInfoRef}
-                                                alignToShowcase={profile.isPublic !== false || Boolean(profile.isOwner)} />
-                                        ) : (
-                                            <p className="text-xs text-neutral-400 italic font-medium">
-                                                No biography provided.
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {/* Location */}
-                                    {profile.location && (
-                                        <div className="flex items-center gap-2 pt-1 text-xs font-bold text-black">
-                                            <MapPin className="w-3.5 h-3.5 text-black stroke-[2.5] flex-shrink-0" />
-                                            <span className="truncate">{profile.location}</span>
-                                        </div>
-                                    )}
-
-                                    {/* College / Institution */}
-                                    {profile.college && (
-                                        <div className="flex items-start gap-2.5 pt-1 text-xs font-bold text-black">
-                                            <GraduationCap className="w-4 h-4 text-black stroke-[2.5] flex-shrink-0 mt-0.5" />
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="truncate font-black tracking-tight text-black">
-                                                        {profile.college.officialName}
-                                                    </span>
-                                                </div>
-                                                {(profile.college.city || profile.college.state) && (
-                                                    <span className="text-[10px] text-neutral-600 font-semibold block truncate mt-0.5">
-                                                        {[profile.college.city, profile.college.state].filter(Boolean).join(", ")}
-                                                        {profile.college.aisheCode && ` • AISHE: ${profile.college.aisheCode}`}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Skills if present */}
-                                    {profile.skills && profile.skills.length > 0 && (
-                                        <div className="pt-1">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-black block mb-1.5">
-                                                Skills & Technologies
-                                            </span>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {profile.skills.map((skill) => (
-                                                    <span
-                                                        key={skill}
-                                                        className="px-2.5 py-1 rounded-lg bg-[#FAF6EE] border border-black/80 text-xs font-bold text-black"
-                                                    >
-                                                        {skill}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Status & Actions: Open to work & Hire me (Only rendered if profile is Public) */}
-                                    {profile.isPublic !== false && (profile.isOpenToWork || profile.isHireable) && (
-                                        <div className="grid grid-cols-2 gap-2 pt-2 pb-0.5 border-t-2 border-black/15">
-                                            {profile.isOpenToWork && (
-                                                <div
-                                                    className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border-2 border-black text-black text-xs font-black shadow-[2px_2px_0px_#000] select-none ${!profile.isHireable ? "col-span-2" : ""}`}
-                                                    title="Open to Work"
-                                                >
-                                                    <Briefcase className="w-3.5 h-3.5 text-black stroke-[2.5] flex-shrink-0" />
-                                                    <span className="truncate">Open to work</span>
-                                                </div>
-                                            )}
-
-                                            {profile.isHireable && (
-                                                <motion.button
-                                                    type="button"
-                                                    whileHover={{ y: -2, scale: 1.02 }}
-                                                    whileTap={{ scale: 0.98 }}
-                                                    onClick={() => setIsHireModalOpen(true)}
-                                                    className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-black hover:bg-neutral-900 text-white text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-colors cursor-pointer ${!profile.isOpenToWork ? "col-span-2" : ""}`}
-                                                    title={`Message ${profile.firstName || profile.displayName}`}
-                                                >
-                                                    <Mail className="w-3.5 h-3.5 text-white flex-shrink-0" />
-                                                    <span className="truncate">Hire me</span>
-                                                </motion.button>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {/* Visitor Action Row: Connect & Block (Only when viewing another developer) */}
-                                    {!profile.isOwner && (
-                                        <div className="pt-2 pb-1 border-t-2 border-black/15 flex items-center justify-between gap-2">
-                                            <div className="flex-1">
-                                                <RelationshipActionButton
-                                                    targetUserId={profile.id || profile.username}
-                                                    targetUsername={profile.username}
-                                                    targetDisplayName={profile.displayName}
-                                                    initialState={(profile as any).relationship?.state}
-                                                    initialPayload={(profile as any).relationship}
-                                                    className="w-full"
-                                                    animateConnect
-                                                    onStateChange={() => invalidatePublicProfileClientCache(profile.username)}
-                                                />
-                                            </div>
-                                            <motion.button
-                                                type="button"
-                                                whileHover={{ scale: 1.05 }}
-                                                whileTap={{ scale: 0.95 }}
-                                                onClick={() => onBlock ? onBlock(profile) : setIsBlockModalOpen(true)}
-                                                className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white hover:bg-rose-50 text-neutral-600 hover:text-rose-600 border-2 border-black flex items-center justify-center cursor-pointer transition-colors"
-                                                title="Block User"
-                                            >
-                                                <ShieldAlert className="w-4 h-4 stroke-[2.5]" />
-                                            </motion.button>
-                                        </div>
-                                    )}
-
-                                    {/* Dynamic Action Buttons: Get the card (Shown on sm+; <sm uses primary CTA in Hero Card) */}
-                                    {(profile.isPublic !== false || profile.isOwner) && (
-                                        <div className="hidden sm:block pt-1 pb-1">
-                                            <motion.button
-                                                type="button"
-                                                whileHover={{ y: -2, scale: 1.01 }}
-                                                whileTap={{ scale: 0.98 }}
-                                                onClick={() => setIsCardModalOpen(true)}
-                                                className="w-full min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-black hover:bg-neutral-900 text-white text-xs sm:text-sm font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-colors cursor-pointer"
-                                                title="View and download LinkedIn and Instagram Story cards"
-                                            >
-                                                <CreditCard className="w-3.5 h-3.5 text-white flex-shrink-0" />
-                                                <span className="truncate">Get the card</span>
-                                            </motion.button>
-                                        </div>
-                                    )}
-
-                                    {/* Resume Button (Only visible if profile is Public) */}
-                                    {profile.isPublic !== false && profile.resumeUrl && profile.isResumePublic !== false && (
-                                        <div className="p-2.5 rounded-xl bg-[#FAF6EE] text-black flex items-center justify-between gap-2.5 border-2 border-black">
-                                            <div className="flex items-center gap-2.5 min-w-0">
-                                                <div className="w-8 h-8 rounded-lg bg-white border border-black text-black flex items-center justify-center flex-shrink-0">
-                                                    <FileText className="w-4 h-4 stroke-[2.5]" />
-                                                </div>
-                                                <span className="text-xs font-black text-black tracking-tight">
-                                                    Resume
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                                                <motion.button
-                                                    type="button"
-                                                    whileHover={{ scale: 1.03 }}
-                                                    whileTap={{ scale: 0.97 }}
-                                                    onClick={() => setIsResumePreviewOpen(true)}
-                                                    className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black text-xs font-black border border-black transition-colors cursor-pointer"
-                                                    title="Preview Resume"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 stroke-[2.5]" />
-                                                    <span>View</span>
-                                                </motion.button>
-                                                <motion.a
-                                                    href={profile.resumeUrl}
-                                                    download={profile.resumeFilename || "resume.pdf"}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    whileHover={{ scale: 1.03 }}
-                                                    whileTap={{ scale: 0.97 }}
-                                                    className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black border border-black transition-colors cursor-pointer"
-                                                    title="Download PDF"
-                                                >
-                                                    <Download className="w-4 h-4 stroke-[2.5]" />
-                                                </motion.a>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicProfileTopSection
+                    profile={profile}
+                    avatarSrc={avatarSrc}
+                    stats={stats}
+                    coderType={coderType}
+                    showcasedPlatforms={showcasedPlatforms}
+                    allConnectedPlatforms={allConnectedPlatforms}
+                    showcasedContests={showcasedContests}
+                    githubStats={githubStats}
+                    connectedPortals={connectedPortals}
+                    profilePageUrl={profilePageUrl}
+                    displayLinks={displayLinks}
+                    contentWidth={contentWidth}
+                    inExplore={inExplore}
+                    containerWidth={containerWidth}
+                    cardScale={cardScale}
+                    cardFace={cardFace}
+                    cardContainerRef={cardContainerRef}
+                    developerInfoRef={developerInfoRef}
+                    onFlipCard={() => setCardFace((f) => (f === "front" ? "back" : "front"))}
+                    onOpenCardModal={() => setIsCardModalOpen(true)}
+                    onOpenHireModal={() => setIsHireModalOpen(true)}
+                    onOpenResumePreview={() => setIsResumePreviewOpen(true)}
+                    onBlockUser={() => (onBlock ? onBlock(profile) : setIsBlockModalOpen(true))}
+                    onRelationshipStateChange={() => invalidatePublicProfileClientCache(profile.username)}
+                />
 
                 {/* ========================================================================= */}
                 {/* PRACTICE & DEVELOPMENT ACTIVITY & PERFORMANCE SECTION */}

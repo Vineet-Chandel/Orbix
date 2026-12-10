@@ -9,8 +9,10 @@ import { publicErrorMessage, safePublicErrorText } from "../../../shared/publicE
 export type ToastType = "error" | "success" | "warning" | "info";
 
 export interface ToastOptions {
+    id?: string;
     title?: string;
     duration?: number;
+    actions?: ReactNode;
 }
 
 export interface ToastItem {
@@ -19,6 +21,7 @@ export interface ToastItem {
     title: string;
     message: string;
     duration: number;
+    actions?: ReactNode;
 }
 
 interface ToastContextValue {
@@ -29,6 +32,41 @@ interface ToastContextValue {
     info: (message: string, options?: ToastOptions) => void;
     handleError: (error: unknown, fallbackMessage?: string) => Promise<void>;
     dismiss: (id: string) => void;
+}
+
+const INTRO_RECOVERY_TOAST_ID = "orbix-intro-recovery";
+
+const TOAST_ACTION_BUTTON_VARIANTS = {
+    primary: "bg-[#FFE566] hover:bg-[#ffd91a]",
+    secondary: "bg-white hover:bg-neutral-100",
+} as const;
+
+export function ToastActionButton({
+    variant = "primary",
+    children,
+    onClick,
+}: {
+    variant?: keyof typeof TOAST_ACTION_BUTTON_VARIANTS;
+    children: ReactNode;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-black px-3 py-1.5 text-xs font-black text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-all cursor-pointer select-none ${TOAST_ACTION_BUTTON_VARIANTS[variant]}`}
+        >
+            {children}
+        </button>
+    );
+}
+
+export function ToastReloadButton({ label = "Reload page" }: { label?: string }) {
+    return (
+        <ToastActionButton variant="primary" onClick={() => window.location.reload()}>
+            {label}
+        </ToastActionButton>
+    );
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -156,8 +194,14 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
     const show = useCallback(
         (type: ToastType, message: string, options?: ToastOptions) => {
-            const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+            const id = options?.id || `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
             const duration = options?.duration ?? 5000;
+
+            const existingTimer = timersRef.current.get(id);
+            if (existingTimer) {
+                clearTimeout(existingTimer);
+                timersRef.current.delete(id);
+            }
 
             const defaultTitles: Record<ToastType, string> = {
                 error: "Action Failed",
@@ -173,9 +217,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                     || defaultTitles[type],
                 message: type === "error" || type === "warning" ? publicErrorMessage(message) : message,
                 duration,
+                actions: options?.actions,
             };
 
-            setToasts((prev) => [newToast, ...prev].slice(0, 5));
+            setToasts((prev) => [newToast, ...prev.filter((t) => t.id !== id)].slice(0, 5));
 
             if (duration > 0) {
                 const timer = setTimeout(() => {
@@ -186,6 +231,51 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
         },
         [dismiss]
     );
+
+    useEffect(() => {
+        const timers = timersRef.current;
+        return () => {
+            timers.forEach((timer) => clearTimeout(timer));
+            timers.clear();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === "undefined" || typeof document === "undefined") return;
+
+        const showIntroRecoveryToast = () => {
+            const intro = document.getElementById("orbix-preloader-root");
+            intro?.querySelector(".orbix-intro__recovery")?.remove();
+            show("warning", "Orbix is taking longer than expected.", {
+                id: INTRO_RECOVERY_TOAST_ID,
+                title: "Loading Delayed",
+                duration: 0,
+                actions: <ToastReloadButton />,
+            });
+        };
+
+        const handleIntroTimeout = (event: Event) => {
+            event.preventDefault();
+            showIntroRecoveryToast();
+        };
+
+        const handleIntroReady = () => {
+            dismiss(INTRO_RECOVERY_TOAST_ID);
+        };
+
+        window.addEventListener("orbix:intro-timeout", handleIntroTimeout);
+        window.addEventListener("orbix:ready", handleIntroReady);
+
+        const existingIntro = document.getElementById("orbix-preloader-root");
+        if (existingIntro?.getAttribute("data-orbix-intro-timed-out") === "true") {
+            showIntroRecoveryToast();
+        }
+
+        return () => {
+            window.removeEventListener("orbix:intro-timeout", handleIntroTimeout);
+            window.removeEventListener("orbix:ready", handleIntroReady);
+        };
+    }, [show, dismiss]);
 
     const error = useCallback(
         (message: string, options?: ToastOptions) => show("error", message, options),
@@ -273,6 +363,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
                                     title={item.title}
                                     message={item.message}
                                     more={isFront ? toasts.length - 1 : 0}
+                                    actions={item.actions}
                                     onDismiss={() => dismiss(item.id)}
                                 />
                             </motion.div>
@@ -293,6 +384,8 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
         </ToastContext.Provider>
     );
 };
+
+export const useOptionalToast = () => useContext(ToastContext);
 
 export const useToast = () => {
     const context = useContext(ToastContext);

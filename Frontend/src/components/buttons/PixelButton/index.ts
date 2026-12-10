@@ -5,6 +5,7 @@ export {
     type PixelButtonAnimation,
     type PixelButtonSize,
     type PixelButtonSurface,
+    type PixelButtonRounded,
     type PixelButtonCopyState,
 } from "./PixelButton";
 

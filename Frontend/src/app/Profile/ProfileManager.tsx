@@ -660,7 +660,7 @@ export default function ProfileManager() {
                     aria-label="Profile & Card Studio"
                     className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-3.5 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6">
+                    <div className="p-3.5 sm:p-6 lg:p-8 pb-36 sm:pb-36 lg:pb-8 flex-1 space-y-6">
                         {/* ========================================================================= */}
                         {/* PAGE HEADER: Neo-Brutalist Heading */}
                         {/* ========================================================================= */}

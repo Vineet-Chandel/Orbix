@@ -196,7 +196,7 @@ export default function SettingsPage() {
                     aria-label="Account Settings & Preferences"
                     className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6 w-full">
+                    <div className="p-4 sm:p-6 lg:p-8 pb-24 sm:pb-24 lg:pb-8 flex-1 space-y-6 w-full">
                         {currentView === "hub" ? <SettingsHeader />
                             : <SettingsBreadcrumbs view={currentView} onSelectView={handleSelectView} onOpenSidebar={openMobileSidebar} />}
 

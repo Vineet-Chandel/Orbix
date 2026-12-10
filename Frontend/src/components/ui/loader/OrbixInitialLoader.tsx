@@ -1,6 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { RefreshCw, ArrowRight } from "lucide-react";
+import {
+    ToastActionButton,
+    ToastReloadButton,
+    useOptionalToast,
+} from "../../../context/ToastContext";
 
 export interface OrbixInitialLoaderProps {
     message?: string;
@@ -36,6 +41,14 @@ export const OrbixInitialLoader: React.FC<OrbixInitialLoaderProps> = ({
 }) => {
     const [hasTimedOut, setHasTimedOut] = useState<boolean>(false);
     const [counter, setCounter] = useState(0);
+    const toast = useOptionalToast();
+    const loaderToastId = `orbix-initial-loader-${useId()}`;
+    const onRetryRef = useRef(onRetry);
+    const onBypassRef = useRef(onBypass);
+    useEffect(() => {
+        onRetryRef.current = onRetry;
+        onBypassRef.current = onBypass;
+    }, [onRetry, onBypass]);
 
     useEffect(() => {
         const start = performance.now();
@@ -70,6 +83,52 @@ export const OrbixInitialLoader: React.FC<OrbixInitialLoaderProps> = ({
         };
     }, [timeoutMs, onTimeout]);
 
+    useEffect(() => {
+        if (!hasTimedOut || !toast) return;
+        const retryHandler = onRetryRef.current;
+        const bypassHandler = onBypassRef.current;
+
+        toast.warning("Orbix is taking longer than expected.", {
+            id: loaderToastId,
+            title: "Loading Delayed",
+            duration: 0,
+            actions: (
+                <>
+                    {retryHandler ? (
+                        <ToastActionButton
+                            variant="primary"
+                            onClick={() => {
+                                toast.dismiss(loaderToastId);
+                                retryHandler();
+                            }}
+                        >
+                            <RefreshCw className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                            Try again
+                        </ToastActionButton>
+                    ) : (
+                        <ToastReloadButton />
+                    )}
+                    {bypassHandler && (
+                        <ToastActionButton
+                            variant="secondary"
+                            onClick={() => {
+                                toast.dismiss(loaderToastId);
+                                bypassHandler();
+                            }}
+                        >
+                            Continue
+                            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                        </ToastActionButton>
+                    )}
+                </>
+            ),
+        });
+
+        return () => {
+            toast.dismiss(loaderToastId);
+        };
+    }, [hasTimedOut, toast, loaderToastId]);
+
     const loaderContent = (
         <div
             className={`orbix-intro ${fullscreen ? "" : "orbix-intro--contained"} ${className}`}
@@ -85,12 +144,6 @@ export const OrbixInitialLoader: React.FC<OrbixInitialLoaderProps> = ({
             <div className="orbix-intro__word" aria-hidden="true">
                 {'ORBIX'.split('').map(letter => <span key={letter}>{letter}</span>)}
             </div>
-                {hasTimedOut && (onRetry || onBypass) && (
-                    <div className="orbix-intro__recovery" style={{ display: "flex", gap: 20 }}>
-                        {onRetry && <button type="button" onClick={onRetry}><RefreshCw size={12} style={{ display: "inline", marginRight: 6 }} />Try again</button>}
-                        {onBypass && <button type="button" onClick={onBypass}>Continue <ArrowRight size={12} style={{ display: "inline", marginLeft: 6 }} /></button>}
-                    </div>
-                )}
         </div>
     );
 

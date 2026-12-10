@@ -120,7 +120,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 aria-label="Global Leaderboard & College League"
                 className={sectionClassName}
             >
-                <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+                <div className={`p-4 sm:p-6 lg:p-8 flex-1 space-y-6 ${showBottomIllustration ? "pb-[var(--mobile-dock-clearance)] lg:pb-8" : ""}`}>
                     {/* HEADER: Search Bar on Left, Tabs on Right, Sync & Algorithm */}
                     <LeaderboardHeader
                         metadata={metadata}

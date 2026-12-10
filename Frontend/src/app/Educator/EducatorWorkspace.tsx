@@ -49,10 +49,10 @@ export default function EducatorWorkspace() {
                 ref={main}
                 id="educator-main"
                 tabIndex={-1}
-                className={`${surface} mb-[var(--mobile-dock-clearance)] min-h-0 min-w-0 flex-1 overflow-y-auto focus:outline-none lg:mb-0`}
+                className={`${surface} min-h-0 min-w-0 flex-1 overflow-y-auto focus:outline-none`}
             >
                 <OfficialAnnouncementsHost audience="educator" />
-                <div className={`mx-auto flex min-h-full w-full flex-col ${settingsHasContent ? "" : "gap-5 p-4 sm:p-6"} ${isSettings || isNotes ? "" : "max-w-6xl"}`}>
+                <div className={`mx-auto flex min-h-full w-full flex-col ${settingsHasContent ? "" : `gap-5 p-4 sm:p-6 ${isNotes ? "" : "pb-[var(--mobile-dock-clearance)] sm:pb-[var(--mobile-dock-clearance)] lg:pb-6"}`} ${isSettings || isNotes ? "" : "max-w-6xl"}`}>
                     {!isSettings && (!isNotes || !status.data) && <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                         {isNotes ? "Notes Catalog" : section.label}
                     </h1>}
