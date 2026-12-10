@@ -5940,6 +5940,11 @@ clubRouter.get("/certificates/issued", authenticate, requireClubAccount, async (
         const certsRes = await query(
             `SELECT
                 c.id,
+                c.club_id AS "clubId",
+                vc.name AS "clubName",
+                vc.slug AS "clubSlug",
+                vc.logo_url AS "clubLogoUrl",
+                vc.college_name AS "collegeName",
                 c.title,
                 c.certificate_type AS "certificateType",
                 c.recipient_name AS "recipientName",
@@ -5949,11 +5954,13 @@ clubRouter.get("/certificates/issued", authenticate, requireClubAccount, async (
                 c.signer_name AS "signerName",
                 c.signer_role AS "signerRole",
                 c.issue_date AS "issueDate",
+                c.created_at AS "createdAt",
                 c.event_id AS "eventId",
                 e.title AS "eventTitle",
                 u.username AS "recipientUsername",
                 COALESCE(u.photo_url, u.avatar_url) AS "recipientAvatarUrl"
              FROM club_certificates c
+             JOIN verified_clubs vc ON vc.id = c.club_id
              JOIN users u ON u.id = c.user_id
              LEFT JOIN club_events e ON e.id = c.event_id
              WHERE c.club_id = $1

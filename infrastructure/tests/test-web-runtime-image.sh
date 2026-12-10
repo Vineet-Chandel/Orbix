@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Run the existing SEO suite against the actual isolated image, plus startup/host checks.
 set -euo pipefail
-image=${1:?usage: test-web-runtime-image.sh IMAGE}
+image=${1:?usage: test-web-runtime-image.sh IMAGE [SOURCE_ROOT]}
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+source_root=${2:-$root}
 fixture="$(mktemp -d)"
 container=''
 cleanup() {
@@ -17,12 +18,12 @@ chmod 644 "$fixture/ca.crt"
 docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev \
   -e NODE_ENV=test -e TARGET_ENV=test \
   -e DATABASE_URL=postgresql://fixture@127.0.0.1:1/orbix_test -e SUPABASE_DB_URL=postgresql://fixture@127.0.0.1:1/orbix_test \
-  -v "$root/Backend/src/seo/rendered.test.ts:/app/Backend/src/seo/rendered.test.ts:ro" \
-  -v "$root/Backend/src/seo/web.test.ts:/app/Backend/src/seo/web.test.ts:ro" \
-  -v "$root/shared/seo/seo.test.ts:/app/shared/seo/seo.test.ts:ro" \
-  -v "$root/Frontend/src/App.tsx:/app/Frontend/src/App.tsx:ro" \
-  -v "$root/Frontend/src/main.tsx:/app/Frontend/src/main.tsx:ro" \
-  -v "$root/Frontend/public:/app/Frontend/public:ro" \
+  -v "$source_root/Backend/src/seo/rendered.test.ts:/app/Backend/src/seo/rendered.test.ts:ro" \
+  -v "$source_root/Backend/src/seo/web.test.ts:/app/Backend/src/seo/web.test.ts:ro" \
+  -v "$source_root/shared/seo/seo.test.ts:/app/shared/seo/seo.test.ts:ro" \
+  -v "$source_root/Frontend/src/App.tsx:/app/Frontend/src/App.tsx:ro" \
+  -v "$source_root/Frontend/src/main.tsx:/app/Frontend/src/main.tsx:ro" \
+  -v "$source_root/Frontend/public:/app/Frontend/public:ro" \
   --entrypoint node "$image" --import tsx --test ../shared/seo/seo.test.ts src/seo/rendered.test.ts src/seo/web.test.ts
 # Production TLS configuration is validated, not bypassed. No database is contacted
 # by these static document/health checks, and external networking is disabled.

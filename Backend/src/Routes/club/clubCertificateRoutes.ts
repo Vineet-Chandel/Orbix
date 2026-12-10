@@ -3,7 +3,13 @@ import multer from "multer";
 import { authenticate, optionalAuthenticate, requireClubAccount } from "../../middlewares/auth.middleware.js";
 import { query } from "../../database/client.js";
 import { CertificateTemplateService } from "../../services/club/certificateTemplateService.js";
-import { getCertificateTemplateDiscovery, recordOfficialTemplateView } from "../../services/club/certificateTemplateDiscovery.js";
+import {
+    getCertificateTemplateActivity,
+    getCertificateTemplateDiscovery,
+    getCertificateTemplateRankings,
+    invalidateCertificateDiscoveryOnIssuance,
+    recordOfficialTemplateView,
+} from "../../services/club/certificateTemplateDiscovery.js";
 import { CertificateUploadService } from "../../services/club/certificateUploadService.js";
 import { CertificateIssuanceService } from "../../services/club/certificateIssuanceService.js";
 import { CertificatePdfService } from "../../services/club/certificatePdfService.js";
@@ -65,17 +71,91 @@ function respondToMissingTemplateDiscoverySchema(error: unknown, res: Response) 
     return true;
 }
 
+certificateRouter.get("/templates/discovery/activity", authenticate, requireClubAccount, async (req, res) => {
+    try {
+        const userId = req.user!.id;
+        const club = await getStaffClub(userId, requestedTemplateClub(req));
+        if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
+        res.set("Cache-Control", "private, no-cache");
+        return res.json(await getCertificateTemplateActivity(club.id, userId));
+    } catch (err) {
+        if (respondToMissingTemplateDiscoverySchema(err, res)) return;
+        console.error("Load certificate template activity error:", err);
+        return res.status(500).json({ success: false, message: "Failed to load template activity." });
+    }
+});
+
+certificateRouter.get("/templates/discovery/trending", authenticate, requireClubAccount, async (req, res) => {
+    try {
+        const userId = req.user!.id;
+        const club = await getStaffClub(userId, requestedTemplateClub(req));
+        if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
+        res.set("Cache-Control", "private, max-age=120, stale-while-revalidate=300");
+        return res.json(await getCertificateTemplateRankings(club.id, club.college_id ?? null));
+    } catch (err) {
+        if (respondToMissingTemplateDiscoverySchema(err, res)) return;
+        console.error("Load certificate template rankings error:", err);
+        return res.status(500).json({ success: false, message: "Failed to load template rankings." });
+    }
+});
+
 certificateRouter.get("/templates/discovery", authenticate, requireClubAccount, async (req, res) => {
     try {
         const userId = req.user!.id;
         const club = await getStaffClub(userId, requestedTemplateClub(req));
         if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
         res.set("Cache-Control", "private, no-store");
-        return res.json(await getCertificateTemplateDiscovery(club.id, userId));
+        return res.json(await getCertificateTemplateDiscovery(club.id, userId, club.college_id ?? null));
     } catch (err) {
         if (respondToMissingTemplateDiscoverySchema(err, res)) return;
         console.error("Load certificate template discovery error:", err);
         return res.status(500).json({ success: false, message: "Failed to load template activity." });
+    }
+});
+
+/**
+ * GET /api/club/certificates/templates/system
+ * Lists official Orbix system templates (Redis-cached, distributed slice)
+ */
+certificateRouter.get("/templates/system", authenticate, requireClubAccount, async (req: Request, res: Response) => {
+    try {
+        const club = await getStaffClub(req.user!.id, requestedTemplateClub(req));
+        if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
+
+        const { category } = req.query as { category?: string };
+        res.set("Cache-Control", "private, max-age=300, stale-while-revalidate=600");
+        const systemTemplates = await CertificateTemplateService.getSystemTemplates(category);
+
+        return res.json({
+            success: true,
+            systemTemplates,
+        });
+    } catch (err: any) {
+        console.error("Fetch system certificate templates error:", err);
+        return res.status(500).json({ success: false, message: err.message || "Failed to load system templates." });
+    }
+});
+
+/**
+ * GET /api/club/certificates/templates/club
+ * Lists club-owned templates (Redis-cached, distributed slice for Continue Designing)
+ */
+certificateRouter.get("/templates/club", authenticate, requireClubAccount, async (req: Request, res: Response) => {
+    try {
+        const club = await getStaffClub(req.user!.id, requestedTemplateClub(req));
+        if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
+
+        const { category } = req.query as { category?: string };
+        res.set("Cache-Control", "private, no-cache");
+        const clubTemplates = await CertificateTemplateService.getClubTemplates(club.id, category);
+
+        return res.json({
+            success: true,
+            clubTemplates,
+        });
+    } catch (err: any) {
+        console.error("Fetch club certificate templates error:", err);
+        return res.status(500).json({ success: false, message: err.message || "Failed to load club templates." });
     }
 });
 
@@ -196,6 +276,9 @@ certificateRouter.put("/templates/:templateId", authenticate, requireClubAccount
         if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
 
         const templateId = String(req.params.templateId);
+        if (!templateUuid.test(templateId)) {
+            return res.status(400).json({ success: false, message: "Invalid template ID." });
+        }
         const { name, category, design, backgroundAssetUrl, backgroundFit, status } = req.body;
 
         const updated = await CertificateTemplateService.updateTemplate(templateId, club.id, req.user!.id, {
@@ -209,8 +292,13 @@ certificateRouter.put("/templates/:templateId", authenticate, requireClubAccount
 
         return res.json({ success: true, template: updated });
     } catch (err: any) {
-        console.error("Update template error:", err);
-        return res.status(500).json({ success: false, message: err.message || "Failed to update template." });
+        const statusCode = typeof err?.statusCode === "number" && err.statusCode >= 400 && err.statusCode < 500
+            ? err.statusCode
+            : 500;
+        if (statusCode >= 500) {
+            console.error("Update template error:", err);
+        }
+        return res.status(statusCode).json({ success: false, message: err.message || "Failed to update template." });
     }
 });
 
@@ -434,6 +522,11 @@ certificateRouter.post("/issue-batch", authenticate, requireClubAccount, async (
             asyncMode,
             idempotencyKey,
         });
+
+        await Promise.allSettled([
+            CertificateTemplateService.invalidateClubTemplatesCache(club.id),
+            invalidateCertificateDiscoveryOnIssuance(club.id),
+        ]);
 
         return res.json({ success: true, ...result });
     } catch (err: any) {

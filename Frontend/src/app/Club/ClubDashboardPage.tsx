@@ -50,7 +50,6 @@ const ClubProfileManager = lazyWithRetry(() => import("./Profile/ClubProfileMana
 const ClubSettingsView = lazyWithRetry(() => import("./Settings/ClubSettingsView").then((m) => ({ default: m.ClubSettingsView })));
 const OtherClubsSection = lazyWithRetry(() => import("./OtherClubsSection").then((m) => ({ default: m.OtherClubsSection })));
 const ClubEventDetailWorkspace = lazyWithRetry(() => import("./ClubEventDetailPage").then((m) => ({ default: m.ClubEventDetailWorkspace })));
-const ClubCertificateStudioModal = lazyWithRetry(() => import("./ClubCertificateStudioModal").then((m) => ({ default: m.ClubCertificateStudioModal })));
 const CertificateStudioWorkspace = lazyWithRetry(() => import("./CertificateStudio/CertificateStudioWorkspace").then((m) => ({ default: m.CertificateStudioWorkspace })));
 import { EventScopeSelectionModal } from "./EventScopeSelectionModal";
 const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityWorkspace })));
@@ -58,6 +57,22 @@ import { ClubEventCard } from "./ClubEventCard";
 import { DashboardRouteSkeleton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
+
+const CLUB_SECTION_HEADERS: Partial<Record<ClubTab, {
+    title: string;
+    bg: string;
+    Icon: typeof Users;
+}>> = {
+    team: { title: "Club Team & Organisation", bg: "bg-[#a2ff86]", Icon: Users },
+    "team-workspace": { title: "Team Workspace", bg: "bg-[#38BDF8]", Icon: Layers },
+    recruitment: { title: "Recruitment & Member Drives", bg: "bg-[#FFE566]", Icon: UserPlus },
+    events: { title: "Events & Workshops", bg: "bg-[#38BDF8]", Icon: CalendarDays },
+    certificates: { title: "Certificates & Credentials", bg: "bg-[#a2ff86]", Icon: Award },
+    "feedback-surveys": { title: "Feedback & Surveys", bg: "bg-[#FF6B6B]", Icon: MessageSquareQuote },
+    announcements: { title: "Announcements", bg: "bg-[#FFE566]", Icon: Megaphone },
+    profile: { title: "Manage Club Profile", bg: "bg-[#FF6B6B]", Icon: Edit3 },
+    settings: { title: "Club Settings", bg: "bg-[#38BDF8]", Icon: Settings },
+};
 
 interface VerifiedClub {
     id: string;
@@ -240,7 +255,6 @@ export default function ClubDashboardPage() {
     const [editingEvent, setEditingEvent] = useState<ClubEvent | null>(null);
     const [initialModalStatus, setInitialModalStatus] = useState<ClubEventStatus>("published");
     const [eventFilter, setEventFilter] = useState<ClubEventFilter>("all");
-    const [isCertStudioOpen, setIsCertStudioOpen] = useState(false);
 
     // In-flight request guards to prevent duplicate concurrent network calls (e.g. StrictMode, rapid switches)
     const isFetchingClubRef = useRef(false);
@@ -506,105 +520,23 @@ export default function ClubDashboardPage() {
                                         </h1>
                                     )}
 
-                                    {activeTab === "team" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Users className="w-4 h-4 stroke-[2.5]" />
+                                    {(() => {
+                                        const sectionHeader = CLUB_SECTION_HEADERS[activeTab];
+                                        if (!sectionHeader) return null;
+                                        const SectionIcon = sectionHeader.Icon;
+                                        return (
+                                            <div className="flex items-center gap-2.5">
+                                                <div
+                                                    className={`orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${sectionHeader.bg} text-black flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] shrink-0`}
+                                                >
+                                                    <SectionIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.5]" />
+                                                </div>
+                                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
+                                                    {sectionHeader.title}
+                                                </h1>
                                             </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Club Team & Organisation
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "team-workspace" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Layers className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Team Workspace
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "recruitment" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <UserPlus className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Recruitment & Member Drives
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "events" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#38BDF8] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <CalendarDays className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Events & Workshops
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "certificates" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Award className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Certificates & Credentials
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "feedback-surveys" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <MessageSquareQuote className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Feedback & Surveys
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "announcements" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Megaphone className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Announcements
-                                            </h1>
-                                        </div>
-                                    )}
-
-                                    {activeTab === "profile" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#FFE566] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Edit3 className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Manage Club Profile
-                                            </h1>
-                                        </div>
-                                    )}
-
-
-                                    {activeTab === "settings" && (
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="orbix-page-heading-icon orbix-page-heading-icon--club-dashboard w-8 h-8 rounded-lg bg-black text-[#a2ff86] flex items-center justify-center border border-black shadow-[2px_2px_0px_#000]">
-                                                <Settings className="w-4 h-4 stroke-[2.5]" />
-                                            </div>
-                                            <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                                Club Settings
-                                            </h1>
-                                        </div>
-                                    )}
+                                        );
+                                    })()}
                                 </div>
 
                                 {/* Dynamic Contextual Subtitle */}
@@ -679,29 +611,16 @@ export default function ClubDashboardPage() {
                                 </div>
                             </div>
 
-                            {(activeTab === "events" || activeTab === "certificates") && (
+                            {activeTab === "events" && (
                                 <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-                                    {(activeTab === "events") && (
-                                        <button
-                                            type="button"
-                                            onClick={() => openCreateEventModal("published")}
-                                            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0 whitespace-nowrap"
-                                        >
-                                            <Plus className="w-4 h-4 stroke-[2.5]" />
-                                            <span>Create New Event</span>
-                                        </button>
-                                    )}
-
-                                    {activeTab === "certificates" && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsCertStudioOpen(true)}
-                                            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0 whitespace-nowrap"
-                                        >
-                                            <Award className="w-4 h-4 stroke-[2.5]" />
-                                            <span>Issue Certificates</span>
-                                        </button>
-                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => openCreateEventModal("published")}
+                                        className="min-h-[40px] px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0 whitespace-nowrap"
+                                    >
+                                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                                        <span>Create New Event</span>
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -1039,11 +958,10 @@ export default function ClubDashboardPage() {
 
                         {/* TAB: CERTIFICATES & CREDENTIALS STUDIO */}
                         {activeTab === "certificates" && (
-                                <CertificateStudioWorkspace
+                            <CertificateStudioWorkspace
                                 clubId={club.id}
                                 clubName={club.name}
                                 clubLogo={club.logo_url}
-                                onOpenLegacyModal={() => setIsCertStudioOpen(true)}
                             />
                         )}
 
@@ -1127,14 +1045,6 @@ export default function ClubDashboardPage() {
                 clubId={club.id}
                 clubName={club.name}
                 onUnreadCountChange={(newCount) => setInboxCounts((prev) => ({ ...prev, unreadCount: newCount }))}
-            />
-            </Suspense>}
-
-            {/* Attached Certificate Issuance Studio Modal */}
-            {isCertStudioOpen && <Suspense fallback={<DashboardRouteSkeleton />}>
-<ClubCertificateStudioModal
-                isOpen={isCertStudioOpen}
-                onClose={() => setIsCertStudioOpen(false)}
             />
             </Suspense>}
         </div>

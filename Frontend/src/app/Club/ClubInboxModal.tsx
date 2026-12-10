@@ -478,8 +478,8 @@ export default function ClubInboxModal({
                 {/* Top Action Header */}
                 <div className="p-4 sm:px-6 bg-white border-b-2 border-black flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-black flex items-center justify-center text-white border-2 border-black shadow-[2px_2px_0px_#000]">
-                            <Inbox className="w-5 h-5" />
+                        <div className="w-10 h-10 rounded-2xl bg-[#38BDF8] flex items-center justify-center text-black border-2 border-black shadow-[2px_2px_0px_#000]">
+                            <Inbox className="w-5 h-5 stroke-[2.3]" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">

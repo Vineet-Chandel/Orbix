@@ -25,13 +25,20 @@ export interface TemplateListResponse {
     clubTemplates: CertificateTemplateRecord[];
 }
 
-export interface CertificateTemplateDiscovery {
+export interface CertificateTemplateActivity {
     recentlyViewedIds: string[];
     recentlyUsedIds: string[];
     usedOfficialIds: string[];
+}
+
+export interface CertificateTemplateRankings {
     trendingIds: string[];
     popularIds: string[];
 }
+
+export interface CertificateTemplateDiscovery
+    extends CertificateTemplateActivity,
+        CertificateTemplateRankings {}
 
 async function fetchTemplateActivity<T>(path: string, clubId: string, method = "GET", signal?: AbortSignal): Promise<T> {
     const query = new URLSearchParams({ clubId });
@@ -40,6 +47,14 @@ async function fetchTemplateActivity<T>(path: string, clubId: string, method = "
     });
     if (!response.ok) throw new Error("Could not load certificate template activity.");
     return response.json();
+}
+
+export function fetchCertificateTemplateActivity(clubId: string, signal?: AbortSignal) {
+    return fetchTemplateActivity<CertificateTemplateActivity>("discovery/activity", clubId, "GET", signal);
+}
+
+export function fetchCertificateTemplateRankings(clubId: string, signal?: AbortSignal) {
+    return fetchTemplateActivity<CertificateTemplateRankings>("discovery/trending", clubId, "GET", signal);
 }
 
 export function fetchCertificateTemplateDiscovery(clubId: string, signal?: AbortSignal) {
@@ -307,15 +322,19 @@ export interface UserWalletResponse {
     };
 }
 
+function buildTemplateListQuery(category?: string, clubId?: string): string {
+    const params = new URLSearchParams();
+    if (category && category !== "all") params.append("category", category);
+    if (clubId) params.set("clubId", clubId);
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+}
+
 /**
  * Lists templates (system templates + club-owned templates)
  */
 export async function fetchCertificateTemplates(category?: string, clubId?: string, signal?: AbortSignal): Promise<TemplateListResponse> {
-    const params = new URLSearchParams();
-    if (category && category !== "all") params.append("category", category);
-    if (clubId) params.set("clubId", clubId);
-
-    const res = await fetch(`/api/club/certificates/templates?${params.toString()}`, {
+    const res = await fetch(`/api/club/certificates/templates${buildTemplateListQuery(category, clubId)}`, {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         ...(signal ? { signal } : {}),
@@ -323,6 +342,42 @@ export async function fetchCertificateTemplates(category?: string, clubId?: stri
     const data = await res.json();
     if (!res.ok) throw new Error(data?.message || "Failed to load certificate templates.");
     return data;
+}
+
+/**
+ * Lists official Orbix system templates (distributed slice for Templates for you)
+ */
+export async function fetchSystemCertificateTemplates(
+    category?: string,
+    clubId?: string,
+    signal?: AbortSignal
+): Promise<CertificateTemplateRecord[]> {
+    const res = await fetch(`/api/club/certificates/templates/system${buildTemplateListQuery(category, clubId)}`, {
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        ...(signal ? { signal } : {}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.message || "Failed to load system templates.");
+    return Array.isArray(data?.systemTemplates) ? data.systemTemplates : [];
+}
+
+/**
+ * Lists club-owned templates (distributed slice for Continue designing)
+ */
+export async function fetchClubCertificateTemplates(
+    category?: string,
+    clubId?: string,
+    signal?: AbortSignal
+): Promise<CertificateTemplateRecord[]> {
+    const res = await fetch(`/api/club/certificates/templates/club${buildTemplateListQuery(category, clubId)}`, {
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        ...(signal ? { signal } : {}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.message || "Failed to load club templates.");
+    return Array.isArray(data?.clubTemplates) ? data.clubTemplates : [];
 }
 
 /**
@@ -389,8 +444,12 @@ export async function updateCertificateTemplate(
         keepalive: Boolean(options?.keepalive) && body.length < 60000,
         body,
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.message || "Failed to update template.");
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+        const err = new Error(data?.message || "Failed to update template.") as Error & { status?: number };
+        err.status = res.status;
+        throw err;
+    }
     return data.template;
 }
 

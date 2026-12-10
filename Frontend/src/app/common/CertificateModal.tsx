@@ -28,16 +28,15 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 }) => {
     const toast = useToast();
     const certRef = useRef<HTMLDivElement>(null);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     if (!isOpen || !certificate) return null;
 
     const handleCopyVerificationLink = () => {
-        const url = `${window.location.origin}/verify-cert/${encodeURIComponent(certificate.credentialCode)}`;
+        const url = `${window.location.origin}/certifications/verify/${encodeURIComponent(certificate.credentialCode)}`;
         navigator.clipboard.writeText(url);
         toast.success("Verification link copied to clipboard!");
     };
-
-    const [isDownloading, setIsDownloading] = useState(false);
 
     const handleDownloadCertificatePdf = async () => {
         if (!certificate || isDownloading) return;
@@ -66,11 +65,16 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         }
     };
 
-    const formattedDate = new Date(certificate.issueDate).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    });
+    const parsedIssueDate = certificate.issueDate ? new Date(certificate.issueDate) : null;
+    const formattedDate =
+        parsedIssueDate && !Number.isNaN(parsedIssueDate.getTime())
+            ? parsedIssueDate.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+              })
+            : "—";
+    const clubDisplayName = certificate.clubName || "Verified Club";
 
     const getCertTypeBadge = (type: string) => {
         switch (type) {
@@ -95,7 +99,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     if (typeof document === "undefined") return null;
 
     return createPortal(
-        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen z-[120] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto print:p-0 print:bg-white print:static">
+        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 w-screen h-screen z-[9995] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto print:p-0 print:bg-white print:static">
             <div className="relative w-full max-w-4xl bg-[#FAF6EE] rounded-2xl border-4 border-black shadow-[10px_10px_0px_#000] overflow-hidden my-auto print:border-none print:shadow-none print:max-w-none print:w-full">
                 {/* Modal Top Bar (Hidden during Print) */}
                 <div className="px-5 py-3.5 bg-white border-b-3 border-black flex items-center justify-between gap-3 print:hidden">
@@ -161,17 +165,17 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                                 {certificate.clubLogoUrl ? (
                                     <img
                                         src={certificate.clubLogoUrl}
-                                        alt={certificate.clubName}
+                                        alt={clubDisplayName}
                                         className="w-12 h-12 rounded-xl border-2 border-black object-cover shadow-[2px_2px_0px_#000]"
                                     />
                                 ) : (
                                     <div className="w-12 h-12 rounded-xl border-2 border-black bg-[#a2ff86] flex items-center justify-center font-black text-lg shadow-[2px_2px_0px_#000]">
-                                        {certificate.clubName.charAt(0)}
+                                        {clubDisplayName.charAt(0).toUpperCase()}
                                     </div>
                                 )}
                                 <div className="text-left">
                                     <h4 className="font-black text-base text-black tracking-tight leading-tight">
-                                        {certificate.clubName}
+                                        {clubDisplayName}
                                     </h4>
                                     <p className="text-xs font-bold text-neutral-600 flex items-center gap-1">
                                         <Building2 className="w-3.5 h-3.5" />
@@ -234,13 +238,13 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                             {/* Signatory 1 */}
                             <div className="text-center sm:text-left space-y-1">
                                 <div className="font-serif italic text-lg sm:text-xl text-black border-b border-black/40 pb-1 px-4 inline-block">
-                                    {certificate.signerName || certificate.clubName}
+                                    {certificate.signerName || clubDisplayName}
                                 </div>
                                 <div className="text-[11px] font-black uppercase text-neutral-800 tracking-wider">
                                     {certificate.signerRole || "Lead Club Coordinator"}
                                 </div>
                                 <div className="text-[10px] font-bold text-neutral-500">
-                                    {certificate.clubName}
+                                    {clubDisplayName}
                                 </div>
                             </div>
 

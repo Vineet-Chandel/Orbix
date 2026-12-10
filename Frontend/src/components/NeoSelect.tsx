@@ -9,6 +9,7 @@ export interface NeoSelectOption {
     disabled?: boolean;
     description?: string;
     style?: React.CSSProperties;
+    destructive?: boolean;
 }
 
 export interface NeoSelectProps {
@@ -31,6 +32,10 @@ export interface NeoSelectProps {
     portal?: boolean;
     placement?: "bottom" | "top" | "auto" | "inline";
     dropdownWidth?: number | string;
+    variant?: "select" | "menu";
+    triggerVariant?: "boxed" | "ghost";
+    triggerContent?: React.ReactNode;
+    align?: "left" | "right";
 }
 
 /**
@@ -59,7 +64,13 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
     placement = "auto",
     portal = false,
     dropdownWidth,
+    variant = "select",
+    triggerVariant = "boxed",
+    triggerContent,
+    align,
 }) => {
+    const isMenu = variant === "menu";
+    const resolvedAlign = align ?? (isMenu ? "right" : "left");
     const generatedId = useId();
     const id = propId || generatedId;
     const listboxId = `${id}-listbox`;
@@ -116,12 +127,14 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 ? dropdownWidth
                 : typeof dropdownWidth === "string"
                     ? parseInt(dropdownWidth, 10) || rect.width
-                    : Math.max(rect.width, 160);
+                    : Math.max(rect.width, isMenu ? 220 : 160);
             const width = Math.min(targetWidth, window.innerWidth - 24);
             const fitsOnRight = rect.left + width <= window.innerWidth - 12;
-            const left = fitsOnRight
-                ? Math.max(12, rect.left)
-                : Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+            const left = resolvedAlign === "right"
+                ? Math.min(window.innerWidth - width - 12, Math.max(12, rect.right - width))
+                : fitsOnRight
+                    ? Math.max(12, rect.left)
+                    : Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
             setMenuStyle({
                 position: "fixed",
                 width,
@@ -139,7 +152,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
             window.removeEventListener("resize", position);
             window.removeEventListener("scroll", position, true);
         };
-    }, [isOpen, portal, placement, dropdownWidth]);
+    }, [isOpen, portal, placement, dropdownWidth, isMenu, resolvedAlign]);
 
     // Compute dynamic placement
     useEffect(() => {
@@ -158,9 +171,10 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
 
     const effectivePlacement =
         placement === "top" ? "top" : placement === "bottom" ? "bottom" : autoPlacement;
+    const horizontalClass = resolvedAlign === "right" ? "right-0 min-w-[13rem]" : "inset-x-0";
     const menuPosition = portal ? "" : placement === "inline" ? "mt-1.5" : effectivePlacement === "top"
-        ? "absolute inset-x-0 bottom-full mb-1.5"
-        : "absolute inset-x-0 top-full mt-1.5";
+        ? `absolute ${horizontalClass} bottom-full mb-1.5`
+        : `absolute ${horizontalClass} top-full mt-1.5`;
 
     // Selected option object
     const selectedOption = parsedOptions.find(
@@ -175,7 +189,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                     .trim()
     );
 
-    // Close on click outside
+    // Close on click outside and capture Escape while open
     useEffect(() => {
         if (!isOpen) return;
         const handleClickOutside = (e: MouseEvent) => {
@@ -183,8 +197,20 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 setIsOpen(false);
             }
         };
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                setIsOpen(false);
+                triggerRef.current?.focus();
+            }
+        };
         document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        window.addEventListener("keydown", handleEscape, true);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            window.removeEventListener("keydown", handleEscape, true);
+        };
     }, [isOpen]);
 
     // Scroll highlighted option into view
@@ -199,7 +225,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
     }, [isOpen, highlightedIndex]);
 
     const handleSelect = (val: string | number) => {
-        if (!isControlled) {
+        if (!isMenu && !isControlled) {
             setInternalValue(val);
         }
         onChange?.(String(val));
@@ -210,8 +236,12 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
     const toggleOpen = () => {
         if (disabled) return;
         if (!isOpen) {
-            const initialIdx = parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
-            setHighlightedIndex(initialIdx >= 0 ? initialIdx : 0);
+            if (isMenu) {
+                setHighlightedIndex(-1);
+            } else {
+                const initialIdx = parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
+                setHighlightedIndex(initialIdx >= 0 ? initialIdx : 0);
+            }
             setIsOpen(true);
         } else {
             setIsOpen(false);
@@ -227,7 +257,9 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 e.preventDefault();
                 if (!isOpen) {
                     setIsOpen(true);
-                    const init = parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
+                    const init = isMenu
+                        ? parsedOptions.findIndex((opt) => !opt.disabled)
+                        : parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
                     setHighlightedIndex(init >= 0 ? init : 0);
                 } else {
                     setHighlightedIndex((prev) => {
@@ -244,7 +276,9 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 e.preventDefault();
                 if (!isOpen) {
                     setIsOpen(true);
-                    const init = parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
+                    const init = isMenu
+                        ? parsedOptions.findLastIndex((opt) => !opt.disabled)
+                        : parsedOptions.findIndex((opt) => String(opt.value) === String(currentValue));
                     setHighlightedIndex(init >= 0 ? init : parsedOptions.length - 1);
                 } else {
                     setHighlightedIndex((prev) => {
@@ -312,7 +346,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
     const renderMenu = (menu: React.ReactNode) => portal ? createPortal(menu, document.body) : menu;
 
     return (
-        <div className={`relative w-full ${className}`} ref={containerRef}>
+        <div className={`relative ${isMenu ? "inline-flex shrink-0" : "w-full"} ${className}`} ref={containerRef}>
             {label && (
                 <label
                     htmlFor={id}
@@ -323,7 +357,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
             )}
 
             {/* Hidden native input for standard form serialization */}
-            {name && (
+            {name && !isMenu && (
                 <input
                     type="hidden"
                     name={name}
@@ -339,30 +373,39 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 onClick={toggleOpen}
                 onKeyDown={handleKeyDown}
                 disabled={disabled}
-                aria-haspopup="listbox"
+                aria-haspopup={isMenu ? "menu" : "listbox"}
                 aria-expanded={isOpen}
                 aria-controls={listboxId}
                 aria-activedescendant={isOpen && highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined}
                 aria-label={ariaLabel || label}
-                className={`w-full flex items-center justify-between gap-2 bg-[#FAF6EE] hover:bg-white focus:bg-white text-black border-2 border-black font-bold transition-all shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none ${sizeClasses[size]} ${
-                    error ? "border-rose-600 bg-rose-50" : ""
-                } ${triggerClassName}`}
+                className={isMenu && triggerContent
+                    ? triggerVariant === "ghost"
+                        ? `flex items-center justify-center rounded-lg p-1.5 bg-transparent hover:bg-neutral-100 text-black font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none ${triggerClassName}`
+                        : `flex items-center justify-center border-2 border-black bg-white hover:bg-neutral-100 text-black font-bold transition-all shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-lg p-1.5 ${triggerClassName}`
+                    : `w-full flex items-center justify-between gap-2 bg-[#FAF6EE] hover:bg-white focus:bg-white text-black border-2 border-black font-bold transition-all shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none ${sizeClasses[size]} ${
+                        error ? "border-rose-600 bg-rose-50" : ""
+                    } ${triggerClassName}`
+                }
             >
-                <div className="flex items-center gap-2 truncate text-left min-w-0">
-                    {selectedOption?.icon && <span className="flex shrink-0 items-center">{selectedOption.icon}</span>}
-                    <span
-                        className={`truncate ${!selectedOption ? "text-neutral-500 font-medium" : "text-black font-bold"}`}
-                        style={selectedOption?.style}
-                    >
-                        {selectedOption ? selectedOption.label : placeholder}
-                    </span>
-                </div>
+                {triggerContent ?? (
+                    <>
+                        <div className="flex items-center gap-2 truncate text-left min-w-0">
+                            {selectedOption?.icon && <span className="flex shrink-0 items-center">{selectedOption.icon}</span>}
+                            <span
+                                className={`truncate ${!selectedOption ? "text-neutral-500 font-medium" : "text-black font-bold"}`}
+                                style={selectedOption?.style}
+                            >
+                                {selectedOption ? selectedOption.label : placeholder}
+                            </span>
+                        </div>
 
-                <ChevronDown
-                    className={`w-4 h-4 text-black flex-shrink-0 stroke-[2.5] transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                    }`}
-                />
+                        <ChevronDown
+                            className={`w-4 h-4 text-black flex-shrink-0 stroke-[2.5] transition-transform duration-200 ${
+                                isOpen ? "rotate-180" : ""
+                            }`}
+                        />
+                    </>
+                )}
             </button>
 
             {/* Dropdown Popover */}
@@ -370,7 +413,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 <ul
                     id={listboxId}
                     ref={listboxRef}
-                    role="listbox"
+                    role={isMenu ? "menu" : "listbox"}
                     aria-activedescendant={highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined}
                     tabIndex={-1}
                     style={portal ? menuStyle : undefined}
@@ -384,15 +427,15 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                         </li>
                     ) : (
                         parsedOptions.map((opt, idx) => {
-                            const isSelected = String(opt.value) === String(currentValue);
+                            const isSelected = !isMenu && String(opt.value) === String(currentValue);
                             const isHighlighted = idx === highlightedIndex;
 
                             return (
                                 <li
                                     key={`${opt.value}-${idx}`}
                                     id={`${listboxId}-opt-${idx}`}
-                                    role="option"
-                                    aria-selected={isSelected}
+                                    role={isMenu ? "menuitem" : "option"}
+                                    {...(!isMenu ? { "aria-selected": isSelected } : {})}
                                     aria-disabled={opt.disabled}
                                     onClick={() => {
                                         if (!opt.disabled) handleSelect(opt.value);
@@ -405,6 +448,10 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                                             ? "opacity-40 cursor-not-allowed"
                                             : isSelected
                                             ? "bg-[#a2ff86] text-black font-black border border-black shadow-[1px_1px_0px_#000]"
+                                            : opt.destructive
+                                            ? isHighlighted
+                                                ? "bg-red-50 text-red-700 font-bold"
+                                                : "text-red-600 font-bold hover:bg-red-50 hover:text-red-700"
                                             : isHighlighted
                                             ? "bg-[#FAF6EE] text-black font-bold"
                                             : "text-neutral-800 font-bold hover:bg-[#FAF6EE] hover:text-black"

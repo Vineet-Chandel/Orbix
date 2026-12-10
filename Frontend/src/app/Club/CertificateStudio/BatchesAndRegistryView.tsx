@@ -9,10 +9,19 @@ import {
     RefreshCw,
     X,
     FileText,
+    FileSpreadsheet,
     XCircle,
     RotateCcw,
+    MoreVertical,
 } from "lucide-react";
 import { useToast } from "../../../context/ToastContext";
+import { NeoSelect } from "../../../components/NeoSelect";
+import {
+    downloadBatchesCsv,
+    downloadBatchesPdf,
+    downloadCertificatesCsv,
+    downloadCertificatesPdf,
+} from "./certificateHistoryExport";
 import {
     fetchIssuedClubCertificates,
     type CertificateItem,
@@ -38,6 +47,7 @@ export const BatchesAndRegistryView: React.FC = () => {
     const [certificates, setCertificates] = useState<CertificateItem[]>([]);
     const [loadingCerts, setLoadingCerts] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
+    const [exportingPdf, setExportingPdf] = useState(false);
 
     // Batches
     const [batches, setBatches] = useState<CertificateBatchRecord[]>([]);
@@ -157,6 +167,49 @@ export const BatchesAndRegistryView: React.FC = () => {
         toast.success("Public verification URL copied to clipboard!");
     };
 
+    const handleDownloadSingleCert = (certId: string) => {
+        const link = document.createElement("a");
+        link.href = `/api/club/certificates/${encodeURIComponent(certId)}/download`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const activeRowCount = activeSubTab === "registry" ? filteredCerts.length : batches.length;
+
+    const handleExportDataCsv = () => {
+        if (activeSubTab === "registry") {
+            if (filteredCerts.length === 0) return;
+            downloadCertificatesCsv(filteredCerts);
+            toast.success("Certificates CSV downloaded!");
+            return;
+        }
+        if (batches.length === 0) return;
+        downloadBatchesCsv(batches);
+        toast.success("Batches CSV downloaded!");
+    };
+
+    const handleExportDataPdf = async () => {
+        if (activeRowCount === 0 || exportingPdf) return;
+        setExportingPdf(true);
+        try {
+            if (activeSubTab === "registry") {
+                await downloadCertificatesPdf(filteredCerts, searchQuery);
+                toast.success("Certificates PDF downloaded!");
+            } else {
+                await downloadBatchesPdf(batches);
+                toast.success("Batches PDF downloaded!");
+            }
+        } catch (err: unknown) {
+            console.error("Failed to generate certificate history PDF:", err);
+            toast.error(err instanceof Error ? err.message : "Failed to generate PDF export.");
+        } finally {
+            setExportingPdf(false);
+        }
+    };
+
     const handleConfirmRevoke = async () => {
         if (!revokingCert) return;
         setIsRevoking(true);
@@ -179,32 +232,57 @@ export const BatchesAndRegistryView: React.FC = () => {
             <div className="p-4 bg-white rounded-2xl border-3 border-black shadow-[3px_3px_0px_#000] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <button
+                        type="button"
                         onClick={() => setActiveSubTab("registry")}
-                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all ${
+                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer ${
                             activeSubTab === "registry"
                                 ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                     >
-                        1. Issued Credentials Registry ({certificates.length})
+                        All Certificates ({certificates.length})
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => setActiveSubTab("batches")}
-                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all ${
+                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer ${
                             activeSubTab === "batches"
                                 ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                     >
-                        2. Batch Issuance History ({batches.length})
+                        Sent Batches ({batches.length})
                     </button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                     <button
+                        type="button"
+                        onClick={handleExportDataCsv}
+                        disabled={activeRowCount === 0}
+                        className="px-3 py-2 rounded-xl border-2 border-black bg-[#FAF6EE] hover:bg-[#FFE566] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                        title="Download current table data as CSV"
+                    >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-black stroke-[2.3]" />
+                        <span>Download CSV</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => void handleExportDataPdf()}
+                        disabled={activeRowCount === 0 || exportingPdf}
+                        className="px-3 py-2 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                        title="Download current table data as PDF"
+                    >
+                        <FileText className="w-3.5 h-3.5 text-black stroke-[2.3]" />
+                        <span>{exportingPdf ? "Generating PDF..." : "Download PDF"}</span>
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={loadData}
-                        className="p-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
+                        className="p-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] cursor-pointer"
                         title="Refresh"
                     >
                         <RefreshCw className="w-4 h-4 text-black" />
@@ -271,41 +349,43 @@ export const BatchesAndRegistryView: React.FC = () => {
                                                 {new Date(c.issueDate).toLocaleDateString()}
                                             </td>
                                             <td className="p-3 text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    <button
-                                                        onClick={() => setInspectCert(c)}
-                                                        className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 shadow-[1px_1px_0px_#000]"
-                                                        title="View Certificate"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5 text-black" />
-                                                    </button>
-
-                                                    <a
-                                                        href={`/api/club/certificates/${c.id}/download`}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 shadow-[1px_1px_0px_#000]"
-                                                        title="Download Official PDF"
-                                                    >
-                                                        <Download className="w-3.5 h-3.5 text-black" />
-                                                    </a>
-
-                                                    <button
-                                                        onClick={() => handleCopyVerifyLink(c.credentialCode)}
-                                                        className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 shadow-[1px_1px_0px_#000]"
-                                                        title="Copy Verification URL"
-                                                    >
-                                                        <Share2 className="w-3.5 h-3.5 text-black" />
-                                                    </button>
-
-                                                    <button
-                                                        onClick={() => setRevokingCert(c)}
-                                                        className="p-1.5 rounded-lg border border-black bg-white hover:bg-red-50 text-red-600 shadow-[1px_1px_0px_#000]"
-                                                        title="Revoke Credential"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
-                                                </div>
+                                                <NeoSelect
+                                                    variant="menu"
+                                                    align="right"
+                                                    portal
+                                                    dropdownWidth={190}
+                                                    aria-label={`Actions for ${c.recipientName}`}
+                                                    triggerContent={<MoreVertical className="w-4 h-4 text-black" />}
+                                                    onChange={(action) => {
+                                                        if (action === "preview") setInspectCert(c);
+                                                        else if (action === "download") handleDownloadSingleCert(c.id);
+                                                        else if (action === "share") handleCopyVerifyLink(c.credentialCode);
+                                                        else if (action === "delete") setRevokingCert(c);
+                                                    }}
+                                                    options={[
+                                                        {
+                                                            value: "preview",
+                                                            label: "Preview",
+                                                            icon: <Eye className="w-4 h-4 text-black" />,
+                                                        },
+                                                        {
+                                                            value: "download",
+                                                            label: "Download",
+                                                            icon: <Download className="w-4 h-4 text-black" />,
+                                                        },
+                                                        {
+                                                            value: "share",
+                                                            label: "Share",
+                                                            icon: <Share2 className="w-4 h-4 text-black" />,
+                                                        },
+                                                        {
+                                                            value: "delete",
+                                                            label: "Delete",
+                                                            icon: <Trash2 className="w-4 h-4 text-red-600" />,
+                                                            destructive: true,
+                                                        },
+                                                    ]}
+                                                />
                                             </td>
                                         </tr>
                                     ))}
