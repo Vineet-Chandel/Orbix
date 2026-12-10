@@ -487,10 +487,10 @@ export default function ClubDashboardPage() {
             />
 
             {/* Main Content Area Container matching Personal Account */}
-            <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 p-2 sm:p-3">
+            <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden min-w-0 p-2 sm:p-3 pb-[var(--mobile-dock-clearance)] lg:pb-3">
                 <section
                     aria-label="Orbix Club Space"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-3 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between pb-[var(--mobile-dock-clearance)] lg:pb-0"
+                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
                 >
                     <Suspense fallback={<WorkspacePanelLoader />}>
                     <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
@@ -607,114 +607,74 @@ export default function ClubDashboardPage() {
                                     )}
                                 </div>
 
-                                {/* Dynamic Contextual Badges & Subtitle */}
-                                <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                                {/* Dynamic Contextual Subtitle */}
+                                <div className="flex items-center gap-2 pt-0.5 flex-wrap text-xs font-medium text-neutral-600">
                                     {activeTab === "overview" && (
                                         <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[11px] font-black text-black">
                                                 Today, {formattedDate}
                                             </span>
-                                            <span className="text-xs font-bold text-neutral-700 hidden sm:inline">
+                                            <span className="font-bold text-neutral-700 hidden sm:inline">
                                                 · Verified Collegiate Club Space
                                             </span>
-                                            <span className="text-xs font-bold text-neutral-500 hidden md:inline">
+                                            <span className="font-bold text-neutral-500 hidden md:inline">
                                                 · {club.college_name}
                                             </span>
                                         </>
                                     )}
 
                                     {activeTab === "team" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#a2ff86] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Team Roster
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Overview of all active student club leads and core team members
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Overview of active student club leads and core team members
+                                        </span>
                                     )}
 
                                     {activeTab === "team-workspace" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#a2ff86] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Workspace Departments
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Build organizational hierarchy, create departments, and appoint team leads
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Build organizational hierarchy, create departments, and appoint team leads
+                                        </span>
                                     )}
 
                                     {activeTab === "recruitment" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Auditions & Drives
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Dispatch invitation links, manage pending invites, and onboard new chapter talent
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Dispatch invitation links, manage pending invites, and onboard chapter talent
+                                        </span>
                                     )}
 
                                     {activeTab === "events" && (
-                                        <span className="text-xs font-bold text-neutral-700">
+                                        <span className="font-bold text-neutral-700">
                                             Manage published sessions, drafts, and meetups
                                         </span>
                                     )}
 
                                     {activeTab === "certificates" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#a2ff86] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Official Credentials
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Issue verifiable participation & merit credentials to campus students
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Issue verifiable participation and merit credentials to students
+                                        </span>
                                     )}
 
                                     {activeTab === "feedback-surveys" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#a2ff86] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Audience Feedback
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Create surveys, evaluate attendee sentiment, and collect event ratings
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Create surveys, evaluate attendee sentiment, and collect event ratings
+                                        </span>
                                     )}
 
                                     {activeTab === "announcements" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Club Broadcasts
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Broadcast important announcements, club notices, and event highlights to campus
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Broadcast important announcements, club notices, and event highlights to campus
+                                        </span>
                                     )}
 
                                     {activeTab === "profile" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Public Branding
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Club narrative, contact details, socials and public showcase
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Club narrative, contact details, socials, and public showcase
+                                        </span>
                                     )}
 
                                     {activeTab === "settings" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                                                Settings & Preferences
-                                            </span>
-                                            <span className="text-xs font-bold text-neutral-700">
-                                                · Organization credentials, collegiate verification & showcase privacy
-                                            </span>
-                                        </>
+                                        <span className="font-bold text-neutral-700">
+                                            Organization credentials, collegiate verification, and showcase privacy
+                                        </span>
                                     )}
                                 </div>
                             </div>
@@ -725,7 +685,7 @@ export default function ClubDashboardPage() {
                                         <button
                                             type="button"
                                             onClick={() => openCreateEventModal("published")}
-                                            className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0"
+                                            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0 whitespace-nowrap"
                                         >
                                             <Plus className="w-4 h-4 stroke-[2.5]" />
                                             <span>Create New Event</span>
@@ -736,7 +696,7 @@ export default function ClubDashboardPage() {
                                         <button
                                             type="button"
                                             onClick={() => setIsCertStudioOpen(true)}
-                                            className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0"
+                                            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] border-2 border-black text-xs sm:text-sm font-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] shrink-0 whitespace-nowrap"
                                         >
                                             <Award className="w-4 h-4 stroke-[2.5]" />
                                             <span>Issue Certificates</span>
@@ -775,7 +735,7 @@ export default function ClubDashboardPage() {
                                             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
                                                 Upcoming Sessions
                                             </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#38BDF8] border border-black flex items-center justify-center shadow-[1px_1px_0px_#000] group-hover:rotate-6 transition-transform">
+                                            <div className="w-8 h-8 rounded-lg bg-[#38BDF8] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
                                                 <CalendarDays className="w-4 h-4 text-black stroke-[2.5]" />
                                             </div>
                                         </div>
@@ -797,7 +757,7 @@ export default function ClubDashboardPage() {
                                             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
                                                 Active Teams
                                             </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#a2ff86] border border-black flex items-center justify-center shadow-[1px_1px_0px_#000] group-hover:rotate-6 transition-transform">
+                                            <div className="w-8 h-8 rounded-lg bg-[#a2ff86] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
                                                 <Building2 className="w-4 h-4 text-black stroke-[2.5]" />
                                             </div>
                                         </div>
@@ -819,7 +779,7 @@ export default function ClubDashboardPage() {
                                             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
                                                 Club Members
                                             </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shadow-[1px_1px_0px_#000] group-hover:rotate-6 transition-transform">
+                                            <div className="w-8 h-8 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
                                                 <Users className="w-4 h-4 text-black stroke-[2.5]" />
                                             </div>
                                         </div>
@@ -841,7 +801,7 @@ export default function ClubDashboardPage() {
                                             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
                                                 Inbox & Inquiries
                                             </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#FF80D7] border border-black flex items-center justify-center shadow-[1px_1px_0px_#000] group-hover:rotate-6 transition-transform">
+                                            <div className="w-8 h-8 rounded-lg bg-[#FF80D7] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
                                                 <Mail className="w-4 h-4 text-black stroke-[2.5]" />
                                             </div>
                                         </div>

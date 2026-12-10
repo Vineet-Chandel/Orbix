@@ -577,7 +577,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
             <nav
                 ref={navRef}
                 aria-label="Main Navigation"
-                className="w-[96%] sm:w-[94%] md:w-[94%] lg:w-[88%] xl:w-[80%] max-w-5xl pointer-events-auto relative flex items-center justify-between gap-1 sm:gap-2 lg:gap-2.5 p-1 pl-2 sm:pl-3 lg:pl-4 pr-1 sm:pr-2 lg:pr-2.5 rounded-full bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] transition-colors duration-300 h-[48px] sm:h-[52px] lg:h-[54px]"
+                className="w-[96%] sm:w-[95%] md:w-[96%] lg:w-[88%] xl:w-[80%] max-w-5xl pointer-events-auto relative flex items-center justify-between gap-1 sm:gap-2 lg:gap-2.5 p-1 pl-2 sm:pl-3 lg:pl-4 pr-1 sm:pr-2 lg:pr-2.5 rounded-full bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] transition-colors duration-300 h-[50px] sm:h-[52px] lg:h-[54px]"
             >
                 {/* Brand Logo & Title */}
                 <Link
@@ -706,7 +706,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                         onClick={toggleMobileMenu}
                         aria-label="Toggle navigation menu"
                         aria-expanded={isMobileMenuOpen}
-                        className={`md:hidden relative flex items-center justify-center w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] rounded-full border-2 border-black transition-all cursor-pointer shrink-0 ${isMobileMenuOpen
+                        className={`md:hidden relative flex items-center justify-center w-[38px] h-[38px] rounded-full border-2 border-black transition-all cursor-pointer shrink-0 ${isMobileMenuOpen
                             ? "bg-[#FFE566] text-black shadow-[2px_2px_0px_#000]"
                             : "bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                             }`}
@@ -728,7 +728,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                         disabled={workspaceLoading}
                         aria-busy={workspaceLoading}
                         title={workspaceLoading ? "Verifying your session" : hasWorkspace ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
-                        className={`group relative inline-flex items-center h-[34px] sm:h-[36px] lg:h-[40px] gap-1 sm:gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${hasWorkspace ? "pl-1 sm:pl-1.5 pr-2 sm:pr-2.5 lg:pr-3.5" : "pl-2.5 sm:pl-3 lg:pl-4 pr-2 sm:pr-2.5 lg:pr-3.5"
+                        className={`group relative inline-flex items-center h-[38px] lg:h-[40px] gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${hasWorkspace ? "pl-1 sm:pl-1.5 pr-2.5 lg:pr-3.5" : "pl-3 lg:pl-4 pr-2.5 lg:pr-3.5"
                             }`}
                     >
                         {hasWorkspace && (

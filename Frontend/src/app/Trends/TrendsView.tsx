@@ -56,26 +56,20 @@ export const TrendsView: React.FC<TrendsViewProps> = ({
                             Trends & Analytics
                         </h1>
                     </div>
-                    <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#FFE566] border-2 border-black text-[10px] sm:text-[11px] font-black text-black uppercase tracking-wider shadow-[1px_1px_0px_#000]">
-                            <Sparkles className="w-3 h-3 text-black shrink-0" />
-                            <span>Performance Trajectory & Reports</span>
-                        </span>
-                        <span className="text-xs font-bold text-neutral-700 hidden sm:inline">
-                            · Continuous Multi-Platform Tracking
-                        </span>
-                    </div>
+                    <p className="text-xs sm:text-sm font-medium text-neutral-600 pt-0.5">
+                        Multi-platform coding activity, contest trajectory, and development insights
+                    </p>
                 </div>
 
                 {/* Switcher: Practice vs Development */}
-                <div className="inline-flex items-center p-1 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] self-start sm:self-auto max-w-full">
+                <div className="inline-flex items-center p-1 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] self-start sm:self-auto max-w-full">
                     <button
                         type="button"
                         onClick={() => setActiveSection("practice")}
-                        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                        className={`min-h-[38px] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-colors cursor-pointer ${
                             activeSection === "practice"
-                                ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
-                                : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE] border-2 border-transparent"
+                                ? "bg-black text-[#a2ff86]"
+                                : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE]"
                         }`}
                     >
                         <Code2 className="w-4 h-4 stroke-[2.5] shrink-0" />
@@ -85,10 +79,10 @@ export const TrendsView: React.FC<TrendsViewProps> = ({
                     <button
                         type="button"
                         onClick={() => setActiveSection("development")}
-                        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                        className={`min-h-[38px] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition-colors cursor-pointer ${
                             activeSection === "development"
-                                ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
-                                : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE] border-2 border-transparent"
+                                ? "bg-black text-[#a2ff86]"
+                                : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE]"
                         }`}
                     >
                         <GitBranch className="w-4 h-4 stroke-[2.5] shrink-0" />

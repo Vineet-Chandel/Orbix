@@ -10,6 +10,7 @@ import {
     Brain,
     Calendar,
     CheckCircle2,
+    ChevronDown,
     Compass,
     CreditCard,
     FileText,
@@ -90,10 +91,10 @@ const linkIcons: Record<GuideLinkIcon, ReactNode> = {
 };
 
 const headerButtonClass =
-    "inline-flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FAF6EE] hover:shadow-[4px_4px_0px_#000] active:translate-x-0 active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
+    "inline-flex items-center gap-1.5 whitespace-nowrap min-h-[38px] rounded-xl border-2 border-black bg-white px-3 py-2 text-xs font-black text-black shadow-[2px_2px_0px_#000] transition-colors hover:bg-[#FAF6EE] active:translate-x-[1px] active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
 
 const primaryCtaClass =
-    "inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#B8F291] px-4 py-2.5 text-xs font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#a6ea79] hover:shadow-[4px_4px_0px_#000] active:translate-x-0 active:translate-y-0 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
+    "inline-flex items-center gap-1.5 whitespace-nowrap min-h-[38px] rounded-xl border-2 border-black bg-[#B8F291] px-3.5 py-2 text-xs font-black text-black shadow-[2px_2px_0px_#000] transition-colors hover:bg-[#a6ea79] active:translate-x-[1px] active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
 
 const accountTrackCards: readonly {
     href: string;
@@ -198,17 +199,18 @@ function GuideHeader() {
                     </span>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Link to="/profile/u/Vineet-Chandel" className={`${headerButtonClass} hidden sm:inline-flex`}>
                         <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Demo Profile</span>
                     </Link>
                     <Link to="/docs" className={headerButtonClass}>
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Docs Explorer</span>
+                        <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sm:hidden">Docs</span>
+                        <span className="hidden sm:inline">Docs Explorer</span>
                     </Link>
                     <Link to="/auth/signup" className={primaryCtaClass}>
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Get Started</span>
                     </Link>
                 </div>
@@ -299,27 +301,39 @@ function GuideHero() {
 
 function GuideNav({ active }: { active: string }) {
     const activeChapter = chapterById.get(active) || "welcome";
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
         <aside className="lg:sticky lg:top-20 lg:self-start">
             <nav
                 aria-label="Orbix guide contents"
                 style={{ scrollTargetGroup: "auto" } as CSSProperties}
-                className="rounded-[24px] border-2 border-black bg-white p-4 shadow-[5px_5px_0px_#000] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
+                className="rounded-2xl border-2 border-black bg-white p-3.5 sm:p-4 shadow-[4px_4px_0px_#000] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
             >
-                <div className="mb-3 flex items-center justify-between gap-2 border-b-2 border-black/10 pb-3">
+                <div className="flex items-center justify-between gap-2 lg:mb-3 lg:border-b-2 lg:border-black/10 lg:pb-3">
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border-2 border-black bg-[#DDF8CB]">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border-2 border-black bg-[#DDF8CB]">
                             <BookOpen className="h-3.5 w-3.5 text-black" aria-hidden="true" />
                         </span>
                         <span className="text-sm font-black tracking-tight text-black">In this guide</span>
                     </div>
-                    <span className="rounded-full border border-black bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-black text-black">
-                        {navChapters.length} Parts
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-full border border-black bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-black text-black">
+                            {navChapters.length} Parts
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setMobileOpen((prev) => !prev)}
+                            aria-expanded={mobileOpen}
+                            className="lg:hidden inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-xl border-2 border-black bg-[#FAF6EE] text-xs font-black text-black cursor-pointer"
+                        >
+                            <span>{mobileOpen ? "Hide" : "Contents"}</span>
+                            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobileOpen ? "rotate-180" : ""}`} />
+                        </button>
+                    </div>
                 </div>
 
-                <ul className="space-y-3 text-[13px]">
+                <ul className={`${mobileOpen ? "mt-3 border-t-2 border-black/10 pt-3 block" : "hidden"} lg:block space-y-3 text-[13px]`}>
                     {navChapters.map((chapter) => {
                         const chapterActive = activeChapter === chapter.id;
                         return (
@@ -373,7 +387,7 @@ function TopicPoints({ topic }: { topic: GuideTopic }) {
                 {topic.points.map((point, index) => (
                     <li
                         key={point.title}
-                        className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4 shadow-[3px_3px_0px_#000]"
+                        className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4"
                     >
                         <div className="flex items-center justify-between gap-2">
                             <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl border-2 border-black bg-[#DDF8CB] text-xs font-black text-black">
@@ -400,7 +414,7 @@ function TopicPoints({ topic }: { topic: GuideTopic }) {
             {topic.points.map((point) => (
                 <div
                     key={point.title}
-                    className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4 shadow-[3px_3px_0px_#000]"
+                    className="rounded-2xl border-2 border-black bg-[#FAF6EE] p-4"
                 >
                     <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-black text-black">{point.title}</p>
@@ -446,7 +460,7 @@ function TopicSection({ topic, account }: { topic: GuideTopic; account?: Exclude
                     {topic.highlights.map((item) => (
                         <div
                             key={item.label}
-                            className="rounded-2xl border-2 border-black bg-white p-3.5 shadow-[3px_3px_0px_#000]"
+                            className="rounded-2xl border-2 border-black bg-white p-3.5"
                         >
                             <p className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
                                 {item.label}

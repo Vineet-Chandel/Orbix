@@ -659,14 +659,14 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                     </div>
 
                     {/* Segmented Controls: Contests vs Hackathons & Calendar vs List */}
-                    <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                         {/* Contests / Hackathons Toggle */}
-                        <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[3px_3px_0px_#000]">
+                        <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[2px_2px_0px_#000]">
                             <button
                                 type="button"
                                 onClick={() => setSelectedType("contests")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedType === "contests"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer ${selectedType === "contests"
+                                    ? "bg-black text-[#a2ff86]"
                                     : "text-neutral-700 hover:text-black font-bold"
                                     }`}
                             >
@@ -675,8 +675,8 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <button
                                 type="button"
                                 onClick={() => setSelectedType("hackathons")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedType === "hackathons"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer ${selectedType === "hackathons"
+                                    ? "bg-black text-[#a2ff86]"
                                     : "text-neutral-700 hover:text-black font-bold"
                                     }`}
                             >
@@ -685,12 +685,12 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                         </div>
 
                         {/* Calendar / List Toggle */}
-                        <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[3px_3px_0px_#000]">
+                        <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[2px_2px_0px_#000]">
                             <button
                                 type="button"
                                 onClick={() => setViewMode("calendar")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === "calendar"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === "calendar"
+                                    ? "bg-black text-[#a2ff86]"
                                     : "text-neutral-700 hover:text-black font-bold"
                                     }`}
                             >
@@ -700,8 +700,8 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                             <button
                                 type="button"
                                 onClick={() => setViewMode("list")}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === "list"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === "list"
+                                    ? "bg-black text-[#a2ff86]"
                                     : "text-neutral-700 hover:text-black font-bold"
                                     }`}
                             >
@@ -712,42 +712,31 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
                     </div>
                 </header>
 
-                {/* Highlighted Subtitle & Dynamic 7-Day Metric Card (Platform UI Pattern) */}
-                <div className="rounded-2xl border-2 border-black bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center flex-shrink-0">
-                                <Sparkles className="w-4 h-4 text-black stroke-[2.5]" />
-                            </div>
-                            <h4 className="text-sm sm:text-base font-semibold tracking-tight text-black">
-                                Real-time round radar & multi-platform schedule synchronisation
-                            </h4>
-                        </div>
-                        <p className="text-xs text-neutral-600 font-bold pl-9">
-                            Times displayed in Indian Standard Time (IST) with instant Google & Apple calendar reminders.
-                        </p>
-                    </div>
-
-                    {/* Prominent Highlighting: Dynamic 7-Day Algorithm Metrics */}
-                    <div className="flex items-center gap-2.5 flex-wrap flex-shrink-0">
-                        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000]">
+                {/* Compact Weekly Radar Summary Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
+                        <div className="inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl bg-[#a2ff86] border-2 border-black">
                             <span className="text-base sm:text-lg font-black text-black leading-none">
                                 {next7DaysStats.count}
                             </span>
-                            <span className="text-xs font-black uppercase tracking-wider text-black">
-                                Contests in next 7 days
+                            <span className="text-[11px] sm:text-xs font-black uppercase tracking-wide text-black">
+                                {next7DaysStats.count === 1 ? "Contest this week" : "Contests this week"}
                             </span>
                         </div>
 
-                        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000]">
+                        <div className="inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl bg-[#FFE566] border-2 border-black">
                             <span className="text-base sm:text-lg font-black text-black leading-none">
                                 {next7DaysStats.platforms}
                             </span>
-                            <span className="text-xs font-black uppercase tracking-wider text-black">
-                                Platforms
+                            <span className="text-[11px] sm:text-xs font-black uppercase tracking-wide text-black">
+                                {next7DaysStats.platforms === 1 ? "Platform" : "Platforms"}
                             </span>
                         </div>
                     </div>
+
+                    <p className="text-xs text-neutral-600 font-bold">
+                        Times in IST · Instant Google & Apple calendar reminders
+                    </p>
                 </div>
 
                 {/* 2. Hero Banner: UP NEXT Contest with Yellow Neo-Brutalist Theme */}
@@ -914,55 +903,57 @@ export const Events: React.FC<EventsProps> = ({ className = "", embedded = false
 
                 {/* 3. Platform Filter Chips Row (High Contrast Platform Chips) */}
                 <section className="space-y-2">
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                        <div className="flex items-center gap-2 overflow-x-auto py-2.5 px-1 scrollbar-none max-w-full min-w-0">
-                            {/* "All Platforms" chip */}
-                            <button
-                                type="button"
-                                onClick={() => setSelectedPlatform(null)}
-                                className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 flex-shrink-0 border-2 border-black cursor-pointer ${selectedPlatform === null
-                                    ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
-                                    : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
-                                    }`}
-                            >
-                                All Platforms
-                            </button>
-
-                            {/* Individual Platform Chips */}
-                            {ALL_FILTER_PLATFORMS.map((plat) => {
-                                const count = activeCounts[plat.id] || 0;
-                                const isSelected = selectedPlatform === plat.id;
-
-                                return (
-                                    <button
-                                        key={plat.id}
-                                        type="button"
-                                        onClick={() => setSelectedPlatform(plat.id)}
-                                        className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 flex-shrink-0 border-2 border-black cursor-pointer ${isSelected
-                                            ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
-                                            : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
-                                            }`}
-                                    >
-                                        <div className="flex-shrink-0 w-3.5 h-3.5 flex items-center justify-center">
-                                            {getPortalIcon(plat.id, "w-3.5 h-3.5")}
-                                        </div>
-                                        <span>{plat.name}</span>
-                                        <span
-                                            className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-black border border-black ${isSelected
-                                                ? "bg-white text-black"
-                                                : "bg-[#FFE566] text-black"
-                                                }`}
-                                        >
-                                            {count}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        <span className="text-xs font-bold text-neutral-600 flex-shrink-0 ml-auto">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                            Filter by platform
+                        </span>
+                        <span className="text-xs font-bold text-neutral-600">
                             Counts for {monthLabel} · All times IST
                         </span>
+                    </div>
+                    <div className="flex items-center gap-2 overflow-x-auto py-1.5 px-0.5 scrollbar-none w-full">
+                        {/* "All Platforms" chip */}
+                        <button
+                            type="button"
+                            onClick={() => setSelectedPlatform(null)}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-colors flex items-center gap-1.5 flex-shrink-0 border-2 border-black cursor-pointer ${selectedPlatform === null
+                                ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
+                                : "bg-white text-black hover:bg-neutral-100"
+                                }`}
+                        >
+                            All Platforms
+                        </button>
+
+                        {/* Individual Platform Chips */}
+                        {ALL_FILTER_PLATFORMS.map((plat) => {
+                            const count = activeCounts[plat.id] || 0;
+                            const isSelected = selectedPlatform === plat.id;
+
+                            return (
+                                <button
+                                    key={plat.id}
+                                    type="button"
+                                    onClick={() => setSelectedPlatform(plat.id)}
+                                    className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-black transition-colors flex items-center gap-2 flex-shrink-0 border-2 border-black cursor-pointer ${isSelected
+                                        ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
+                                        : "bg-white text-black hover:bg-neutral-100"
+                                        }`}
+                                >
+                                    <div className="flex-shrink-0 w-3.5 h-3.5 flex items-center justify-center">
+                                        {getPortalIcon(plat.id, "w-3.5 h-3.5")}
+                                    </div>
+                                    <span>{plat.name}</span>
+                                    <span
+                                        className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-black border border-black ${isSelected
+                                            ? "bg-white text-black"
+                                            : "bg-[#FFE566] text-black"
+                                            }`}
+                                    >
+                                        {count}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
                 </section>
 

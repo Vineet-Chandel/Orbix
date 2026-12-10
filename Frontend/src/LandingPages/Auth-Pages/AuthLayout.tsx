@@ -4,7 +4,6 @@ import { OrbixLogo } from "../../components/OrbixLogo";
 import { OrbixInitialLoader } from "../../components/ui/loader";
 import { getOrCreateDeviceId } from "../../api/sessionActivityApi";
 import { buildApiUrl } from "../../api/apiClient";
-import "./authShowcase.css";
 import Right from "./Right";
 
 interface AuthLayoutProps {

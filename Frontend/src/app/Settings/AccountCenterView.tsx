@@ -81,7 +81,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
                 <button
                     type="button"
                     onClick={onBack}
-                    className="p-2 rounded-xl bg-white hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer shrink-0"
+                    className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[1px_1px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer shrink-0 flex items-center justify-center"
                     aria-label="Back to Settings Hub"
                     title="Back to Settings"
                 >
@@ -124,7 +124,7 @@ export const AccountCenterView: React.FC<AccountCenterViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a2ff86] text-black text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000]">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a2ff86] text-black text-xs font-black border-2 border-black">
                         <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Active Account</span>
                     </span>

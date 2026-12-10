@@ -1,4 +1,5 @@
 @import "katex/dist/katex.min.css";
+@import "./LandingPages/Auth-Pages/authShowcase.css";
 
 @tailwind base;
 @tailwind components;
@@ -1105,7 +1106,7 @@ html.dark body:has(.blog-container) {
 
 .orbix-profile-identity-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(108px, 32%);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 0.875rem;
 }
@@ -1115,13 +1116,30 @@ html.dark body:has(.blog-container) {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
   min-width: 0;
+  order: 2;
 }
 
 .orbix-profile-avatar-slot {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: 0;
+  order: 1;
+}
+
+@container profile-form (inline-size >= 400px) {
+  .orbix-profile-identity-row {
+    grid-template-columns: minmax(0, 1fr) minmax(108px, 32%);
+  }
+
+  .orbix-profile-name-fields {
+    order: 0;
+  }
+
+  .orbix-profile-avatar-slot {
+    justify-content: center;
+    order: 0;
+  }
 }
 
 .orbix-profile-avatar-frame {

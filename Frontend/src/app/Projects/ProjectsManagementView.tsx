@@ -300,19 +300,15 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                             </div>
                         )}
 
-                        <div className="rounded-3xl bg-white border-[3px] border-black p-6 sm:p-10 shadow-[6px_6px_0px_#000] space-y-8">
+                        <div className="rounded-2xl bg-white border-2 border-black p-5 sm:p-7 shadow-[4px_4px_0px_#000] space-y-6">
                             {/* Guide Header */}
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b-2 border-black">
-                                <div className="space-y-2">
-                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase tracking-wider text-black">
-                                        <Sparkles className="w-3.5 h-3.5 text-black" />
-                                        <span>Showcase Onboarding Guide</span>
-                                    </div>
-                                    <h3 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b-2 border-black/15">
+                                <div className="space-y-1.5">
+                                    <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
                                         How to Add Your Flagship Projects
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-neutral-600 font-bold max-w-2xl leading-relaxed">
-                                        Orbix provides 4 dedicated flagship slots on your public profile to showcase your best engineering architectures, open-source repositories, and production systems to recruiters and peer engineers.
+                                    <p className="text-xs sm:text-sm text-neutral-600 font-medium max-w-2xl leading-relaxed">
+                                        Orbix gives you 4 flagship slots on your public profile to highlight your best engineering repositories and live deployments.
                                     </p>
                                 </div>
                                 <button
@@ -321,7 +317,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                         setEditingProject(null);
                                         setIsCreateModalOpen(true);
                                     }}
-                                    className="px-6 py-3.5 rounded-2xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black shadow-[4px_4px_0px_#000] text-xs font-black flex items-center gap-2 cursor-pointer active:translate-y-0.5 transition-all self-start md:self-auto"
+                                    className="min-h-[42px] px-5 py-2.5 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black shadow-[3px_3px_0px_#000] text-xs font-black flex items-center gap-2 cursor-pointer active:translate-y-0.5 transition-all self-start md:self-auto whitespace-nowrap"
                                 >
                                     <Plus className="w-4 h-4" />
                                     <span>New Project</span>

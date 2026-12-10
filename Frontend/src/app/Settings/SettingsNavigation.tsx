@@ -7,20 +7,19 @@ export function isAccountCenterSubview(view: SettingsViewKey) {
 
 export function SettingsHeader({ description = "Manage your account center, privacy controls, activity history, and platform preferences." }: { description?: string }) {
     return (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-black/15">
-            <div className="flex items-start gap-3">
-                <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black text-black font-black text-xs shadow-[2px_2px_0px_#000] uppercase tracking-wider">
-                        <Settings className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Settings & Preferences</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-black/15">
+            <div className="space-y-1">
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="orbix-page-heading-icon p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
+                        <Settings className="w-5 h-5 text-black stroke-[2.5]" />
                     </div>
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-black tracking-tight pt-1">
+                    <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
                         Settings
                     </h1>
-                    <p className="text-xs sm:text-sm text-neutral-600 font-bold">
-                        {description}
-                    </p>
                 </div>
+                <p className="text-xs sm:text-sm text-neutral-600 font-bold">
+                    {description}
+                </p>
             </div>
         </div>
     );

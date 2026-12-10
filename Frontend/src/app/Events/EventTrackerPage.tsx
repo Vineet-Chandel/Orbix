@@ -32,6 +32,7 @@ import { Sidebar } from "../Dashboard/Sidebar";
 import { SectionBottomIllustration } from "../common/SectionBottomIllustration";
 import { NeoToggle } from "../../components/NeoToggle";
 import { EventTrackerCalendar, EventTrackerDayEventsModal } from "./EventTrackerCalendar";
+import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "../Dashboard/personalWorkspaceStyles";
 
 export const ALL_16_PLATFORMS = [
     { id: "leetcode", name: "LeetCode", color: "#FFA116" },
@@ -468,7 +469,7 @@ export const EventTrackerPage: React.FC = () => {
     }, [currentUser, contestsState]);
 
     return (
-        <div className="flex h-screen bg-white text-neutral-900 overflow-hidden font-sans">
+        <div className="flex h-dvh lg:h-screen bg-white text-neutral-900 overflow-hidden font-sans">
             {/* Desktop & Mobile Collapsible Navigation Sidebar */}
             <Sidebar
                 activeTab="events"
@@ -477,10 +478,10 @@ export const EventTrackerPage: React.FC = () => {
             />
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 p-2 sm:p-3 lg:p-3">
+            <div className={`flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 ${personalWorkspaceInsetClass}`}>
                 <section
                     aria-label="Event Tracker"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
                     <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
                         {/* 1. Header Bar */}
@@ -497,14 +498,14 @@ export const EventTrackerPage: React.FC = () => {
                             </div>
 
                             {/* View & Type Controls */}
-                            <div className="flex items-center gap-3 flex-wrap">
+                            <div className="flex items-center gap-2.5 flex-wrap">
                                 {/* Segmented Pill: Contests vs Hackathons */}
-                                <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[3px_3px_0px_#000]">
+                                <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[2px_2px_0px_#000]">
                                     <button
                                         type="button"
                                         onClick={() => dispatch(setSelectedType("contests"))}
-                                        className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedType === "contests"
-                                            ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                        className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer ${selectedType === "contests"
+                                            ? "bg-black text-[#a2ff86]"
                                             : "text-neutral-700 hover:text-black font-bold"
                                             }`}
                                     >
@@ -513,8 +514,8 @@ export const EventTrackerPage: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => dispatch(setSelectedType("hackathons"))}
-                                        className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedType === "hackathons"
-                                            ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                        className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer ${selectedType === "hackathons"
+                                            ? "bg-black text-[#a2ff86]"
                                             : "text-neutral-700 hover:text-black font-bold"
                                             }`}
                                     >
@@ -523,28 +524,28 @@ export const EventTrackerPage: React.FC = () => {
                                 </div>
 
                                 {/* Segmented Pill: Calendar vs List */}
-                                <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[3px_3px_0px_#000]">
+                                <div className="inline-flex rounded-xl bg-white p-1 border-2 border-black shadow-[2px_2px_0px_#000]">
                                     <button
                                         type="button"
                                         onClick={() => dispatch(setViewMode("calendar"))}
-                                        className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === "calendar"
-                                            ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                        className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === "calendar"
+                                            ? "bg-black text-[#a2ff86]"
                                             : "text-neutral-700 hover:text-black font-bold"
                                             }`}
                                     >
                                         <CalendarIcon className="w-3.5 h-3.5 stroke-[2.5]" />
-                                        Calendar
+                                        <span>Calendar</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => dispatch(setViewMode("list"))}
-                                        className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === "list"
-                                            ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
+                                        className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === "list"
+                                            ? "bg-black text-[#a2ff86]"
                                             : "text-neutral-700 hover:text-black font-bold"
                                             }`}
                                     >
                                         <ListIcon className="w-3.5 h-3.5 stroke-[2.5]" />
-                                        List
+                                        <span>List</span>
                                     </button>
                                 </div>
                             </div>
@@ -553,22 +554,22 @@ export const EventTrackerPage: React.FC = () => {
                         {/* Combined 7-Day Metrics & UP NEXT Hero Banner */}
                         <div className="rounded-2xl border-2 border-black bg-white p-3 sm:p-5 shadow-[4px_4px_0px_#000] space-y-3 sm:space-y-4">
                             {/* Full-Width Half-Half Dynamic 7-Day Algorithm Metrics */}
-                            <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full">
-                                <div className="w-full min-w-0 flex items-center justify-center gap-1.5 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 rounded-xl bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000]">
-                                    <span className="text-lg sm:text-3xl lg:text-4xl font-black text-black leading-none shrink-0">
+                            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full">
+                                <div className="w-full min-w-0 flex items-center justify-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[#a2ff86] border-2 border-black">
+                                    <span className="text-xl sm:text-3xl font-black text-black leading-none shrink-0">
                                         {next7DaysStats.count}
                                     </span>
-                                    <span className="text-[10px] sm:text-sm md:text-base font-black uppercase tracking-wide sm:tracking-wider text-black leading-tight">
-                                        CONTEST IN NEXT WEEK
+                                    <span className="text-[11px] sm:text-sm font-black uppercase tracking-wide text-black leading-tight">
+                                        {next7DaysStats.count === 1 ? "Contest this week" : "Contests this week"}
                                     </span>
                                 </div>
 
-                                <div className="w-full min-w-0 flex items-center justify-center gap-1.5 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 rounded-xl bg-[#FFE566] border-2 border-black shadow-[3px_3px_0px_#000]">
-                                    <span className="text-lg sm:text-3xl lg:text-4xl font-black text-black leading-none shrink-0">
+                                <div className="w-full min-w-0 flex items-center justify-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[#FFE566] border-2 border-black">
+                                    <span className="text-xl sm:text-3xl font-black text-black leading-none shrink-0">
                                         {next7DaysStats.platforms}
                                     </span>
-                                    <span className="text-[10px] sm:text-sm md:text-base font-black uppercase tracking-wide sm:tracking-wider text-black leading-tight">
-                                        Platforms
+                                    <span className="text-[11px] sm:text-sm font-black uppercase tracking-wide text-black leading-tight">
+                                        {next7DaysStats.platforms === 1 ? "Platform" : "Platforms"}
                                     </span>
                                 </div>
                             </div>
@@ -733,55 +734,57 @@ export const EventTrackerPage: React.FC = () => {
 
                         {/* 3. Platform Filter Chips Row (All 16 Platforms) */}
                         <section className="space-y-2">
-                            <div className="flex items-center justify-between gap-3 flex-wrap">
-                                <div className="flex items-center gap-2 overflow-x-auto py-2.5 px-1 scrollbar-none max-w-full">
-                                    {/* "All" reset chip */}
-                                    <button
-                                        type="button"
-                                        onClick={() => dispatch(setSelectedPlatform(null))}
-                                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 flex-shrink-0 border-2 border-black cursor-pointer ${selectedPlatform === null
-                                            ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
-                                            : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
-                                            }`}
-                                    >
-                                        All Platforms
-                                    </button>
-
-                                    {/* Individual 16 Platform Chips */}
-                                    {ALL_16_PLATFORMS.map((plat) => {
-                                        const count = activeCounts[plat.id] || 0;
-                                        const isSelected = selectedPlatform === plat.id;
-
-                                        return (
-                                            <button
-                                                key={plat.id}
-                                                type="button"
-                                                onClick={() => dispatch(setSelectedPlatform(plat.id))}
-                                                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 flex-shrink-0 border-2 border-black cursor-pointer ${isSelected
-                                                    ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
-                                                    : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
-                                                    }`}
-                                            >
-                                                <div className="flex-shrink-0 w-3.5 h-3.5 flex items-center justify-center">
-                                                    {getPortalIcon(plat.id, "w-3.5 h-3.5")}
-                                                </div>
-                                                <span>{plat.name}</span>
-                                                <span
-                                                    className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-black border border-black ${isSelected
-                                                        ? "bg-white text-black"
-                                                        : "bg-[#FFE566] text-black"
-                                                        }`}
-                                                >
-                                                    {count}
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-
-                                <span className="text-xs font-bold text-neutral-600 flex-shrink-0 ml-auto">
+                            <div className="flex items-center justify-between gap-2 flex-wrap px-0.5">
+                                <span className="text-xs font-black uppercase tracking-wider text-neutral-700">
+                                    Filter by platform
+                                </span>
+                                <span className="text-xs font-bold text-neutral-600">
                                     Counts for {monthLabel} · All times IST
                                 </span>
+                            </div>
+                            <div className="flex items-center gap-2 overflow-x-auto py-1.5 px-0.5 scrollbar-none w-full">
+                                {/* "All" reset chip */}
+                                <button
+                                    type="button"
+                                    onClick={() => dispatch(setSelectedPlatform(null))}
+                                    className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-black transition-colors flex items-center gap-1.5 flex-shrink-0 border-2 border-black cursor-pointer ${selectedPlatform === null
+                                        ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
+                                        : "bg-white text-black hover:bg-neutral-100"
+                                        }`}
+                                >
+                                    All Platforms
+                                </button>
+
+                                {/* Individual 16 Platform Chips */}
+                                {ALL_16_PLATFORMS.map((plat) => {
+                                    const count = activeCounts[plat.id] || 0;
+                                    const isSelected = selectedPlatform === plat.id;
+
+                                    return (
+                                        <button
+                                            key={plat.id}
+                                            type="button"
+                                            onClick={() => dispatch(setSelectedPlatform(plat.id))}
+                                            className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-black transition-colors flex items-center gap-2 flex-shrink-0 border-2 border-black cursor-pointer ${isSelected
+                                                ? "bg-black text-[#a2ff86] shadow-[2px_2px_0px_#000]"
+                                                : "bg-white text-black hover:bg-neutral-100"
+                                                }`}
+                                        >
+                                            <div className="flex-shrink-0 w-3.5 h-3.5 flex items-center justify-center">
+                                                {getPortalIcon(plat.id, "w-3.5 h-3.5")}
+                                            </div>
+                                            <span>{plat.name}</span>
+                                            <span
+                                                className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-black border border-black ${isSelected
+                                                    ? "bg-white text-black"
+                                                    : "bg-[#FFE566] text-black"
+                                                    }`}
+                                            >
+                                                {count}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </section>
 

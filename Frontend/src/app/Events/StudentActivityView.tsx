@@ -315,8 +315,9 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                 </div>
 
                 {/* Segment Switcher Navigation */}
-                <div className="p-1.5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex flex-wrap gap-2">
+                <div className="p-1.5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] grid grid-cols-3 gap-1.5">
                     <button
+                        type="button"
                         onClick={() => {
                             setActiveSegment("applications");
                             setSearchParams((prev) => {
@@ -325,20 +326,21 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                 return next;
                             });
                         }}
-                        className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl border-2 text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 ${
+                        className={`min-h-[42px] py-2 px-1.5 sm:px-4 rounded-xl border-2 text-[11px] sm:text-sm font-black transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 cursor-pointer ${
                             activeSegment === "applications"
-                                ? "bg-[#a2ff86] border-black text-black shadow-[2px_2px_0px_#000]"
+                                ? "bg-[#a2ff86] border-black text-black"
                                 : "bg-transparent border-transparent text-neutral-700 hover:bg-neutral-100"
                         }`}
                     >
-                        <Ticket className="w-4 h-4" />
+                        <Ticket className="w-4 h-4 shrink-0 hidden sm:inline" />
                         <span>Applications</span>
-                        <span className="px-1.5 py-0.2 rounded-md bg-white border border-black text-[10px] font-black">
+                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-black text-[10px] font-black shrink-0">
                             {applications.length}
                         </span>
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => {
                             setActiveSegment("sessions");
                             setSearchParams((prev) => {
@@ -347,20 +349,21 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                 return next;
                             });
                         }}
-                        className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl border-2 text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 ${
+                        className={`min-h-[42px] py-2 px-1.5 sm:px-4 rounded-xl border-2 text-[11px] sm:text-sm font-black transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 cursor-pointer ${
                             activeSegment === "sessions"
-                                ? "bg-[#FFDE59] border-black text-black shadow-[2px_2px_0px_#000]"
+                                ? "bg-[#FFDE59] border-black text-black"
                                 : "bg-transparent border-transparent text-neutral-700 hover:bg-neutral-100"
                         }`}
                     >
-                        <Calendar className="w-4 h-4" />
+                        <Calendar className="w-4 h-4 shrink-0 hidden sm:inline" />
                         <span>Sessions</span>
-                        <span className="px-1.5 py-0.2 rounded-md bg-white border border-black text-[10px] font-black">
+                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-black text-[10px] font-black shrink-0">
                             {sessionItems.length}
                         </span>
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => {
                             setActiveSegment("certificates");
                             setSearchParams((prev) => {
@@ -369,15 +372,15 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                 return next;
                             });
                         }}
-                        className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl border-2 text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 ${
+                        className={`min-h-[42px] py-2 px-1.5 sm:px-4 rounded-xl border-2 text-[11px] sm:text-sm font-black transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 cursor-pointer ${
                             activeSegment === "certificates"
-                                ? "bg-[#A6E3E9] border-black text-black shadow-[2px_2px_0px_#000]"
+                                ? "bg-[#A6E3E9] border-black text-black"
                                 : "bg-transparent border-transparent text-neutral-700 hover:bg-neutral-100"
                         }`}
                     >
-                        <Award className="w-4 h-4" />
+                        <Award className="w-4 h-4 shrink-0 hidden sm:inline" />
                         <span>Certificates</span>
-                        <span className="px-1.5 py-0.2 rounded-md bg-white border border-black text-[10px] font-black">
+                        <span className="px-1.5 py-0.5 rounded-md bg-white border border-black text-[10px] font-black shrink-0">
                             {walletCertificatesCount !== null ? walletCertificatesCount : certificates.length}
                         </span>
                     </button>
@@ -397,7 +400,7 @@ export const StudentActivityView: React.FC<StudentActivityViewProps> = ({
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search applications by event, club, ticket code..."
+                                    placeholder="Search applications or events..."
                                     className="w-full pl-9 pr-8 h-10 rounded-xl border-2 border-black font-bold text-xs bg-[#FAF6EE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#a2ff86] transition-all"
                                 />
                                 {searchQuery && (
