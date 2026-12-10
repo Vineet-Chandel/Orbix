@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useId } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, Mail, Trash2, Plus, FileText, Globe, Lock, GraduationCap, ExternalLink } from "lucide-react";
+import { Briefcase, Mail, Trash2, Plus, FileText, Globe, Lock, ExternalLink } from "lucide-react";
 import { useAppDispatch, useAppSelector, updateUserProfile } from "../../store";
 import type { User } from "../../store/userSlice";
 import { useToast } from "../../context/ToastContext";

@@ -1,5 +1,4 @@
 @import "katex/dist/katex.min.css";
-@import "./LandingPages/Auth-Pages/authShowcase.css";
 
 @tailwind base;
 @tailwind components;

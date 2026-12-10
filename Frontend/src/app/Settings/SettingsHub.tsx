@@ -16,7 +16,6 @@ import {
     LogOut,
     ChevronRight,
     Search,
-    User,
     Lock,
     Globe,
 } from "lucide-react";

@@ -1,3 +1,4 @@
+import "../authShowcase.css";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Building, Clock, PlusCircle, ShieldCheck } from "lucide-react";

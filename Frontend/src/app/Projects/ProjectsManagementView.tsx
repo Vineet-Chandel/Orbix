@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
     Plus,
     FolderKanban,
-    Sparkles,
     AlertCircle,
     Info,
     Zap,

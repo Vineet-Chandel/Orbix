@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Code2, GitBranch, Sparkles, TrendingUp } from "lucide-react";
+import { Code2, GitBranch, TrendingUp } from "lucide-react";
 import { PracticeTrendsSection } from "./PracticeTrendsSection";
 import { DevelopmentTrendsSection } from "./DevelopmentTrendsSection";
 import { useAppDispatch, fetchContestPerformance } from "../../store";

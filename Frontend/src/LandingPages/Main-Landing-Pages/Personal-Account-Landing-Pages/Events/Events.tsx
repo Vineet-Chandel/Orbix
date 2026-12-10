@@ -11,7 +11,6 @@ import {
     ExternalLink,
     CalendarPlus,
     Clock,
-    Sparkles,
     X,
     Eye,
     EyeOff,
