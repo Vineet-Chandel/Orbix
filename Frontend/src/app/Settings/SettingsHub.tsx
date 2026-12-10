@@ -16,7 +16,6 @@ import {
     LogOut,
     ChevronRight,
     Search,
-    User,
     Lock,
     Globe,
 } from "lucide-react";
@@ -150,8 +149,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                     aria-label="Search settings"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search settings, privacy, and account options..."
-                    className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white border-2 border-black text-xs font-bold text-black placeholder:text-neutral-500 shadow-[3px_3px_0px_#000] focus:outline-none focus:bg-[#FAF6EE] transition-all"
+                    placeholder="Search settings & privacy..."
+                    className="w-full min-h-[44px] pl-10 pr-4 rounded-2xl bg-white border-2 border-black text-sm font-bold text-black placeholder:text-neutral-500 shadow-[3px_3px_0px_#000] focus:outline-none focus:bg-[#FAF6EE] transition-all"
                 />
             </div>
 
@@ -169,62 +168,56 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                         </span>
                     </div>
 
-                    <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-5 sm:p-6 shadow-[5px_5px_0px_#000] space-y-4">
+                    <div className="rounded-2xl bg-white border-2 border-black p-4 sm:p-5 shadow-[4px_4px_0px_#000] space-y-3.5">
                         {/* Account Center Header Hero */}
                         <button
                             type="button"
                             onClick={() => onSelectView("account-center")}
-                            className="w-full text-left p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                            className="w-full text-left p-3.5 sm:p-4 rounded-2xl bg-[#FAF6EE] border-2 border-black hover:bg-[#FFF5C0] transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                         >
-                            <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="flex items-center gap-3 min-w-0">
                                 <img
                                     src={user?.photoUrl || user?.avatarUrl || DEFAULT_AVATAR_URL}
                                     alt={displayName}
-                                    className="w-12 h-12 rounded-full border-2 border-black object-cover shadow-[2px_2px_0px_#000] bg-[#FFE566] shrink-0"
+                                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-black object-cover bg-[#FFE566] shrink-0"
                                     onError={(e) => {
                                         (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
                                     }}
                                 />
                                 <div className="space-y-0.5 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-base font-semibold text-black leading-tight">
+                                        <h3 className="text-sm sm:text-base font-semibold text-black leading-tight">
                                             {displayName}
                                         </h3>
-                                        <span className="text-xs font-mono font-bold text-neutral-600">
+                                        <span className="text-xs font-mono font-bold text-neutral-600 truncate">
                                             {user?.username ? `@${user.username}` : educator ? user?.email : "@"}
                                         </span>
                                     </div>
                                     <p className="text-xs text-neutral-600 font-medium truncate">
-                                        Password, security, personal details, verification & privacy
+                                        Password, security, verification & privacy
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE566] text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[1.5px_1.5px_0px_#000]">
-                                    <User className="w-3.5 h-3.5 stroke-[2.5]" />
-                                    <span>Account Center</span>
-                                </span>
-                                <div className="w-8 h-8 rounded-lg bg-white border border-black flex items-center justify-center shadow-[1px_1px_0px_#000] group-hover:bg-[#FFE566] transition-colors">
-                                    <ChevronRight className="w-4 h-4 text-black stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
-                                </div>
+                            <div className="w-8 h-8 rounded-lg bg-white border border-black flex items-center justify-center shrink-0 group-hover:bg-[#FFE566] transition-colors">
+                                <ChevronRight className="w-4 h-4 text-black stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
                             </div>
                         </button>
 
                         {/* Account Center 4 Sub-options Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                             {/* 1. Verify Account */}
                             <button
                                 type="button"
                                 onClick={() => onSelectView("verify-account")}
-                                className="text-left p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="text-left p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-9 h-9 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
+                                    <div className="w-9 h-9 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shrink-0">
                                         <BadgeCheck className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-xs font-black text-black group-hover:text-black">
+                                        <p className="text-xs font-black text-black">
                                             Verify account
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
@@ -239,10 +232,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onSelectView("account-privacy")}
-                                className="text-left p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="text-left p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className={`w-9 h-9 rounded-lg border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000] ${isPublic ? "bg-[#a2ff86]" : "bg-[#FFE566]"}`}>
+                                    <div className={`w-9 h-9 rounded-lg border border-black flex items-center justify-center shrink-0 ${isPublic ? "bg-[#a2ff86]" : "bg-[#FFE566]"}`}>
                                         {isPublic ? (
                                             <Globe className="w-4 h-4 text-black stroke-[2.5]" />
                                         ) : (
@@ -251,10 +244,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-1.5">
-                                            <p className="text-xs font-black text-black group-hover:text-black">
+                                            <p className="text-xs font-black text-black">
                                                 Account & Privacy
                                             </p>
-                                            {isPublic !== undefined && <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${isPublic ? "bg-[#a2ff86] text-black" : "bg-black text-white"}`}>
+                                            {isPublic !== undefined && <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${isPublic ? "bg-[#a2ff86] text-black" : "bg-black text-white"}`}>
                                                 {isPublic ? "Public" : "Private"}
                                             </span>}
                                         </div>
@@ -270,14 +263,14 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onSelectView("password-security")}
-                                className="text-left p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="text-left p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-9 h-9 rounded-lg bg-sky-200 border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
+                                    <div className="w-9 h-9 rounded-lg bg-sky-200 border border-black flex items-center justify-center shrink-0">
                                         <KeyRound className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-xs font-black text-black group-hover:text-black">
+                                        <p className="text-xs font-black text-black">
                                             Password and Security
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
@@ -292,10 +285,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onSelectView("manage-account")}
-                                className="text-left p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="text-left p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
                                 <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-9 h-9 rounded-lg bg-purple-200 border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
+                                    <div className="w-9 h-9 rounded-lg bg-purple-200 border border-black flex items-center justify-center shrink-0">
                                         <UserCog className="w-4 h-4 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
@@ -323,22 +316,22 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                         How you use Orbix
                     </span>
 
-                    <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-3 sm:p-4 shadow-[5px_5px_0px_#000] divide-y-2 divide-black/10">
+                    <div className="rounded-2xl bg-white border-2 border-black p-2.5 sm:p-3.5 shadow-[4px_4px_0px_#000] divide-y-2 divide-black/10">
                         {filteredUsage.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => onSelectView(item.id)}
-                                className="w-full text-left p-3 sm:p-3.5 rounded-xl hover:bg-[#FAF6EE] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="w-full text-left p-3 rounded-xl hover:bg-[#FAF6EE] transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
-                                <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="flex items-center gap-3 min-w-0">
                                     <div
-                                        className={`w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000] ${item.iconBg}`}
+                                        className={`w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shrink-0 ${item.iconBg}`}
                                     >
                                         {item.icon}
                                     </div>
                                     <div className="min-w-0 space-y-0.5">
-                                        <p className="text-xs sm:text-sm font-black text-black group-hover:text-black">
+                                        <p className="text-xs sm:text-sm font-black text-black">
                                             {item.title}
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
@@ -347,7 +340,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                     </div>
                                 </div>
 
-                                <div className="w-7 h-7 rounded-lg bg-neutral-100 group-hover:bg-[#FFE566] border border-black flex items-center justify-center shrink-0 transition-colors shadow-[1px_1px_0px_#000]">
+                                <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#FFE566] border border-black flex items-center justify-center shrink-0 transition-colors">
                                     <ChevronRight className="w-3.5 h-3.5 text-black stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
                                 </div>
                             </button>
@@ -365,22 +358,22 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                         More info and support
                     </span>
 
-                    <div className="rounded-3xl bg-white border-2 sm:border-[3px] border-black p-3 sm:p-4 shadow-[5px_5px_0px_#000] divide-y-2 divide-black/10">
+                    <div className="rounded-2xl bg-white border-2 border-black p-2.5 sm:p-3.5 shadow-[4px_4px_0px_#000] divide-y-2 divide-black/10">
                         {filteredSupport.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => onSelectView(item.id)}
-                                className="w-full text-left p-3 sm:p-3.5 rounded-xl hover:bg-[#FAF6EE] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                                className="w-full text-left p-3 rounded-xl hover:bg-[#FAF6EE] transition-colors cursor-pointer flex items-center justify-between gap-3 group"
                             >
-                                <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="flex items-center gap-3 min-w-0">
                                     <div
-                                        className={`w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000] ${item.iconBg}`}
+                                        className={`w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shrink-0 ${item.iconBg}`}
                                     >
                                         {item.icon}
                                     </div>
                                     <div className="min-w-0 space-y-0.5">
-                                        <p className="text-xs sm:text-sm font-black text-black group-hover:text-black">
+                                        <p className="text-xs sm:text-sm font-black text-black">
                                             {item.title}
                                         </p>
                                         <p className="text-[11px] text-neutral-600 font-medium truncate">
@@ -389,7 +382,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                                     </div>
                                 </div>
 
-                                <div className="w-7 h-7 rounded-lg bg-neutral-100 group-hover:bg-[#FFE566] border border-black flex items-center justify-center shrink-0 transition-colors shadow-[1px_1px_0px_#000]">
+                                <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#FFE566] border border-black flex items-center justify-center shrink-0 transition-colors">
                                     <ChevronRight className="w-3.5 h-3.5 text-black stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
                                 </div>
                             </button>
@@ -411,8 +404,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                     onClick={onRequestLogout}
                     className="w-full text-left p-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-black shadow-[4px_4px_0px_#000] hover:shadow-[5px_5px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer flex items-center justify-between gap-4 group"
                 >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-rose-100 border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-rose-100 border-2 border-black flex items-center justify-center shrink-0">
                             <LogOut className="w-5 h-5 text-rose-600 stroke-[2.5]" />
                         </div>
                         <div className="min-w-0 space-y-0.5">
@@ -425,7 +418,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                         </div>
                     </div>
 
-                    <div className="px-3 py-1 rounded-xl bg-rose-100 border border-black text-rose-700 text-xs font-black uppercase tracking-wider shrink-0 shadow-[1px_1px_0px_#000]">
+                    <div className="px-3 py-1.5 rounded-xl bg-rose-100 border border-black text-rose-700 text-xs font-black uppercase tracking-wider shrink-0">
                         Log Out
                     </div>
                 </button>

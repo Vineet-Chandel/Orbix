@@ -103,7 +103,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
         >
             <div
-                className="w-full max-w-md sm:max-w-lg bg-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[8px_8px_0px_#000] text-black space-y-4 animate-scaleUp overflow-hidden"
+                className="w-full max-w-md sm:max-w-lg max-h-[90dvh] overflow-y-auto bg-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[8px_8px_0px_#000] text-black space-y-4 animate-scaleUp"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header with Icon and Close Button */}
@@ -125,7 +125,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="p-1 rounded-lg bg-white hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer shrink-0 transition-transform hover:scale-105 active:scale-95"
+                            className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center cursor-pointer shrink-0 transition-transform hover:scale-105 active:scale-95"
                             aria-label="Close dialog"
                         >
                             <X className="w-4 h-4 stroke-[2.5]" />
@@ -164,7 +164,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                                     onConfirm();
                                 }
                             }}
-                            className="w-full px-3 py-2 text-xs font-mono font-bold bg-[#FAF6EE] border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] focus:outline-hidden focus:bg-white placeholder:text-neutral-400"
+                            className="w-full min-h-[42px] px-3 py-2 text-base sm:text-xs font-mono font-bold bg-[#FAF6EE] border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] focus:outline-hidden focus:bg-white placeholder:text-neutral-400"
                             autoFocus
                         />
                     </div>

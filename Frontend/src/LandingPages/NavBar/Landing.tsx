@@ -630,7 +630,7 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
             <nav
                 ref={navRef}
                 aria-label="Main Navigation"
-                className="w-[96%] sm:w-[94%] md:w-[94%] lg:w-[88%] xl:w-[80%] max-w-5xl pointer-events-auto relative flex items-center justify-between gap-1 sm:gap-2 lg:gap-2.5 p-1 pl-2 sm:pl-3 lg:pl-4 pr-1 sm:pr-2 lg:pr-2.5 rounded-full bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] transition-colors duration-300 h-[48px] sm:h-[52px] lg:h-[54px]"
+                className="w-[96%] sm:w-[95%] md:w-[96%] lg:w-[88%] xl:w-[80%] max-w-5xl pointer-events-auto relative flex items-center justify-between gap-1 sm:gap-2 lg:gap-2.5 p-1 pl-2 sm:pl-3 lg:pl-4 pr-1 sm:pr-2 lg:pr-2.5 rounded-full bg-white border-2 border-black shadow-[3px_3px_0px_#000] sm:shadow-[4px_4px_0px_#000] transition-colors duration-300 h-[50px] sm:h-[52px] lg:h-[54px]"
             >
                 {/* Brand Logo & Title */}
                 <Link

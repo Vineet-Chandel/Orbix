@@ -539,9 +539,9 @@ export const AlgorithmDocumentary: React.FC = () => {
             {/* SECTION: INTERACTIVE LIVE SCORING SIMULATOR                               */}
             {/* ========================================================================= */}
             <section className="rounded-3xl bg-[#FAF6EE] border-2 sm:border-[3px] border-black p-6 sm:p-8 shadow-[6px_6px_0px_#000] space-y-8">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-black/20">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b-2 border-black/20">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-black text-[#a2ff86] rounded-xl border-2 border-black shadow-[2px_2px_0px_#000]">
+                        <div className="p-2.5 bg-black text-[#a2ff86] rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] shrink-0">
                             <Sliders className="w-5 h-5" />
                         </div>
                         <div>
@@ -552,8 +552,8 @@ export const AlgorithmDocumentary: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                        <div className="w-full sm:w-auto min-w-[280px]">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between lg:justify-end gap-3 flex-wrap">
+                        <div className="w-full sm:w-auto sm:min-w-[240px]">
                             <NeoSelect
                                 value={selectedPreset}
                                 onChange={(val) => handleApplyPreset(val)}

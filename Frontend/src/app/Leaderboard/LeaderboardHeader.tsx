@@ -104,46 +104,47 @@ export const LeaderboardHeader: React.FC<LeaderboardHeaderProps> = ({
             {/* Persistent Verification Awareness Status Row (compact, between top heading and search controls) */}
             {verificationSlot}
 
-            {/* Search Box on Left, Global Leaderboard / College League Toggle on Right (Flex Between) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Search Box on Left, Global Leaderboard / College League Toggle on Right */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 {/* Search Box */}
-                <div className="relative flex-1 max-w-md sm:max-w-lg">
+                <div className="relative flex-1 sm:max-w-lg">
                     <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 stroke-[2.5] pointer-events-none" />
                     <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder={activeTab === "global" ? "Search coder, handle, or college..." : "Search coder in this college..."}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] text-xs sm:text-sm font-bold text-black placeholder:text-neutral-500 focus:outline-none transition-all"
+                        className="w-full min-h-[42px] pl-10 pr-4 py-2.5 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-sm font-bold text-black placeholder:text-neutral-500 focus:outline-none transition-all"
                     />
                 </div>
 
                 {/* Primary Navigation Tabs Toggle: Global Leaderboard vs College League */}
-                <div className="inline-flex items-center p-1.5 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] shrink-0 self-start sm:self-auto">
+                <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] shrink-0 w-full sm:w-auto">
                     <button
                         type="button"
                         onClick={() => onTabChange("global")}
-                        className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                        className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-black transition-colors cursor-pointer ${
                             activeTab === "global"
-                                ? "bg-black text-white shadow-[2px_2px_0px_#000]"
+                                ? "bg-black text-white"
                                 : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE]"
                         }`}
                     >
-                        <Globe className="w-4 h-4 stroke-[2.5]" />
-                        <span>Global Leaderboard</span>
+                        <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] shrink-0" />
+                        <span className="truncate">Global</span>
+                        <span className="hidden md:inline">Leaderboard</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => onTabChange("college")}
-                        className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer ${
+                        className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-black transition-colors cursor-pointer ${
                             activeTab === "college"
-                                ? "bg-black text-white shadow-[2px_2px_0px_#000]"
+                                ? "bg-black text-white"
                                 : "text-neutral-700 hover:text-black hover:bg-[#FAF6EE]"
                         }`}
                     >
-                        <Building2 className="w-4 h-4 stroke-[2.5]" />
-                        <span>College League</span>
+                        <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] shrink-0" />
+                        <span className="truncate">College League</span>
                     </button>
                 </div>
             </div>

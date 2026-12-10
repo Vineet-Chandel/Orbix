@@ -662,8 +662,8 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
             </h2>
 
             {filteredPanIndiaEvents.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-center space-y-2">
-                    <Globe2 className="w-8 h-8 text-neutral-400 mx-auto" />
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black text-center space-y-2">
+                    <Globe2 className="w-7 h-7 text-neutral-400 mx-auto" />
                     <h4 className="text-sm font-semibold text-black">No Pan-India Events Match Current Filters</h4>
                     <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                         {searchQuery ? "Try refining your search keywords or clear your query." : "No active national arenas match this timeline view."}
@@ -699,8 +699,8 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
             </h2>
 
             {filteredCampusEvents.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] text-center space-y-2">
-                    <GraduationCap className="w-8 h-8 text-neutral-400 mx-auto" />
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border-2 border-black text-center space-y-2">
+                    <GraduationCap className="w-7 h-7 text-neutral-400 mx-auto" />
                     <h4 className="text-sm font-semibold text-black">No Campus Sessions Match Current Filters</h4>
                     <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                         {searchQuery ? "Try searching with different keywords." : "No club sessions scheduled for this timeline filter."}
@@ -771,12 +771,12 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
         const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(templates.wakeUpCall)}`;
 
         return (
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#FFF5F5] border-3 border-black shadow-[6px_6px_0px_#000] space-y-5">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFF5F5] border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div className="space-y-2 max-w-2xl">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-950 border-2 border-black text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_#000]">
-                            <Flame className="w-4 h-4 text-rose-600 stroke-[2.5] fill-rose-600" />
-                            <span>Campus Wake-Up Call • Zero Active Sessions</span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-950 border-2 border-black text-[11px] font-black uppercase tracking-wider">
+                            <Flame className="w-3.5 h-3.5 text-rose-600 stroke-[2.5] fill-rose-600" />
+                            <span>Campus Wake-Up Call · Zero Active Sessions</span>
                         </div>
 
                         <h3 className="text-xl sm:text-2xl font-semibold text-black tracking-tight leading-tight">
@@ -872,23 +872,22 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                             <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p5-b2 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
                                 <Calendar className="w-5 h-5 text-black stroke-[2.5]" />
                             </div>
-                            <HeadingTag className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight truncate">
+                            <HeadingTag className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight leading-tight">
                                 College &amp; National Events Hub
                             </HeadingTag>
                         </div>
-                        <div className="hidden sm:flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600">
+                        <div className="flex items-center gap-2 flex-wrap text-xs font-bold text-neutral-600 pt-0.5">
                             <span className="inline-flex items-center gap-1.5">
-                                <Building2 className="w-4 h-4 text-neutral-500 shrink-0" />
+                                <Building2 className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
                                 <span>Campus: <strong className="font-black text-black">{collegeName}</strong></span>
                             </span>
-                            <span>•</span>
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF9933]/20 border border-[#FF9933] text-black text-[11px] font-black">
                                 <Globe2 className="w-3 h-3 text-[#FF9933]" />
-                                {allPanIndiaEvents.length} Pan India Arenas
+                                {allPanIndiaEvents.length} Pan India
                             </span>
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 border border-sky-400 text-sky-950 text-[11px] font-black">
                                 <GraduationCap className="w-3 h-3 text-sky-700" />
-                                {allCampusEvents.length} Campus Sessions
+                                {allCampusEvents.length} Campus
                             </span>
                         </div>
                     </div>

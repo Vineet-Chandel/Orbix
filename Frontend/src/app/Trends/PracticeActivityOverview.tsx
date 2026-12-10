@@ -257,58 +257,61 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
     return (
         <div className="w-full space-y-6 text-neutral-900 font-sans select-none">
             {/* ROW 1: Top 3 Solved Metric Cards (Last 7 days, Last 30 days, Last 12 months) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-5 w-full min-w-0">
                 {/* Last 7 days */}
-                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-4 sm:p-5 lg:p-6 shadow-[4px_4px_0px_#000] flex flex-col justify-between transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_#000]">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
-                            Last 7 days
+                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-3 sm:p-5 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600 truncate">
+                            <span className="sm:hidden">7 Days</span>
+                            <span className="hidden sm:inline">Last 7 days</span>
                         </span>
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black shadow-[1px_1px_0px_#000]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#FFE566] border border-black shrink-0" />
                     </div>
-                    <div className="my-3">
-                        <span className="text-3xl sm:text-4xl font-black text-black tracking-tight font-mono">
+                    <div className="my-1.5 sm:my-2.5">
+                        <span className="text-2xl sm:text-4xl font-black text-black tracking-tight font-mono">
                             {trends.last7Days}
                         </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF6EE] border border-black text-xs font-black text-neutral-800 shadow-[1px_1px_0px_#000] self-start">
-                        problems solved
+                    <span className="text-[11px] sm:text-xs font-bold text-neutral-600">
+                        solved
                     </span>
                 </div>
 
                 {/* Last 30 days */}
-                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-4 sm:p-5 lg:p-6 shadow-[4px_4px_0px_#000] flex flex-col justify-between transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_#000]">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
-                            Last 30 days
+                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-3 sm:p-5 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600 truncate">
+                            <span className="sm:hidden">30 Days</span>
+                            <span className="hidden sm:inline">Last 30 days</span>
                         </span>
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#a2ff86] border border-black shadow-[1px_1px_0px_#000]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#a2ff86] border border-black shrink-0" />
                     </div>
-                    <div className="my-3">
-                        <span className="text-3xl sm:text-4xl font-black text-black tracking-tight font-mono">
+                    <div className="my-1.5 sm:my-2.5">
+                        <span className="text-2xl sm:text-4xl font-black text-black tracking-tight font-mono">
                             {trends.last30Days}
                         </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF6EE] border border-black text-xs font-black text-neutral-800 shadow-[1px_1px_0px_#000] self-start">
-                        problems solved
+                    <span className="text-[11px] sm:text-xs font-bold text-neutral-600">
+                        solved
                     </span>
                 </div>
 
                 {/* Last 12 months */}
-                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-4 sm:p-5 lg:p-6 shadow-[4px_4px_0px_#000] flex flex-col justify-between transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_#000]">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
-                            Last 12 months
+                <div className="w-full min-w-0 rounded-2xl bg-white border-2 border-black p-3 sm:p-5 shadow-[3px_3px_0px_#000] flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600 truncate">
+                            <span className="sm:hidden">1 Year</span>
+                            <span className="hidden sm:inline">Last 12 months</span>
                         </span>
-                        <span className="w-2.5 h-2.5 rounded-full bg-black border border-black shadow-[1px_1px_0px_#000]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-black border border-black shrink-0" />
                     </div>
-                    <div className="my-3">
-                        <span className="text-3xl sm:text-4xl font-black text-black tracking-tight font-mono">
+                    <div className="my-1.5 sm:my-2.5">
+                        <span className="text-2xl sm:text-4xl font-black text-black tracking-tight font-mono">
                             {trends.last12Months}
                         </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF6EE] border border-black text-xs font-black text-neutral-800 shadow-[1px_1px_0px_#000] self-start">
-                        problems solved
+                    <span className="text-[11px] sm:text-xs font-bold text-neutral-600">
+                        solved
                     </span>
                 </div>
             </div>
@@ -317,7 +320,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
             <div className="w-full max-w-full min-w-0 rounded-2xl bg-white border-2 border-black p-4 sm:p-6 lg:p-7 shadow-[4px_4px_0px_#000] space-y-5 sm:space-y-6 overflow-hidden">
                 {/* Header */}
                 <div className="flex items-center gap-3 pb-2 border-b-2 border-black/10">
-                    <div className="p-1.5 rounded-lg bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000]">
+                    <div className="p-1.5 rounded-lg bg-[#FFE566] border-2 border-black">
                         <FileText className="w-4 h-4 text-black stroke-[2.5]" />
                     </div>
                     <h3 className="text-lg sm:text-xl font-semibold text-black tracking-tight truncate">
@@ -326,10 +329,10 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                 </div>
 
                 {/* 4 Sub-stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full min-w-0">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full min-w-0">
                     {/* Problems solved */}
-                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between shadow-[3px_3px_0px_#000]">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600">
                             Problems solved
                         </span>
                         <div className="text-2xl sm:text-3xl font-black text-black font-mono">
@@ -337,7 +340,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         </div>
                         <div className="pt-1">
                             <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] max-w-full truncate ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black border border-black max-w-full leading-tight ${
                                     trends.monthSoFar.problemsSolvedDelta.includes("more")
                                         ? "bg-[#a2ff86] text-black"
                                         : trends.monthSoFar.problemsSolvedDelta.includes("less")
@@ -351,8 +354,8 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                     </div>
 
                     {/* Active days */}
-                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between shadow-[3px_3px_0px_#000]">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600">
                             Active days
                         </span>
                         <div className="text-2xl sm:text-3xl font-black text-black font-mono">
@@ -360,7 +363,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         </div>
                         <div className="pt-1">
                             <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] max-w-full truncate ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black border border-black max-w-full leading-tight ${
                                     trends.monthSoFar.activeDaysDelta.includes("more")
                                         ? "bg-[#a2ff86] text-black"
                                         : trends.monthSoFar.activeDaysDelta.includes("less")
@@ -374,8 +377,8 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                     </div>
 
                     {/* Hard problems */}
-                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between shadow-[3px_3px_0px_#000]">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600">
                             Hard problems
                         </span>
                         <div className="text-2xl sm:text-3xl font-black text-black font-mono">
@@ -383,7 +386,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         </div>
                         <div className="pt-1">
                             <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] max-w-full truncate ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black border border-black max-w-full leading-tight ${
                                     trends.monthSoFar.hardProblemsDelta.includes("more")
                                         ? "bg-[#a2ff86] text-black"
                                         : trends.monthSoFar.hardProblemsDelta.includes("less")
@@ -397,8 +400,8 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                     </div>
 
                     {/* Contests */}
-                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between shadow-[3px_3px_0px_#000]">
-                        <span className="text-xs font-black uppercase tracking-wider text-neutral-600">
+                    <div className="w-full min-w-0 rounded-xl bg-[#FAF6EE] border-2 border-black p-3.5 sm:p-5 space-y-2 flex flex-col justify-between">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-neutral-600">
                             Contests
                         </span>
                         <div className="text-2xl sm:text-3xl font-black text-black font-mono">
@@ -406,7 +409,7 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         </div>
                         <div className="pt-1">
                             <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] max-w-full truncate ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-black border border-black max-w-full leading-tight ${
                                     trends.monthSoFar.contestsDelta.includes("more")
                                         ? "bg-[#a2ff86] text-black"
                                         : trends.monthSoFar.contestsDelta.includes("less")
@@ -494,14 +497,14 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                     </div>
 
                     {/* Weeks / Months toggle */}
-                    <div className="inline-flex items-center p-1 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000]">
                         <button
                             type="button"
                             onClick={() => setChartMode("weeks")}
-                            className={`px-3 sm:px-3.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                            className={`min-h-[34px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-black transition-colors cursor-pointer ${
                                 chartMode === "weeks"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
-                                    : "text-neutral-700 hover:text-black border-2 border-transparent"
+                                    ? "bg-black text-[#a2ff86]"
+                                    : "text-neutral-700 hover:text-black"
                             }`}
                         >
                             Weeks
@@ -509,10 +512,10 @@ export const PracticeActivityOverview: React.FC<PracticeActivityOverviewProps> =
                         <button
                             type="button"
                             onClick={() => setChartMode("months")}
-                            className={`px-3 sm:px-3.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                            className={`min-h-[34px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-black transition-colors cursor-pointer ${
                                 chartMode === "months"
-                                    ? "bg-black text-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000]"
-                                    : "text-neutral-700 hover:text-black border-2 border-transparent"
+                                    ? "bg-black text-[#a2ff86]"
+                                    : "text-neutral-700 hover:text-black"
                             }`}
                         >
                             Months

@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector, updateUserProfile, clearUser } from "..
 import { useToast } from "../../context/ToastContext";
 import { updateProfile } from "../../utils/profileApi";
 import { SectionBottomIllustration } from "../common/SectionBottomIllustration";
+import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "../Dashboard/personalWorkspaceStyles";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import type { SettingsViewKey } from "./types";
 import { SettingsHub } from "./SettingsHub";
@@ -189,13 +190,13 @@ export default function SettingsPage() {
     return (
         <>
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 p-2 sm:p-3 lg:p-3">
+            <div className={`flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 ${personalWorkspaceInsetClass}`}>
                 <section
                     ref={contentScrollRef}
                     aria-label="Account Settings & Preferences"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 pb-24 sm:pb-24 lg:pb-8 flex-1 space-y-6 w-full">
+                    <div className="p-4 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6 w-full">
                         {currentView === "hub" ? <SettingsHeader />
                             : <SettingsBreadcrumbs view={currentView} onSelectView={handleSelectView} onOpenSidebar={openMobileSidebar} />}
 

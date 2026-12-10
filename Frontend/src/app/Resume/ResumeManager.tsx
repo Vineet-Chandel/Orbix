@@ -317,20 +317,20 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                             </span>
                         </div>
                     ) : resumeData?.hasResume ? (
-                        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[6px_6px_0px_#000] space-y-4">
+                        <div className="mb-6 p-4 sm:p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-black/10">
                                 <div className="flex items-center gap-3.5 min-w-0">
-                                    <div className="w-12 h-12 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
-                                        <FileText className="w-6 h-6 text-black stroke-[2.5]" />
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FFE566] border-2 border-black flex items-center justify-center shrink-0">
+                                        <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="text-base sm:text-lg font-semibold text-black truncate max-w-sm">
+                                            <h3 className="text-base sm:text-lg font-semibold text-black truncate max-w-full sm:max-w-sm">
                                                 {resumeData.resumeFilename || "Developer Resume.pdf"}
                                             </h3>
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#a2ff86] text-black border border-black shadow-[1px_1px_0px_#000]">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#a2ff86] text-black border border-black">
                                                 <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-                                                Attached to Your Profile
+                                                Attached
                                             </span>
                                         </div>
                                         <p className="text-xs text-neutral-600 font-mono mt-0.5">
@@ -357,16 +357,16 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                             </div>
 
                             {/* Resume Actions Bar */}
-                            <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
+                            <div className="flex items-center justify-between gap-2.5 flex-wrap pt-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     {resumeData.resumeUrl && (
                                         <button
                                             type="button"
                                             onClick={() => setIsPreviewModalOpen(true)}
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer"
+                                            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 text-black text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer"
                                         >
                                             <Eye className="w-3.5 h-3.5 stroke-[2.5]" />
-                                            <span>View Resume PDF</span>
+                                            <span>View PDF</span>
                                         </button>
                                     )}
 
@@ -374,7 +374,7 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         <a
                                             href={resumeData.resumeUrl}
                                             download={resumeData.resumeFilename || "resume.pdf"}
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer"
+                                            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 text-black text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer"
                                         >
                                             <Download className="w-3.5 h-3.5 stroke-[2.5]" />
                                             <span>Download</span>
@@ -385,18 +385,19 @@ export const ResumeManager: React.FC<ResumeManagerProps> = ({
                                         type="button"
                                         onClick={handleReAnalyze}
                                         disabled={isReAnalyzing}
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FFE566] hover:bg-[#ffe043] text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer disabled:opacity-50"
+                                        className="min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#FFE566] hover:bg-[#ffe043] text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer disabled:opacity-50"
                                     >
                                         <RefreshCw className={`w-3.5 h-3.5 ${isReAnalyzing ? "animate-spin" : ""}`} />
-                                        <span>{isReAnalyzing ? "Re-Analyzing..." : "Re-Analyze Resume"}</span>
+                                        <span>{isReAnalyzing ? "Analyzing..." : "Re-Analyze"}</span>
                                     </button>
                                 </div>
 
                                 <button
                                     type="button"
                                     onClick={() => setIsDeleteModalOpen(true)}
-                                    className="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 hover:text-rose-900 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer transition-transform hover:scale-105 active:scale-95"
+                                    className="min-w-[38px] min-h-[38px] p-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 hover:text-rose-900 border-2 border-black flex items-center justify-center cursor-pointer transition-colors"
                                     title="Remove resume from profile"
+                                    aria-label="Remove resume from profile"
                                 >
                                     <Trash2 className="w-4 h-4 stroke-[2]" />
                                 </button>

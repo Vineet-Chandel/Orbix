@@ -1150,8 +1150,68 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                 </div>
                             ) : (
                                 <>
-                                    {/* 3D Motion Card Container (Broader Purple LinkedInCard Scaled Proportionately Across All Viewports) */}
-                                    <div style={{ perspective: 1800, aspectRatio: containerWidth === 0 ? "1200 / 627" : undefined }} className="w-full min-w-0 flex justify-center">
+                                    {/* Mobile Native Identity & Key Stats Card (<sm) */}
+                                    <div className="w-full sm:hidden rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-4 space-y-3.5">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                {avatarSrc ? (
+                                                    <EnlargeableAvatar
+                                                        src={avatarSrc}
+                                                        alt={profile.displayName || profile.username}
+                                                        displayName={profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
+                                                        username={profile.username}
+                                                        className="w-16 h-16 rounded-2xl bg-[#FAF6EE] border-2 border-black overflow-hidden shrink-0 flex items-center justify-center"
+                                                    />
+                                                ) : (
+                                                    <div className="w-16 h-16 rounded-2xl bg-[#FAF6EE] border-2 border-black overflow-hidden shrink-0 flex items-center justify-center">
+                                                        <span className="text-xl font-black text-black">
+                                                            {(profile.firstName?.[0] || profile.username?.[0] || "U").toUpperCase()}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                <div className="min-w-0">
+                                                    <h1 className="text-lg font-semibold text-black leading-tight break-words">
+                                                        {profile.displayName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || profile.username}
+                                                    </h1>
+                                                    <p className="text-xs font-mono font-bold text-neutral-600 mt-0.5 truncate">
+                                                        @{profile.username}
+                                                    </p>
+                                                    {coderType?.title && (
+                                                        <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[10px] font-black text-black">
+                                                            {coderType.title}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-3 gap-2">
+                                            <div className="rounded-xl bg-[#FAF6EE] border-2 border-black p-2.5 text-center">
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-neutral-600">Solved</p>
+                                                <p className="text-base font-black text-black mt-0.5">{stats.totalSolved.toLocaleString()}</p>
+                                            </div>
+                                            <div className="rounded-xl bg-[#a2ff86] border-2 border-black p-2.5 text-center">
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-black">Contests</p>
+                                                <p className="text-base font-black text-black mt-0.5">{stats.contests.toLocaleString()}</p>
+                                            </div>
+                                            <div className="rounded-xl bg-[#FAF6EE] border-2 border-black p-2.5 text-center">
+                                                <p className="text-[10px] font-black uppercase tracking-wider text-neutral-600">Platforms</p>
+                                                <p className="text-base font-black text-black mt-0.5">{allConnectedPlatforms.length}</p>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsCardModalOpen(true)}
+                                            className="w-full min-h-[42px] flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-black text-white text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
+                                        >
+                                            <CreditCard className="w-4 h-4 shrink-0" />
+                                            <span>Preview & Download 3D Social Card</span>
+                                        </button>
+                                    </div>
+
+                                    {/* 3D Motion Card Container (Tablet & Desktop, crisp legibility) */}
+                                    <div style={{ perspective: 1800, aspectRatio: containerWidth === 0 ? "1200 / 627" : undefined }} className="hidden sm:flex w-full min-w-0 justify-center">
                                         <motion.div
                                             className="relative cursor-pointer select-none"
                                             style={{
@@ -1251,16 +1311,15 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                         </motion.div>
                                     </div>
 
-                                    {/* Smart Connected Links Strip: Dedicated Neo-Brutalist Grid (Consistent & Smart Allocation) */}
+                                    {/* Smart Connected Links Strip */}
                                     {displayLinks.length > 0 && (
                                         <motion.div
                                             initial={{ opacity: 0, y: 12 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ duration: 0.35, delay: 0.1 }}
-                                            style={{ width: Math.max(1200 * cardScale, 260), maxWidth: "100%" }}
-                                            className="mt-6 sm:mt-8 w-full relative z-10"
+                                            className="mt-4 sm:mt-8 w-full relative z-10"
                                         >
-                                            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                                            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
                                                 {displayLinks.map((item, idx) => {
                                                     const formattedUrl = sanitizePlatformUrl(item.url);
                                                     const cleanHandle = getCleanDisplayHandle(item.url, item.label, item.platform);
@@ -1270,14 +1329,14 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                                             href={formattedUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            whileHover={{ y: -3, scale: 1.015 }}
-                                                            whileTap={{ scale: 0.98, y: 0 }}
+                                                            whileHover={{ y: -2 }}
+                                                            whileTap={{ scale: 0.98 }}
                                                             transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                                                            className="flex items-center justify-between gap-2.5 p-3 sm:p-4 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black text-black shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] transition-colors cursor-pointer group min-w-0"
+                                                            className="flex items-center justify-between gap-2.5 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-white hover:bg-[#FAF6EE] border-2 border-black text-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer group min-w-0"
                                                             title={formattedUrl}
                                                         >
                                                             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                                                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center shrink-0 shadow-[1.5px_1.5px_0px_#000] group-hover:scale-105 group-hover:bg-[#FFE566] transition-all">
+                                                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FAF6EE] border border-black flex items-center justify-center shrink-0 group-hover:bg-[#FFE566] transition-colors">
                                                                     {getPlatformIcon(
                                                                         item.platform || item.label || formattedUrl,
                                                                         "w-4 h-4 sm:w-5 sm:h-5 shrink-0"
@@ -1287,7 +1346,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                                                     <span className="text-xs sm:text-sm font-black text-black block truncate tracking-tight">
                                                                         {item.label || item.platform || "Link"}
                                                                     </span>
-                                                                    <span className="text-[10px] sm:text-xs font-mono text-neutral-600 font-bold block truncate">
+                                                                    <span className="text-[11px] font-mono text-neutral-600 font-bold block truncate">
                                                                         {cleanHandle}
                                                                     </span>
                                                                 </div>
@@ -1309,19 +1368,16 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                 <div className="space-y-4">
                                     {/* Card Subheader */}
                                     <div className="flex items-center justify-between pb-3 border-b-2 border-black/15">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-black border border-black" />
-                                            <h3 className="text-xs font-semibold tracking-wider uppercase text-black">
-                                                Developer Info
-                                            </h3>
-                                        </div>
-                                        <span className="text-xs font-mono font-bold text-neutral-600 bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black/30">
+                                        <h3 className="text-xs font-semibold tracking-wider uppercase text-black">
+                                            Developer Info
+                                        </h3>
+                                        <span className="text-xs font-mono font-bold text-neutral-600 bg-[#FAF6EE] px-2 py-0.5 rounded-md border border-black/25">
                                             @{profile.username}
                                         </span>
                                     </div>
 
-                                    {/* Developer Identity Block: Photo, Full Name, Headline */}
-                                    <div className="flex items-center gap-3 pb-3 border-b-2 border-black/10">
+                                    {/* Developer Identity Block (Hidden on <sm where Mobile Hero Card shows it cleanly) */}
+                                    <div className="hidden sm:flex items-center gap-3 pb-3 border-b-2 border-black/10">
                                         {avatarSrc ? (
                                             <EnlargeableAvatar
                                                 src={avatarSrc}
@@ -1418,7 +1474,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                                 {profile.skills.map((skill) => (
                                                     <span
                                                         key={skill}
-                                                        className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-[#FAF6EE] border-2 border-black text-[11px] sm:text-xs font-black text-black shadow-[1.5px_1.5px_0px_#000]"
+                                                        className="px-2.5 py-1 rounded-lg bg-[#FAF6EE] border border-black/80 text-xs font-bold text-black"
                                                     >
                                                         {skill}
                                                     </span>
@@ -1476,7 +1532,7 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                                 whileHover={{ scale: 1.05 }}
                                                 whileTap={{ scale: 0.95 }}
                                                 onClick={() => onBlock ? onBlock(profile) : setIsBlockModalOpen(true)}
-                                                className="p-2 rounded-xl bg-white hover:bg-rose-50 text-neutral-600 hover:text-rose-600 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer transition-colors"
+                                                className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white hover:bg-rose-50 text-neutral-600 hover:text-rose-600 border-2 border-black flex items-center justify-center cursor-pointer transition-colors"
                                                 title="Block User"
                                             >
                                                 <ShieldAlert className="w-4 h-4 stroke-[2.5]" />
@@ -1484,15 +1540,15 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                         </div>
                                     )}
 
-                                    {/* Dynamic Action Buttons: Get the card (Card hidden for visitors if private) */}
+                                    {/* Dynamic Action Buttons: Get the card (Shown on sm+; <sm uses primary CTA in Hero Card) */}
                                     {(profile.isPublic !== false || profile.isOwner) && (
-                                        <div className="pt-1 pb-1">
+                                        <div className="hidden sm:block pt-1 pb-1">
                                             <motion.button
                                                 type="button"
                                                 whileHover={{ y: -2, scale: 1.01 }}
                                                 whileTap={{ scale: 0.98 }}
                                                 onClick={() => setIsCardModalOpen(true)}
-                                                className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-black hover:bg-neutral-900 text-white text-xs sm:text-sm font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-colors cursor-pointer"
+                                                className="w-full min-h-[42px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-black hover:bg-neutral-900 text-white text-xs sm:text-sm font-black border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] transition-colors cursor-pointer"
                                                 title="View and download LinkedIn and Instagram Story cards"
                                             >
                                                 <CreditCard className="w-3.5 h-3.5 text-white flex-shrink-0" />
@@ -1503,10 +1559,10 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
 
                                     {/* Resume Button (Only visible if profile is Public) */}
                                     {profile.isPublic !== false && profile.resumeUrl && profile.isResumePublic !== false && (
-                                        <div className="p-2.5 rounded-xl bg-[#FAF6EE] text-black flex items-center justify-between gap-2.5 border-2 border-black shadow-[2px_2px_0px_#000]">
+                                        <div className="p-2.5 rounded-xl bg-[#FAF6EE] text-black flex items-center justify-between gap-2.5 border-2 border-black">
                                             <div className="flex items-center gap-2.5 min-w-0">
-                                                <div className="w-7 h-7 rounded-lg bg-white border border-black text-black flex items-center justify-center flex-shrink-0 shadow-[1px_1px_0px_#000]">
-                                                    <FileText className="w-3.5 h-3.5 stroke-[2.5]" />
+                                                <div className="w-8 h-8 rounded-lg bg-white border border-black text-black flex items-center justify-center flex-shrink-0">
+                                                    <FileText className="w-4 h-4 stroke-[2.5]" />
                                                 </div>
                                                 <span className="text-xs font-black text-black tracking-tight">
                                                     Resume
@@ -1515,13 +1571,13 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                             <div className="flex items-center gap-1.5 flex-shrink-0">
                                                 <motion.button
                                                     type="button"
-                                                    whileHover={{ scale: 1.05 }}
-                                                    whileTap={{ scale: 0.95 }}
+                                                    whileHover={{ scale: 1.03 }}
+                                                    whileTap={{ scale: 0.97 }}
                                                     onClick={() => setIsResumePreviewOpen(true)}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-100 text-black text-[11px] font-black border border-black shadow-[1px_1px_0px_#000] transition-all cursor-pointer"
+                                                    className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black text-xs font-black border border-black transition-colors cursor-pointer"
                                                     title="Preview Resume"
                                                 >
-                                                    <Eye className="w-3 h-3 stroke-[2.5]" />
+                                                    <Eye className="w-3.5 h-3.5 stroke-[2.5]" />
                                                     <span>View</span>
                                                 </motion.button>
                                                 <motion.a
@@ -1529,12 +1585,12 @@ export default function PublicProfilePage({ overrideUsername, layout = "page", o
                                                     download={profile.resumeFilename || "resume.pdf"}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    whileHover={{ scale: 1.05 }}
-                                                    whileTap={{ scale: 0.95 }}
-                                                    className="p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black text-[11px] border border-black shadow-[1px_1px_0px_#000] transition-all cursor-pointer"
+                                                    whileHover={{ scale: 1.03 }}
+                                                    whileTap={{ scale: 0.97 }}
+                                                    className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-black border border-black transition-colors cursor-pointer"
                                                     title="Download PDF"
                                                 >
-                                                    <Download className="w-3 h-3 stroke-[2.5]" />
+                                                    <Download className="w-4 h-4 stroke-[2.5]" />
                                                 </motion.a>
                                             </div>
                                         </div>

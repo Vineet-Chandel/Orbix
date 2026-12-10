@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useId } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, Mail, Trash2, Plus, FileText, Globe, Lock, GraduationCap, ExternalLink } from "lucide-react";
+import { Briefcase, Mail, Trash2, Plus, FileText, Globe, Lock, ExternalLink } from "lucide-react";
 import { useAppDispatch, useAppSelector, updateUserProfile } from "../../store";
 import type { User } from "../../store/userSlice";
 import { useToast } from "../../context/ToastContext";
@@ -13,6 +13,7 @@ import { ProfilePhotoFrame } from "./ProfilePhotoFrame";
 import { ConnectedPlatformsSection } from "../Dashboard/ConnectedPlatformsSection";
 import { ProfileCardStudio } from "./CardStudio/ProfileCardStudio";
 import { SectionBottomIllustration } from "../common/SectionBottomIllustration";
+import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "../Dashboard/personalWorkspaceStyles";
 import { NeoToggle } from "../../components/NeoToggle";
 import {
     detectPlatform,
@@ -654,12 +655,12 @@ export default function ProfileManager() {
     return (
         <>
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 p-2 sm:p-3 lg:p-3">
+            <div className={`flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 ${personalWorkspaceInsetClass}`}>
                 <section
                     aria-label="Profile & Card Studio"
-                    className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+                    className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-3.5 sm:p-6 lg:p-8 pb-36 sm:pb-36 lg:pb-8 flex-1 space-y-6">
+                    <div className="p-3.5 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6">
                         {/* ========================================================================= */}
                         {/* PAGE HEADER: Neo-Brutalist Heading */}
                         {/* ========================================================================= */}
@@ -846,42 +847,6 @@ export default function ProfileManager() {
                                                 collegeLockRemainingMs={user?.collegeLockRemainingMs}
                                                 nextAllowedCollegeChangeAt={user?.nextAllowedCollegeChangeAt}
                                             />
-
-                                            {/* College Verification Entry Point Card */}
-                                            {selectedCollege?.id ? (
-                                                <div className="mt-3 p-3.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2">
-                                                    <div className="flex items-center gap-2.5 min-w-0">
-                                                        <div className="w-7 h-7 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
-                                                            <GraduationCap className="w-4 h-4 text-black stroke-[2.5]" />
-                                                        </div>
-                                                        <div className="min-w-0">
-                                                            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-600 block">
-                                                                Selected Institution
-                                                            </span>
-                                                            <h4 className="text-xs font-semibold text-black truncate">
-                                                                {selectedCollege.officialName}
-                                                            </h4>
-                                                        </div>
-                                                    </div>
-                                                    <p className="text-[11px] text-neutral-600 font-semibold leading-relaxed">
-                                                        Your profile is linked with {selectedCollege.officialName}. You have access to official campus chapters, college events, and leaderboards.
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                <div className="mt-3 p-3.5 rounded-xl bg-[#FAF6EE] border-2 border-dashed border-black/40 space-y-2">
-                                                    <div className="flex items-center gap-2.5">
-                                                        <div className="w-7 h-7 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
-                                                            <GraduationCap className="w-4 h-4 text-black stroke-[2.5]" />
-                                                        </div>
-                                                        <span className="text-xs font-black uppercase tracking-wider text-black">
-                                                            College Affiliation Required
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-[11px] text-neutral-600 font-semibold leading-relaxed">
-                                                        Search and select your university above to link your campus. This enables you to access campus clubs and college events.
-                                                    </p>
-                                                </div>
-                                            )}
                                         </div>
 
                                         {/* Dynamic Links Section */}
@@ -1008,14 +973,14 @@ export default function ProfileManager() {
                                                     {skills.map((skill) => (
                                                         <span
                                                             key={skill}
-                                                            className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-[#FAF6EE] border-2 border-black text-black text-xs font-black shadow-[2px_2px_0px_#000]"
+                                                            className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#FAF6EE] border-2 border-black text-black text-xs font-bold"
                                                         >
                                                             <span>{skill}</span>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRemoveSkill(skill)}
                                                                 aria-label={`Remove ${skill}`}
-                                                                className="w-5 h-5 inline-flex items-center justify-center rounded-full text-neutral-500 hover:text-rose-600 hover:bg-rose-100 font-black cursor-pointer transition-colors"
+                                                                className="w-6 h-6 inline-flex items-center justify-center rounded-full text-neutral-600 hover:text-rose-600 hover:bg-rose-100 font-black cursor-pointer transition-colors"
                                                             >
                                                                 &times;
                                                             </button>
@@ -1039,7 +1004,7 @@ export default function ProfileManager() {
 
                                         <div className="space-y-2.5">
                                             {/* Toggle 1: Open to work */}
-                                            <div className="flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] transition-all">
+                                            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#FAF6EE] border-2 border-black transition-all">
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     <Briefcase className="w-4 h-4 text-black flex-shrink-0 stroke-[2.5]" />
                                                     <span className="text-xs sm:text-sm font-bold text-black leading-snug">
@@ -1059,7 +1024,7 @@ export default function ProfileManager() {
                                             </div>
 
                                             {/* Toggle 2: Hire me */}
-                                            <div className="flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] transition-all">
+                                            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#FAF6EE] border-2 border-black transition-all">
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     <Mail className="w-4 h-4 text-black flex-shrink-0 stroke-[2.5]" />
                                                     <span className="text-xs sm:text-sm font-bold text-black leading-snug">
@@ -1080,7 +1045,7 @@ export default function ProfileManager() {
 
                                             {/* Toggle 3: Resume Public / Private (only appears when resume is uploaded) */}
                                             {user?.resumeUrl && (
-                                                <div className="flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] transition-all">
+                                                <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#FAF6EE] border-2 border-black transition-all">
                                                     <div className="flex items-center gap-3 min-w-0">
                                                         <FileText className="w-4 h-4 text-black flex-shrink-0 stroke-[2.5]" />
                                                         <div className="flex flex-col min-w-0">

@@ -20,6 +20,7 @@ import { LeaderboardView } from "./LeaderboardView";
 import type { ParticipatingCollege } from "./types";
 import { useSearchParams } from "react-router-dom";
 import { DEV_AUTH_FIXTURES } from "./LeaderboardVerificationPrompt";
+import { personalWorkspaceInsetClass } from "../Dashboard/personalWorkspaceStyles";
 
 export const LeaderboardPage: React.FC = () => {
     const toast = useToast();
@@ -267,7 +268,7 @@ export const LeaderboardPage: React.FC = () => {
     };
 
     return (
-        <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 p-2 sm:p-3 lg:p-3">
+        <div className={`flex-1 flex flex-col h-full min-h-0 overflow-y-auto min-w-0 ${personalWorkspaceInsetClass}`}>
             <LeaderboardView
                 activeTab={activeTab}
                 onTabChange={handleTabChange}

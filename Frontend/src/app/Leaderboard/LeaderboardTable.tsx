@@ -62,7 +62,93 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
 
     return (
         <div className="w-full overflow-hidden rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000]">
-            <div className="overflow-x-auto">
+            {/* Mobile Compact Rank Cards (<sm) — avoids horizontal table overflow */}
+            <div className="divide-y-2 divide-black/10 sm:hidden">
+                {entries.map((entry) => {
+                    const isCurrentUser = Boolean(
+                        currentUsername && entry.username.toLowerCase() === currentUsername.toLowerCase()
+                    );
+                    const displayRank = scope === "college" && entry.collegeRank ? entry.collegeRank : entry.rank;
+                    const initials = (entry.displayName || entry.username)
+                        .split(" ")
+                        .map((n) => n[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
+
+                    return (
+                        <div
+                            key={`mob-${entry.userId || entry.username}`}
+                            className={`p-3.5 flex items-center justify-between gap-3 ${
+                                isCurrentUser ? "bg-[#a2ff86]/30" : "bg-white"
+                            }`}
+                        >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span
+                                    className={`w-8 h-8 rounded-lg border-2 border-black flex items-center justify-center font-mono font-black text-xs shrink-0 ${
+                                        displayRank === 1
+                                            ? "bg-[#FFE566] text-black"
+                                            : displayRank === 2 || displayRank === 3
+                                            ? "bg-[#FAF6EE] text-black"
+                                            : "bg-white text-neutral-800 border-black/25"
+                                    }`}
+                                >
+                                    {displayRank <= 3 ? displayRank : `#${displayRank}`}
+                                </span>
+
+                                {entry.avatarUrl ? (
+                                    <EnlargeableAvatar
+                                        src={entry.avatarUrl}
+                                        alt={entry.displayName}
+                                        displayName={entry.displayName}
+                                        username={entry.username}
+                                        className="w-10 h-10 rounded-xl object-cover border-2 border-black shrink-0"
+                                    />
+                                ) : (
+                                    <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border-2 border-black flex items-center justify-center font-black text-xs text-black shrink-0">
+                                        {initials}
+                                    </div>
+                                )}
+
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <Link
+                                            to={`/profile/u/${encodeURIComponent(entry.username)}`}
+                                            className="text-sm font-black text-black hover:underline truncate max-w-[140px]"
+                                        >
+                                            {entry.displayName}
+                                        </Link>
+                                        {isCurrentUser && (
+                                            <span className="px-1.5 py-0.5 rounded bg-black text-[#a2ff86] text-[9px] font-black uppercase">
+                                                You
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-[11px] font-mono text-neutral-600 truncate">
+                                        @{entry.username} · {entry.totalSolved.toLocaleString()} solved
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={onOpenAlgorithm}
+                                className="text-right shrink-0 cursor-pointer"
+                            >
+                                <span className="block text-sm font-mono font-black text-black">
+                                    {entry.score.toLocaleString()}
+                                </span>
+                                <span className="block text-[9px] font-black uppercase text-neutral-500">
+                                    PTS
+                                </span>
+                            </button>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Tablet & Desktop Leaderboard Table (sm+) */}
+            <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="border-b-2 border-black bg-[#FAF6EE] text-[11px] font-black text-black uppercase tracking-wider">
@@ -234,25 +320,25 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                                     <td className="py-3 px-4 hidden lg:table-cell">
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             {ratings.codeforces && (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black shadow-[1px_1px_0px_#000]">
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black">
                                                     <span className="text-neutral-500">CF</span>
                                                     <span style={{ color: ratings.codeforces.color || "#E02424" }}>{ratings.codeforces.rating}</span>
                                                 </span>
                                             )}
                                             {ratings.leetcode && (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black shadow-[1px_1px_0px_#000]">
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black">
                                                     <span className="text-neutral-500">LC</span>
                                                     <span style={{ color: ratings.leetcode.color || "#D97706" }}>{ratings.leetcode.rating}</span>
                                                 </span>
                                             )}
                                             {ratings.codechef && (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black shadow-[1px_1px_0px_#000]">
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black">
                                                     <span className="text-neutral-500">CC</span>
                                                     <span style={{ color: ratings.codechef.color || "#854D0E" }}>{ratings.codechef.rating}</span>
                                                 </span>
                                             )}
                                             {ratings.atcoder && (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black shadow-[1px_1px_0px_#000]">
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-black text-[10px] font-mono font-black">
                                                     <span className="text-neutral-500">AC</span>
                                                     <span style={{ color: ratings.atcoder.color || "#0284C7" }}>{ratings.atcoder.rating}</span>
                                                 </span>

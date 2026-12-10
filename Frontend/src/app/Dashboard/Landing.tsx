@@ -141,7 +141,7 @@ export default function Dashboard() {
                     aria-label="Orbix Inbox"
                     className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 lg:pb-8 flex-1 space-y-6">
+                    <div className="p-4 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6">
                         <NotificationsView />
                     </div>
                     <SectionBottomIllustration alt="Notifications illustration" />
@@ -151,7 +151,7 @@ export default function Dashboard() {
                     aria-label="Orbix Trends"
                     className={personalWorkspaceFrameClass}
                 >
-                    <div className="p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 lg:pb-8 flex-1 space-y-6">
+                    <div className="p-4 sm:p-6 lg:p-8 pb-6 sm:pb-6 lg:pb-8 flex-1 space-y-6">
                         <TrendsView
                             connectedPortals={connectedPortals}
                             username={user?.username || ""}
