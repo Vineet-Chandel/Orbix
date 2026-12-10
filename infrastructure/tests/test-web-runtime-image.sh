@@ -63,6 +63,8 @@ docker exec "$container" node --input-type=module -e '
   });
   const home=await get("/","theorbix.world"); assert.equal(home.status,200); assert.match(home.body,/<h1\b/);
   const admin=await get("/admin/signin","admin.theorbix.world"); assert.equal(admin.status,200); assert.match(admin.headers["x-robots-tag"],/noindex/);
+  const adminCss=await get("/fonts/typography.css","admin.theorbix.world"); assert.equal(adminCss.status,200); assert.match(String(adminCss.headers["content-type"]),/^text\/css/);
+  const adminFont=await get("/fonts/geist-latin-wght-normal.woff2","admin.theorbix.world"); assert.equal(adminFont.status,200); assert.match(String(adminFont.headers["content-type"]),/^font\/woff2/);
   assert.equal((await get("/admin/signin","theorbix.world")).status,404);
   assert.equal((await get("/","untrusted.invalid")).status,421);
   assert.equal((await get("/internal/metrics","theorbix.world")).status,401);

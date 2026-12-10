@@ -123,6 +123,8 @@ if [ "$ORBIX_ENV" = "production" ] && [ -s "/etc/letsencrypt/live/theorbix.world
     "theorbix.world:/api/admin/auth/csrf:404" \
     "theorbix.world:/internal/metrics:404" \
     "admin.theorbix.world:/admin/signin:200" \
+    "admin.theorbix.world:/fonts/typography.css:200" \
+    "admin.theorbix.world:/fonts/geist-latin-wght-normal.woff2:200" \
     "admin.theorbix.world:/api/admin/auth/csrf:200" \
     "admin.theorbix.world:/about:404" \
     "admin.theorbix.world:/api/events:404" \

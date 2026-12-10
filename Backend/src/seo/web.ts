@@ -31,7 +31,10 @@ export function createSeoWeb(options: WebOptions = {}) {
         } catch { /* Invalid entries never grant trust. */ }
     }
     const adminDocument = (pathname: string) => /^\/admin(?:\/|$)/i.test(pathname);
-    const adminAsset = (pathname: string) => pathname.startsWith('/assets/') || pathname.startsWith('/logos/') ||
+    const adminAsset = (pathname: string) =>
+        pathname.startsWith('/assets/') ||
+        /^\/fonts\/[^/]+\.(?:css|woff2?|ttf|txt)$/i.test(pathname) ||
+        pathname.startsWith('/logos/') ||
         /^\/(favicon\.(ico|svg)|favicon-(48|96)\.png|apple-touch-icon\.png|icon-(192|512)\.png|icons\.svg|manifest\.json|site\.webmanifest|orbix-intro\.(css|js)|orbix-pixel-loader\.svg)$/.test(pathname);
     const adminHeaders = (res: express.Response) => {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');

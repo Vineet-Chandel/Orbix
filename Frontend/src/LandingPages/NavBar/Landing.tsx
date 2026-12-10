@@ -1,5 +1,5 @@
 import { educatorApi, useEducatorStatusQuery } from "../../store/educatorApi";
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -30,12 +30,13 @@ import { beginSignOut } from '../../api/authRequests';
 import { educatorRequest } from '../../api/educatorApi';
 import { buildApiUrl } from '../../api/apiClient';
 import { useToast } from '../../context/ToastContext';
-import {
-    NavAccountPanel,
-    type ClubInboxPreviewItem,
-    type CreatorAnnouncementPreviewItem,
-} from './NavAccountDropdown';
+import type { ClubInboxPreviewItem, CreatorAnnouncementPreviewItem } from './NavAccountDropdown';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+
 import { isApprovedClubAccount, resolveNavAccountKind } from './navAccountConfig';
+
+// Only authenticated users opening the menu need its account-specific UI.
+const NavAccountPanel = lazyWithRetry(() => import('./NavAccountDropdown').then(module => ({ default: module.NavAccountPanel })));
 
 export interface NavItem {
     id: string;
@@ -1002,28 +1003,30 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                                 {/* Account Section (Logged in: Personal, Club, or Creator) vs Guest Notifications & Demo Profile */}
                                 {hasWorkspace && accountKind ? (
                                     <div className="pt-1 border-t-2 border-black/10">
-                                        <NavAccountPanel
-                                            accountKind={accountKind}
-                                            currentUser={currentUser}
-                                            creator={creator}
-                                            displayName={displayName}
-                                            avatarSrc={avatarSrc}
-                                            unreadCount={visibleUnreadCount}
-                                            isNotificationsOpen={isNotificationsExpanded}
-                                            onToggleNotifications={handleToggleNotifications}
-                                            loadingNotifications={loadingAccountUpdates}
-                                            notifications={accountNotifications}
-                                            clubInboxItems={clubInboxItems}
-                                            creatorAnnouncements={creatorAnnouncements}
-                                            deletingNotificationId={deletingNotificationId}
-                                            onDeleteNotification={handleDeleteNotification}
-                                            onNavigatePath={handleNavigateFromMenu}
-                                            onCloseMenu={() => setIsMobileMenuOpen(false)}
-                                            onSignOut={handleSignOut}
-                                            signingOut={signingOut}
-                                            formatRelativeTime={formatRelativeTime}
-                                            showHeaderBar={false}
-                                        />
+                                        <Suspense fallback={<p role="status" className="p-4 text-sm text-neutral-600">Loading account menu…</p>}>
+                                            <NavAccountPanel
+                                                accountKind={accountKind}
+                                                currentUser={currentUser}
+                                                creator={creator}
+                                                displayName={displayName}
+                                                avatarSrc={avatarSrc}
+                                                unreadCount={visibleUnreadCount}
+                                                isNotificationsOpen={isNotificationsExpanded}
+                                                onToggleNotifications={handleToggleNotifications}
+                                                loadingNotifications={loadingAccountUpdates}
+                                                notifications={accountNotifications}
+                                                clubInboxItems={clubInboxItems}
+                                                creatorAnnouncements={creatorAnnouncements}
+                                                deletingNotificationId={deletingNotificationId}
+                                                onDeleteNotification={handleDeleteNotification}
+                                                onNavigatePath={handleNavigateFromMenu}
+                                                onCloseMenu={() => setIsMobileMenuOpen(false)}
+                                                onSignOut={handleSignOut}
+                                                signingOut={signingOut}
+                                                formatRelativeTime={formatRelativeTime}
+                                                showHeaderBar={false}
+                                            />
+                                        </Suspense>
                                     </div>
                                 ) : (
                                     <>
@@ -1094,28 +1097,30 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                                 className="w-[390px] lg:w-[410px] max-w-[calc(100vw-1.5rem)] bg-white text-black rounded-3xl p-3.5 sm:p-4 border-3 border-black shadow-[6px_6px_0px_#000] max-h-[calc(100dvh-5.5rem)] overflow-y-auto select-none"
                             >
-                                <NavAccountPanel
-                                    accountKind={accountKind}
-                                    currentUser={currentUser}
-                                    creator={creator}
-                                    displayName={displayName}
-                                    avatarSrc={avatarSrc}
-                                    unreadCount={visibleUnreadCount}
-                                    isNotificationsOpen={isNotificationsExpanded}
-                                    onToggleNotifications={handleToggleNotifications}
-                                    loadingNotifications={loadingAccountUpdates}
-                                    notifications={accountNotifications}
-                                    clubInboxItems={clubInboxItems}
-                                    creatorAnnouncements={creatorAnnouncements}
-                                    deletingNotificationId={deletingNotificationId}
-                                    onDeleteNotification={handleDeleteNotification}
-                                    onNavigatePath={handleNavigateFromMenu}
-                                    onCloseMenu={() => setIsAccountMenuOpen(false)}
-                                    onSignOut={handleSignOut}
-                                    signingOut={signingOut}
-                                    formatRelativeTime={formatRelativeTime}
-                                    showHeaderBar
-                                />
+                                <Suspense fallback={<p role="status" className="p-4 text-sm text-neutral-600">Loading account menu…</p>}>
+                                    <NavAccountPanel
+                                        accountKind={accountKind}
+                                        currentUser={currentUser}
+                                        creator={creator}
+                                        displayName={displayName}
+                                        avatarSrc={avatarSrc}
+                                        unreadCount={visibleUnreadCount}
+                                        isNotificationsOpen={isNotificationsExpanded}
+                                        onToggleNotifications={handleToggleNotifications}
+                                        loadingNotifications={loadingAccountUpdates}
+                                        notifications={accountNotifications}
+                                        clubInboxItems={clubInboxItems}
+                                        creatorAnnouncements={creatorAnnouncements}
+                                        deletingNotificationId={deletingNotificationId}
+                                        onDeleteNotification={handleDeleteNotification}
+                                        onNavigatePath={handleNavigateFromMenu}
+                                        onCloseMenu={() => setIsAccountMenuOpen(false)}
+                                        onSignOut={handleSignOut}
+                                        signingOut={signingOut}
+                                        formatRelativeTime={formatRelativeTime}
+                                        showHeaderBar
+                                    />
+                                </Suspense>
                             </motion.div>
                         </div>
                     )}

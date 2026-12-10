@@ -183,7 +183,29 @@ test('static favicon and manifest assets return HTTP 200 with correct media type
     await checkAsset('/icon-512.png', /^image\/png/);
     await checkAsset('/favicon.svg', /^image\/svg\+xml/);
     await checkAsset('/site.webmanifest', /application\/(manifest\+json|json)/);
+    await checkAsset('/fonts/typography.css', /^text\/css/);
+    await checkAsset('/fonts/geist-latin-wght-normal.woff2', /^font\/woff2/);
     await checkAsset('/robots.txt', /^text\/plain/);
+
+    // Isolated admin host must serve stylesheets & webfont assets referenced by the admin SPA shell
+    const adminAssetsApp = express();
+    adminAssetsApp.use(createSeoWeb({ env: enforcedHostEnv, template, repository: repository(), render: () => '<main><h1>Public</h1></main>' }));
+    for (const [assetPath, mimeRegex] of [
+        ['/fonts/typography.css', /^text\/css/],
+        ['/fonts/geist-latin-wght-normal.woff2', /^font\/woff2/],
+        ['/orbix-intro.css', /^text\/css/],
+        ['/favicon.svg', /^image\/svg\+xml/],
+    ] as const) {
+        const res = await request(assetPath, {}, { host: 'admin.theorbix.world' }, adminAssetsApp, 'HEAD');
+        assert.equal(res.status, 200, `Expected 200 for admin asset ${assetPath}`);
+        assert.match(String(res.headers['content-type']), mimeRegex, `Expected ${mimeRegex} for admin asset ${assetPath}`);
+        assert.ok(Number(res.headers['content-length']) > 0, `Expected non-empty asset at ${assetPath}`);
+    }
+    for (const badFontPath of ['/fonts', '/fonts/', '/fonts/missing.css', '/fonts/sub/typography.css', '/fonts/noext']) {
+        const badRes = await request(badFontPath, {}, { host: 'admin.theorbix.world' }, adminAssetsApp, 'GET');
+        assert.equal(badRes.status, 404, `Expected 404 for ${badFontPath}`);
+        assert.ok(!String(badRes.headers['content-type'] || '').includes('text/html'), `404 for ${badFontPath} must not serve text/html`);
+    }
 });
 
 const enforcedHostEnv = { ...env, SEO_ENFORCE_CANONICAL_HOST: 'true', ADMIN_ALLOWED_ORIGIN: 'https://admin.theorbix.world' };

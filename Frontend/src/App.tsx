@@ -66,7 +66,7 @@ import { OrbixOfflineBanner } from "./components/ui/network/OrbixOfflineBanner";
 import { lazyWithRetry } from "./utils/lazyWithRetry";
 import { useAppDispatch, fetchUserProfile } from "./store";
 import { ScrollToTop } from "./components/ScrollToTop";
-import NotFoundPage from "./pages/NotFoundPage";
+const NotFoundPage = lazyWithRetry(() => import("./pages/NotFoundPage"));
 
 const AnnouncementPermalinkPage = lazyWithRetry(() => import("./app/Club/Announcements/AnnouncementPermalinkPage"));
 const MemberAnnouncementsPage = lazyWithRetry(() => import("./app/Club/Announcements/MemberAnnouncementsPage"));
