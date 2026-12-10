@@ -8,6 +8,11 @@ import type { CertificateDesign, DynamicDataSnapshot } from "../../types/certifi
 
 const certificateIssueFailed = "We couldn’t issue this certificate. Please try again.";
 const certificateBatchFailed = "We couldn’t finish this certificate batch. Please try again.";
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function normalizeUuidOrNull(value?: string | null): string | null {
+    return typeof value === "string" && UUID_REGEX.test(value.trim()) ? value.trim() : null;
+}
 
 function publicCertificateErrors(errors: BatchProgressInfo["errorLog"]): BatchProgressInfo["errorLog"] {
     if (!Array.isArray(errors)) return [];
@@ -17,17 +22,33 @@ function publicCertificateErrors(errors: BatchProgressInfo["errorLog"]): BatchPr
     }));
 }
 
+export type BatchStage =
+    | "queued"
+    | "issuing"
+    | "notifying"
+    | "completed"
+    | "partially_failed"
+    | "failed"
+    | "cancelled";
+
 export interface BatchProgressInfo {
     id: string;
     clubId: string;
     title: string;
     status: "draft" | "validating" | "queued" | "processing" | "completed" | "partially_failed" | "partially_completed" | "failed" | "cancelled";
+    stage?: BatchStage;
     totalRecipients: number;
     processedCount: number;
     successfulCount: number;
     failedCount: number;
+    remainingCount?: number;
+    notifiedCount?: number;
+    notificationsTargetCount?: number;
     progressPercentage: number;
     currentThroughput: number; // certs/sec
+    elapsedMs?: number;
+    estimatedRemainingMs?: number | null;
+    isStalled?: boolean;
     errorLog: Array<{
         recipientName?: string | undefined;
         email?: string | undefined;
@@ -39,6 +60,114 @@ export interface BatchProgressInfo {
     canCancel: boolean;
     createdAt: string;
     updatedAt: string;
+}
+
+export function computeBatchProgressMetrics(input: {
+    status: BatchProgressInfo["status"];
+    stage?: BatchStage | undefined;
+    totalRecipients: number;
+    successfulCount: number;
+    failedCount: number;
+    notifiedCount?: number | undefined;
+    notificationsTargetCount?: number | undefined;
+    startTimeMs: number;
+    endTimeMs?: number | undefined;
+    nowMs?: number | undefined;
+}): {
+    stage: BatchStage;
+    totalRecipients: number;
+    successfulCount: number;
+    failedCount: number;
+    processedCount: number;
+    remainingCount: number;
+    notifiedCount: number;
+    notificationsTargetCount: number;
+    progressPercentage: number;
+    currentThroughput: number;
+    elapsedMs: number;
+    estimatedRemainingMs: number | null;
+    isTerminal: boolean;
+} {
+    const totalRecipients = Math.max(0, Math.floor(Number(input.totalRecipients) || 0));
+    const successfulCount = Math.max(0, Math.floor(Number(input.successfulCount) || 0));
+    const failedCount = Math.max(0, Math.floor(Number(input.failedCount) || 0));
+    const processedCount = totalRecipients > 0
+        ? Math.min(totalRecipients, successfulCount + failedCount)
+        : successfulCount + failedCount;
+    const remainingCount = Math.max(0, totalRecipients - processedCount);
+
+    const status = input.status;
+    const isTerminal =
+        status === "completed" ||
+        status === "partially_failed" ||
+        status === "partially_completed" ||
+        status === "failed" ||
+        status === "cancelled";
+
+    const stage: BatchStage =
+        input.stage ??
+        (status === "completed" || status === "partially_completed"
+            ? "completed"
+            : status === "partially_failed"
+            ? "partially_failed"
+            : status === "failed"
+            ? "failed"
+            : status === "cancelled"
+            ? "cancelled"
+            : status === "processing"
+            ? (totalRecipients > 0 && processedCount >= totalRecipients ? "notifying" : "issuing")
+            : "queued");
+
+    let progressPercentage = 0;
+    if (totalRecipients <= 0) {
+        progressPercentage = status === "completed" ? 100 : 0;
+    } else if (status === "completed" || status === "partially_failed" || status === "partially_completed") {
+        progressPercentage = 100;
+    } else if (status === "failed" || status === "cancelled") {
+        progressPercentage = Math.min(100, Math.round((processedCount / totalRecipients) * 100));
+    } else if (processedCount <= 0) {
+        progressPercentage = 0;
+    } else if (processedCount >= totalRecipients) {
+        // Hold at 99% while finalizing notifications & audit logs before terminal state
+        progressPercentage = 99;
+    } else {
+        progressPercentage = Math.min(99, Math.round((processedCount / totalRecipients) * 100));
+    }
+
+    const nowMs = input.nowMs ?? Date.now();
+    const effectiveEndMs = isTerminal ? (input.endTimeMs ?? nowMs) : nowMs;
+    const elapsedMs = Math.max(0, effectiveEndMs - input.startTimeMs);
+    const elapsedSec = elapsedMs / 1000;
+
+    let currentThroughput = 0;
+    if (processedCount > 0) {
+        if (isTerminal) {
+            currentThroughput = Math.round((processedCount / Math.max(0.2, elapsedSec)) * 10) / 10;
+        } else if (elapsedSec >= 0.2) {
+            currentThroughput = Math.round((processedCount / elapsedSec) * 10) / 10;
+        }
+    }
+
+    const estimatedRemainingMs =
+        !isTerminal && processedCount > 0 && remainingCount > 0 && elapsedMs > 0
+            ? Math.round((elapsedMs / processedCount) * remainingCount)
+            : null;
+
+    return {
+        stage,
+        totalRecipients,
+        successfulCount,
+        failedCount,
+        processedCount,
+        remainingCount,
+        notifiedCount: Math.max(0, Math.floor(Number(input.notifiedCount) || 0)),
+        notificationsTargetCount: Math.max(0, Math.floor(Number(input.notificationsTargetCount) || 0)),
+        progressPercentage,
+        currentThroughput,
+        elapsedMs,
+        estimatedRemainingMs,
+        isTerminal,
+    };
 }
 
 export interface CertificateQueueMetrics {
@@ -129,9 +258,15 @@ interface InFlightJobState {
     processedCount: number;
     successfulCount: number;
     failedCount: number;
+    notifiedCount: number;
+    notificationsTargetCount: number;
     startTime: number;
+    processingStartTime?: number | undefined;
+    completedAt?: number | undefined;
     lastUpdateTime: number;
+    lastDbFlushTime: number;
     status: "draft" | "validating" | "queued" | "processing" | "completed" | "partially_failed" | "partially_completed" | "failed" | "cancelled";
+    stage: BatchStage;
     isCancelled?: boolean;
     errorLog: Array<{ recipientName?: string | undefined; email?: string | undefined; error: string; timestamp: string }>;
 }
@@ -139,14 +274,91 @@ interface InFlightJobState {
 export class CertificateQueueService {
     // In-memory active job states for low-latency progress tracking
     private static activeJobs = new Map<string, InFlightJobState>();
+    private static resumingBatches = new Set<string>();
 
     // Rate limiter: clubId -> timestamps of recent submissions
     private static rateLimits = new Map<string, number[]>();
 
     // Bounded concurrency pool: maximum concurrent certificate PDF renders
     private static MAX_CONCURRENCY = 4;
+    private static ITEM_TIMEOUT_MS = 20_000;
+    private static DB_CHECKPOINT_INTERVAL_MS = 600;
+    private static STALL_THRESHOLD_MS = 15_000;
+    private static FINISHED_JOB_TTL_MS = 10 * 60 * 1000;
     private static currentConcurrency = 0;
     private static renderQueue: Array<() => Promise<void>> = [];
+
+    private static pruneFinishedActiveJobs(): void {
+        const now = Date.now();
+        for (const [id, job] of this.activeJobs.entries()) {
+            if (job.completedAt && now - job.completedAt > this.FINISHED_JOB_TTL_MS) {
+                this.activeJobs.delete(id);
+            }
+        }
+    }
+
+    private static async withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timeoutPromise = new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+        });
+        try {
+            return await Promise.race([promise, timeoutPromise]);
+        } finally {
+            if (timer !== undefined) clearTimeout(timer);
+        }
+    }
+
+    private static async processItemsConcurrently<T>(
+        items: T[],
+        concurrency: number,
+        worker: (item: T) => Promise<void>,
+        shouldStop: () => boolean
+    ): Promise<void> {
+        if (items.length === 0) return;
+        let cursor = 0;
+        const workerCount = Math.max(1, Math.min(concurrency, items.length));
+
+        const runWorker = async () => {
+            while (cursor < items.length) {
+                if (shouldStop()) return;
+                const index = cursor++;
+                const item = items[index];
+                if (item === undefined) return;
+                await worker(item);
+                // Yield briefly between items so polling & HTTP routes stay snappy
+                await new Promise<void>((resolve) => setImmediate(resolve));
+            }
+        };
+
+        await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    }
+
+    private static async checkpointBatchProgress(
+        batchId: string,
+        jobState: InFlightJobState,
+        force: boolean = false
+    ): Promise<void> {
+        if (jobState.isCancelled) return;
+        const now = Date.now();
+        if (!force && now - jobState.lastDbFlushTime < this.DB_CHECKPOINT_INTERVAL_MS) {
+            return;
+        }
+        jobState.lastDbFlushTime = now;
+        try {
+            await query(
+                `UPDATE certificate_batches SET
+                    successful_count = $1,
+                    failed_count = $2,
+                    error_log = $3::jsonb,
+                    updated_at = NOW()
+                 WHERE id = $4 AND status <> 'cancelled';`,
+                [jobState.successfulCount, jobState.failedCount, JSON.stringify(jobState.errorLog), batchId]
+            );
+        } catch (checkpointErr) {
+            console.warn(`[CertificateQueueService] Checkpoint warning for batch ${batchId}:`, checkpointErr);
+        }
+    }
 
     // Telemetry and Queue Monitoring Metrics (Phase 19)
     private static totalProcessedCount = 0;
@@ -353,9 +565,10 @@ export class CertificateQueueService {
      * Enqueues a batch for asynchronous processing
      */
     static async enqueueBatch(params: EnqueueBatchJobParams): Promise<void> {
+        this.pruneFinishedActiveJobs();
         const { batchId, clubId, title, willIssueTeams, willIssueIndividuals } = params;
 
-        // Phase 19: Recipient deduplication across selection sources
+        // Recipient deduplication across selection sources
         const dedupedUsers: any[] = [];
         const seenUserIds = new Set<string>();
         const seenEmails = new Set<string>();
@@ -389,7 +602,18 @@ export class CertificateQueueService {
         const totalRecipients =
             (willIssueTeams ? dedupedTeams.length : 0) + (willIssueIndividuals ? dedupedUsers.length : 0);
 
+        // Keep persisted total_recipients aligned with deduplicated queue size
+        try {
+            await query(
+                `UPDATE certificate_batches SET total_recipients = $1, updated_at = NOW() WHERE id = $2 AND total_recipients <> $1;`,
+                [totalRecipients, batchId]
+            );
+        } catch (syncErr) {
+            console.warn(`[CertificateQueueService] Unable to sync total_recipients for batch ${batchId}:`, syncErr);
+        }
+
         // Initialize in-memory tracker
+        const now = Date.now();
         const jobState: InFlightJobState = {
             batchId,
             clubId,
@@ -398,9 +622,13 @@ export class CertificateQueueService {
             processedCount: 0,
             successfulCount: 0,
             failedCount: 0,
-            startTime: Date.now(),
-            lastUpdateTime: Date.now(),
+            notifiedCount: 0,
+            notificationsTargetCount: 0,
+            startTime: now,
+            lastUpdateTime: now,
+            lastDbFlushTime: now,
             status: "queued",
+            stage: "queued",
             errorLog: [],
         };
 
@@ -413,6 +641,8 @@ export class CertificateQueueService {
             } catch (err: any) {
                 console.error(`[CertificateQueueService] Fatal error processing batch ${batchId}:`, err);
                 jobState.status = "failed";
+                jobState.stage = "failed";
+                jobState.completedAt = Date.now();
                 jobState.errorLog.push({
                     error: certificateBatchFailed,
                     timestamp: new Date().toISOString(),
@@ -422,11 +652,42 @@ export class CertificateQueueService {
                         status = 'failed',
                         error_log = $1::jsonb,
                         updated_at = NOW()
-                     WHERE id = $2;`,
+                     WHERE id = $2 AND status <> 'cancelled';`,
                     [JSON.stringify(jobState.errorLog), batchId]
                 );
             }
         });
+    }
+
+    private static async renderPdfWithTelemetry(
+        design: CertificateDesign,
+        snapshot: DynamicDataSnapshot,
+        batchAssetCache: Map<string, { buffer: Buffer; isPng: boolean }>,
+        failedBatchAssetUrls: Set<string>
+    ) {
+        const renderStart = Date.now();
+        try {
+            const renderRes = await this.withTimeout(
+                this.runWithConcurrencyLimit(async () => {
+                    return await retryWithBackoff(async () => {
+                        return await CertificatePdfService.renderCertificatePdf(
+                            design,
+                            snapshot,
+                            resolvePublicVerificationBaseUrl(),
+                            { assetCache: batchAssetCache, failedAssetUrls: failedBatchAssetUrls }
+                        );
+                    }, { maxRetries: 3, baseDelayMs: 50 });
+                }),
+                this.ITEM_TIMEOUT_MS,
+                "Certificate PDF render"
+            );
+            this.totalRenderTimeMs += Date.now() - renderStart;
+            this.renderTimeSamplesCount++;
+            return renderRes;
+        } catch (renderErr) {
+            this.failedRenderJobsCount++;
+            throw renderErr;
+        }
     }
 
     /**
@@ -435,7 +696,6 @@ export class CertificateQueueService {
     private static async processBatchJob(params: EnqueueBatchJobParams, jobState: InFlightJobState): Promise<void> {
         const {
             batchId,
-            clubId,
             staffUserId,
             title,
             certificateType,
@@ -459,15 +719,22 @@ export class CertificateQueueService {
             recipientsOverrideMap = [],
         } = params;
 
+        const safeActorUserId = normalizeUuidOrNull(staffUserId);
         jobState.status = "processing";
-        await query(`UPDATE certificate_batches SET status = 'processing', updated_at = NOW() WHERE id = $1;`, [batchId]);
+        jobState.stage = "issuing";
+        jobState.processingStartTime = jobState.processingStartTime ?? Date.now();
+        await query(
+            `UPDATE certificate_batches SET status = 'processing', updated_at = NOW() WHERE id = $1 AND status <> 'cancelled';`,
+            [batchId]
+        );
 
-        // Phase 19: Pre-cache template background asset in memory for the batch
+        // Pre-cache template background asset in memory for the batch (timeout-guarded)
         const batchAssetCache = new Map<string, { buffer: Buffer; isPng: boolean }>();
+        const failedBatchAssetUrls = new Set<string>();
         const bgImgUrl = design.background?.imageUrl || (design.background as any)?.assetUrl;
         if (bgImgUrl) {
             try {
-                await CertificatePdfService.prefetchAsset(bgImgUrl, batchAssetCache);
+                await CertificatePdfService.prefetchAsset(bgImgUrl, batchAssetCache, failedBatchAssetUrls);
             } catch (assetErr) {
                 console.warn("[CertificateQueueService] Background asset prefetch warning:", assetErr);
             }
@@ -494,44 +761,19 @@ export class CertificateQueueService {
             day: "numeric",
         });
 
-        const issuedCertificates: any[] = [];
         let teamCertificatesCount = 0;
         let individualCertificatesCount = 0;
         const userAwardsMap = new Map<string, UserAwardsEntry>();
-        const CHUNK_SIZE = 25;
+        const shouldStop = () => this.isShuttingDown || Boolean(jobState.isCancelled);
 
-        // 1. Process Team Certificates (Chunked)
-        if (willIssueTeams && finalTeamSnapshots.length > 0) {
-            for (let chunkIdx = 0; chunkIdx < finalTeamSnapshots.length; chunkIdx += CHUNK_SIZE) {
-                if (this.isShuttingDown) {
-                    jobState.status = "queued";
-                    await query(`UPDATE certificate_batches SET status = 'queued', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                    return;
-                }
-                if (jobState.isCancelled) {
-                    jobState.status = "cancelled";
-                    await query(`UPDATE certificate_batches SET status = 'cancelled', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                    return;
-                }
-
-                const teamChunk = finalTeamSnapshots.slice(chunkIdx, chunkIdx + CHUNK_SIZE);
-
-                for (const tm of teamChunk) {
-                    if (this.isShuttingDown) {
-                        jobState.status = "queued";
-                        await query(`UPDATE certificate_batches SET status = 'queued', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                        return;
-                    }
-                    if (jobState.isCancelled) {
-                        jobState.status = "cancelled";
-                        await query(`UPDATE certificate_batches SET status = 'cancelled', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                        return;
-                    }
+        // 1. Process Team Certificates with true bounded concurrency
+        if (willIssueTeams && finalTeamSnapshots.length > 0 && !shouldStop()) {
+            await this.processItemsConcurrently(
+                finalTeamSnapshots,
+                this.MAX_CONCURRENCY,
+                async (tm) => {
+                    if (shouldStop()) return;
                     try {
-                        const teamRandomHex = crypto.randomBytes(3).toString("hex").toUpperCase();
-                        const teamCredentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${teamRandomHex}`;
-                        const teamPublicVerificationId = generatePublicVerificationId();
-
                         const teamMembersSnapshot = (tm.members || []).map((m: any) => ({
                             userId: m.userId || null,
                             isExternal: Boolean(m.isExternal),
@@ -541,72 +783,6 @@ export class CertificateQueueService {
                             role: m.role || m.customRole || "Member",
                             customPosition: m.customPosition || awardPosition || "",
                         }));
-
-                        const teamSnapshot: DynamicDataSnapshot = {
-                            recipient: {
-                                id: tm.teamId || "team",
-                                name: tm.teamName,
-                                username: tm.teamSlug || "team",
-                                collegeName: club.college_name,
-                            },
-                            event: eventRecord
-                                ? {
-                                      id: eventRecord.id,
-                                      title: eventRecord.title,
-                                      date: eventRecord.starts_at ? new Date(eventRecord.starts_at).toLocaleDateString() : undefined,
-                                      venue: eventRecord.venue_or_location || undefined,
-                                  }
-                                : undefined,
-                            club: {
-                                id: club.id,
-                                name: club.name,
-                                slug: club.slug,
-                                collegeName: club.college_name,
-                                logoUrl: club.logo_url || undefined,
-                            },
-                            award: {
-                                title,
-                                type: certificateType,
-                                description: cleanDesc,
-                                position: awardPosition || undefined,
-                            },
-                            team: {
-                                id: tm.teamId,
-                                name: tm.teamName,
-                                memberCount: teamMembersSnapshot.length,
-                                memberSnapshot: teamMembersSnapshot,
-                            },
-                            certificate: {
-                                credentialCode: teamCredentialCode,
-                                publicVerificationId: teamPublicVerificationId,
-                                issueDate: formattedIssueDate,
-                                verificationUrl: buildPublicVerificationUrl(teamPublicVerificationId),
-                                signerName: finalSignerName,
-                                signerRole: finalSignerRole,
-                            },
-                        };
-
-                        // Bounded PDF rendering with exponential backoff & telemetry (Phase 19)
-                        const renderStart = Date.now();
-                        let renderRes: any;
-                        try {
-                            renderRes = await this.runWithConcurrencyLimit(async () => {
-                                return await retryWithBackoff(async () => {
-                                    return await CertificatePdfService.renderCertificatePdf(
-                                        design,
-                                        teamSnapshot,
-                                        resolvePublicVerificationBaseUrl(),
-                                        { assetCache: batchAssetCache }
-                                    );
-                                }, { maxRetries: 3, baseDelayMs: 50 });
-                            });
-                            const renderDuration = Date.now() - renderStart;
-                            this.totalRenderTimeMs += renderDuration;
-                            this.renderTimeSamplesCount++;
-                        } catch (renderErr) {
-                            this.failedRenderJobsCount++;
-                            throw renderErr;
-                        }
 
                         const teamCertMetadataJson = JSON.stringify({
                             clubName: club.name,
@@ -624,70 +800,139 @@ export class CertificateQueueService {
                         });
 
                         let insertRes: any;
-                        try {
-                            insertRes = await retryWithBackoff(async () => {
-                                return await query(
-                                    `INSERT INTO club_certificates (
-                                        club_id, user_id, event_id, template_id, template_version,
-                                        batch_id, team_id, title, certificate_type, recipient_name,
-                                        recipient_email, description, credential_code, public_verification_id, signer_name,
-                                        signer_role, issued_by_user_id, issue_date, design_snapshot,
-                                        recipient_snapshot, sha256_hash, metadata, claim_status, version,
-                                        recipient_type
-                                    ) VALUES (
-                                        $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
-                                        NULL, $10, $11, $20, $12, $13, $14, $15, $16::jsonb,
-                                        $17::jsonb, $18, $19::jsonb, 'claimed', 1,
-                                        'team'
-                                    )
-                                    ON CONFLICT (club_id, team_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title)
-                                    WHERE team_id IS NOT NULL AND user_id IS NULL AND claim_token IS NULL
-                                    DO UPDATE SET
-                                        description = EXCLUDED.description,
-                                        public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
-                                        signer_name = EXCLUDED.signer_name,
-                                        signer_role = EXCLUDED.signer_role,
-                                        design_snapshot = EXCLUDED.design_snapshot,
-                                        recipient_snapshot = EXCLUDED.recipient_snapshot,
-                                        sha256_hash = EXCLUDED.sha256_hash,
-                                        updated_at = NOW()
-                                    RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
-                                    [
-                                        club.id,
-                                        eventId || null,
-                                        resolvedTemplateId,
-                                        templateVersion,
-                                        batchId,
-                                        tm.teamId,
-                                        title,
-                                        certificateType,
-                                        tm.teamName,
-                                        cleanDesc,
-                                        teamCredentialCode,
-                                        finalSignerName,
-                                        finalSignerRole,
-                                        staffUserId,
-                                        targetIssueDate,
-                                        JSON.stringify(design),
-                                        JSON.stringify(teamSnapshot),
-                                        renderRes.sha256Hash,
-                                        teamCertMetadataJson,
-                                        teamPublicVerificationId,
-                                    ]
+                        let renderSha256 = "";
+                        for (let codeAttempt = 0; codeAttempt < 2; codeAttempt++) {
+                            if (shouldStop()) return;
+                            const teamRandomHex = crypto.randomBytes(4).toString("hex").toUpperCase();
+                            const teamCredentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${teamRandomHex}`;
+                            const teamPublicVerificationId = generatePublicVerificationId();
+
+                            const teamSnapshot: DynamicDataSnapshot = {
+                                recipient: {
+                                    id: tm.teamId || "team",
+                                    name: tm.teamName || "Team",
+                                    username: tm.teamSlug || "team",
+                                    collegeName: club.college_name,
+                                },
+                                event: eventRecord
+                                    ? {
+                                          id: eventRecord.id,
+                                          title: eventRecord.title,
+                                          date: eventRecord.starts_at ? new Date(eventRecord.starts_at).toLocaleDateString() : undefined,
+                                          venue: eventRecord.venue_or_location || undefined,
+                                      }
+                                    : undefined,
+                                club: {
+                                    id: club.id,
+                                    name: club.name,
+                                    slug: club.slug,
+                                    collegeName: club.college_name,
+                                    logoUrl: club.logo_url || undefined,
+                                },
+                                award: {
+                                    title,
+                                    type: certificateType,
+                                    description: cleanDesc,
+                                    position: awardPosition || undefined,
+                                },
+                                team: {
+                                    id: tm.teamId,
+                                    name: tm.teamName,
+                                    memberCount: teamMembersSnapshot.length,
+                                    memberSnapshot: teamMembersSnapshot,
+                                },
+                                certificate: {
+                                    credentialCode: teamCredentialCode,
+                                    publicVerificationId: teamPublicVerificationId,
+                                    issueDate: formattedIssueDate,
+                                    verificationUrl: buildPublicVerificationUrl(teamPublicVerificationId),
+                                    signerName: finalSignerName,
+                                    signerRole: finalSignerRole,
+                                },
+                            };
+
+                            const renderRes = await this.renderPdfWithTelemetry(
+                                design,
+                                teamSnapshot,
+                                batchAssetCache,
+                                failedBatchAssetUrls
+                            );
+                            renderSha256 = renderRes.sha256Hash;
+                            if (shouldStop()) return;
+
+                            try {
+                                insertRes = await this.withTimeout(
+                                    retryWithBackoff(async () => {
+                                        return await query(
+                                            `INSERT INTO club_certificates (
+                                                club_id, user_id, event_id, template_id, template_version,
+                                                batch_id, team_id, title, certificate_type, recipient_name,
+                                                recipient_email, description, credential_code, public_verification_id, signer_name,
+                                                signer_role, issued_by_user_id, issue_date, design_snapshot,
+                                                recipient_snapshot, sha256_hash, metadata, claim_status, version,
+                                                recipient_type
+                                            ) VALUES (
+                                                $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
+                                                NULL, $10, $11, $20, $12, $13, $14, $15, $16::jsonb,
+                                                $17::jsonb, $18, $19::jsonb, 'claimed', 1,
+                                                'team'
+                                            )
+                                            ON CONFLICT (club_id, team_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title)
+                                            WHERE team_id IS NOT NULL AND user_id IS NULL AND claim_token IS NULL
+                                            DO UPDATE SET
+                                                batch_id = EXCLUDED.batch_id,
+                                                description = EXCLUDED.description,
+                                                public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
+                                                signer_name = EXCLUDED.signer_name,
+                                                signer_role = EXCLUDED.signer_role,
+                                                design_snapshot = EXCLUDED.design_snapshot,
+                                                recipient_snapshot = EXCLUDED.recipient_snapshot,
+                                                sha256_hash = EXCLUDED.sha256_hash,
+                                                updated_at = NOW()
+                                            RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
+                                            [
+                                                club.id,
+                                                eventId || null,
+                                                resolvedTemplateId,
+                                                templateVersion,
+                                                batchId,
+                                                tm.teamId,
+                                                title,
+                                                certificateType,
+                                                tm.teamName || "Team",
+                                                cleanDesc,
+                                                teamCredentialCode,
+                                                finalSignerName,
+                                                finalSignerRole,
+                                                safeActorUserId,
+                                                targetIssueDate,
+                                                JSON.stringify(design),
+                                                JSON.stringify(teamSnapshot),
+                                                renderRes.sha256Hash,
+                                                teamCertMetadataJson,
+                                                teamPublicVerificationId,
+                                            ]
+                                        );
+                                    }, { maxRetries: 3, baseDelayMs: 50 }),
+                                    this.ITEM_TIMEOUT_MS,
+                                    "Team certificate DB persist"
                                 );
-                            }, { maxRetries: 3, baseDelayMs: 50 });
-                        } catch (storageErr) {
-                            this.storageErrorsCount++;
-                            throw storageErr;
+                                break;
+                            } catch (storageErr: any) {
+                                if (storageErr?.code === "23505" && codeAttempt === 0) {
+                                    continue;
+                                }
+                                this.storageErrorsCount++;
+                                throw storageErr;
+                            }
                         }
 
+                        if (!insertRes?.rows?.[0]) return;
                         const teamCert = insertRes.rows[0];
-                        issuedCertificates.push(teamCert);
                         teamCertificatesCount++;
                         jobState.successfulCount++;
                         this.totalSuccessfulCount++;
 
-                        // Collect for recipient notification delivery (Phase 15)
                         for (const member of tm.members || []) {
                             if (member.userId) {
                                 if (!userAwardsMap.has(member.userId)) {
@@ -703,7 +948,7 @@ export class CertificateQueueService {
                                     certificate_type: certificateType,
                                     recipient_name: tm.teamName,
                                     issue_date: teamCert.issue_date,
-                                    sha256_hash: renderRes.sha256Hash || undefined,
+                                    sha256_hash: renderSha256 || undefined,
                                     isTeam: true,
                                     teamName: tm.teamName,
                                     awardPosition: awardPosition || undefined,
@@ -719,55 +964,37 @@ export class CertificateQueueService {
                             timestamp: new Date().toISOString(),
                         });
                     } finally {
-                        jobState.processedCount++;
-                        this.totalProcessedCount++;
-                        jobState.lastUpdateTime = Date.now();
+                        if (!shouldStop() || jobState.successfulCount + jobState.failedCount > jobState.processedCount) {
+                            jobState.processedCount = Math.min(
+                                Math.max(jobState.totalRecipients, jobState.successfulCount + jobState.failedCount),
+                                jobState.successfulCount + jobState.failedCount
+                            );
+                            this.totalProcessedCount++;
+                            jobState.lastUpdateTime = Date.now();
+                            await this.checkpointBatchProgress(batchId, jobState);
+                        }
                     }
-                }
-
-                // Checkpoint to DB and yield to event loop for garbage collection
-                await query(
-                    `UPDATE certificate_batches SET
-                        successful_count = $1,
-                        failed_count = $2,
-                        updated_at = NOW()
-                     WHERE id = $3;`,
-                    [jobState.successfulCount, jobState.failedCount, batchId]
-                );
-                await new Promise((resolve) => setImmediate(resolve));
-            }
+                },
+                shouldStop
+            );
         }
 
-        // 2. Process Individual Certificates with Bounded Concurrency (Chunked)
-        if (willIssueIndividuals && eligibleUsers.length > 0) {
-            for (let chunkIdx = 0; chunkIdx < eligibleUsers.length; chunkIdx += CHUNK_SIZE) {
-                if (this.isShuttingDown) {
-                    jobState.status = "queued";
-                    await query(`UPDATE certificate_batches SET status = 'queued', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                    return;
-                }
-                if (jobState.isCancelled) {
-                    jobState.status = "cancelled";
-                    await query(`UPDATE certificate_batches SET status = 'cancelled', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                    return;
-                }
-
-                const userChunk = eligibleUsers.slice(chunkIdx, chunkIdx + CHUNK_SIZE);
-
-                for (const user of userChunk) {
-                    if (this.isShuttingDown) {
-                        jobState.status = "queued";
-                        await query(`UPDATE certificate_batches SET status = 'queued', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                        return;
-                    }
-                    if (jobState.isCancelled) {
-                        jobState.status = "cancelled";
-                        await query(`UPDATE certificate_batches SET status = 'cancelled', updated_at = NOW() WHERE id = $1;`, [batchId]);
-                        return;
-                    }
+        // 2. Process Individual Certificates with true bounded concurrency
+        if (willIssueIndividuals && eligibleUsers.length > 0 && !shouldStop()) {
+            await this.processItemsConcurrently(
+                eligibleUsers,
+                this.MAX_CONCURRENCY,
+                async (user) => {
+                    if (shouldStop()) return;
                     try {
-                        const customOverrides = recipientsOverrideMap.find((r) => r.userId === user.id);
-                        const recipientDisplayName = customOverrides?.customName?.trim() || customOverrides?.name?.trim() || user.name;
+                        const customOverrides = recipientsOverrideMap.find((r) => r.userId && r.userId === user.id);
+                        const recipientDisplayName =
+                            customOverrides?.customName?.trim() ||
+                            customOverrides?.name?.trim() ||
+                            user.name?.trim() ||
+                            user.username?.trim() ||
+                            user.email?.trim() ||
+                            "Participant";
                         const recipientPosition = customOverrides?.customPosition?.trim() || user.customPosition || awardPosition || "";
 
                         const userTeamId = user.teamId;
@@ -775,84 +1002,11 @@ export class CertificateQueueService {
                         const userTeamRole = user.customRole || customOverrides?.customRole;
                         const userTeamSnapshot = user.teamMembershipSnapshot;
 
-                        const randomHex = crypto.randomBytes(3).toString("hex").toUpperCase();
-                        const credentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${randomHex}`;
-                        const publicVerificationId = generatePublicVerificationId();
-
                         const isExternal = Boolean(user.isExternal);
                         const claimToken = isExternal ? crypto.randomBytes(24).toString("hex") : null;
                         const claimUrl = isExternal
                             ? `${resolvePublicVerificationBaseUrl()}/verify/certificate/claim/${claimToken}`
                             : null;
-
-                        const snapshot: DynamicDataSnapshot = {
-                            recipient: {
-                                id: user.id || "external",
-                                name: recipientDisplayName,
-                                username: user.username || "participant",
-                                email: user.email,
-                                collegeName: user.collegeName || club.college_name,
-                            },
-                            event: eventRecord
-                                ? {
-                                      id: eventRecord.id,
-                                      title: eventRecord.title,
-                                      date: eventRecord.starts_at ? new Date(eventRecord.starts_at).toLocaleDateString() : undefined,
-                                      venue: eventRecord.venue_or_location || undefined,
-                                  }
-                                : undefined,
-                            club: {
-                                id: club.id,
-                                name: club.name,
-                                slug: club.slug,
-                                collegeName: club.college_name,
-                                logoUrl: club.logo_url || undefined,
-                            },
-                            award: {
-                                title,
-                                type: certificateType,
-                                description: cleanDesc,
-                                position: recipientPosition || undefined,
-                            },
-                            team: userTeamId
-                                ? {
-                                      id: userTeamId,
-                                      name: userTeamName,
-                                      role: userTeamRole || undefined,
-                                      memberSnapshot: userTeamSnapshot || undefined,
-                                  }
-                                : undefined,
-                            certificate: {
-                                credentialCode,
-                                publicVerificationId,
-                                issueDate: formattedIssueDate,
-                                verificationUrl: buildPublicVerificationUrl(publicVerificationId),
-                                signerName: finalSignerName,
-                                signerRole: finalSignerRole,
-                            },
-                        };
-
-                        // Run bounded PDF render with exponential backoff & telemetry (Phase 19)
-                        const renderStart = Date.now();
-                        let renderRes: any;
-                        try {
-                            renderRes = await this.runWithConcurrencyLimit(async () => {
-                                return await retryWithBackoff(async () => {
-                                    return await CertificatePdfService.renderCertificatePdf(
-                                        design,
-                                        snapshot,
-                                        resolvePublicVerificationBaseUrl(),
-                                        { assetCache: batchAssetCache }
-                                    );
-                                }, { maxRetries: 3, baseDelayMs: 50 });
-                            });
-                            const renderDuration = Date.now() - renderStart;
-                            this.totalRenderTimeMs += renderDuration;
-                            this.renderTimeSamplesCount++;
-                        } catch (renderErr) {
-                            this.failedRenderJobsCount++;
-                            throw renderErr;
-                        }
 
                         const certMetadataJson = JSON.stringify({
                             clubName: club.name,
@@ -871,115 +1025,191 @@ export class CertificateQueueService {
                         });
 
                         let certInsertRes: any;
-                        try {
-                            if (isExternal) {
-                                certInsertRes = await retryWithBackoff(async () => {
-                                    return await query(
-                                        `INSERT INTO club_certificates (
-                                            club_id, user_id, event_id, template_id, template_version,
-                                            batch_id, team_id, title, certificate_type, recipient_name,
-                                            recipient_email, description, credential_code, public_verification_id, signer_name,
-                                            signer_role, issued_by_user_id, issue_date, design_snapshot,
-                                            recipient_snapshot, sha256_hash, metadata, claim_token, claim_status, claim_expires_at,
-                                            recipient_type
-                                        ) VALUES (
-                                            $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
-                                            $10, $11, $12, $22, $13, $14, $15, $16, $17::jsonb,
-                                            $18::jsonb, $19, $20::jsonb, $21, 'pending_claim', NOW() + INTERVAL '60 days',
-                                            'external'
-                                        ) RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
-                                        [
-                                            club.id,
-                                            eventId || null,
-                                            resolvedTemplateId,
-                                            templateVersion,
-                                            batchId,
-                                            userTeamId || null,
-                                            title,
-                                            certificateType,
-                                            recipientDisplayName,
-                                            user.email,
-                                            cleanDesc,
-                                            credentialCode,
-                                            finalSignerName,
-                                            finalSignerRole,
-                                            staffUserId,
-                                            targetIssueDate,
-                                            JSON.stringify(design),
-                                            JSON.stringify(snapshot),
-                                            renderRes.sha256Hash,
-                                            certMetadataJson,
-                                            claimToken,
-                                            publicVerificationId,
-                                        ]
+                        let renderSha256 = "";
+                        for (let codeAttempt = 0; codeAttempt < 2; codeAttempt++) {
+                            if (shouldStop()) return;
+                            const randomHex = crypto.randomBytes(4).toString("hex").toUpperCase();
+                            const credentialCode = `ORB-${clubSlugPrefix}-${currentYear}-${randomHex}`;
+                            const publicVerificationId = generatePublicVerificationId();
+
+                            const snapshot: DynamicDataSnapshot = {
+                                recipient: {
+                                    id: user.id || "external",
+                                    name: recipientDisplayName,
+                                    username: user.username || "participant",
+                                    email: user.email,
+                                    collegeName: user.collegeName || club.college_name,
+                                },
+                                event: eventRecord
+                                    ? {
+                                          id: eventRecord.id,
+                                          title: eventRecord.title,
+                                          date: eventRecord.starts_at ? new Date(eventRecord.starts_at).toLocaleDateString() : undefined,
+                                          venue: eventRecord.venue_or_location || undefined,
+                                      }
+                                    : undefined,
+                                club: {
+                                    id: club.id,
+                                    name: club.name,
+                                    slug: club.slug,
+                                    collegeName: club.college_name,
+                                    logoUrl: club.logo_url || undefined,
+                                },
+                                award: {
+                                    title,
+                                    type: certificateType,
+                                    description: cleanDesc,
+                                    position: recipientPosition || undefined,
+                                },
+                                team: userTeamId
+                                    ? {
+                                          id: userTeamId,
+                                          name: userTeamName,
+                                          role: userTeamRole || undefined,
+                                          memberSnapshot: userTeamSnapshot || undefined,
+                                      }
+                                    : undefined,
+                                certificate: {
+                                    credentialCode,
+                                    publicVerificationId,
+                                    issueDate: formattedIssueDate,
+                                    verificationUrl: buildPublicVerificationUrl(publicVerificationId),
+                                    signerName: finalSignerName,
+                                    signerRole: finalSignerRole,
+                                },
+                            };
+
+                            const renderRes = await this.renderPdfWithTelemetry(
+                                design,
+                                snapshot,
+                                batchAssetCache,
+                                failedBatchAssetUrls
+                            );
+                            renderSha256 = renderRes.sha256Hash;
+                            if (shouldStop()) return;
+
+                            try {
+                                if (isExternal) {
+                                    certInsertRes = await this.withTimeout(
+                                        retryWithBackoff(async () => {
+                                            return await query(
+                                                `INSERT INTO club_certificates (
+                                                    club_id, user_id, event_id, template_id, template_version,
+                                                    batch_id, team_id, title, certificate_type, recipient_name,
+                                                    recipient_email, description, credential_code, public_verification_id, signer_name,
+                                                    signer_role, issued_by_user_id, issue_date, design_snapshot,
+                                                    recipient_snapshot, sha256_hash, metadata, claim_token, claim_status, claim_expires_at,
+                                                    recipient_type
+                                                ) VALUES (
+                                                    $1, NULL, $2, $3, $4, $5, $6, $7, $8, $9,
+                                                    $10, $11, $12, $22, $13, $14, $15, $16, $17::jsonb,
+                                                    $18::jsonb, $19, $20::jsonb, $21, 'pending_claim', NOW() + INTERVAL '60 days',
+                                                    'external'
+                                                ) RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
+                                                [
+                                                    club.id,
+                                                    eventId || null,
+                                                    resolvedTemplateId,
+                                                    templateVersion,
+                                                    batchId,
+                                                    userTeamId || null,
+                                                    title,
+                                                    certificateType,
+                                                    recipientDisplayName,
+                                                    user.email,
+                                                    cleanDesc,
+                                                    credentialCode,
+                                                    finalSignerName,
+                                                    finalSignerRole,
+                                                    safeActorUserId,
+                                                    targetIssueDate,
+                                                    JSON.stringify(design),
+                                                    JSON.stringify(snapshot),
+                                                    renderRes.sha256Hash,
+                                                    certMetadataJson,
+                                                    claimToken,
+                                                    publicVerificationId,
+                                                ]
+                                            );
+                                        }, { maxRetries: 3, baseDelayMs: 50 }),
+                                        this.ITEM_TIMEOUT_MS,
+                                        "External certificate DB persist"
                                     );
-                                }, { maxRetries: 3, baseDelayMs: 50 });
-                            } else {
-                                certInsertRes = await retryWithBackoff(async () => {
-                                    return await query(
-                                        `INSERT INTO club_certificates (
-                                            club_id, user_id, event_id, template_id, template_version,
-                                            batch_id, team_id, title, certificate_type, recipient_name,
-                                            recipient_email, description, credential_code, public_verification_id, signer_name,
-                                            signer_role, issued_by_user_id, issue_date, design_snapshot,
-                                            recipient_snapshot, sha256_hash, metadata, claim_status, version,
-                                            recipient_type
-                                        ) VALUES (
-                                            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-                                            $11, $12, $13, $22, $14, $15, $16, $17, $18::jsonb,
-                                            $19::jsonb, $20, $21::jsonb, 'claimed', 1,
-                                            'individual'
-                                        )
-                                        ON CONFLICT (club_id, user_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title, version)
-                                        DO UPDATE SET
-                                            description = EXCLUDED.description,
-                                            public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
-                                            signer_name = EXCLUDED.signer_name,
-                                            signer_role = EXCLUDED.signer_role,
-                                            design_snapshot = EXCLUDED.design_snapshot,
-                                            recipient_snapshot = EXCLUDED.recipient_snapshot,
-                                            sha256_hash = EXCLUDED.sha256_hash,
-                                            updated_at = NOW()
-                                        RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
-                                        [
-                                            club.id,
-                                            user.id,
-                                            eventId || null,
-                                            resolvedTemplateId,
-                                            templateVersion,
-                                            batchId,
-                                            userTeamId || null,
-                                            title,
-                                            certificateType,
-                                            recipientDisplayName,
-                                            user.email,
-                                            cleanDesc,
-                                            credentialCode,
-                                            finalSignerName,
-                                            finalSignerRole,
-                                            staffUserId,
-                                            targetIssueDate,
-                                            JSON.stringify(design),
-                                            JSON.stringify(snapshot),
-                                            renderRes.sha256Hash,
-                                            certMetadataJson,
-                                            publicVerificationId,
-                                        ]
+                                } else {
+                                    certInsertRes = await this.withTimeout(
+                                        retryWithBackoff(async () => {
+                                            return await query(
+                                                `INSERT INTO club_certificates (
+                                                    club_id, user_id, event_id, template_id, template_version,
+                                                    batch_id, team_id, title, certificate_type, recipient_name,
+                                                    recipient_email, description, credential_code, public_verification_id, signer_name,
+                                                    signer_role, issued_by_user_id, issue_date, design_snapshot,
+                                                    recipient_snapshot, sha256_hash, metadata, claim_status, version,
+                                                    recipient_type
+                                                ) VALUES (
+                                                    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+                                                    $11, $12, $13, $22, $14, $15, $16, $17, $18::jsonb,
+                                                    $19::jsonb, $20, $21::jsonb, 'claimed', 1,
+                                                    'individual'
+                                                )
+                                                ON CONFLICT (club_id, user_id, COALESCE(event_id, '00000000-0000-0000-0000-000000000000'::uuid), certificate_type, title, version)
+                                                DO UPDATE SET
+                                                    batch_id = EXCLUDED.batch_id,
+                                                    description = EXCLUDED.description,
+                                                    public_verification_id = COALESCE(club_certificates.public_verification_id, EXCLUDED.public_verification_id),
+                                                    signer_name = EXCLUDED.signer_name,
+                                                    signer_role = EXCLUDED.signer_role,
+                                                    design_snapshot = EXCLUDED.design_snapshot,
+                                                    recipient_snapshot = EXCLUDED.recipient_snapshot,
+                                                    sha256_hash = EXCLUDED.sha256_hash,
+                                                    updated_at = NOW()
+                                                RETURNING id, credential_code, public_verification_id, title, certificate_type, issue_date;`,
+                                                [
+                                                    club.id,
+                                                    user.id,
+                                                    eventId || null,
+                                                    resolvedTemplateId,
+                                                    templateVersion,
+                                                    batchId,
+                                                    userTeamId || null,
+                                                    title,
+                                                    certificateType,
+                                                    recipientDisplayName,
+                                                    user.email,
+                                                    cleanDesc,
+                                                    credentialCode,
+                                                    finalSignerName,
+                                                    finalSignerRole,
+                                                    safeActorUserId,
+                                                    targetIssueDate,
+                                                    JSON.stringify(design),
+                                                    JSON.stringify(snapshot),
+                                                    renderRes.sha256Hash,
+                                                    certMetadataJson,
+                                                    publicVerificationId,
+                                                ]
+                                            );
+                                        }, { maxRetries: 3, baseDelayMs: 50 }),
+                                        this.ITEM_TIMEOUT_MS,
+                                        "Individual certificate DB persist"
                                     );
-                                }, { maxRetries: 3, baseDelayMs: 50 });
+                                }
+                                break;
+                            } catch (storageErr: any) {
+                                if (storageErr?.code === "23505" && codeAttempt === 0) {
+                                    continue;
+                                }
+                                this.storageErrorsCount++;
+                                throw storageErr;
                             }
-                        } catch (storageErr) {
-                            this.storageErrorsCount++;
-                            throw storageErr;
                         }
 
+                        if (!certInsertRes?.rows?.[0]) return;
                         const cert = certInsertRes.rows[0];
-                        issuedCertificates.push(cert);
                         individualCertificatesCount++;
                         jobState.successfulCount++;
                         this.totalSuccessfulCount++;
 
-                        // Phase 15: Collect for recipient notification delivery
                         if (user.id && !isExternal) {
                             if (!userAwardsMap.has(user.id)) {
                                 userAwardsMap.set(user.id, {
@@ -994,7 +1224,7 @@ export class CertificateQueueService {
                                 certificate_type: certificateType,
                                 recipient_name: recipientDisplayName,
                                 issue_date: cert.issue_date,
-                                sha256_hash: renderRes.sha256Hash || undefined,
+                                sha256_hash: renderSha256 || undefined,
                                 awardPosition: recipientPosition || undefined,
                             });
                         }
@@ -1008,46 +1238,119 @@ export class CertificateQueueService {
                             timestamp: new Date().toISOString(),
                         });
                     } finally {
-                        jobState.processedCount++;
-                        this.totalProcessedCount++;
-                        jobState.lastUpdateTime = Date.now();
+                        if (!shouldStop() || jobState.successfulCount + jobState.failedCount > jobState.processedCount) {
+                            jobState.processedCount = Math.min(
+                                Math.max(jobState.totalRecipients, jobState.successfulCount + jobState.failedCount),
+                                jobState.successfulCount + jobState.failedCount
+                            );
+                            this.totalProcessedCount++;
+                            jobState.lastUpdateTime = Date.now();
+                            await this.checkpointBatchProgress(batchId, jobState);
+                        }
                     }
-                }
-
-                // Periodically sync progress to DB every chunk and yield event loop
-                await query(
-                    `UPDATE certificate_batches SET
-                        successful_count = $1,
-                        failed_count = $2,
-                        updated_at = NOW()
-                     WHERE id = $3;`,
-                    [jobState.successfulCount, jobState.failedCount, batchId]
-                );
-                await new Promise((resolve) => setImmediate(resolve));
-            }
+                },
+                shouldStop
+            );
         }
 
-        // Phase 15 & 19: Resilient bulk notification grouping & dispatch with retry
-        try {
-            await retryWithBackoff(async () => {
+        // Handle graceful shutdown pause cleanly without losing progress
+        if (this.isShuttingDown) {
+            jobState.status = "queued";
+            jobState.stage = "queued";
+            await query(
+                `UPDATE certificate_batches SET
+                    status = 'queued',
+                    successful_count = $1,
+                    failed_count = $2,
+                    error_log = $3::jsonb,
+                    updated_at = NOW()
+                 WHERE id = $4 AND status <> 'cancelled';`,
+                [jobState.successfulCount, jobState.failedCount, JSON.stringify(jobState.errorLog), batchId]
+            );
+            return;
+        }
+
+        // Preserve cancellation without overwriting status to 'completed'
+        if (jobState.isCancelled) {
+            jobState.status = "cancelled";
+            jobState.stage = "cancelled";
+            jobState.completedAt = Date.now();
+            await query(
+                `UPDATE certificate_batches SET
+                    status = 'cancelled',
+                    successful_count = $1,
+                    failed_count = $2,
+                    error_log = $3::jsonb,
+                    updated_at = NOW()
+                 WHERE id = $4;`,
+                [jobState.successfulCount, jobState.failedCount, JSON.stringify(jobState.errorLog), batchId]
+            );
+            if (userAwardsMap.size > 0) {
+                jobState.notificationsTargetCount = userAwardsMap.size;
                 await CertificateNotificationService.dispatchCertificateNotifications({ query }, {
                     club,
                     eventRecord,
                     batchId,
                     userAwardsMap,
+                    onProgress: (count) => {
+                        jobState.notifiedCount = count;
+                    },
+                }).catch((notifErr) => {
+                    console.error(`[CertificateQueueService] Post-cancel notification warning for batch ${batchId}:`, notifErr);
                 });
-            }, { maxRetries: 2, baseDelayMs: 100 });
-        } catch (notifErr: any) {
-            console.error(`[CertificateQueueService] Notification delivery failure for batch ${batchId}:`, notifErr);
-            this.notificationFailuresCount++;
+            }
+            return;
         }
 
-        // Record batch completion telemetry (Phase 19)
-        const batchDuration = Date.now() - jobState.startTime;
+        // Dispatch grouped recipient notifications
+        if (userAwardsMap.size > 0) {
+            jobState.stage = "notifying";
+            jobState.notificationsTargetCount = userAwardsMap.size;
+            jobState.lastUpdateTime = Date.now();
+            await this.checkpointBatchProgress(batchId, jobState, true);
+            try {
+                const notifResult = await retryWithBackoff(async () => {
+                    return await CertificateNotificationService.dispatchCertificateNotifications({ query }, {
+                        club,
+                        eventRecord,
+                        batchId,
+                        userAwardsMap,
+                        onProgress: (count) => {
+                            jobState.notifiedCount = count;
+                            jobState.lastUpdateTime = Date.now();
+                        },
+                    });
+                }, { maxRetries: 2, baseDelayMs: 100 });
+                jobState.notifiedCount = notifResult.notifiedCount;
+            } catch (notifErr: any) {
+                console.error(`[CertificateQueueService] Notification delivery failure for batch ${batchId}:`, notifErr);
+                this.notificationFailuresCount++;
+            }
+        }
+
+        // Re-check cancellation before finalizing
+        if (jobState.isCancelled) {
+            jobState.status = "cancelled";
+            jobState.stage = "cancelled";
+            jobState.completedAt = Date.now();
+            await query(
+                `UPDATE certificate_batches SET
+                    status = 'cancelled',
+                    successful_count = $1,
+                    failed_count = $2,
+                    error_log = $3::jsonb,
+                    updated_at = NOW()
+                 WHERE id = $4;`,
+                [jobState.successfulCount, jobState.failedCount, JSON.stringify(jobState.errorLog), batchId]
+            );
+            return;
+        }
+
+        // Record batch completion telemetry
+        const batchDuration = Date.now() - (jobState.processingStartTime ?? jobState.startTime);
         this.totalBatchCompletionTimeMs += batchDuration;
         this.completedBatchesCount++;
 
-        // Determine final batch status
         let finalStatus: "completed" | "partially_failed" | "failed" = "completed";
         if (jobState.failedCount > 0 && jobState.successfulCount > 0) {
             finalStatus = "partially_failed";
@@ -1056,8 +1359,10 @@ export class CertificateQueueService {
         }
 
         jobState.status = finalStatus;
+        jobState.stage = finalStatus;
+        jobState.completedAt = Date.now();
+        jobState.lastUpdateTime = jobState.completedAt;
 
-        // Persist final batch state
         await query(
             `UPDATE certificate_batches SET
                 status = $1,
@@ -1065,7 +1370,7 @@ export class CertificateQueueService {
                 failed_count = $3,
                 error_log = $4::jsonb,
                 updated_at = NOW()
-             WHERE id = $5;`,
+             WHERE id = $5 AND status <> 'cancelled';`,
             [
                 finalStatus,
                 jobState.successfulCount,
@@ -1075,14 +1380,13 @@ export class CertificateQueueService {
             ]
         );
 
-        // Audit log
         await query(
             `INSERT INTO certificate_audit_logs (
                 club_id, actor_user_id, action, entity_type, entity_id, metadata
             ) VALUES ($1, $2, 'certificate_batch_async_completed', 'certificate_batch', $3, $4::jsonb);`,
             [
                 club.id,
-                staffUserId,
+                safeActorUserId,
                 batchId,
                 JSON.stringify({
                     title,
@@ -1090,6 +1394,7 @@ export class CertificateQueueService {
                     totalRecipients: jobState.totalRecipients,
                     successfulCount: jobState.successfulCount,
                     failedCount: jobState.failedCount,
+                    notifiedCount: jobState.notifiedCount,
                     teamCertificatesCount,
                     individualCertificatesCount,
                     durationMs: batchDuration,
@@ -1097,7 +1402,6 @@ export class CertificateQueueService {
             ]
         );
 
-        // Credibility Event
         if (jobState.successfulCount > 0) {
             ClubCredibilityService.recordCredibilityEvent({
                 clubId: club.id,
@@ -1116,11 +1420,26 @@ export class CertificateQueueService {
         }
     }
 
+    private static triggerStalledBatchResume(batchId: string, clubId: string, issuedByUserId?: string | null): void {
+        if (this.resumingBatches.has(batchId) || this.isShuttingDown) return;
+        this.resumingBatches.add(batchId);
+        setImmediate(async () => {
+            try {
+                await this.retryFailedBatch(batchId, clubId, normalizeUuidOrNull(issuedByUserId));
+            } catch (resumeErr) {
+                console.warn(`[CertificateQueueService] Auto-recovery skipped for batch ${batchId}:`, resumeErr);
+            } finally {
+                this.resumingBatches.delete(batchId);
+            }
+        });
+    }
+
     /**
-     * Retrieves real-time batch progress (merging in-memory with DB state)
+     * Retrieves real-time batch progress (merging in-memory state, DB checkpoints, and issued row counts)
      */
     static async getBatchProgress(batchId: string, clubId: string): Promise<BatchProgressInfo | null> {
-        // Query current DB record
+        this.pruneFinishedActiveJobs();
+
         const res = await query(
             `SELECT
                 id,
@@ -1131,6 +1450,8 @@ export class CertificateQueueService {
                 successful_count AS "successfulCount",
                 failed_count AS "failedCount",
                 error_log AS "errorLog",
+                issued_by_user_id AS "issuedByUserId",
+                (batch_payload IS NOT NULL AND batch_payload ? 'clubId') AS "hasPayload",
                 created_at AS "createdAt",
                 updated_at AS "updatedAt"
              FROM certificate_batches
@@ -1142,43 +1463,92 @@ export class CertificateQueueService {
         const row = res.rows[0];
         if (!row) return null;
 
-        const memoryState = this.activeJobs.get(batchId);
+        let memoryState = this.activeJobs.get(batchId);
+        const dbStatus = row.status as BatchProgressInfo["status"];
+        const isActiveInDb = dbStatus === "queued" || dbStatus === "processing" || dbStatus === "validating";
 
-        const totalRecipients = row.totalRecipients || 1;
-        const successfulCount = memoryState ? memoryState.successfulCount : row.successfulCount;
-        const failedCount = memoryState ? memoryState.failedCount : row.failedCount;
-        const processedCount = memoryState ? memoryState.processedCount : successfulCount + failedCount;
-        const status = memoryState ? memoryState.status : row.status;
-        const errorLog = memoryState && memoryState.errorLog.length > 0 ? memoryState.errorLog : (row.errorLog || []);
+        let dbSuccessfulCount = Number(row.successfulCount || 0);
+        let isStalled = false;
 
-        const progressPercentage = Math.min(
-            100,
-            Math.round((processedCount / Math.max(1, totalRecipients)) * 100)
-        );
+        // If no in-memory worker exists while DB still indicates active processing,
+        // reconcile actual persisted certificates and auto-resume if stalled.
+        if (!memoryState && isActiveInDb) {
+            try {
+                const countRes = await query(
+                    `SELECT COUNT(*)::int AS cnt FROM club_certificates WHERE batch_id = $1;`,
+                    [batchId]
+                );
+                const persistedCount = Number(countRes?.rows?.[0]?.cnt || 0);
+                if (persistedCount > dbSuccessfulCount) {
+                    dbSuccessfulCount = persistedCount;
+                }
+            } catch {
+                // Keep DB counter if count reconciliation is unavailable
+            }
 
-        // Calculate throughput
-        let throughput = 0;
-        if (memoryState && memoryState.startTime) {
-            const elapsedSec = (Date.now() - memoryState.startTime) / 1000;
-            if (elapsedSec > 0.5) {
-                throughput = Math.round((processedCount / elapsedSec) * 10) / 10;
+            const updatedAtMs = new Date(row.updatedAt || row.createdAt).getTime();
+            const ageMs = Number.isFinite(updatedAtMs) ? Date.now() - updatedAtMs : 0;
+            if (ageMs > this.STALL_THRESHOLD_MS) {
+                if (row.hasPayload !== false && !this.isShuttingDown) {
+                    this.triggerStalledBatchResume(batchId, clubId, row.issuedByUserId);
+                    memoryState = this.activeJobs.get(batchId);
+                } else {
+                    isStalled = true;
+                }
             }
         }
 
-        const isRecoverable = (status === "partially_failed" || status === "failed" || failedCount > 0);
-        const canCancel = (status === "queued" || status === "processing" || status === "validating");
+        const effectiveStatus: BatchProgressInfo["status"] =
+            dbStatus === "cancelled" ? "cancelled" : (memoryState ? memoryState.status : dbStatus);
+        const totalRecipients = Number(memoryState ? memoryState.totalRecipients : row.totalRecipients) || 0;
+        const successfulCount = memoryState ? memoryState.successfulCount : dbSuccessfulCount;
+        const failedCount = memoryState ? memoryState.failedCount : Number(row.failedCount || 0);
+        const errorLog = memoryState && memoryState.errorLog.length > 0 ? memoryState.errorLog : (row.errorLog || []);
+
+        const metrics = computeBatchProgressMetrics({
+            status: effectiveStatus,
+            stage: memoryState?.stage,
+            totalRecipients,
+            successfulCount,
+            failedCount,
+            notifiedCount: memoryState?.notifiedCount,
+            notificationsTargetCount: memoryState?.notificationsTargetCount,
+            startTimeMs: memoryState
+                ? (memoryState.processingStartTime ?? memoryState.startTime)
+                : new Date(row.createdAt).getTime(),
+            endTimeMs: memoryState
+                ? memoryState.completedAt
+                : new Date(row.updatedAt).getTime(),
+        });
+
+        const isRecoverable =
+            effectiveStatus === "partially_failed" ||
+            effectiveStatus === "failed" ||
+            metrics.failedCount > 0 ||
+            isStalled;
+        const canCancel =
+            effectiveStatus === "queued" ||
+            effectiveStatus === "processing" ||
+            effectiveStatus === "validating";
 
         return {
             id: row.id,
             clubId: row.clubId,
             title: row.title,
-            status,
-            totalRecipients,
-            processedCount,
-            successfulCount,
-            failedCount,
-            progressPercentage,
-            currentThroughput: throughput,
+            status: effectiveStatus,
+            stage: metrics.stage,
+            totalRecipients: metrics.totalRecipients,
+            processedCount: metrics.processedCount,
+            successfulCount: metrics.successfulCount,
+            failedCount: metrics.failedCount,
+            remainingCount: metrics.remainingCount,
+            notifiedCount: metrics.notifiedCount,
+            notificationsTargetCount: metrics.notificationsTargetCount,
+            progressPercentage: metrics.progressPercentage,
+            currentThroughput: metrics.currentThroughput,
+            elapsedMs: metrics.elapsedMs,
+            estimatedRemainingMs: metrics.estimatedRemainingMs,
+            isStalled,
             errorLog: publicCertificateErrors(errorLog),
             isRecoverable,
             canRetry: isRecoverable,
@@ -1189,13 +1559,13 @@ export class CertificateQueueService {
     }
 
     /**
-     * Retries failed items for a partially failed or failed batch without duplicating successful ones
+     * Retries failed or remaining items for a batch without duplicating successful ones
      */
-    static async retryFailedBatch(batchId: string, clubId: string, staffUserId: string): Promise<{ success: boolean; retriedCount: number }> {
+    static async retryFailedBatch(batchId: string, clubId: string, staffUserId: string | null): Promise<{ success: boolean; retriedCount: number }> {
         const batchRes = await query(
             `SELECT
                 id, club_id, title, status, total_recipients, successful_count, failed_count,
-                error_log, batch_payload
+                error_log, batch_payload, issued_by_user_id
              FROM certificate_batches
              WHERE id = $1 AND club_id = $2
              LIMIT 1;`,
@@ -1204,6 +1574,9 @@ export class CertificateQueueService {
 
         const batch = batchRes.rows[0];
         if (!batch) throw new Error("Batch not found.");
+        if (batch.status === "cancelled") {
+            throw new Error("Cancelled batches cannot be resumed.");
+        }
 
         const payload = batch.batch_payload;
         if (!payload || !payload.clubId) {
@@ -1222,6 +1595,11 @@ export class CertificateQueueService {
         const alreadyIssuedEmails = new Set(existingCertsRes.rows.map((c) => c.recipient_email?.toLowerCase()).filter(Boolean));
         const alreadyIssuedTeamIds = new Set(existingCertsRes.rows.map((c) => c.team_id).filter(Boolean));
 
+        const priorSuccessCount = Math.max(
+            Number(batch.successful_count || 0),
+            existingCertsRes.rowCount || existingCertsRes.rows.length || 0
+        );
+
         // Filter out recipients and teams that already succeeded
         const remainingTeams = (payload.finalTeamSnapshots || []).filter(
             (t: any) => !alreadyIssuedTeamIds.has(t.teamId)
@@ -1235,14 +1613,16 @@ export class CertificateQueueService {
 
         const retriedCount = remainingTeams.length + remainingIndividuals.length;
         if (retriedCount === 0) {
-            // All already succeeded! Mark batch completed
+            const finalSuccessCount = Math.max(priorSuccessCount, Number(batch.total_recipients || 0) > 0 ? priorSuccessCount : 0);
             await query(
                 `UPDATE certificate_batches SET
                     status = 'completed',
+                    successful_count = $1,
                     failed_count = 0,
+                    error_log = '[]'::jsonb,
                     updated_at = NOW()
-                 WHERE id = $1;`,
-                [batchId]
+                 WHERE id = $2;`,
+                [finalSuccessCount, batchId]
             );
             return { success: true, retriedCount: 0 };
         }
@@ -1251,34 +1631,47 @@ export class CertificateQueueService {
         await query(
             `UPDATE certificate_batches SET
                 status = 'queued',
+                successful_count = $1,
+                failed_count = 0,
                 error_log = '[]'::jsonb,
                 updated_at = NOW()
-             WHERE id = $1;`,
-            [batchId]
+             WHERE id = $2;`,
+            [priorSuccessCount, batchId]
         );
 
-        // Enqueue the retry job
+        const resolvedActorUserId =
+            normalizeUuidOrNull(staffUserId) ??
+            normalizeUuidOrNull(batch.issued_by_user_id) ??
+            normalizeUuidOrNull(payload.staffUserId) ??
+            "";
+
         const retryJobParams: EnqueueBatchJobParams = {
             ...payload,
             batchId,
-            staffUserId,
+            staffUserId: resolvedActorUserId,
             finalTeamSnapshots: remainingTeams,
             eligibleUsers: remainingIndividuals,
             willIssueTeams: remainingTeams.length > 0,
             willIssueIndividuals: remainingIndividuals.length > 0,
         };
 
+        const totalRecipients = Math.max(Number(batch.total_recipients || 0), priorSuccessCount + retriedCount);
+        const now = Date.now();
         const jobState: InFlightJobState = {
             batchId,
             clubId,
             title: payload.title,
-            totalRecipients: batch.total_recipients,
-            processedCount: batch.successful_count,
-            successfulCount: batch.successful_count,
+            totalRecipients,
+            processedCount: priorSuccessCount,
+            successfulCount: priorSuccessCount,
             failedCount: 0,
-            startTime: Date.now(),
-            lastUpdateTime: Date.now(),
+            notifiedCount: 0,
+            notificationsTargetCount: 0,
+            startTime: now,
+            lastUpdateTime: now,
+            lastDbFlushTime: now,
             status: "queued",
+            stage: "queued",
             errorLog: [],
         };
 
@@ -1289,6 +1682,9 @@ export class CertificateQueueService {
                 await this.processBatchJob(retryJobParams, jobState);
             } catch (err: any) {
                 console.error(`Fatal error retrying batch ${batchId}:`, err);
+                jobState.status = "failed";
+                jobState.stage = "failed";
+                jobState.completedAt = Date.now();
                 await query(
                     `UPDATE certificate_batches SET status = 'failed', updated_at = NOW() WHERE id = $1;`,
                     [batchId]
@@ -1324,6 +1720,8 @@ export class CertificateQueueService {
         if (memoryState) {
             memoryState.isCancelled = true;
             memoryState.status = "cancelled";
+            memoryState.stage = "cancelled";
+            memoryState.completedAt = Date.now();
         }
 
         const batch = batchRes.rows[0];
@@ -1335,17 +1733,22 @@ export class CertificateQueueService {
             };
         }
 
+        const successfulBeforeCancel = memoryState ? memoryState.successfulCount : Number(batch.successful_count || 0);
+        const failedBeforeCancel = memoryState ? memoryState.failedCount : Number(batch.failed_count || 0);
+        const totalBeforeCancel = memoryState ? memoryState.totalRecipients : Number(batch.total_recipients || 0);
         const unprocessedCount = Math.max(
             0,
-            batch.total_recipients - (batch.successful_count + batch.failed_count)
+            totalBeforeCancel - (successfulBeforeCancel + failedBeforeCancel)
         );
 
         await query(
             `UPDATE certificate_batches SET
                 status = 'cancelled',
+                successful_count = $1,
+                failed_count = $2,
                 updated_at = NOW()
-             WHERE id = $1;`,
-            [batchId]
+             WHERE id = $3;`,
+            [successfulBeforeCancel, failedBeforeCancel, batchId]
         );
 
         await query(
@@ -1354,11 +1757,11 @@ export class CertificateQueueService {
             ) VALUES ($1, $2, 'certificate_batch_cancelled', 'certificate_batch', $3, $4::jsonb);`,
             [
                 clubId,
-                staffUserId,
+                normalizeUuidOrNull(staffUserId),
                 batchId,
                 JSON.stringify({
                     cancelledAt: new Date().toISOString(),
-                    successfulCountBeforeCancel: batch.successful_count,
+                    successfulCountBeforeCancel: successfulBeforeCancel,
                     unprocessedCount,
                 }),
             ]
@@ -1366,7 +1769,7 @@ export class CertificateQueueService {
 
         return {
             success: true,
-            message: `Batch cancelled successfully. ${unprocessedCount} unprocessed jobs aborted. ${batch.successful_count} already issued certificates remain valid.`,
+            message: `Batch cancelled successfully. ${unprocessedCount} unprocessed jobs aborted. ${successfulBeforeCancel} already issued certificates remain valid.`,
             cancelledUnprocessedCount: unprocessedCount,
         };
     }
@@ -1528,12 +1931,12 @@ export class CertificateQueueService {
         clubId?: string
     ): Promise<{ resumedCount: number; batchIds: string[] }> {
         const whereClause = clubId
-            ? `WHERE club_id = $1 AND status IN ('processing', 'queued') AND updated_at < NOW() - INTERVAL '5 minutes'`
-            : `WHERE status IN ('processing', 'queued') AND updated_at < NOW() - INTERVAL '5 minutes'`;
+            ? `WHERE club_id = $1 AND status IN ('processing', 'queued') AND updated_at < NOW() - INTERVAL '30 seconds'`
+            : `WHERE status IN ('processing', 'queued') AND updated_at < NOW() - INTERVAL '30 seconds'`;
         const params = clubId ? [clubId] : [];
 
         const stalledRes = await query(
-            `SELECT id, club_id, title, status, total_recipients, successful_count, failed_count
+            `SELECT id, club_id, title, status, total_recipients, successful_count, failed_count, issued_by_user_id
              FROM certificate_batches
              ${whereClause}
              LIMIT 20;`,
@@ -1543,8 +1946,9 @@ export class CertificateQueueService {
         const resumedBatchIds: string[] = [];
 
         for (const b of stalledRes.rows) {
+            if (this.activeJobs.has(b.id)) continue;
             try {
-                await this.retryFailedBatch(b.id, b.club_id, "system-worker-recovery");
+                await this.retryFailedBatch(b.id, b.club_id, normalizeUuidOrNull(b.issued_by_user_id));
                 resumedBatchIds.push(b.id);
             } catch (resumeErr) {
                 console.warn(`[CertificateQueueService] Auto-resume failed for batch ${b.id}:`, resumeErr);

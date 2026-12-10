@@ -346,7 +346,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
     const renderMenu = (menu: React.ReactNode) => portal ? createPortal(menu, document.body) : menu;
 
     return (
-        <div className={`relative ${isMenu ? "inline-flex shrink-0" : "w-full"} ${className}`} ref={containerRef}>
+        <div className={`relative ${isMenu || triggerContent ? "inline-flex shrink-0" : "w-full"} ${className}`} ref={containerRef}>
             {label && (
                 <label
                     htmlFor={id}
@@ -378,7 +378,7 @@ export const NeoSelect: React.FC<NeoSelectProps> = ({
                 aria-controls={listboxId}
                 aria-activedescendant={isOpen && highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined}
                 aria-label={ariaLabel || label}
-                className={isMenu && triggerContent
+                className={triggerContent
                     ? triggerVariant === "ghost"
                         ? `flex items-center justify-center rounded-lg p-1.5 bg-transparent hover:bg-neutral-100 text-black font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none ${triggerClassName}`
                         : `flex items-center justify-center border-2 border-black bg-white hover:bg-neutral-100 text-black font-bold transition-all shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] focus:outline-none focus:ring-2 focus:ring-black/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-lg p-1.5 ${triggerClassName}`

@@ -615,6 +615,7 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                                         design={activeDesign}
                                         templateId={activeTemplateId}
                                         templateName={templateName}
+                                        onBatchSettled={invalidateAfterIssuance}
                                         onBatchIssued={() => {
                                             invalidateAfterIssuance();
                                             setActiveTab("settings");

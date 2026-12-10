@@ -603,10 +603,12 @@ export async function fetchCertificateBatches(): Promise<CertificateBatchRecord[
 /**
  * Fetches real-time async generation progress for a batch (Phase 13)
  */
-export async function fetchBatchProgress(batchId: string): Promise<BatchProgressInfo> {
+export async function fetchBatchProgress(batchId: string, signal?: AbortSignal): Promise<BatchProgressInfo> {
     const res = await fetch(`/api/club/certificates/batches/${batchId}/progress`, {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
+        cache: "no-store",
+        signal,
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.message || "Failed to load batch progress.");

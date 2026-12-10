@@ -1,12 +1,16 @@
-import React, { useState, useEffect, useRef, useLayoutEffect, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { lazyWithRetry } from '../../../utils/lazyWithRetry';
+import {
+    loadProfileShowcase,
+    loadPublicClubProfile,
+    preloadedLanding,
+} from '../../../seo/initialLandingChunks';
 import { DeferredSection } from '../DeferredSection';
 import { useVisibleMotion } from '../../../hooks/useVisibleMotion';
 
-const ProfileShowcase = lazyWithRetry(() => import('../Personal-Account-Landing-Pages/ProfileShowcase'));
-const PublicClubProfilePage = lazyWithRetry(() => import('../../../app/Club/PublicClubProfilePage'));
+const LazyProfileShowcase = lazyWithRetry(loadProfileShowcase);
+const LazyPublicClubProfilePage = lazyWithRetry(loadPublicClubProfile);
 const DEMO_CLUB_SLUG = 'aws-swg-psit';
 
 export interface PlatformItem {
@@ -712,21 +716,6 @@ export const CLUB_UNLOCKS: ClubPillItem[] = [
     },
 ];
 
-// White sticker border filter for all SVG platform logos
-const WHITE_STICKER_FILTER = [
-    "drop-shadow(2.5px 0 0 #ffffff)",
-    "drop-shadow(-2.5px 0 0 #ffffff)",
-    "drop-shadow(0 2.5px 0 #ffffff)",
-    "drop-shadow(0 -2.5px 0 #ffffff)",
-    "drop-shadow(1.8px 1.8px 0 #ffffff)",
-    "drop-shadow(-1.8px -1.8px 0 #ffffff)",
-    "drop-shadow(1.8px -1.8px 0 #ffffff)",
-    "drop-shadow(-1.8px 1.8px 0 #ffffff)",
-    "drop-shadow(0 1.5px 2px rgba(0,0,0,0.12))",
-].join(" ");
-
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-
 interface AnimatedPillProps {
     item: {
         id?: string;
@@ -737,8 +726,7 @@ interface AnimatedPillProps {
     onPause: () => void;
     onResume: () => void;
     title: string;
-    enterDelay?: number;
-    enterRotate?: number;
+    animateSwap?: boolean;
 }
 
 const AnimatedPill = React.memo(function AnimatedPill({
@@ -747,130 +735,40 @@ const AnimatedPill = React.memo(function AnimatedPill({
     onPause,
     onResume,
     title,
+    animateSwap = false,
 }: AnimatedPillProps) {
-    const ghostRef = useRef<HTMLSpanElement>(null);
-    const [textWidth, setTextWidth] = useState<number | null>(null);
-
     const itemKey = item.id || item.name;
 
-    useLayoutEffect(() => {
-        const el = ghostRef.current;
-        if (!el) return;
-
-        const updateWidth = () => {
-            const measured = el.offsetWidth + 1;
-            setTextWidth((prev) => (prev === null || Math.abs(prev - measured) >= 0.5 ? measured : prev));
-        };
-
-        updateWidth();
-
-        if (typeof ResizeObserver !== "undefined") {
-            const observer = new ResizeObserver(() => {
-                updateWidth();
-            });
-            observer.observe(el);
-            return () => observer.disconnect();
-        }
-    }, [itemKey]);
-
     return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 360, damping: 24, mass: 0.7 }}
-            whileHover={{ scale: 1.05, y: -2, transition: { type: "spring", stiffness: 420, damping: 26, mass: 0.6 } }}
-            whileTap={{ scale: 0.94, transition: { type: "spring", stiffness: 500, damping: 30, mass: 0.5 } }}
+        <button
+            type="button"
             onClick={onClick}
             onMouseEnter={onPause}
             onMouseLeave={onResume}
-            className="relative bg-white border-[1.5px] sm:border-2 border-black shadow-[2px_2px_0px_#000] sm:shadow-[3px_3px_0px_#000] hover:shadow-[5px_5px_0px_#000] rounded-full px-1.5 sm:px-3 md:px-4 py-0.5 sm:py-1 inline-flex items-center gap-1 sm:gap-2 md:gap-3 cursor-pointer select-none shrink-0 transition-shadow duration-200 overflow-hidden focus:outline-none"
+            onFocus={onPause}
+            onBlur={onResume}
+            className="orbix-hero-pill orbix-square-press relative bg-white border-[1.5px] sm:border-2 border-black shadow-[2px_2px_0px_#000] sm:shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] rounded-full px-2 sm:px-3.5 md:px-4 py-0.5 sm:py-1 inline-flex items-center gap-1.5 sm:gap-2 md:gap-2.5 cursor-pointer select-none shrink-0 text-[1em] leading-[1.15] font-display font-semibold tracking-[-0.045em] text-black overflow-hidden"
             title={title}
-            style={{ willChange: "transform" }}
         >
-            {/* Flashing light sweep effect */}
-            <motion.div
-                initial={{ x: "-120%", opacity: 1 }}
-                animate={{ x: "250%", opacity: 0 }}
-                transition={{ duration: 0.7, delay: 0.12, ease: "easeOut" }}
-                style={{ willChange: "transform, opacity" }}
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/80 to-transparent skew-x-12 pointer-events-none z-20"
-            />
-
-            {/* Ambient white bloom shockwave on every platform/word transition */}
-            <AnimatePresence mode="popLayout">
-                <motion.div
-                    key={`pill-bloom-${itemKey}`}
-                    initial={{ opacity: 0.9, scale: 0.65 }}
-                    animate={{ opacity: 0, scale: 1.55 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,1)_0%,_rgba(255,255,255,0.75)_40%,_rgba(255,255,255,0)_75%)] pointer-events-none rounded-full z-10"
-                    style={{ willChange: "transform, opacity" }}
-                />
-            </AnimatePresence>
-
-            <div className="relative w-[0.85em] h-[0.85em] flex items-center justify-center shrink-0 overflow-visible z-20">
-                <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div
-                        key={itemKey}
-                        initial={{ scale: 0.3, rotate: 12, opacity: 0 }}
-                        animate={{ scale: 1, rotate: -8.5, opacity: 1 }}
-                        exit={{ scale: 1.25, rotate: -16, opacity: 0, transition: { duration: 0.18, ease: "easeIn" } }}
-                        transition={{
-                            scale: { type: "spring", stiffness: 360, damping: 22, mass: 0.75 },
-                            rotate: { type: "spring", stiffness: 320, damping: 20 },
-                            opacity: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
-                        }}
-                        style={{ filter: WHITE_STICKER_FILTER, willChange: "transform, opacity" }}
-                        className="w-[1.0625em] h-[1.0625em] shrink-0 flex items-center justify-center overflow-visible [&_svg]:w-full [&_svg]:h-full [&_svg]:max-w-full [&_svg]:max-h-full [&_svg]:block"
-                    >
-                        {item.renderIcon("w-full h-full")}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-
-            <motion.span
-                initial={false}
-                animate={textWidth === null ? undefined : { width: textWidth }}
-                transition={{ duration: 0.45, ease: EASE_OUT }}
-                style={{ paddingBlock: "0.12em", marginBlock: "-0.12em" }}
-                className="relative inline-block overflow-visible whitespace-nowrap text-inherit font-display font-semibold tracking-[-0.045em] z-20"
+            <span
+                key={`icon-${itemKey}`}
+                aria-hidden="true"
+                className={`relative w-[0.95em] h-[0.95em] flex items-center justify-center shrink-0 [&_svg]:w-full [&_svg]:h-full [&_svg]:max-w-full [&_svg]:max-h-full [&_svg]:block ${
+                    animateSwap ? "orbix-hero-pill-icon-in" : "-rotate-[8.5deg]"
+                }`}
             >
-                <span ref={ghostRef} aria-hidden="true" className="invisible inline-block whitespace-nowrap">
-                    {item.name}
-                </span>
+                {item.renderIcon("w-full h-full")}
+            </span>
 
-                <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span
-                        key={itemKey}
-                        initial={{
-                            scale: 0.4,
-                            opacity: 0,
-                            transformOrigin: "left center",
-                        }}
-                        animate={{
-                            scale: 1,
-                            opacity: 1,
-                            transformOrigin: "left center",
-                        }}
-                        exit={{
-                            scale: 1.2,
-                            opacity: 0,
-                            transformOrigin: "left center",
-                            transition: { duration: 0.18, ease: "easeIn" },
-                        }}
-                        transition={{
-                            scale: { type: "spring", stiffness: 360, damping: 22, mass: 0.75 },
-                            opacity: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
-                        }}
-                        style={{ willChange: "transform, opacity" }}
-                        className="absolute left-0 top-[0.12em] text-inherit font-display font-semibold tracking-[-0.045em] whitespace-nowrap inline-block"
-                    >
-                        {item.name}
-                    </motion.span>
-                </AnimatePresence>
-            </motion.span>
-        </motion.div>
+            <span
+                key={`label-${itemKey}`}
+                className={`relative inline-block whitespace-nowrap text-inherit font-display font-semibold tracking-[-0.045em] ${
+                    animateSwap ? "orbix-hero-pill-text-in" : ""
+                }`}
+            >
+                {item.name}
+            </span>
+        </button>
     );
 });
 
@@ -882,31 +780,39 @@ interface HeroHeadlinesProps {
     mode?: "developer" | "club";
 }
 
+interface TickerState {
+    index: number;
+    swapped: boolean;
+}
+
 const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesProps) {
     const headlineRef = useRef<HTMLDivElement>(null);
     const motionActive = useVisibleMotion(headlineRef);
     const location = useLocation();
     const isClub = mode ? mode === "club" : location.pathname.startsWith("/clubs");
 
-    // Developer mode ticker state
-    const [currentIndex, setCurrentIndex] = useState(0);
+    // Developer mode ticker state (keeps swapped=false on SSR/initial paint for zero hydration flicker)
+    const [platformTicker, setPlatformTicker] = useState<TickerState>({ index: 0, swapped: false });
     const [isPaused, setIsPaused] = useState(false);
 
-    const [oppIndex, setOppIndex] = useState(0);
+    const [oppTicker, setOppTicker] = useState<TickerState>({ index: 0, swapped: false });
     const [isOppPaused, setIsOppPaused] = useState(false);
 
     // Club mode ticker state
-    const [clubEventIndex, setClubEventIndex] = useState(0);
+    const [clubEventTicker, setClubEventTicker] = useState<TickerState>({ index: 0, swapped: false });
     const [isClubEventPaused, setIsClubEventPaused] = useState(false);
 
-    const [clubUnlockIndex, setClubUnlockIndex] = useState(0);
+    const [clubUnlockTicker, setClubUnlockTicker] = useState<TickerState>({ index: 0, swapped: false });
     const [isClubUnlockPaused, setIsClubUnlockPaused] = useState(false);
 
     // Developer mode tickers
     useEffect(() => {
         if (!motionActive || isClub || isPaused) return;
         const timer = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % CONNECTABLE_PLATFORMS.length);
+            setPlatformTicker((prev) => ({
+                index: (prev.index + 1) % CONNECTABLE_PLATFORMS.length,
+                swapped: true,
+            }));
         }, 2800);
         return () => clearInterval(timer);
     }, [motionActive, isClub, isPaused]);
@@ -914,7 +820,10 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
     useEffect(() => {
         if (!motionActive || isClub || isOppPaused) return;
         const timer = setInterval(() => {
-            setOppIndex((prev) => (prev + 1) % OPPORTUNITIES.length);
+            setOppTicker((prev) => ({
+                index: (prev.index + 1) % OPPORTUNITIES.length,
+                swapped: true,
+            }));
         }, 3200);
         return () => clearInterval(timer);
     }, [motionActive, isClub, isOppPaused]);
@@ -923,7 +832,10 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
     useEffect(() => {
         if (!motionActive || !isClub || isClubEventPaused) return;
         const timer = setInterval(() => {
-            setClubEventIndex((prev) => (prev + 1) % CLUB_EVENTS.length);
+            setClubEventTicker((prev) => ({
+                index: (prev.index + 1) % CLUB_EVENTS.length,
+                swapped: true,
+            }));
         }, 2800);
         return () => clearInterval(timer);
     }, [motionActive, isClub, isClubEventPaused]);
@@ -931,30 +843,45 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
     useEffect(() => {
         if (!motionActive || !isClub || isClubUnlockPaused) return;
         const timer = setInterval(() => {
-            setClubUnlockIndex((prev) => (prev + 1) % CLUB_UNLOCKS.length);
+            setClubUnlockTicker((prev) => ({
+                index: (prev.index + 1) % CLUB_UNLOCKS.length,
+                swapped: true,
+            }));
         }, 3200);
         return () => clearInterval(timer);
     }, [motionActive, isClub, isClubUnlockPaused]);
 
     const handleNext = () => {
-        setCurrentIndex((prev) => (prev + 1) % CONNECTABLE_PLATFORMS.length);
+        setPlatformTicker((prev) => ({
+            index: (prev.index + 1) % CONNECTABLE_PLATFORMS.length,
+            swapped: true,
+        }));
     };
 
     const handleNextOpp = () => {
-        setOppIndex((prev) => (prev + 1) % OPPORTUNITIES.length);
+        setOppTicker((prev) => ({
+            index: (prev.index + 1) % OPPORTUNITIES.length,
+            swapped: true,
+        }));
     };
 
     const handleNextClubEvent = () => {
-        setClubEventIndex((prev) => (prev + 1) % CLUB_EVENTS.length);
+        setClubEventTicker((prev) => ({
+            index: (prev.index + 1) % CLUB_EVENTS.length,
+            swapped: true,
+        }));
     };
 
     const handleNextClubUnlock = () => {
-        setClubUnlockIndex((prev) => (prev + 1) % CLUB_UNLOCKS.length);
+        setClubUnlockTicker((prev) => ({
+            index: (prev.index + 1) % CLUB_UNLOCKS.length,
+            swapped: true,
+        }));
     };
 
     if (isClub) {
-        const currentEvent = CLUB_EVENTS[clubEventIndex];
-        const currentUnlock = CLUB_UNLOCKS[clubUnlockIndex];
+        const currentEvent = CLUB_EVENTS[clubEventTicker.index];
+        const currentUnlock = CLUB_UNLOCKS[clubUnlockTicker.index];
 
         return (
             <div ref={headlineRef} className="w-full flex flex-col items-center justify-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-5 text-[clamp(1.05rem,4vw,1.65rem)] sm:text-[clamp(1.45rem,3.4vw,2.85rem)] lg:text-[clamp(2rem,3.2vw,3.85rem)] text-black font-display font-semibold tracking-[-0.045em] pt-[85px] sm:pt-[120px] md:pt-[140px] lg:pt-[160px] px-2 sm:px-4 md:px-6 max-w-full text-center leading-[1.28] sm:leading-[1.2] md:leading-[1.16] select-none">
@@ -970,8 +897,7 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
                         onPause={() => setIsClubEventPaused(true)}
                         onResume={() => setIsClubEventPaused(false)}
                         title="Click to switch event type"
-                        enterDelay={0.2}
-                        enterRotate={-12}
+                        animateSwap={clubEventTicker.swapped}
                     />
                 </div>
 
@@ -984,8 +910,7 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
                         onPause={() => setIsClubUnlockPaused(true)}
                         onResume={() => setIsClubUnlockPaused(false)}
                         title="Click to switch benefit"
-                        enterDelay={0.42}
-                        enterRotate={12}
+                        animateSwap={clubUnlockTicker.swapped}
                     />
                 </div>
 
@@ -997,8 +922,8 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
         );
     }
 
-    const current = CONNECTABLE_PLATFORMS[currentIndex];
-    const currentOpp = OPPORTUNITIES[oppIndex];
+    const current = CONNECTABLE_PLATFORMS[platformTicker.index];
+    const currentOpp = OPPORTUNITIES[oppTicker.index];
 
     return (
         <div ref={headlineRef} className="w-full flex flex-col items-center justify-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-5 text-[clamp(1.15rem,4.5vw,1.85rem)] sm:text-[clamp(1.65rem,4vw,3.25rem)] lg:text-[clamp(2.4rem,3.8vw,4.25rem)] text-black font-display font-semibold tracking-[-0.045em] pt-[85px] sm:pt-[120px] md:pt-[140px] lg:pt-[160px] px-2 sm:px-4 md:px-6 max-w-full text-center leading-[1.28] sm:leading-[1.2] md:leading-[1.16] select-none">
@@ -1015,8 +940,7 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
                         onPause={() => setIsPaused(true)}
                         onResume={() => setIsPaused(false)}
                         title="Click to switch platform"
-                        enterDelay={0.2}
-                        enterRotate={-12}
+                        animateSwap={platformTicker.swapped}
                     />
                     <span>,</span>
                 </span>
@@ -1031,8 +955,7 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
                     onPause={() => setIsOppPaused(true)}
                     onResume={() => setIsOppPaused(false)}
                     title="Click to switch opportunity"
-                    enterDelay={0.42}
-                    enterRotate={12}
+                    animateSwap={oppTicker.swapped}
                 />
                 <span>economics for</span>
             </div>
@@ -1046,6 +969,10 @@ const HeroHeadlines = React.memo(function HeroHeadlines({ mode }: HeroHeadlinesP
 });
 
 const Landing = ({ mode }: HeroProps) => {
+    const ResolvedProfileShowcase = preloadedLanding.ProfileShowcase || LazyProfileShowcase;
+    const ResolvedPublicClubProfilePage =
+        preloadedLanding.PublicClubProfilePage || LazyPublicClubProfilePage;
+
     return (
         <div className="relative w-full flex flex-col items-center bg-[#FAF6EE] text-neutral-900 select-none">
             {/* Hero Headline (Isolated ticker state so preview never re-renders) */}
@@ -1081,14 +1008,17 @@ const Landing = ({ mode }: HeroProps) => {
                         </div>
 
                         {/* Viewport Window with Pure Native Scrolling */}
-                        <div className="relative w-full min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain select-auto">
+                        <div
+                            data-orbix-demo-profile="true"
+                            className="relative w-full min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain select-auto"
+                        >
                             <div className="embedded-showcase-container w-full">
-                                <DeferredSection height={650} contentVisibility={false}>
+                                <DeferredSection height={650} contentVisibility={false} eager>
                                     <Suspense fallback={<div className="h-[650px] bg-[#FAF6EE]" aria-label="Loading profile preview" />}>
                                         {mode === 'club' ? (
-                                            <PublicClubProfilePage overrideSlug={DEMO_CLUB_SLUG} isEmbedded={true} />
+                                            <ResolvedPublicClubProfilePage overrideSlug={DEMO_CLUB_SLUG} isEmbedded={true} />
                                         ) : (
-                                            <ProfileShowcase />
+                                            <ResolvedProfileShowcase />
                                         )}
                                     </Suspense>
                                 </DeferredSection>

@@ -189,17 +189,33 @@ export interface CertificateBatchRecord {
     updatedAt: string;
 }
 
+export type BatchProgressStage =
+    | "queued"
+    | "issuing"
+    | "notifying"
+    | "completed"
+    | "partially_failed"
+    | "failed"
+    | "cancelled";
+
 export interface BatchProgressInfo {
     id: string;
     clubId: string;
     title: string;
     status: "draft" | "validating" | "queued" | "processing" | "completed" | "partially_completed" | "partially_failed" | "failed" | "cancelled";
+    stage?: BatchProgressStage;
     totalRecipients: number;
     processedCount: number;
     successfulCount: number;
     failedCount: number;
+    remainingCount?: number;
+    notifiedCount?: number;
+    notificationsTargetCount?: number;
     progressPercentage: number;
     currentThroughput: number;
+    elapsedMs?: number;
+    estimatedRemainingMs?: number | null;
+    isStalled?: boolean;
     errorLog: Array<{
         recipientName?: string;
         email?: string;

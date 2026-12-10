@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Crown, Flame, CheckCircle2, Building2 } from "lucide-react";
+import { Flame, CheckCircle2, Building2 } from "lucide-react";
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
+import { RankCrown } from "../../components/leaderboard/RankCrown";
 import { type LeaderboardEntry } from "./types";
 
 interface LeaderboardPodiumProps {
@@ -21,7 +22,7 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({ podium, sc
 
     return (
         <div className="w-full">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-end max-w-6xl mx-auto pt-7">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-end max-w-6xl mx-auto pt-12">
                 {/* 2nd Place (Left on Desktop, 2nd on Mobile) */}
                 {second && (
                     <PodiumCard
@@ -80,7 +81,6 @@ const PodiumCard: React.FC<PodiumCardProps> = ({
     shadowClass,
     heightClass,
     isFirst = false,
-    scope: _scope = "global",
 }) => {
     const initials = (entry.displayName || entry.username)
         .split(" ")
@@ -97,20 +97,12 @@ const PodiumCard: React.FC<PodiumCardProps> = ({
                 isFirst ? "order-1 md:order-2" : position === 2 ? "order-2 md:order-1" : "order-3 md:order-3"
             }`}
         >
-            {/* 1st Place: Prominent Centered Crown perched on the top edge */}
-            {isFirst && (
-                <div className="absolute -top-5 sm:-top-5.5 left-1/2 -translate-x-1/2 z-20">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFE566] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
-                        <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[2.4]" />
-                    </div>
-                </div>
-            )}
-
             {/* Main Card Content */}
-            <div className={`p-5 sm:p-6 flex flex-col justify-between flex-1 ${isFirst ? "pt-7 sm:pt-8" : "pt-6 sm:pt-7"}`}>
-                {/* Avatar Section with Double Ring */}
+            <div className={`p-5 sm:p-6 flex flex-col justify-between flex-1 ${isFirst ? "pt-11 sm:pt-12" : "pt-10 sm:pt-11"}`}>
+                {/* Avatar Section with Double Ring & Top-Left 3D Crown */}
                 <div className="flex flex-col items-center text-center space-y-3">
                     <div className="relative">
+                        <RankCrown rank={position} size="lg" />
                         <div
                             className={`p-1 rounded-full border-2 border-black shadow-[3px_3px_0px_#000] ${
                                 isFirst

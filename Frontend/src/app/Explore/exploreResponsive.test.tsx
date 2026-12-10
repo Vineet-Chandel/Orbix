@@ -3,8 +3,10 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DeveloperIdentityHeader } from "./DeveloperIdentityHeader";
+import { ExploreScoreTag } from "./ExploreScoreTag";
+import { resolveExploreLeaderboardRank } from "./exploreRank";
 import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "../Dashboard/personalWorkspaceStyles";
-import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
+import { exploreCardClass, exploreCardFooterClass, exploreCardGridClass } from "./exploreCardStyles";
 import { profileMenuPosition } from "../../components/media/profileMenuGeometry";
 import type { ExploreDeveloper } from "../../utils/profileApi";
 
@@ -37,21 +39,34 @@ test("fluid track sizing never forces cards below 320px when enough content widt
     }
 });
 
-test("developer identities preserve long Unicode names, handles and large scores in the markup", () => {
+test("developer identities preserve long Unicode names, handles, Top-10 crowns and score rank tags", () => {
     const candidate: ExploreDeveloper = {
         id:"fixture", username:"長いユーザー名".repeat(12), displayName:"Dr. Alexandría 李 明 " + "Unbroken".repeat(16),
         firstName:"Alexandría", lastName:"李", skills:[], isOpenToWork:true, isHireable:false,
-        isPublic:true, isVerifiedCoder:true, hasResume:false, orbixScore:999999999,
+        isPublic:true, isVerifiedCoder:true, hasResume:false, orbixScore:999999999, leaderboardRank: 4,
         totalSolved:0, totalContests:0, streak:0, connectedPortals:[],
     };
-    const markup = renderToStaticMarkup(<DeveloperIdentityHeader candidate={candidate} avatar="/avatar.png" menu={<button>Actions</button>} />);
-    assert.ok(markup.includes(candidate.displayName));
-    assert.ok(markup.includes(candidate.username));
-    assert.ok(markup.includes(candidate.orbixScore.toLocaleString()));
-    assert.doesNotMatch(markup, /truncate/);
-    assert.match(markup, /width="72" height="72"/);
-    assert.match(css, /"avatar identity menu" "avatar score menu"/);
-    assert.match(css, /"avatar menu" "identity identity" "score score"/);
+    const headerMarkup = renderToStaticMarkup(<DeveloperIdentityHeader candidate={candidate} avatar="/avatar.png" menu={<button>Actions</button>} />);
+    assert.ok(headerMarkup.includes(candidate.displayName));
+    assert.ok(headerMarkup.includes(candidate.username));
+    assert.doesNotMatch(headerMarkup, /truncate/);
+    assert.doesNotMatch(headerMarkup, /999,999,999/);
+    assert.match(headerMarkup, /width="72" height="72"/);
+    assert.match(headerMarkup, /data-crown-tier="blue"/);
+    assert.match(headerMarkup, /data-crown-rank="4"/);
+
+    const scoreMarkup = renderToStaticMarkup(<ExploreScoreTag candidate={candidate} />);
+    assert.ok(scoreMarkup.includes(candidate.orbixScore.toLocaleString()));
+    assert.match(scoreMarkup, /role="tooltip"/);
+    assert.match(scoreMarkup, /#4/);
+    assert.match(scoreMarkup, /Top 10/);
+    assert.match(exploreCardFooterClass, /justify-between/);
+
+    assert.equal(resolveExploreLeaderboardRank({ id: "fixture", username: "missing", leaderboardRank: 2 }), 2);
+    assert.equal(resolveExploreLeaderboardRank({ id: "none", username: "unranked", leaderboardRank: null }), null);
+
+    assert.match(css, /"avatar identity menu"/);
+    assert.match(css, /"avatar menu" "identity identity"/);
 });
 
 test("floating menu clamps to viewport at all supported sizes including scrolled anchors", () => {

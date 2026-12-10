@@ -45,140 +45,158 @@ export class CertificateNotificationService {
             eventRecord: { id?: string | undefined; title: string } | null;
             batchId: string;
             userAwardsMap: Map<string, UserAwardsEntry>;
+            onProgress?: (notifiedCount: number) => void;
         }
-    ): Promise<void> {
-        const { club, eventRecord, batchId, userAwardsMap } = params;
+    ): Promise<{ notifiedCount: number }> {
+        const { club, eventRecord, batchId, userAwardsMap, onProgress } = params;
+        const entries = Array.from(userAwardsMap.entries()).filter(([, entry]) => entry.certs && entry.certs.length > 0);
+        if (entries.length === 0) return { notifiedCount: 0 };
 
-        for (const [userId, entry] of userAwardsMap.entries()) {
-            try {
-                const { user, certs } = entry;
-                if (!certs || certs.length === 0) continue;
+        let notifiedCount = 0;
+        let cursor = 0;
+        const concurrency = Math.min(5, entries.length);
 
-                if (certs.length === 1) {
-                    const cert = certs[0];
-                    if (!cert) continue;
-                    const notifTitle = `You've received a certificate!`;
-                    const typeLabel = `Certificate of ${this.formatType(cert.certificate_type)}`;
-                    const notifBody = eventRecord
-                        ? `${club.name} has awarded you a ${typeLabel} for ${eventRecord.title}.`
-                        : `${club.name} has awarded you a ${typeLabel} for "${cert.title}".`;
+        const worker = async () => {
+            while (cursor < entries.length) {
+                const idx = cursor++;
+                const item = entries[idx];
+                if (!item) break;
+                const [userId, entry] = item;
+                try {
+                    const { user, certs } = entry;
+                    if (!certs || certs.length === 0) continue;
 
-                    const notifMetadata = JSON.stringify({
-                        type: "club_certificate",
-                        notification_type: cert.isTeam ? "team_certificate_awarded" : "certificate_awarded",
-                        certificateId: cert.id,
-                        credentialCode: cert.credential_code,
-                        clubId: club.id,
-                        clubName: club.name,
-                        clubSlug: club.slug,
-                        clubLogo: club.logo_url || null,
-                        eventId: eventRecord ? eventRecord.id || null : null,
-                        eventTitle: eventRecord?.title || null,
-                        certificateType: cert.certificate_type,
-                        certificateTitle: cert.title,
-                        title: cert.title,
-                        issueDate: cert.issue_date,
-                        recipientName: cert.recipient_name,
-                        awardPosition: cert.awardPosition || null,
-                        isTeam: Boolean(cert.isTeam),
-                        teamName: cert.teamName || null,
-                        sha256Hash: cert.sha256_hash || null,
-                        previewUrl: `/api/club/certificates/${encodeURIComponent(cert.credential_code)}/preview`,
-                        previewBlurredUrl: `/api/club/certificates/${encodeURIComponent(cert.credential_code)}/preview?blurred=true`,
-                        isSpoiler: true,
-                        isRevealed: false,
-                        revealMessage: "Your certificate is ready. Tap to reveal your achievement.",
-                    });
+                    if (certs.length === 1) {
+                        const cert = certs[0];
+                        if (!cert) continue;
+                        const notifTitle = `You've received a certificate!`;
+                        const typeLabel = `Certificate of ${this.formatType(cert.certificate_type)}`;
+                        const notifBody = eventRecord
+                            ? `${club.name} has awarded you a ${typeLabel} for ${eventRecord.title}.`
+                            : `${club.name} has awarded you a ${typeLabel} for "${cert.title}".`;
 
-                    await dbClient.query(
-                        `INSERT INTO user_notifications (
-                            user_id, recipient_id, username, title, body,
-                            type, notification_type, metadata, idempotency_key, is_read, created_at
-                        ) VALUES (
-                            $1, $1, $2, $3, $4,
-                            'club_certificate', $5, $6::jsonb, $7, false, NOW()
-                        )
-                        ON CONFLICT (idempotency_key) DO UPDATE SET
-                            title = EXCLUDED.title,
-                            body = EXCLUDED.body,
-                            metadata = EXCLUDED.metadata;`,
-                        [
-                            userId,
-                            user.username || user.name || "Student",
-                            notifTitle,
-                            notifBody,
-                            cert.isTeam ? "team_certificate_awarded" : "certificate_awarded",
-                            notifMetadata,
-                            cert.isTeam ? `team-cert-${cert.id}-${userId}` : `cert-${cert.id}`,
-                        ]
-                    );
-                } else {
-                    // Grouped bulk notification (Phase 15: "You received 3 certificates from ABC Coding Club.")
-                    const notifTitle = `You received ${certs.length} certificates from ${club.name}!`;
-                    const notifBody = `You received ${certs.length} certificates from ${club.name}${
-                        eventRecord ? ` for ${eventRecord.title}` : ""
-                    }. Tap to reveal your achievements.`;
-
-                    const notifMetadata = JSON.stringify({
-                        type: "club_certificate",
-                        notification_type: "certificate_batch_awarded",
-                        isGrouped: true,
-                        batchId,
-                        count: certs.length,
-                        totalCertificates: certs.length,
-                        clubId: club.id,
-                        clubName: club.name,
-                        clubSlug: club.slug,
-                        clubLogo: club.logo_url || null,
-                        eventId: eventRecord ? eventRecord.id || null : null,
-                        eventTitle: eventRecord?.title || null,
-                        isSpoiler: true,
-                        isRevealed: false,
-                        revealMessage: "Your certificates are ready. Tap to reveal your achievements.",
-                        certificates: certs.map((c) => ({
-                            certificateId: c.id,
-                            credentialCode: c.credential_code,
-                            title: c.title,
-                            certificateTitle: c.title,
-                            certificateType: c.certificate_type,
-                            recipientName: c.recipient_name,
-                            issueDate: c.issue_date,
-                            sha256Hash: c.sha256_hash || null,
-                            isTeam: Boolean(c.isTeam),
-                            teamName: c.teamName || null,
-                            awardPosition: c.awardPosition || null,
-                            previewUrl: `/api/club/certificates/${encodeURIComponent(c.credential_code)}/preview`,
-                            previewBlurredUrl: `/api/club/certificates/${encodeURIComponent(c.credential_code)}/preview?blurred=true`,
+                        const notifMetadata = JSON.stringify({
+                            type: "club_certificate",
+                            notification_type: cert.isTeam ? "team_certificate_awarded" : "certificate_awarded",
+                            certificateId: cert.id,
+                            credentialCode: cert.credential_code,
+                            clubId: club.id,
+                            clubName: club.name,
+                            clubSlug: club.slug,
+                            clubLogo: club.logo_url || null,
+                            eventId: eventRecord ? eventRecord.id || null : null,
+                            eventTitle: eventRecord?.title || null,
+                            certificateType: cert.certificate_type,
+                            certificateTitle: cert.title,
+                            title: cert.title,
+                            issueDate: cert.issue_date,
+                            recipientName: cert.recipient_name,
+                            awardPosition: cert.awardPosition || null,
+                            isTeam: Boolean(cert.isTeam),
+                            teamName: cert.teamName || null,
+                            sha256Hash: cert.sha256_hash || null,
+                            previewUrl: `/api/club/certificates/${encodeURIComponent(cert.credential_code)}/preview`,
+                            previewBlurredUrl: `/api/club/certificates/${encodeURIComponent(cert.credential_code)}/preview?blurred=true`,
+                            isSpoiler: true,
                             isRevealed: false,
-                        })),
-                    });
+                            revealMessage: "Your certificate is ready. Tap to reveal your achievement.",
+                        });
 
-                    await dbClient.query(
-                        `INSERT INTO user_notifications (
-                            user_id, recipient_id, username, title, body,
-                            type, notification_type, metadata, idempotency_key, is_read, created_at
-                        ) VALUES (
-                            $1, $1, $2, $3, $4,
-                            'club_certificate', 'certificate_batch_awarded', $5::jsonb, $6, false, NOW()
-                        )
-                        ON CONFLICT (idempotency_key) DO UPDATE SET
-                            title = EXCLUDED.title,
-                            body = EXCLUDED.body,
-                            metadata = EXCLUDED.metadata;`,
-                        [
-                            userId,
-                            user.username || user.name || "Student",
-                            notifTitle,
-                            notifBody,
-                            notifMetadata,
-                            `cert-batch-${batchId}-${userId}`,
-                        ]
-                    );
+                        await dbClient.query(
+                            `INSERT INTO user_notifications (
+                                user_id, recipient_id, username, title, body,
+                                type, notification_type, metadata, idempotency_key, is_read, created_at
+                            ) VALUES (
+                                $1, $1, $2, $3, $4,
+                                'club_certificate', $5, $6::jsonb, $7, false, NOW()
+                            )
+                            ON CONFLICT (idempotency_key) DO UPDATE SET
+                                title = EXCLUDED.title,
+                                body = EXCLUDED.body,
+                                metadata = EXCLUDED.metadata;`,
+                            [
+                                userId,
+                                user.username || user.name || "Student",
+                                notifTitle,
+                                notifBody,
+                                cert.isTeam ? "team_certificate_awarded" : "certificate_awarded",
+                                notifMetadata,
+                                cert.isTeam ? `team-cert-${cert.id}-${userId}` : `cert-${cert.id}`,
+                            ]
+                        );
+                    } else {
+                        // Grouped bulk notification (Phase 15: "You received 3 certificates from ABC Coding Club.")
+                        const notifTitle = `You received ${certs.length} certificates from ${club.name}!`;
+                        const notifBody = `You received ${certs.length} certificates from ${club.name}${
+                            eventRecord ? ` for ${eventRecord.title}` : ""
+                        }. Tap to reveal your achievements.`;
+
+                        const notifMetadata = JSON.stringify({
+                            type: "club_certificate",
+                            notification_type: "certificate_batch_awarded",
+                            isGrouped: true,
+                            batchId,
+                            count: certs.length,
+                            totalCertificates: certs.length,
+                            clubId: club.id,
+                            clubName: club.name,
+                            clubSlug: club.slug,
+                            clubLogo: club.logo_url || null,
+                            eventId: eventRecord ? eventRecord.id || null : null,
+                            eventTitle: eventRecord?.title || null,
+                            isSpoiler: true,
+                            isRevealed: false,
+                            revealMessage: "Your certificates are ready. Tap to reveal your achievements.",
+                            certificates: certs.map((c) => ({
+                                certificateId: c.id,
+                                credentialCode: c.credential_code,
+                                title: c.title,
+                                certificateTitle: c.title,
+                                certificateType: c.certificate_type,
+                                recipientName: c.recipient_name,
+                                issueDate: c.issue_date,
+                                sha256Hash: c.sha256_hash || null,
+                                isTeam: Boolean(c.isTeam),
+                                teamName: c.teamName || null,
+                                awardPosition: c.awardPosition || null,
+                                previewUrl: `/api/club/certificates/${encodeURIComponent(c.credential_code)}/preview`,
+                                previewBlurredUrl: `/api/club/certificates/${encodeURIComponent(c.credential_code)}/preview?blurred=true`,
+                                isRevealed: false,
+                            })),
+                        });
+
+                        await dbClient.query(
+                            `INSERT INTO user_notifications (
+                                user_id, recipient_id, username, title, body,
+                                type, notification_type, metadata, idempotency_key, is_read, created_at
+                            ) VALUES (
+                                $1, $1, $2, $3, $4,
+                                'club_certificate', 'certificate_batch_awarded', $5::jsonb, $6, false, NOW()
+                            )
+                            ON CONFLICT (idempotency_key) DO UPDATE SET
+                                title = EXCLUDED.title,
+                                body = EXCLUDED.body,
+                                metadata = EXCLUDED.metadata;`,
+                            [
+                                userId,
+                                user.username || user.name || "Student",
+                                notifTitle,
+                                notifBody,
+                                notifMetadata,
+                                `cert-batch-${batchId}-${userId}`,
+                            ]
+                        );
+                    }
+                    notifiedCount++;
+                    onProgress?.(notifiedCount);
+                } catch (notifErr: any) {
+                    console.warn(`[Phase 15] Notification delivery warning for user ${userId}:`, notifErr?.message || notifErr);
                 }
-            } catch (notifErr: any) {
-                console.warn(`[Phase 15] Notification delivery warning for user ${userId}:`, notifErr?.message || notifErr);
             }
-        }
+        };
+
+        await Promise.all(Array.from({ length: concurrency }, () => worker()));
+        return { notifiedCount };
     }
 
     /**

@@ -15,6 +15,11 @@ import {
 import { useAppSelector, useAppDispatch, fetchUserProfile, clearUser } from '../../store';
 import { OrbixLogo } from '../../components/OrbixLogo';
 import {
+    PixelButton,
+    type PixelButtonAnimation,
+    type PixelButtonColor,
+} from '../../components/buttons';
+import {
     deleteNotification,
     fetchNotifications,
     fetchUnreadNotificationCount,
@@ -391,6 +396,54 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
         || legacyUserFields?.avatar
         || DEFAULT_AVATAR_URL;
 
+    // Stage-aware visual & animation config for the primary Sign in / Workspace PixelButton
+    const workspaceButtonTheme: {
+        color: PixelButtonColor;
+        animation: PixelButtonAnimation;
+        isLight: boolean;
+        title: string;
+    } = !isOnline && !hasWorkspace
+        ? {
+            color: "red",
+            animation: "sparkle",
+            isLight: false,
+            title: "Offline - Sign in to Orbix",
+        }
+        : accountKind === "creator"
+        ? {
+            color: "purple",
+            animation: "orbit",
+            isLight: false,
+            title: workspaceLoading ? "Verifying your session" : `${displayName} - Open Creator Studio`,
+        }
+        : accountKind === "club"
+        ? isApprovedClub
+            ? {
+                color: "green",
+                animation: "wave",
+                isLight: false,
+                title: workspaceLoading ? "Verifying your session" : `${displayName} - Open Club Workspace`,
+            }
+            : {
+                color: "yellow",
+                animation: "aurora",
+                isLight: true,
+                title: workspaceLoading ? "Verifying your session" : `${displayName} - Check Club Review Status`,
+            }
+        : accountKind === "personal"
+        ? {
+            color: "black",
+            animation: "sparkle",
+            isLight: false,
+            title: workspaceLoading ? "Verifying your session" : `${displayName} - Open Workspace`,
+        }
+        : {
+            color: "blue",
+            animation: "gather",
+            isLight: false,
+            title: workspaceLoading ? "Verifying your session" : "Sign in to Orbix",
+        };
+
     const handleWorkspaceClick = async (e: React.MouseEvent) => {
         e.preventDefault();
         if (workspaceLoading || openingRef.current) return;
@@ -685,15 +738,18 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                             aria-label={`Open ${accountKind} account menu${visibleUnreadCount > 0 ? ` (${visibleUnreadCount} unread)` : ""}`}
                             aria-expanded={isAccountMenuOpen}
                             aria-haspopup="menu"
-                            className={`hidden md:flex relative items-center justify-center w-[36px] h-[36px] lg:w-[40px] lg:h-[40px] rounded-full border-2 border-black transition-all cursor-pointer shrink-0 ${isAccountMenuOpen
-                                ? "bg-[#FFE566] text-black shadow-[2px_2px_0px_#000]"
-                                : "bg-white hover:bg-[#FAF6EE] text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                            className={`hidden md:flex relative items-center justify-center min-w-[28px] min-h-[36px] w-7 h-9 lg:w-8 lg:h-10 p-0 bg-transparent border-0 shadow-none rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 transition-colors duration-150 cursor-pointer shrink-0 ${isAccountMenuOpen
+                                ? "text-black"
+                                : "text-neutral-800 hover:text-black"
                                 }`}
                             title="Account menu, notifications & quick links"
                         >
-                            <MoreVertical className="w-4 h-4 stroke-[2.5]" />
+                            <MoreVertical
+                                className={`w-[18px] h-[18px] lg:w-5 lg:h-5 stroke-[2.5] transition-transform duration-150 ${isAccountMenuOpen ? "scale-110" : ""}`}
+                                aria-hidden="true"
+                            />
                             {visibleUnreadCount > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 z-10 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none text-black bg-[#FFE566] rounded-full border-2 border-black shadow-[1.5px_1.5px_0px_#000] pointer-events-none select-none">
+                                <span className="absolute top-0 -right-1 z-10 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none text-black bg-[#FFE566] rounded-full border-2 border-black shadow-[1.5px_1.5px_0px_#000] pointer-events-none select-none">
                                     {visibleUnreadCount > 99 ? "99+" : visibleUnreadCount}
                                 </span>
                             )}
@@ -706,15 +762,18 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                         onClick={toggleMobileMenu}
                         aria-label="Toggle navigation menu"
                         aria-expanded={isMobileMenuOpen}
-                        className={`md:hidden relative flex items-center justify-center w-[34px] h-[34px] sm:w-[36px] sm:h-[36px] rounded-full border-2 border-black transition-all cursor-pointer shrink-0 ${isMobileMenuOpen
-                            ? "bg-[#FFE566] text-black shadow-[2px_2px_0px_#000]"
-                            : "bg-white hover:bg-neutral-100 text-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                        className={`md:hidden relative flex items-center justify-center min-w-[32px] min-h-[36px] w-8 h-9 p-0 bg-transparent border-0 shadow-none rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 transition-colors duration-150 cursor-pointer shrink-0 ${isMobileMenuOpen
+                            ? "text-black"
+                            : "text-neutral-800 hover:text-black"
                             }`}
                         title="Open menu (Docs, Blogs, Notifications)"
                     >
-                        <MoreVertical className="w-4 h-4 stroke-[2.5]" />
+                        <MoreVertical
+                            className={`w-[18px] h-[18px] stroke-[2.5] transition-transform duration-150 ${isMobileMenuOpen ? "scale-110" : ""}`}
+                            aria-hidden="true"
+                        />
                         {hasWorkspace && visibleUnreadCount > 0 && (
-                            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                            <span className="absolute top-0.5 right-0.5 flex h-2.5 w-2.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
                                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600 border border-black" />
                             </span>
@@ -722,57 +781,66 @@ const NavBar: React.FC<NavBarProps> = ({ activeTab: externalActiveTab, onTabChan
                     </button>
 
                     {/* Primary CTA Button: Workspace (with Avatar when logged in) or Sign in (when logged out) */}
-                    <button
+                    <PixelButton
                         type="button"
+                        size="nav"
+                        surface="brutal"
+                        color={workspaceButtonTheme.color}
+                        animation={workspaceButtonTheme.animation}
+                        twinkling={workspaceLoading}
+                        loading={workspaceLoading}
                         onClick={handleWorkspaceClick}
-                        disabled={workspaceLoading}
-                        aria-busy={workspaceLoading}
-                        title={workspaceLoading ? "Verifying your session" : hasWorkspace ? `${displayName} - Open Workspace` : "Sign in to Orbix"}
-                        className={`group relative inline-flex items-center h-[34px] sm:h-[36px] lg:h-[40px] gap-1 sm:gap-1.5 lg:gap-2 rounded-full bg-black text-white font-black text-xs lg:text-sm border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[3px_3px_0px_#000] hover:bg-neutral-900 transition-all duration-200 active:translate-x-[1px] active:translate-y-[1px] focus:outline-none whitespace-nowrap cursor-pointer disabled:cursor-wait overflow-hidden mr-0.5 sm:mr-1 shrink-0 ${hasWorkspace ? "pl-1 sm:pl-1.5 pr-2 sm:pr-2.5 lg:pr-3.5" : "pl-2.5 sm:pl-3 lg:pl-4 pr-2 sm:pr-2.5 lg:pr-3.5"
-                            }`}
-                    >
-                        {hasWorkspace && (
-                            <img
-                                src={avatarSrc}
-                                alt={displayName}
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
-                                }}
-                                className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 rounded-full object-cover ring-1 ring-white/20 shadow-xs flex-shrink-0"
-                            />
-                        )}
-
-                        <span>{openingWorkspace ? "Opening…" : workspaceLoading ? "Checking…" : hasWorkspace ? "Workspace" : "Sign in"}</span>
-
-                        <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0">
-                            <svg
-                                className="w-3 h-3 text-white"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                        title={workspaceButtonTheme.title}
+                        className={`mr-0.5 sm:mr-1 ${hasWorkspace ? "pl-1.5 sm:pl-2 pr-2.5 sm:pr-3 lg:pr-3.5" : "pl-3.5 sm:pl-4 lg:pl-[18px] pr-2.5 sm:pr-3 lg:pr-3.5"}`}
+                        iconLeft={
+                            hasWorkspace ? (
+                                <img
+                                    src={avatarSrc}
+                                    alt={displayName}
+                                    onError={(e) => {
+                                        (e.target as HTMLImageElement).src = DEFAULT_AVATAR_URL;
+                                    }}
+                                    className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 rounded-full object-cover shadow-xs flex-shrink-0 ring-1 ${
+                                        workspaceButtonTheme.isLight ? "ring-black/25" : "ring-white/25"
+                                    }`}
+                                />
+                            ) : undefined
+                        }
+                        iconRight={
+                            <span
+                                className={`ml-1 sm:ml-1.5 w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center transition-transform duration-200 flex-shrink-0 ${
+                                    workspaceButtonTheme.isLight ? "bg-black/10" : "bg-white/15"
+                                } ${workspaceLoading ? "" : "group-hover:translate-x-0.5"}`}
+                                aria-hidden="true"
                             >
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                                <polyline points="12 5 19 12 12 19" />
-                            </svg>
-                        </span>
-
-                        {/* Loader overlay over the button while auth is verifying */}
-                        {loading && (
-                            <div className="absolute inset-0 rounded-full bg-neutral-950/95 flex items-center justify-center z-10 transition-opacity">
-                                <svg
-                                    className="w-4 h-4 animate-spin text-white"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                >
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                </svg>
-                            </div>
-                        )}
-                    </button>
+                                {workspaceLoading ? (
+                                    <svg
+                                        className="w-3 h-3 animate-spin motion-reduce:[animation-duration:6s] text-current"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                    >
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                                        <path className="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                    </svg>
+                                ) : (
+                                    <svg
+                                        className="w-3 h-3 text-current"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                        <polyline points="12 5 19 12 12 19" />
+                                    </svg>
+                                )}
+                            </span>
+                        }
+                    >
+                        <span>{openingWorkspace ? "Opening…" : workspaceLoading ? "Checking…" : hasWorkspace ? "Workspace" : "Sign in"}</span>
+                    </PixelButton>
                 </div>
 
                 {/* Mobile Dropdown Menu (Docs, Blogs, Notifications, Demo Profile) */}

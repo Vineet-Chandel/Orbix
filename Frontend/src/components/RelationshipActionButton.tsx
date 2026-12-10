@@ -10,8 +10,7 @@ import {
     UserMinus,
 } from "lucide-react";
 import { OrbixLoader } from "./ui/loader";
-import { OrbixButton } from "./OrbixButton";
-import { ConnectButton, connectConfirmationClass } from "./ConnectButton";
+import { ConnectButton, OrbixButton, connectConfirmationClass } from "./buttons";
 import { useRelationship } from "../hooks/useRelationship";
 import { ConfirmationModal } from "./ConfirmationModal";
 import type { RelationshipState } from "../api/relationshipApi";

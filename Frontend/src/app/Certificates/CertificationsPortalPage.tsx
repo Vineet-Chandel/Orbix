@@ -86,6 +86,7 @@ const CertificationsPortalPage: React.FC = () => {
 
     const activeRouteId = verificationId ? decodeURIComponent(verificationId).trim() : "";
 
+    const [syncedRouteId, setSyncedRouteId] = useState(activeRouteId);
     const [lookupInput, setLookupInput] = useState(activeRouteId);
     const [inputError, setInputError] = useState<string | null>(null);
     const [loading, setLoading] = useState(Boolean(activeRouteId));
@@ -98,21 +99,22 @@ const CertificationsPortalPage: React.FC = () => {
 
     const inputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
+    if (syncedRouteId !== activeRouteId) {
+        setSyncedRouteId(activeRouteId);
         setLookupInput(activeRouteId);
         setInputError(null);
         setDownloadError(null);
         setPreviewError(false);
+        setLoading(Boolean(activeRouteId));
+        setLookupResult(null);
+    }
 
+    useEffect(() => {
         if (!activeRouteId) {
-            setLoading(false);
-            setLookupResult(null);
             return;
         }
 
         const controller = new AbortController();
-        setLoading(true);
-        setLookupResult(null);
 
         fetchPublicCertification(activeRouteId, controller.signal)
             .then((res) => {
@@ -147,6 +149,10 @@ const CertificationsPortalPage: React.FC = () => {
         setInputError(null);
 
         if (validated.value === activeRouteId) {
+            setDownloadError(null);
+            setPreviewError(false);
+            setLoading(true);
+            setLookupResult(null);
             setRetryNonce((n) => n + 1);
             return;
         }
@@ -166,14 +172,6 @@ const CertificationsPortalPage: React.FC = () => {
         },
         [toast]
     );
-
-    const handleVerifyAnother = () => {
-        setLookupInput("");
-        setInputError(null);
-        setLookupResult(null);
-        navigate("/certifications");
-        setTimeout(() => inputRef.current?.focus(), 60);
-    };
 
     const handleDownload = async (cert: PublicCertificationRecord) => {
         if (!cert.downloadAvailable || !cert.downloadPath || downloading) return;
@@ -199,7 +197,7 @@ const CertificationsPortalPage: React.FC = () => {
 
             <NavBar />
 
-            <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
+            <main className="relative z-10 flex w-full flex-1 flex-col gap-6 px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 lg:px-8">
                 {/* Manual Certificate Lookup Form */}
                 <section
                     aria-label="Certificate Verification Lookup"
@@ -361,25 +359,24 @@ const CertificationsPortalPage: React.FC = () => {
                             )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                            {(lookupResult.kind === "network_error" || lookupResult.kind === "rate_limited") && (
+                        {(lookupResult.kind === "network_error" || lookupResult.kind === "rate_limited") && (
+                            <div className="flex flex-wrap items-center gap-3 pt-2">
                                 <button
                                     type="button"
-                                    onClick={() => setRetryNonce((n) => n + 1)}
+                                    onClick={() => {
+                                        setDownloadError(null);
+                                        setPreviewError(false);
+                                        setLoading(true);
+                                        setLookupResult(null);
+                                        setRetryNonce((n) => n + 1);
+                                    }}
                                     className="inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#FFE44D] px-4 py-2 text-xs font-black text-black shadow-[2px_2px_0px_#000]"
                                 >
                                     <RefreshCw className="h-3.5 w-3.5" />
                                     Retry Verification
                                 </button>
-                            )}
-                            <button
-                                type="button"
-                                onClick={handleVerifyAnother}
-                                className="inline-flex items-center gap-2 rounded-xl border-2 border-black bg-white px-4 py-2 text-xs font-black text-black hover:bg-neutral-100"
-                            >
-                                Verify Another Certificate
-                            </button>
-                        </div>
+                            </div>
+                        )}
                     </section>
                 )}
 
@@ -387,7 +384,7 @@ const CertificationsPortalPage: React.FC = () => {
                 {!loading && cert && (
                     <article
                         aria-label="Official Certificate Record"
-                        className="rounded-2xl border-2 border-black bg-white p-6 sm:p-8 shadow-[5px_5px_0px_#000]"
+                        className="rounded-2xl border-2 border-black bg-white p-5 sm:p-8 shadow-[5px_5px_0px_#000]"
                     >
                         {/* Header Strip matching reference layout */}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-5">
@@ -395,32 +392,6 @@ const CertificationsPortalPage: React.FC = () => {
                                 ORBIX · CREDENTIAL VERIFICATION
                             </span>
                             <StatusBadge status={cert.status} />
-                        </div>
-
-                        {/* Certificate Identity */}
-                        <div className="mt-5 border-b border-neutral-200 pb-6">
-                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                                <span className="inline-flex items-center gap-1 rounded-md border border-black/20 bg-[#FAF6EE] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-neutral-800">
-                                    <Award className="h-3 w-3" />
-                                    {cert.certificateType}
-                                </span>
-                                {cert.version > 1 && (
-                                    <span className="inline-flex items-center rounded-md border border-black/20 bg-[#FFE44D]/50 px-2 py-0.5 font-mono text-[11px] font-bold text-black">
-                                        v{cert.version}
-                                    </span>
-                                )}
-                            </div>
-                            <h2 className="text-2xl font-black tracking-tight text-black sm:text-3xl">
-                                {cert.title}
-                            </h2>
-                            <p className="mt-1.5 text-sm font-medium text-neutral-600">
-                                {lookupResult?.kind === "found" ? lookupResult.message : ""}
-                            </p>
-                            {cert.description && (
-                                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                                    {cert.description}
-                                </p>
-                            )}
                         </div>
 
                         {/* Status Alerts for Revoked / Superseded / Expired */}
@@ -474,245 +445,266 @@ const CertificationsPortalPage: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Core Credential Fields — Structured Grid matching Reference */}
-                        <div className="mt-6 space-y-5">
-                            <div>
-                                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-                                    Awarded To
-                                </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-2 text-lg font-black text-black">
-                                    <span>{cert.recipient.displayName}</span>
-                                    {cert.recipient.isTeam && (
-                                        <span className="inline-flex items-center gap-1 rounded-full border border-black bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-extrabold">
-                                            <Users className="h-3 w-3" />
-                                            Team Award
+                        {/* Responsive Content Split: certificate preview + download first on mobile, textual details left / certificate right on laptop */}
+                        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+                            {/* Textual Credential Details — Left on laptop, after certificate preview on mobile */}
+                            <div className="order-2 min-w-0 lg:order-1 lg:col-span-6">
+                                {/* Certificate Identity */}
+                                <div className="border-b border-neutral-200 pb-5">
+                                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1 rounded-md border border-black/20 bg-[#FAF6EE] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-neutral-800">
+                                            <Award className="h-3 w-3" />
+                                            {cert.certificateType}
                                         </span>
-                                    )}
-                                </div>
-                                {cert.recipient.isTeam && cert.recipient.teamMembers && cert.recipient.teamMembers.length > 0 && (
-                                    <div className="mt-2 flex flex-wrap gap-1.5">
-                                        {cert.recipient.teamMembers.map((member, idx) => (
-                                            <span
-                                                key={`${member.name}-${idx}`}
-                                                className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-[#FAF6EE] px-2.5 py-1 text-xs font-bold text-neutral-800"
-                                            >
-                                                <span>{member.name}</span>
-                                                {(member.customPosition || member.role) && (
-                                                    <span className="text-neutral-500">
-                                                        · {member.customPosition || member.role}
-                                                    </span>
-                                                )}
+                                        {cert.version > 1 && (
+                                            <span className="inline-flex items-center rounded-md border border-black/20 bg-[#FFE44D]/50 px-2 py-0.5 font-mono text-[11px] font-bold text-black">
+                                                v{cert.version}
                                             </span>
-                                        ))}
+                                        )}
                                     </div>
-                                )}
-                            </div>
-
-                            <div>
-                                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-                                    Issued By
-                                </div>
-                                <div className="mt-1.5 flex items-center gap-3">
-                                    {cert.issuer.logoUrl ? (
-                                        <img
-                                            src={cert.issuer.logoUrl}
-                                            alt={cert.issuer.name}
-                                            className="h-9 w-9 rounded-lg border border-black object-cover bg-white"
-                                        />
-                                    ) : (
-                                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-black bg-[#FAF6EE]">
-                                            <Building2 className="h-4 w-4 text-neutral-700" />
-                                        </span>
-                                    )}
-                                    <div>
-                                        <Link
-                                            to={`/clubs/${encodeURIComponent(cert.issuer.slug)}`}
-                                            className="text-base font-black text-black hover:underline"
-                                        >
-                                            {cert.issuer.name}
-                                        </Link>
-                                        <div className="text-xs font-semibold text-neutral-600">
-                                            {cert.issuer.collegeName}
-                                            {cert.issuer.signerName ? ` · Signed by ${cert.issuer.signerName}` : ""}
-                                            {cert.issuer.signerRole ? ` (${cert.issuer.signerRole})` : ""}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <div>
-                                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-                                        <Calendar className="h-3 w-3" />
-                                        Issue Date
-                                    </div>
-                                    <div className="mt-1 text-base font-black text-black">
-                                        {formatReadableDate(cert.issueDate)}
-                                    </div>
-                                </div>
-
-                                {cert.expiryDate && (
-                                    <div>
-                                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-                                            <Clock className="h-3 w-3" />
-                                            Expiry Date
-                                        </div>
-                                        <div className="mt-1 text-base font-black text-black">
-                                            {formatReadableDate(cert.expiryDate)}
-                                        </div>
-                                    </div>
-                                )}
-
-                                <div>
-                                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-                                        <Hash className="h-3 w-3" />
-                                        Credential ID
-                                    </div>
-                                    <div className="mt-1 flex items-center gap-2">
-                                        <span className="font-mono text-sm font-black text-black break-all">
-                                            {cert.credentialCode}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCopy("id", cert.credentialCode, "Credential ID")}
-                                            aria-label="Copy Credential ID"
-                                            className="rounded-md border border-neutral-300 p-1 text-neutral-600 hover:border-black hover:text-black"
-                                        >
-                                            {copiedField === "id" ? (
-                                                <Check className="h-3.5 w-3.5 text-emerald-700" />
-                                            ) : (
-                                                <Copy className="h-3.5 w-3.5" />
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {cert.event && (
-                                <div className="rounded-xl border border-neutral-200 bg-[#FAF6EE] px-4 py-3 text-xs">
-                                    <span className="font-bold uppercase tracking-wider text-neutral-500">
-                                        Associated Event:{" "}
-                                    </span>
-                                    <span className="font-black text-black">{cert.event.title}</span>
-                                    {cert.event.date && (
-                                        <span className="font-semibold text-neutral-600">
-                                            {" "}
-                                            · {formatReadableDate(cert.event.date)}
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Cryptographic Seal Row */}
-                            <div className="rounded-xl border border-neutral-200 bg-[#FAF6EE] px-4 py-3 text-xs text-neutral-700 flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
-                                    <span className="font-bold text-black">
-                                        {cert.signingMetadata.infrastructure}
-                                    </span>
-                                    {cert.sha256Hash && (
-                                        <span className="font-mono text-[11px] text-neutral-600">
-                                            SHA-256: {cert.sha256Hash.slice(0, 12)}…{cert.sha256Hash.slice(-8)}
-                                        </span>
-                                    )}
-                                </div>
-                                {cert.sha256Hash && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopy("hash", cert.sha256Hash!, "SHA-256 Fingerprint")}
-                                        className="font-bold text-black underline underline-offset-2 hover:text-neutral-700"
-                                    >
-                                        {copiedField === "hash" ? "Fingerprint Copied" : "Copy SHA-256"}
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Original Certificate Preview & Download Panel */}
-                        <div className="mt-6 rounded-xl border-2 border-black bg-[#FAF6EE] p-5">
-                            <div className="flex flex-col items-center text-center">
-                                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-black bg-white">
-                                    <FileCheck className="h-5 w-5 text-black" />
-                                </div>
-                                <h3 className="text-base font-black text-black">Original Certificate</h3>
-                                <p className="text-xs font-semibold text-neutral-600">
-                                    Official issued document · {cert.issuer.name}
-                                </p>
-
-                                {cert.previewAvailable && cert.previewPath && !previewError && (
-                                    <div className="mt-4 w-full overflow-hidden rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_#000]">
-                                        <img
-                                            src={getPublicCertificationAssetUrl(cert.previewPath)}
-                                            alt={`${cert.title} certificate preview`}
-                                            onError={() => setPreviewError(true)}
-                                            className="w-full h-auto max-h-[460px] object-contain bg-white"
-                                        />
-                                    </div>
-                                )}
-
-                                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                                    {cert.downloadAvailable && cert.downloadPath ? (
-                                        <button
-                                            type="button"
-                                            disabled={downloading}
-                                            onClick={() => handleDownload(cert)}
-                                            className="inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#FFE44D] px-5 py-2.5 text-sm font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-y-0.5 hover:bg-[#FFD91A] disabled:opacity-60"
-                                        >
-                                            <Download className="h-4 w-4" />
-                                            <span>{downloading ? "Preparing PDF..." : "Download Certificate (PDF)"}</span>
-                                        </button>
-                                    ) : (
-                                        <span className="inline-flex items-center gap-2 rounded-xl border-2 border-neutral-300 bg-neutral-100 px-4 py-2 text-xs font-bold text-neutral-600">
-                                            <XCircle className="h-4 w-4 text-red-600" />
-                                            {cert.status === "revoked"
-                                                ? "Download disabled — certificate revoked"
-                                                : cert.status === "superseded"
-                                                ? "Download superseded — open latest version"
-                                                : "Download unavailable for expired certificate"}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {downloadError && (
-                                    <p role="alert" className="mt-2.5 text-xs font-bold text-red-700">
-                                        {downloadError}
+                                    <h2 className="text-2xl font-black tracking-tight text-black sm:text-3xl">
+                                        {cert.title}
+                                    </h2>
+                                    <p className="mt-1.5 text-sm font-medium text-neutral-600">
+                                        {lookupResult?.kind === "found" ? lookupResult.message : ""}
                                     </p>
-                                )}
+                                    {cert.description && (
+                                        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-700">
+                                            {cert.description}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Core Credential Fields */}
+                                <div className="mt-5 space-y-5">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                                            Awarded To
+                                        </div>
+                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-lg font-black text-black">
+                                            <span>{cert.recipient.displayName}</span>
+                                            {cert.recipient.isTeam && (
+                                                <span className="inline-flex items-center gap-1 rounded-full border border-black bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-extrabold">
+                                                    <Users className="h-3 w-3" />
+                                                    Team Award
+                                                </span>
+                                            )}
+                                        </div>
+                                        {cert.recipient.isTeam && cert.recipient.teamMembers && cert.recipient.teamMembers.length > 0 && (
+                                            <div className="mt-2 flex flex-wrap gap-1.5">
+                                                {cert.recipient.teamMembers.map((member, idx) => (
+                                                    <span
+                                                        key={`${member.name}-${idx}`}
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-[#FAF6EE] px-2.5 py-1 text-xs font-bold text-neutral-800"
+                                                    >
+                                                        <span>{member.name}</span>
+                                                        {(member.customPosition || member.role) && (
+                                                            <span className="text-neutral-500">
+                                                                · {member.customPosition || member.role}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                                            Issued By
+                                        </div>
+                                        <div className="mt-1.5 flex items-center gap-3">
+                                            {cert.issuer.logoUrl ? (
+                                                <img
+                                                    src={cert.issuer.logoUrl}
+                                                    alt={cert.issuer.name}
+                                                    className="h-9 w-9 shrink-0 rounded-lg border border-black bg-white object-cover"
+                                                />
+                                            ) : (
+                                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black bg-[#FAF6EE]">
+                                                    <Building2 className="h-4 w-4 text-neutral-700" />
+                                                </span>
+                                            )}
+                                            <div className="min-w-0">
+                                                <Link
+                                                    to={`/clubs/${encodeURIComponent(cert.issuer.slug)}`}
+                                                    className="text-base font-black text-black hover:underline"
+                                                >
+                                                    {cert.issuer.name}
+                                                </Link>
+                                                <div className="text-xs font-semibold text-neutral-600">
+                                                    {cert.issuer.collegeName}
+                                                    {cert.issuer.signerName ? ` · Signed by ${cert.issuer.signerName}` : ""}
+                                                    {cert.issuer.signerRole ? ` (${cert.issuer.signerRole})` : ""}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+                                        <div>
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                                                <Calendar className="h-3 w-3" />
+                                                Issue Date
+                                            </div>
+                                            <div className="mt-1 text-base font-black text-black">
+                                                {formatReadableDate(cert.issueDate)}
+                                            </div>
+                                        </div>
+
+                                        {cert.expiryDate && (
+                                            <div>
+                                                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                                                    <Clock className="h-3 w-3" />
+                                                    Expiry Date
+                                                </div>
+                                                <div className="mt-1 text-base font-black text-black">
+                                                    {formatReadableDate(cert.expiryDate)}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        <div>
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
+                                                <Hash className="h-3 w-3" />
+                                                Credential ID
+                                            </div>
+                                            <div className="mt-1 flex items-center gap-2">
+                                                <span className="font-mono text-sm font-black text-black break-all">
+                                                    {cert.credentialCode}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleCopy("id", cert.credentialCode, "Credential ID")}
+                                                    aria-label="Copy Credential ID"
+                                                    className="shrink-0 rounded-md border border-neutral-300 p-1 text-neutral-600 hover:border-black hover:text-black"
+                                                >
+                                                    {copiedField === "id" ? (
+                                                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                                                    ) : (
+                                                        <Copy className="h-3.5 w-3.5" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {cert.event && (
+                                        <div className="rounded-xl border border-neutral-200 bg-[#FAF6EE] px-4 py-3 text-xs">
+                                            <span className="font-bold uppercase tracking-wider text-neutral-500">
+                                                Associated Event:{" "}
+                                            </span>
+                                            <span className="font-black text-black">{cert.event.title}</span>
+                                            {cert.event.date && (
+                                                <span className="font-semibold text-neutral-600">
+                                                    {" "}
+                                                    · {formatReadableDate(cert.event.date)}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Cryptographic Seal Row */}
+                                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-[#FAF6EE] px-4 py-3 text-xs text-neutral-700">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" />
+                                            <span className="font-bold text-black">
+                                                {cert.signingMetadata.infrastructure}
+                                            </span>
+                                            {cert.sha256Hash && (
+                                                <span className="font-mono text-[11px] text-neutral-600">
+                                                    SHA-256: {cert.sha256Hash.slice(0, 12)}…{cert.sha256Hash.slice(-8)}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {cert.sha256Hash && (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy("hash", cert.sha256Hash!, "SHA-256 Fingerprint")}
+                                                className="font-bold text-black underline underline-offset-2 hover:text-neutral-700"
+                                            >
+                                                {copiedField === "hash" ? "Fingerprint Copied" : "Copy SHA-256"}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Original Certificate Preview & Download Panel — First on mobile, Right on laptop */}
+                            <div className="order-1 rounded-xl border-2 border-black bg-[#FAF6EE] p-4 sm:p-5 lg:sticky lg:top-24 lg:order-2 lg:col-span-6">
+                                <div className="flex flex-col items-center text-center">
+                                    <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-black bg-white">
+                                        <FileCheck className="h-5 w-5 text-black" />
+                                    </div>
+                                    <h3 className="text-base font-black text-black">Original Certificate</h3>
+                                    <p className="text-xs font-semibold text-neutral-600">
+                                        Official issued document · {cert.issuer.name}
+                                    </p>
+
+                                    {cert.previewAvailable && cert.previewPath && !previewError && (
+                                        <div className="mt-4 w-full overflow-hidden rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_#000]">
+                                            <img
+                                                src={getPublicCertificationAssetUrl(cert.previewPath)}
+                                                alt={`${cert.title} certificate preview`}
+                                                onError={() => setPreviewError(true)}
+                                                className="h-auto max-h-[520px] w-full bg-white object-contain"
+                                            />
+                                        </div>
+                                    )}
+
+                                    <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-3">
+                                        {cert.downloadAvailable && cert.downloadPath ? (
+                                            <button
+                                                type="button"
+                                                disabled={downloading}
+                                                onClick={() => handleDownload(cert)}
+                                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-black bg-[#FFE44D] px-5 py-2.5 text-sm font-black text-black shadow-[3px_3px_0px_#000] transition-all hover:-translate-y-0.5 hover:bg-[#FFD91A] disabled:opacity-60 sm:w-auto"
+                                            >
+                                                <Download className="h-4 w-4" />
+                                                <span>{downloading ? "Preparing PDF..." : "Download Certificate (PDF)"}</span>
+                                            </button>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-2 rounded-xl border-2 border-neutral-300 bg-neutral-100 px-4 py-2 text-xs font-bold text-neutral-600">
+                                                <XCircle className="h-4 w-4 text-red-600" />
+                                                {cert.status === "revoked"
+                                                    ? "Download disabled — certificate revoked"
+                                                    : cert.status === "superseded"
+                                                    ? "Download superseded — open latest version"
+                                                    : "Download unavailable for expired certificate"}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {downloadError && (
+                                        <p role="alert" className="mt-2.5 text-xs font-bold text-red-700">
+                                            {downloadError}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
                         {/* Utility Actions */}
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5">
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                <button
-                                    type="button"
-                                    onClick={() => handleCopy("link", shareUrl, "Verification link")}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-extrabold text-black hover:bg-[#FAF6EE]"
-                                >
-                                    {copiedField === "link" ? (
-                                        <Check className="h-3.5 w-3.5 text-emerald-700" />
-                                    ) : (
-                                        <Share2 className="h-3.5 w-3.5" />
-                                    )}
-                                    <span>{copiedField === "link" ? "Link Copied" : "Share Verification Link"}</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleCopy("id", cert.credentialCode, "Credential ID")}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-extrabold text-black hover:bg-[#FAF6EE]"
-                                >
-                                    <Copy className="h-3.5 w-3.5" />
-                                    <span>Copy ID</span>
-                                </button>
-                            </div>
-
+                        <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-neutral-200 pt-5">
                             <button
                                 type="button"
-                                onClick={handleVerifyAnother}
-                                className="inline-flex items-center gap-1.5 text-xs font-black text-black underline underline-offset-4 hover:text-neutral-700"
+                                onClick={() => handleCopy("link", shareUrl, "Verification link")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-extrabold text-black hover:bg-[#FAF6EE]"
                             >
-                                <span>Verify Another Certificate</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
+                                {copiedField === "link" ? (
+                                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                                ) : (
+                                    <Share2 className="h-3.5 w-3.5" />
+                                )}
+                                <span>{copiedField === "link" ? "Link Copied" : "Share Verification Link"}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleCopy("id", cert.credentialCode, "Credential ID")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-black bg-white px-3.5 py-2 text-xs font-extrabold text-black hover:bg-[#FAF6EE]"
+                            >
+                                <Copy className="h-3.5 w-3.5" />
+                                <span>Copy ID</span>
                             </button>
                         </div>
                     </article>

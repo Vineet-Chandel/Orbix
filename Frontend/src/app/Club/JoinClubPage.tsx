@@ -13,6 +13,7 @@ import {
 import { workspaceApi } from "../../api/workspaceApi";
 import { useToast } from "../../context/ToastContext";
 import { OrbixLoader, OrbixButton } from "../../components/ui/loader";
+import { OrbixLogo } from "../../components/OrbixLogo";
 import { useAppSelector } from "../../store";
 
 export const JoinClubPage: React.FC = () => {
@@ -90,11 +91,13 @@ export const JoinClubPage: React.FC = () => {
         <div className="min-h-screen bg-[#FAF6EE] flex flex-col justify-between p-4 sm:p-6 text-black select-none">
             {/* Top Bar */}
             <div className="max-w-4xl w-full mx-auto flex items-center justify-between pb-6 border-b-2 border-black/10">
-                <Link to="/" className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shadow-[2px_2px_0px_#A6FF70]">
-                        <span className="font-black text-white text-base">O</span>
-                    </div>
-                    <span className="font-black text-lg tracking-tight text-black">Orbix</span>
+                <Link
+                    to="/"
+                    className="flex items-center gap-2 group hover:opacity-85 transition-opacity"
+                    title="Orbix Home"
+                >
+                    <OrbixLogo className="w-8 h-8 sm:w-9 sm:h-9 text-black group-hover:scale-105 transition-transform shrink-0" />
+                    <span className="font-black text-lg sm:text-xl tracking-tight text-black leading-none">Orbix</span>
                 </Link>
 
                 {isAuthenticated ? (

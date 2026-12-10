@@ -68,6 +68,7 @@ import { startEmailWorkers, stopEmailWorkers } from './workers/emailWorker.js';
 import { startCampaignFanoutWorker, stopCampaignFanoutWorker } from './workers/emailCampaignFanoutWorker.js';
 import { startEmailOutboxDispatcher, stopEmailOutboxDispatcher } from './workers/emailOutboxDispatcher.js';
 import { EmailQueueService } from './services/email/emailQueueService.js';
+import { CertificateQueueService } from './services/club/certificateQueueService.js';
 import redis from './redis/client.js';
 import { apiPerformance } from './middlewares/apiPerformance.middleware.js';
 import { createCorsMiddleware } from './middlewares/cors.middleware.js';
@@ -324,6 +325,11 @@ const startServer = async () => {
         } catch (emailWorkerErr: any) {
             logServiceEvent("worker.start_failed", { worker: "email_delivery", error: emailWorkerErr.message }, "warn");
         }
+
+        // Recover any certificate batches interrupted by an earlier server restart
+        CertificateQueueService.resumeWorkerProcessing().catch((certErr: any) => {
+            logServiceEvent("worker.start_failed", { worker: "certificate_batch_recovery", error: String(certErr?.message || certErr) }, "warn");
+        });
     } catch (error) {
         logServiceEvent("server.start_failed", { error: sanitizeDatabaseError(String(error)) }, "error");
         process.exit(1);
@@ -340,6 +346,7 @@ const gracefulShutdown = async (signal: string) => {
         stopOfficialAnnouncementWorker();
         stopReportGenerationWorker();
         stopAccountPurgeWorker();
+        await CertificateQueueService.handleGracefulShutdown().catch(() => {});
         await Promise.allSettled([
             stopEmailWorkers(),
             stopCampaignFanoutWorker(),

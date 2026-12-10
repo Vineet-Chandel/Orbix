@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { LinkedInCard } from "../../../../app/Profile/CardStudio/LinkedInCard";
 import { InstagramStoryCard } from "../../../../app/Profile/CardStudio/InstagramStoryCard";
 import type { CardThemeConfig } from "../../../../app/Profile/CardStudio/types";
+import { markBootMilestone } from "../../../../seo/landingBootReadiness";
 import {
     mockUser,
     mockStats,
@@ -56,6 +57,7 @@ export const Card: React.FC<ProfileCardSectionProps> = ({
     );
 
     useEffect(() => {
+        markBootMilestone("below-card-mounted", 90);
         const handleResize = () => setViewportWidth(window.innerWidth);
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener("resize", handleResize);

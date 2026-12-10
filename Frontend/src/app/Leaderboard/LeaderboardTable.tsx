@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Flame, Award, Building2 } from "lucide-react";
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
+import { RankCrown } from "../../components/leaderboard/RankCrown";
 import { type LeaderboardEntry, parseLeaderboardRatings } from "./types";
 import { OrbixSkeleton, OrbixLoader } from "../../components/ui/loader";
 
@@ -132,9 +133,10 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                                     </td>
 
                                     {/* Coder Avatar & Names */}
-                                    <td className="py-3 px-4">
+                                    <td className="py-3.5 px-4">
                                         <div className="flex items-center gap-3">
                                             <div className="relative flex-shrink-0">
+                                                <RankCrown rank={displayRank} size="xs" />
                                                 {entry.avatarUrl ? (
                                                     <EnlargeableAvatar
                                                         src={entry.avatarUrl}

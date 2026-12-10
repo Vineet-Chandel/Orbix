@@ -637,6 +637,7 @@ certificateRouter.get("/queue/metrics", authenticate, requireClubAccount, async 
  * Retrieves real-time async generation progress and throughput for a batch (Phase 13)
  */
 certificateRouter.get("/batches/:batchId/progress", authenticate, requireClubAccount, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
         const club = await getStaffClub(req.user!.id);
         if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });
@@ -706,6 +707,7 @@ certificateRouter.post("/batches/:batchId/cancel", authenticate, requireClubAcco
  * Returns detailed item-level error logs for a failed or partially completed batch (Phase 14)
  */
 certificateRouter.get("/batches/:batchId/errors", authenticate, requireClubAccount, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
         const club = await getStaffClub(req.user!.id);
         if (!club) return res.status(403).json({ success: false, message: "Access forbidden." });

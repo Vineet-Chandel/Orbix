@@ -6,7 +6,7 @@ import {
     Trash2,
     Eye,
     AlertTriangle,
-    RefreshCw,
+    Filter,
     X,
     FileText,
     FileSpreadsheet,
@@ -16,6 +16,18 @@ import {
 } from "lucide-react";
 import { useToast } from "../../../context/ToastContext";
 import { NeoSelect } from "../../../components/NeoSelect";
+import {
+    fetchClubEventsForCertificates,
+    type CertificateEventItem,
+} from "../../../api/clubCertificatesApi";
+import {
+    ALL_EVENTS_FILTER_VALUE,
+    GENERAL_NO_EVENT_FILTER_VALUE,
+    buildCertificateHistoryEventOptions,
+    filterBatchesByEvent,
+    filterCertificatesByEvent,
+    formatEventCertificatesLabel,
+} from "./certificateHistoryFilter";
 import {
     downloadBatchesCsv,
     downloadBatchesPdf,
@@ -51,9 +63,27 @@ export const BatchesAndRegistryView: React.FC = () => {
 
     // Batches
     const [batches, setBatches] = useState<CertificateBatchRecord[]>([]);
+    const [clubEvents, setClubEvents] = useState<CertificateEventItem[]>([]);
+    const [selectedEventFilter, setSelectedEventFilter] = useState<string>(ALL_EVENTS_FILTER_VALUE);
 
     // Modal
     const [inspectCert, setInspectCert] = useState<CertificateItem | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        fetchClubEventsForCertificates()
+            .then((events) => {
+                if (active && Array.isArray(events)) {
+                    setClubEvents(events);
+                }
+            })
+            .catch(() => {
+                // Non-blocking fallback: certificate and batch event fields remain available
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     // Revocation Modal
     const [revokingCert, setRevokingCert] = useState<CertificateItem | null>(null);
@@ -149,8 +179,78 @@ export const BatchesAndRegistryView: React.FC = () => {
         loadData();
     }, []);
 
+    const eventOptions = React.useMemo(
+        () => buildCertificateHistoryEventOptions({ certificates, batches, events: clubEvents }),
+        [certificates, batches, clubEvents]
+    );
+
+    const hasGeneralRecords = React.useMemo(
+        () =>
+            certificates.some((c) => !c.eventId && !c.eventTitle?.trim()) ||
+            batches.some((b) => !b.eventId && !b.eventTitle?.trim()),
+        [certificates, batches]
+    );
+
+    const selectedEventOption = React.useMemo(
+        () => eventOptions.find((opt) => opt.filterValue === selectedEventFilter) || null,
+        [eventOptions, selectedEventFilter]
+    );
+
+    const selectedEventLabel =
+        selectedEventFilter === GENERAL_NO_EVENT_FILTER_VALUE
+            ? "General"
+            : selectedEventOption?.title || null;
+
+    const eventScopedCerts = React.useMemo(
+        () => filterCertificatesByEvent(certificates, selectedEventFilter, selectedEventOption),
+        [certificates, selectedEventFilter, selectedEventOption]
+    );
+
+    const eventScopedBatches = React.useMemo(
+        () => filterBatchesByEvent(batches, selectedEventFilter, selectedEventOption),
+        [batches, selectedEventFilter, selectedEventOption]
+    );
+
+    const filterDropdownOptions = React.useMemo(() => {
+        const opts = [
+            {
+                value: ALL_EVENTS_FILTER_VALUE,
+                label: "All Certificates",
+                description: `All events & direct awards (${certificates.length})`,
+            },
+            ...eventOptions.map((ev) => ({
+                value: ev.filterValue,
+                label: ev.title,
+                description: [
+                    ev.eventDate
+                        ? new Date(ev.eventDate).toLocaleDateString(undefined, {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                          })
+                        : null,
+                    `${ev.certificateCount} cert${ev.certificateCount === 1 ? "" : "s"}`,
+                    ev.batchCount > 0 ? `${ev.batchCount} batch${ev.batchCount === 1 ? "" : "es"}` : null,
+                ]
+                    .filter(Boolean)
+                    .join(" · "),
+            })),
+        ];
+
+        if (hasGeneralRecords) {
+            const generalCount = certificates.filter((c) => !c.eventId && !c.eventTitle?.trim()).length;
+            opts.push({
+                value: GENERAL_NO_EVENT_FILTER_VALUE,
+                label: "General / Direct Awards",
+                description: `${generalCount} non-event certificate${generalCount === 1 ? "" : "s"}`,
+            });
+        }
+
+        return opts;
+    }, [eventOptions, hasGeneralRecords, certificates]);
+
     // Filtered certificates
-    const filteredCerts = certificates.filter((c) => {
+    const filteredCerts = eventScopedCerts.filter((c) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
         return (
@@ -177,17 +277,21 @@ export const BatchesAndRegistryView: React.FC = () => {
         document.body.removeChild(link);
     };
 
-    const activeRowCount = activeSubTab === "registry" ? filteredCerts.length : batches.length;
+    const activeRowCount = activeSubTab === "registry" ? filteredCerts.length : eventScopedBatches.length;
 
     const handleExportDataCsv = () => {
         if (activeSubTab === "registry") {
             if (filteredCerts.length === 0) return;
-            downloadCertificatesCsv(filteredCerts);
-            toast.success("Certificates CSV downloaded!");
+            downloadCertificatesCsv(filteredCerts, selectedEventLabel);
+            toast.success(
+                selectedEventLabel
+                    ? `${formatEventCertificatesLabel(selectedEventLabel)} CSV downloaded!`
+                    : "Certificates CSV downloaded!"
+            );
             return;
         }
-        if (batches.length === 0) return;
-        downloadBatchesCsv(batches);
+        if (eventScopedBatches.length === 0) return;
+        downloadBatchesCsv(eventScopedBatches, selectedEventLabel);
         toast.success("Batches CSV downloaded!");
     };
 
@@ -196,10 +300,14 @@ export const BatchesAndRegistryView: React.FC = () => {
         setExportingPdf(true);
         try {
             if (activeSubTab === "registry") {
-                await downloadCertificatesPdf(filteredCerts, searchQuery);
-                toast.success("Certificates PDF downloaded!");
+                await downloadCertificatesPdf(filteredCerts, searchQuery, selectedEventLabel);
+                toast.success(
+                    selectedEventLabel
+                        ? `${formatEventCertificatesLabel(selectedEventLabel)} PDF downloaded!`
+                        : "Certificates PDF downloaded!"
+                );
             } else {
-                await downloadBatchesPdf(batches);
+                await downloadBatchesPdf(eventScopedBatches, selectedEventLabel);
                 toast.success("Batches PDF downloaded!");
             }
         } catch (err: unknown) {
@@ -234,13 +342,20 @@ export const BatchesAndRegistryView: React.FC = () => {
                     <button
                         type="button"
                         onClick={() => setActiveSubTab("registry")}
-                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer ${
+                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer max-w-[260px] sm:max-w-[360px] truncate ${
                             activeSubTab === "registry"
                                 ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
+                        title={
+                            selectedEventLabel
+                                ? `${formatEventCertificatesLabel(selectedEventLabel)} (${eventScopedCerts.length})`
+                                : `All Certificates (${certificates.length})`
+                        }
                     >
-                        All Certificates ({certificates.length})
+                        {selectedEventLabel
+                            ? `${formatEventCertificatesLabel(selectedEventLabel)} (${eventScopedCerts.length})`
+                            : `All Certificates (${certificates.length})`}
                     </button>
 
                     <button
@@ -252,7 +367,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                     >
-                        Sent Batches ({batches.length})
+                        Sent Batches ({eventScopedBatches.length})
                     </button>
                 </div>
 
@@ -279,14 +394,29 @@ export const BatchesAndRegistryView: React.FC = () => {
                         <span>{exportingPdf ? "Generating PDF..." : "Download PDF"}</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={loadData}
-                        className="p-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 shadow-[2px_2px_0px_#000] cursor-pointer"
-                        title="Refresh"
-                    >
-                        <RefreshCw className="w-4 h-4 text-black" />
-                    </button>
+                    <NeoSelect
+                        value={selectedEventFilter}
+                        onChange={setSelectedEventFilter}
+                        options={filterDropdownOptions}
+                        portal
+                        align="right"
+                        dropdownWidth={300}
+                        aria-label="Filter certificates by event"
+                        triggerClassName={`px-3 py-2 rounded-xl border-2 border-black text-xs font-black gap-1.5 shadow-[2px_2px_0px_#000] transition-colors ${
+                            selectedEventLabel
+                                ? "bg-[#E9D5FF] text-black hover:bg-[#DEC0FF]"
+                                : "bg-white text-black hover:bg-neutral-100"
+                        }`}
+                        triggerContent={
+                            <span
+                                className="inline-flex items-center gap-1.5 max-w-[160px]"
+                                title={selectedEventLabel ? `Filtered by: ${selectedEventLabel}` : "Filter by event"}
+                            >
+                                <Filter className="w-3.5 h-3.5 text-black shrink-0" />
+                                <span className="truncate">{selectedEventLabel || "Filter"}</span>
+                            </span>
+                        }
+                    />
                 </div>
             </div>
 
@@ -399,9 +529,11 @@ export const BatchesAndRegistryView: React.FC = () => {
             {/* SUB-TAB 2: BATCH ISSUANCE HISTORY */}
             {activeSubTab === "batches" && (
                 <div className="p-5 sm:p-6 bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                    {batches.length === 0 ? (
+                    {eventScopedBatches.length === 0 ? (
                         <div className="p-12 text-center text-xs font-bold text-neutral-500 border-2 border-dashed border-neutral-300 rounded-2xl">
-                            No batches recorded. When you issue event or bulk certificates, batch progress logs appear here.
+                            {selectedEventLabel
+                                ? `No batches recorded for ${selectedEventLabel}.`
+                                : "No batches recorded. When you issue event or bulk certificates, batch progress logs appear here."}
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
@@ -418,7 +550,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-neutral-200">
-                                    {batches.map((b) => (
+                                    {eventScopedBatches.map((b) => (
                                         <tr key={b.id} className="hover:bg-neutral-50">
                                             <td className="p-3 font-black text-black">
                                                 {b.title}

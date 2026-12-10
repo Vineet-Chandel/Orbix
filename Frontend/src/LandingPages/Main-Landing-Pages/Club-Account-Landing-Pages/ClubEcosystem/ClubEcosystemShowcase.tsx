@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, CalendarDays, Users, Award, Sparkles, X } from "lucide-react";
 import { OrbixLogo } from "../../../../components/OrbixLogo";
 import { useVisibleMotion } from "../../../../hooks/useVisibleMotion";
+import { markBootMilestone } from "../../../../seo/landingBootReadiness";
 
 export interface ClubEcosystemItem {
     id: string;
@@ -573,6 +574,7 @@ export const ClubEcosystemShowcase: React.FC<ClubEcosystemShowcaseProps> = ({
     );
 
     useEffect(() => {
+        markBootMilestone("below-card-mounted", 90);
         let resizeTimer: NodeJS.Timeout;
         const handleResize = () => {
             clearTimeout(resizeTimer);

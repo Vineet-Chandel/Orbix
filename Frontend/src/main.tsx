@@ -5,11 +5,24 @@ import { store } from './store/index.ts'
 import './index.css'
 import App, { prepareInitialHome } from './App.tsx'
 import { OrbixErrorBoundary } from './components/ui/error/OrbixErrorBoundary.tsx'
+import { isLandingPreloaderPath, waitForLandingReady } from './seo/landingBootReadiness.ts'
 
 function StartupHandoff() {
   useEffect(() => {
-    // The static intro owns its counter and exit, so React never restarts it.
-    window.dispatchEvent(new Event('orbix:ready'))
+    let cancelled = false
+    const pathname = window.location.pathname
+    if (!isLandingPreloaderPath(pathname)) {
+      window.dispatchEvent(new Event('orbix:ready'))
+      return
+    }
+    void waitForLandingReady(pathname).then(() => {
+      if (!cancelled) {
+        window.dispatchEvent(new Event('orbix:ready'))
+      }
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
   return null
 }

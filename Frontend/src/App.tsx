@@ -1,18 +1,54 @@
 import { initialSeoData } from "./seo/client";
 import { StandaloneShowcase } from "./seo/StandaloneShowcase";
 import { RouteSeo } from "./seo/RouteSeo";
+import {
+  loadCardShowcase,
+  loadClubEcosystem,
+  loadClubLanding,
+  loadMainLanding,
+  loadProfileShowcase,
+  loadPublicClubProfile,
+  preloadedLanding,
+} from "./seo/initialLandingChunks";
+import { normalizeBootPath, reportBootProgress } from "./seo/landingBootReadiness";
 import { useEffect, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
-const loadMainLanding = () => import("./LandingPages/Main-Landing-Pages/Personal-Account-Landing-Pages/Landing");
+
 const LazyMainLanding = lazyWithRetry(loadMainLanding);
-let initialMainLanding: Awaited<ReturnType<typeof loadMainLanding>>["default"] | undefined;
 
 // The anonymous SSR document and the browser app are deliberately different
-// trees. Keep the initial home HTML visible until its real component is ready.
+// trees. Preload the landing shell, hero demo profile, and the section right
+// below it before dismissing the preloader so the view never opens blank.
 export async function prepareInitialHome(pathname: string) {
-  if (pathname === "/") {
-    try { initialMainLanding = (await loadMainLanding()).default; }
-    catch { /* The normal lazy retry/error boundary handles a failed chunk. */ }
+  const normalized = normalizeBootPath(pathname);
+  const trackChunkGroup = (loaders: Array<() => Promise<unknown>>) => {
+    reportBootProgress(20);
+    let completed = 0;
+    return Promise.allSettled(
+      loaders.map((load) =>
+        load().finally(() => {
+          completed += 1;
+          reportBootProgress(20 + Math.round((completed / loaders.length) * 52));
+        })
+      )
+    );
+  };
+
+  if (normalized === "/") {
+    await trackChunkGroup([
+      () => loadMainLanding().then((m) => { preloadedLanding.MainLanding = m.default; }),
+      () => loadProfileShowcase().then((m) => { preloadedLanding.ProfileShowcase = m.default; }),
+      () => loadCardShowcase().then((m) => { preloadedLanding.Card = m.default; }),
+    ]);
+    return;
+  }
+
+  if (normalized === "/clubs") {
+    await trackChunkGroup([
+      () => loadClubLanding().then((m) => { preloadedLanding.ClubLanding = m.default; }),
+      () => loadPublicClubProfile().then((m) => { preloadedLanding.PublicClubProfilePage = m.default; }),
+      () => loadClubEcosystem().then((m) => { preloadedLanding.ClubEcosystemShowcase = m.default; }),
+    ]);
   }
 }
 
@@ -35,7 +71,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 const AnnouncementPermalinkPage = lazyWithRetry(() => import("./app/Club/Announcements/AnnouncementPermalinkPage"));
 const MemberAnnouncementsPage = lazyWithRetry(() => import("./app/Club/Announcements/MemberAnnouncementsPage"));
 
-const ClubLanding = lazyWithRetry(() => import("./LandingPages/Main-Landing-Pages/Club-Account-Landing-Pages/Landing"));
+const LazyClubLanding = lazyWithRetry(loadClubLanding);
 
 // Code-split other routes & showcases with resilient retry logic
 const EducatorWorkspace = lazyWithRetry(() => import("./app/Educator/EducatorWorkspace"));
@@ -152,7 +188,8 @@ function LegacyAuthRedirect({ recovery = false }: { recovery?: boolean }) {
 }
 
 const App = () => {
-  const MainLanding = initialMainLanding || LazyMainLanding;
+  const MainLanding = preloadedLanding.MainLanding || LazyMainLanding;
+  const ClubLanding = preloadedLanding.ClubLanding || LazyClubLanding;
   const dispatch = useAppDispatch();
 
   // Fetch /profile/me on app load/refresh to sync Redux with active session (never run on isolated /admin portal)

@@ -5,10 +5,13 @@ import {
     GraduationCap,
     MapPin,
 } from "lucide-react";
-import { ConnectButton } from "../../components/ConnectButton";
+import { ConnectButton } from "../../components/buttons";
 import { DeveloperIdentityHeader } from "./DeveloperIdentityHeader";
-import { exploreCardClass } from "./exploreCardStyles";
+import { exploreCardClass, exploreCardFooterClass } from "./exploreCardStyles";
+import { ExploreScoreTag } from "./ExploreScoreTag";
+import { resolveExploreLeaderboardRank } from "./exploreRank";
 import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
+import { useAppSelector } from "../../store";
 import { DEFAULT_AVATAR_URL } from "../../utils/avatarConstants";
 import { getPlatformIcon } from "../../utils/platformLinks";
 import { fetchExploreProfiles, type ExploreDeveloper } from "../../utils/profileApi";
@@ -53,6 +56,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
     const [currentIndex, setCurrentIndex] = useState<number>(0);
     const [isPaused, setIsPaused] = useState<boolean>(false);
     const [requestedUsernames, setRequestedUsernames] = useState<Set<string>>(new Set());
+    const globalLeaderboardCache = useAppSelector((state) => state.leaderboard.globalCache);
 
     // Measure the carousel itself, including space reserved for its navigation.
     const carouselRef = useRef<HTMLElement>(null);
@@ -194,6 +198,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                         const isConnecting = connectingIds.has(candidate.id || candidate.username);
                         const justRequested = requestedUsernames.has(candidate.username);
                         const isRequested = justRequested || candidate.relationshipState === "outgoing_pending";
+                        const leaderboardRank = resolveExploreLeaderboardRank(candidate, globalLeaderboardCache);
 
                         return (
                             <article
@@ -202,7 +207,7 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                             >
                                 <DeveloperCardProfileButton candidate={candidate} onSelect={onSelectCandidate} />
                                 <div className="explore-card-body space-y-3.5 sm:space-y-4">
-                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} menu={renderCardActionMenu(`recent-${candidate.id || candidate.username}`, {
+                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} rank={leaderboardRank} menu={renderCardActionMenu(`recent-${candidate.id || candidate.username}`, {
                                         userId: candidate.id || candidate.username,
                                         username: candidate.username,
                                         displayName: candidate.displayName,
@@ -283,9 +288,9 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                     )}
                                 </div>
 
-                                {/* Connection action */}
-                                <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex items-center gap-2">
-                                    <div className="relative z-10 inline-flex">
+                                {/* Connection action & Orbix Score */}
+                                <div className={exploreCardFooterClass}>
+                                    <div className="relative z-10 inline-flex shrink-0">
                                         <ConnectButton
                                             name={candidate.displayName}
                                             connecting={isConnecting}
@@ -293,6 +298,9 @@ export const RecentDevelopersCarousel: React.FC<RecentDevelopersCarouselProps> =
                                             animateConfirmation={justRequested}
                                             onConnect={() => void handleLocalConnect(candidate)}
                                         />
+                                    </div>
+                                    <div className="relative z-10 inline-flex ml-auto shrink-0">
+                                        <ExploreScoreTag candidate={candidate} rank={leaderboardRank} />
                                     </div>
                                 </div>
                             </article>

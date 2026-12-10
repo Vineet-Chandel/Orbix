@@ -27,12 +27,10 @@ import {
     Building2,
     UploadCloud,
     Zap,
-    XCircle,
     Trophy,
     Star,
     User,
     GraduationCap,
-    Clock,
 } from "lucide-react";
 import { useToast } from "../../../context/ToastContext";
 import {
@@ -69,6 +67,8 @@ import { NeoSelect } from "../../../components/NeoSelect";
 import { NeoCheckbox } from "../../../components/NeoCheckbox";
 import { NeoDateTimePicker } from "../../../components/NeoDateTimePicker";
 import { ConfirmationModal } from "../../../components/ConfirmationModal";
+import { BatchIssuanceProgressModal, computeBatchDisplayMetrics } from "./BatchIssuanceProgressModal";
+import { motion, useReducedMotion } from "framer-motion";
 
 // ============================================================================
 // THE 16 STANDARD RECOGNIZED AWARD CATEGORIES (PHASE 10)
@@ -203,6 +203,7 @@ interface IssuanceConsoleViewProps {
     preselectedEventId?: string | null;
     preselectedEventTitle?: string;
     onBatchIssued?: (batchId: string) => void;
+    onBatchSettled?: (batchId: string) => void;
     onBackToEditor?: () => void;
     onOpenPreview?: () => void;
 }
@@ -214,10 +215,12 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
     preselectedEventId = null,
     preselectedEventTitle,
     onBatchIssued,
+    onBatchSettled,
     onBackToEditor,
     onOpenPreview,
 }) => {
     const toast = useToast();
+    const prefersReducedMotion = useReducedMotion();
 
     // Perspective Tab: "event" | "team" | "manual" | "csv"
     const [sourceTab, setSourceTab] = useState<"event" | "team" | "manual" | "csv">("event");
@@ -358,11 +361,23 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
     const [isReconcilingCsv, setIsReconcilingCsv] = useState(false);
     const [selectedCsvIndices, setSelectedCsvIndices] = useState<Set<number>>(new Set());
 
-    // Phase 13: Async Generation & Real-time Progress State
+    // Async Generation & Real-time Progress State
     const [activeBatchProgressId, setActiveBatchProgressId] = useState<string | null>(null);
     const [showProgressModal, setShowProgressModal] = useState(false);
     const [batchProgress, setBatchProgress] = useState<BatchProgressInfo | null>(null);
+    const [activeBatchTotalFallback, setActiveBatchTotalFallback] = useState<number>(0);
+    const [progressPollError, setProgressPollError] = useState<string | null>(null);
+    const [batchRefreshNonce, setBatchRefreshNonce] = useState(0);
     const [isRetryingBatch, setIsRetryingBatch] = useState(false);
+    const notifiedTerminalBatchRef = useRef<string | null>(null);
+    const onBatchIssuedRef = useRef(onBatchIssued);
+    const onBatchSettledRef = useRef(onBatchSettled);
+    const showProgressModalRef = useRef(showProgressModal);
+    const toastRef = useRef(toast);
+    onBatchIssuedRef.current = onBatchIssued;
+    onBatchSettledRef.current = onBatchSettled;
+    showProgressModalRef.current = showProgressModal;
+    toastRef.current = toast;
 
     // Load the catalog once; choosing a design must not fetch it again.
     useEffect(() => {
@@ -700,49 +715,93 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
         }
     };
 
-    // Phase 13: Poll batch progress in real-time
+    // Poll batch progress reliably (non-overlapping sequential polls, stops cleanly on terminal states)
     useEffect(() => {
-        if (!activeBatchProgressId || !showProgressModal) return;
+        if (!activeBatchProgressId) return;
 
-        let isMounted = true;
+        let cancelled = false;
+        let timeoutId: ReturnType<typeof setTimeout> | null = null;
+        let activeController: AbortController | null = null;
+        let consecutiveErrors = 0;
+
+        const isTerminalStatus = (status: BatchProgressInfo["status"]) =>
+            status === "completed" ||
+            status === "partially_completed" ||
+            status === "partially_failed" ||
+            status === "failed" ||
+            status === "cancelled";
+
+        const scheduleNext = (delayMs: number) => {
+            if (cancelled) return;
+            timeoutId = setTimeout(poll, delayMs);
+        };
+
         const poll = async () => {
+            if (cancelled) return;
+            activeController = new AbortController();
             try {
-                const prog = await fetchBatchProgress(activeBatchProgressId);
-                if (!isMounted) return;
+                const prog = await fetchBatchProgress(activeBatchProgressId, activeController.signal);
+                if (cancelled) return;
+                consecutiveErrors = 0;
+                setProgressPollError(null);
                 setBatchProgress(prog);
 
-                if (prog.status === "completed" || prog.status === "partially_failed" || prog.status === "failed") {
-                    if (prog.status === "completed") {
-                        toast.success("Background certificate generation completed successfully!");
-                        if (onBatchIssued) onBatchIssued(activeBatchProgressId);
-                    } else if (prog.status === "partially_failed") {
-                        toast.warning("Batch completed with some render errors. You can retry failed items.");
-                    } else if (prog.status === "failed") {
-                        toast.error("Batch processing failed. Inspect error log.");
+                if (isTerminalStatus(prog.status)) {
+                    if (notifiedTerminalBatchRef.current !== activeBatchProgressId) {
+                        notifiedTerminalBatchRef.current = activeBatchProgressId;
+                        onBatchSettledRef.current?.(activeBatchProgressId);
+
+                        if (prog.status === "completed" || prog.status === "partially_completed") {
+                            toastRef.current.success(
+                                `Sent ${prog.successfulCount} of ${prog.totalRecipients} certificates!`
+                            );
+                        } else if (prog.status === "partially_failed") {
+                            toastRef.current.warning(
+                                `Batch finished: ${prog.successfulCount} sent, ${prog.failedCount} failed.`
+                            );
+                        } else if (prog.status === "failed") {
+                            toastRef.current.error("Batch processing failed. Inspect the error log.");
+                        }
                     }
+                    return; // Stop polling cleanly
                 }
-            } catch (err) {
+
+                scheduleNext(showProgressModalRef.current ? 900 : 2000);
+            } catch (err: any) {
+                if (cancelled || err?.name === "AbortError") return;
+                consecutiveErrors += 1;
                 console.error("Progress polling error:", err);
+                if (consecutiveErrors >= 2) {
+                    setProgressPollError("Live status check delayed — retrying automatically...");
+                }
+                scheduleNext(Math.min(5000, 1500 * consecutiveErrors));
             }
         };
 
         poll();
-        const interval = setInterval(poll, 1200);
 
         return () => {
-            isMounted = false;
-            clearInterval(interval);
+            cancelled = true;
+            if (timeoutId !== null) clearTimeout(timeoutId);
+            activeController?.abort();
         };
-    }, [activeBatchProgressId, showProgressModal, onBatchIssued]);
+    }, [activeBatchProgressId, batchRefreshNonce]);
 
-    // Phase 13 & 14: Retry failed items in batch
+    // Retry failed items in batch
     const handleRetryFailedBatch = async () => {
         if (!activeBatchProgressId) return;
         setIsRetryingBatch(true);
         try {
             const res = await retryFailedBatch(activeBatchProgressId);
             toast.success(res.message || "Failed recipients re-queued for background generation.");
-            setBatchProgress((prev) => (prev ? { ...prev, status: "queued", failedCount: 0 } : null));
+            notifiedTerminalBatchRef.current = null;
+            setProgressPollError(null);
+            setBatchProgress((prev) =>
+                prev
+                    ? { ...prev, status: "queued", stage: "queued", failedCount: 0, isStalled: false }
+                    : null
+            );
+            setBatchRefreshNonce((n) => n + 1);
         } catch (err: any) {
             toast.error(err.message || "Failed to retry batch.");
         } finally {
@@ -750,7 +809,7 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
         }
     };
 
-    // Phase 14: Cancel in-progress or queued batch
+    // Cancel in-progress or queued batch
     const [isCancellingBatch, setIsCancellingBatch] = useState(false);
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
@@ -765,8 +824,16 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
         try {
             const res = await cancelBatch(activeBatchProgressId);
             toast.warning(res.message);
-            setBatchProgress((prev) => (prev ? { ...prev, status: "cancelled" } : null));
+            notifiedTerminalBatchRef.current = activeBatchProgressId;
             setIsCancelModalOpen(false);
+            try {
+                const updated = await fetchBatchProgress(activeBatchProgressId);
+                setBatchProgress(updated);
+            } catch {
+                setBatchProgress((prev) =>
+                    prev ? { ...prev, status: "cancelled", stage: "cancelled", canCancel: false } : null
+                );
+            }
         } catch (err: any) {
             toast.error(err.message || "Failed to cancel batch.");
         } finally {
@@ -1063,7 +1130,7 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
                 };
             });
 
-            const isAsync = recipientsPayload.length > 15;
+            const isAsync = recipientsPayload.length + finalTeamSnapshotsPayload.length > 15;
             const payload: BatchIssuancePayload = normalizeCertificateCategoryFields({
                 templateId: activeTemplateId || undefined,
                 customDesign: !activeTemplateId ? activeDesign : undefined,
@@ -1090,11 +1157,18 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
 
             const res = await issueCertificateBatch(payload);
             if (res.isAsync) {
+                notifiedTerminalBatchRef.current = null;
+                setBatchProgress(null);
+                setProgressPollError(null);
+                setActiveBatchTotalFallback(
+                    res.totalRequested || recipientsPayload.length + finalTeamSnapshotsPayload.length
+                );
                 setActiveBatchProgressId(res.batchId);
                 setShowProgressModal(true);
+                setBatchRefreshNonce((n) => n + 1);
                 setShowOverrideConfirmModal(false);
                 setIssuedBatchId(res.batchId);
-                toast.info(`Batch queued in worker pool with bounded concurrency.`);
+                toast.info("Certificate batch queued for background issuance.");
             } else {
                 toast.success(res.message || `Successfully issued ${res.successfulCount} credentials!`);
                 if (res.deduplicatedCount && res.deduplicatedCount > 0) {
@@ -1217,6 +1291,49 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
 
     return (
         <div className="space-y-6">
+            {/* Compact Background Batch Indicator when user minimizes the monitor */}
+            {activeBatchProgressId && !showProgressModal && (() => {
+                const bgMetrics = computeBatchDisplayMetrics(batchProgress, activeBatchTotalFallback);
+                return (
+                    <motion.div
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="p-3.5 rounded-2xl border-2 border-black bg-[#FAF6EE] shadow-[3px_3px_0px_#000] flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-black bg-[#FFE566] text-xs font-black leading-none whitespace-nowrap">
+                                <Zap className="w-3.5 h-3.5 shrink-0" />
+                                <span>{bgMetrics.isActive ? "Sending in Background" : "Batch Finished"}</span>
+                            </span>
+                            <span className="text-xs font-bold text-black tabular-nums truncate">
+                                {bgMetrics.sent} of {bgMetrics.total} certificates sent ({bgMetrics.percentage}%)
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setShowProgressModal(true)}
+                                className="px-3.5 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 text-xs font-bold shadow-[2px_2px_0px_#000] cursor-pointer whitespace-nowrap"
+                            >
+                                Open Monitor
+                            </button>
+                            {bgMetrics.isTerminal && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveBatchProgressId(null);
+                                        setBatchProgress(null);
+                                    }}
+                                    aria-label="Dismiss background batch notice"
+                                    className="p-1.5 rounded-lg border-2 border-black bg-white hover:bg-neutral-100 cursor-pointer"
+                                >
+                                    <X className="w-3.5 h-3.5 text-black" />
+                                </button>
+                            )}
+                        </div>
+                    </motion.div>
+                );
+            })()}
             {/* Top Bar with Mode Switcher & Primary Actions */}
             <div className="p-4 bg-white rounded-2xl border-3 border-black shadow-[3px_3px_0px_#000] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -3677,221 +3794,27 @@ export const IssuanceConsoleView: React.FC<IssuanceConsoleViewProps> = ({
                 </div>
             )}
 
-            {/* Phase 13: Live Asynchronous Batch Generation & Progress Monitor Modal */}
-            {showProgressModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div
-                        className="fixed inset-0"
-                        onClick={() => {
-                            if (batchProgress?.status === "completed" || batchProgress?.status === "failed" || batchProgress?.status === "partially_failed") {
-                                setShowProgressModal(false);
-                            }
-                        }}
-                    />
-                    <div className="relative w-full max-w-xl bg-white border-4 border-black rounded-3xl p-6 shadow-[8px_8px_0px_#000] space-y-5 z-10 animate-in zoom-in-95">
-                        {/* Header */}
-                        <div className="flex items-start justify-between gap-3 pb-3 border-b-2 border-black/10">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md bg-[#FFE566] border-2 border-black font-black text-[10px] uppercase tracking-wider">
-                                        Phase 13
-                                    </span>
-                                    <h4 className="text-base font-black text-black flex items-center gap-1.5">
-                                        <Zap className="w-5 h-5 text-black" />
-                                        Async Batch Issuance Engine
-                                    </h4>
-                                </div>
-                                <p className="text-xs text-neutral-600 mt-1 font-medium">
-                                    Generating authoritative PDF credentials with bounded worker concurrency and cryptographic SHA-256 digests.
-                                </p>
-                            </div>
-
-                            {(batchProgress?.status === "completed" ||
-                                batchProgress?.status === "failed" ||
-                                batchProgress?.status === "partially_failed") && (
-                                <button
-                                    type="button"
-                                    onClick={() => setShowProgressModal(false)}
-                                    className="p-1 rounded-lg border-2 border-black hover:bg-neutral-100 cursor-pointer"
-                                >
-                                    <X className="w-4 h-4 text-black" />
-                                </button>
-                            )}
-                        </div>
-
-                        {/* Status Indicator */}
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-black text-black">
-                                Status:{" "}
-                                <strong
-                                    className={`px-2 py-0.5 rounded-md border-2 border-black ${
-                                        batchProgress?.status === "completed"
-                                            ? "bg-[#a2ff86] text-black"
-                                            : batchProgress?.status === "partially_failed"
-                                            ? "bg-amber-200 text-black"
-                                            : batchProgress?.status === "failed"
-                                            ? "bg-red-200 text-red-900"
-                                            : "bg-[#FFE566] text-black animate-pulse"
-                                    }`}
-                                >
-                                    {batchProgress?.status === "completed" ? (
-                                        <span className="inline-flex items-center gap-1">
-                                            <CheckCircle2 className="w-3.5 h-3.5 text-black shrink-0" />
-                                            <span>All Certificates Generated</span>
-                                        </span>
-                                    ) : batchProgress?.status === "partially_failed" ? (
-                                        <span className="inline-flex items-center gap-1">
-                                            <AlertTriangle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
-                                            <span>Partially Completed with Failures</span>
-                                        </span>
-                                    ) : batchProgress?.status === "failed" ? (
-                                        <span className="inline-flex items-center gap-1">
-                                            <XCircle className="w-3.5 h-3.5 text-red-800 shrink-0" />
-                                            <span>Batch Processing Failed</span>
-                                        </span>
-                                    ) : batchProgress?.status === "processing" ? (
-                                        <span className="inline-flex items-center gap-1">
-                                            <Zap className="w-3.5 h-3.5 text-black shrink-0 fill-black" />
-                                            <span>Rendering & Verifying Credentials...</span>
-                                        </span>
-                                    ) : (
-                                        <span className="inline-flex items-center gap-1">
-                                            <Clock className="w-3.5 h-3.5 text-black shrink-0" />
-                                            <span>Queued in Worker Pool...</span>
-                                        </span>
-                                    )}
-                                </strong>
-                            </span>
-                            <span className="text-xs font-mono font-black text-black">
-                                {batchProgress?.progressPercentage || 0}%
-                            </span>
-                        </div>
-
-                        {/* Animated Neo-Brutalist Progress Bar */}
-                        <div className="w-full h-8 bg-neutral-100 border-3 border-black rounded-xl p-1 shadow-[2px_2px_0px_#000] overflow-hidden">
-                            <div
-                                style={{ width: `${Math.max(5, batchProgress?.progressPercentage || 0)}%` }}
-                                className={`h-full border-r-2 border-black rounded-lg transition-all duration-500 font-black text-[11px] flex items-center justify-end pr-2 text-black ${
-                                    batchProgress?.status === "completed"
-                                        ? "bg-[#a2ff86]"
-                                        : batchProgress?.status === "partially_failed"
-                                        ? "bg-amber-300"
-                                        : batchProgress?.status === "failed"
-                                        ? "bg-red-300"
-                                        : "bg-[#FFE566]"
-                                }`}
-                            >
-                                {(batchProgress?.progressPercentage || 0) > 15 && `${batchProgress?.progressPercentage || 0}%`}
-                            </div>
-                        </div>
-
-                        {/* Metrics Grid */}
-                        <div className="grid grid-cols-4 gap-2 text-center">
-                            <div className="p-2.5 bg-[#FAF6EE] border-2 border-black rounded-xl">
-                                <div className="text-[10px] font-black text-neutral-500 uppercase">Total</div>
-                                <div className="text-base font-black text-black">{batchProgress?.totalRecipients || 0}</div>
-                            </div>
-                            <div className="p-2.5 bg-[#a2ff86]/30 border-2 border-black rounded-xl">
-                                <div className="text-[10px] font-black text-emerald-900 uppercase">Success</div>
-                                <div className="text-base font-black text-emerald-900">{batchProgress?.successfulCount || 0}</div>
-                            </div>
-                            <div className="p-2.5 bg-red-50 border-2 border-black rounded-xl">
-                                <div className="text-[10px] font-black text-red-800 uppercase">Failed</div>
-                                <div className="text-base font-black text-red-700">{batchProgress?.failedCount || 0}</div>
-                            </div>
-                            <div className="p-2.5 bg-white border-2 border-black rounded-xl">
-                                <div className="text-[10px] font-black text-neutral-500 uppercase">Throughput</div>
-                                <div className="text-base font-black text-black">
-                                    {batchProgress?.currentThroughput || 0} <span className="text-[9px]">c/s</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Error Log Drawer (if failed items exist) */}
-                        {batchProgress && (batchProgress.failedCount > 0 || batchProgress.errorLog.length > 0) && (
-                            <div className="p-3 bg-red-50 rounded-xl border-2 border-black space-y-2">
-                                <div className="flex items-center justify-between text-xs font-black text-red-900">
-                                    <span className="flex items-center gap-1.5">
-                                        <AlertTriangle className="w-4 h-4 text-red-600" />
-                                        <span>Render & Issuance Failures ({batchProgress.errorLog.length})</span>
-                                    </span>
-                                    {batchProgress.canRetry && (
-                                        <button
-                                            type="button"
-                                            disabled={isRetryingBatch}
-                                            onClick={handleRetryFailedBatch}
-                                            className="px-3 py-1 bg-[#FFE566] text-black border-2 border-black rounded-lg text-xs font-black shadow-[2px_2px_0px_#000] hover:bg-[#ebd04e] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none cursor-pointer flex items-center gap-1"
-                                        >
-                                            <RefreshCw className={`w-3.5 h-3.5 ${isRetryingBatch ? "animate-spin" : ""}`} />
-                                            <span>Retry Failed Recipients</span>
-                                        </button>
-                                    )}
-                                </div>
-                                <div className="max-h-32 overflow-y-auto space-y-1 text-[11px] font-mono text-red-800 divide-y divide-red-200">
-                                    {batchProgress.errorLog.map((err, i) => (
-                                        <div key={i} className="pt-1 flex items-start justify-between gap-2">
-                                            <span>{err.recipientName || err.email || "Unknown"}: {err.error}</span>
-                                            <span className="text-[9px] text-neutral-500 flex-shrink-0">
-                                                {new Date(err.timestamp).toLocaleTimeString()}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Modal Footer */}
-                        <div className="flex items-center justify-between pt-3 border-t-2 border-black/10">
-                            <span className="text-[11px] font-bold text-neutral-500">
-                                {batchProgress?.status === "completed"
-                                    ? "All credentials conferred and notifications dispatched."
-                                    : "You can safely close this modal; generation runs in the background."}
-                            </span>
-                            <div className="flex items-center gap-2">
-                                {(batchProgress?.status === "processing" || batchProgress?.status === "queued") && (
-                                    <button
-                                        type="button"
-                                        disabled={isCancellingBatch}
-                                        onClick={handleCancelBatch}
-                                        className="px-3 py-2 rounded-xl border-2 border-black bg-red-100 hover:bg-red-200 text-red-900 text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5"
-                                    >
-                                        <XCircle className="w-3.5 h-3.5 text-red-700" />
-                                        <span>{isCancellingBatch ? "Cancelling..." : "Cancel Batch"}</span>
-                                    </button>
-                                )}
-                                {batchProgress && (batchProgress.status === "completed" || batchProgress.status === "partially_failed" || batchProgress.status === "failed" || batchProgress.status === "cancelled") && (
-                                    <button
-                                        type="button"
-                                        onClick={handleDownloadReport}
-                                        className="px-3 py-2 rounded-xl border-2 border-black bg-[#a2ff86] hover:bg-[#8ee875] text-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5"
-                                    >
-                                        <Download className="w-3.5 h-3.5 text-black" />
-                                        <span>Report (CSV)</span>
-                                    </button>
-                                )}
-                                {batchProgress?.isRecoverable && batchProgress.canRetry && (
-                                    <button
-                                        type="button"
-                                        disabled={isRetryingBatch}
-                                        onClick={handleRetryFailedBatch}
-                                        className="px-4 py-2 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#ebd04e] text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1.5"
-                                    >
-                                        <Zap className="w-3.5 h-3.5 text-black" />
-                                        <span>Retry Failed</span>
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => setShowProgressModal(false)}
-                                    className="px-5 py-2 rounded-xl border-2 border-black bg-white hover:bg-neutral-100 text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer"
-                                >
-                                    Close Monitor
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <BatchIssuanceProgressModal
+                isOpen={showProgressModal}
+                batchProgress={batchProgress}
+                fallbackTotal={activeBatchTotalFallback}
+                pollError={progressPollError}
+                isCancellingBatch={isCancellingBatch}
+                isRetryingBatch={isRetryingBatch}
+                disableEscape={isCancelModalOpen}
+                onClose={() => setShowProgressModal(false)}
+                onCancelBatch={handleCancelBatch}
+                onRetryFailed={handleRetryFailedBatch}
+                onDownloadReport={handleDownloadReport}
+                onViewHistory={
+                    onBatchIssued && activeBatchProgressId
+                        ? () => {
+                              setShowProgressModal(false);
+                              onBatchIssuedRef.current?.(activeBatchProgressId);
+                          }
+                        : undefined
+                }
+            />
             {/* Cancel Batch Confirmation Modal */}
             <ConfirmationModal
                 isOpen={isCancelModalOpen}

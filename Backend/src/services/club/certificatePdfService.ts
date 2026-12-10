@@ -146,12 +146,30 @@ export class CertificatePdfService {
 
     // Static asset cache for reusing fetched/decoded background artwork across multiple recipients in a batch (Phase 19)
     private static assetCache = new Map<string, { buffer: Buffer; isPng: boolean; cachedAt: number }>();
+    private static failedAssetCache = new Map<string, number>();
+
+    private static detectAssetFormat(buffer: Buffer, contentType: string | null, url: string): "png" | "jpg" | null {
+        if (buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+            return "png";
+        }
+        if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+            return "jpg";
+        }
+        const normalizedType = (contentType || "").toLowerCase();
+        if (normalizedType.includes("png")) return "png";
+        if (normalizedType.includes("jpeg") || normalizedType.includes("jpg")) return "jpg";
+        const cleanPath = url.split("?")[0]?.toLowerCase() || "";
+        if (cleanPath.endsWith(".png")) return "png";
+        if (cleanPath.endsWith(".jpg") || cleanPath.endsWith(".jpeg")) return "jpg";
+        return null;
+    }
 
     /**
      * Clears in-memory template asset cache
      */
     static clearAssetCache(): void {
         this.assetCache.clear();
+        this.failedAssetCache.clear();
     }
 
     /**
@@ -162,13 +180,23 @@ export class CertificatePdfService {
     }
 
     /**
-     * Prefetches and caches remote asset in memory to avoid repeated network round-trips
+     * Prefetches and caches remote or data-URI image assets with a hard timeout and batch negative cache
+     * so unreachable artwork never stalls a batch across recipients.
      */
     static async prefetchAsset(
         url: string,
-        localCache?: Map<string, { buffer: Buffer; isPng: boolean }>
+        localCache?: Map<string, { buffer: Buffer; isPng: boolean }>,
+        failedUrls?: Set<string>
     ): Promise<{ buffer: Buffer; isPng: boolean } | null> {
         if (!url) return null;
+        if (failedUrls?.has(url)) return null;
+
+        const failedAt = this.failedAssetCache.get(url);
+        if (failedAt && Date.now() - failedAt < 60_000) {
+            failedUrls?.add(url);
+            return null;
+        }
+
         const cached = localCache?.get(url) || this.assetCache.get(url);
         if (cached && (Date.now() - (cached as any).cachedAt < 3600000 || !(cached as any).cachedAt)) {
             return { buffer: cached.buffer, isPng: cached.isPng };
@@ -179,29 +207,37 @@ export class CertificatePdfService {
                 const buffer = Buffer.from(url.replace("data:image/png;base64,", ""), "base64");
                 const entry = { buffer, isPng: true, cachedAt: Date.now() };
                 this.assetCache.set(url, entry);
-                if (localCache) localCache.set(url, { buffer, isPng: true });
+                localCache?.set(url, { buffer, isPng: true });
                 return entry;
-            } else if (url.startsWith("data:image/jpeg;base64,") || url.startsWith("data:image/jpg;base64,")) {
+            }
+            if (url.startsWith("data:image/jpeg;base64,") || url.startsWith("data:image/jpg;base64,")) {
                 const buffer = Buffer.from(url.replace(/^data:image\/(jpeg|jpg);base64,/, ""), "base64");
                 const entry = { buffer, isPng: false, cachedAt: Date.now() };
                 this.assetCache.set(url, entry);
-                if (localCache) localCache.set(url, { buffer, isPng: false });
+                localCache?.set(url, { buffer, isPng: false });
                 return entry;
-            } else if (url.startsWith("http://") || url.startsWith("https://")) {
-                const fetchRes = await fetch(url);
+            }
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                const fetchRes = await fetch(url, { signal: AbortSignal.timeout(8000) });
                 if (fetchRes.ok) {
                     const arrayBuf = await fetchRes.arrayBuffer();
                     const buffer = Buffer.from(arrayBuf);
-                    const isPng = url.toLowerCase().endsWith(".png");
-                    const entry = { buffer, isPng, cachedAt: Date.now() };
-                    this.assetCache.set(url, entry);
-                    if (localCache) localCache.set(url, { buffer, isPng });
-                    return entry;
+                    const format = this.detectAssetFormat(buffer, fetchRes.headers.get("content-type"), url);
+                    if (format && buffer.length > 0) {
+                        const isPng = format === "png";
+                        const entry = { buffer, isPng, cachedAt: Date.now() };
+                        this.assetCache.set(url, entry);
+                        localCache?.set(url, { buffer, isPng });
+                        return entry;
+                    }
                 }
             }
         } catch (err) {
             console.warn(`[CertificatePdfService] Asset prefetch failed for ${url}:`, err);
         }
+
+        this.failedAssetCache.set(url, Date.now());
+        failedUrls?.add(url);
         return null;
     }
 
@@ -212,12 +248,16 @@ export class CertificatePdfService {
         design: CertificateDesign,
         snapshot: DynamicDataSnapshot,
         verificationBaseUrl?: string,
-        options?: { assetCache?: Map<string, { buffer: Buffer; isPng: boolean }> }
+        options?: { assetCache?: Map<string, { buffer: Buffer; isPng: boolean }>; failedAssetUrls?: Set<string> }
     ): Promise<RenderPdfResult> {
         const doc = await PDFDocument.create();
 
-        const width = design.page.width || (design.page.orientation === "portrait" ? 595 : 842);
-        const height = design.page.height || (design.page.orientation === "portrait" ? 842 : 595);
+        const designDims = (design as CertificateDesign & {
+            dimensions?: { width?: number; height?: number; orientation?: "landscape" | "portrait" };
+        }).dimensions;
+        const orientation = design.page?.orientation || designDims?.orientation || "landscape";
+        const width = design.page?.width || designDims?.width || (orientation === "portrait" ? 595 : 842);
+        const height = design.page?.height || designDims?.height || (orientation === "portrait" ? 842 : 595);
 
         const page = doc.addPage([width, height]);
 
@@ -232,7 +272,7 @@ export class CertificatePdfService {
         const fontMonoBold = await doc.embedFont(StandardFonts.CourierBold);
 
         // 1. Render Background
-        const bg = design.background;
+        const bg = design.background || { type: "color", color: "#ffffff" };
         const bgColor = bg.color ? this.hexToRgb(bg.color) : rgb(1, 1, 1);
         page.drawRectangle({
             x: 0,
@@ -256,40 +296,9 @@ export class CertificatePdfService {
         const bgImageUrl = bg.imageUrl || (bg as any).assetUrl;
         if (bgImageUrl) {
             try {
-                let bgImgBuffer: Buffer | null = null;
-                let isPng = false;
-
-                // Check cache first to avoid re-fetching on batch runs
-                const cached = options?.assetCache?.get(bgImageUrl) || this.assetCache.get(bgImageUrl);
-                if (cached) {
-                    bgImgBuffer = cached.buffer;
-                    isPng = cached.isPng;
-                } else if (bgImageUrl.startsWith("data:image/png;base64,")) {
-                    bgImgBuffer = Buffer.from(bgImageUrl.replace("data:image/png;base64,", ""), "base64");
-                    isPng = true;
-                    this.assetCache.set(bgImageUrl, { buffer: bgImgBuffer, isPng: true, cachedAt: Date.now() });
-                } else if (
-                    bgImageUrl.startsWith("data:image/jpeg;base64,") ||
-                    bgImageUrl.startsWith("data:image/jpg;base64,")
-                ) {
-                    bgImgBuffer = Buffer.from(bgImageUrl.replace(/^data:image\/(jpeg|jpg);base64,/, ""), "base64");
-                    isPng = false;
-                    this.assetCache.set(bgImageUrl, { buffer: bgImgBuffer, isPng: false, cachedAt: Date.now() });
-                } else if (bgImageUrl.startsWith("http://") || bgImageUrl.startsWith("https://")) {
-                    const fetchRes = await fetch(bgImageUrl);
-                    if (fetchRes.ok) {
-                        const arrayBuf = await fetchRes.arrayBuffer();
-                        bgImgBuffer = Buffer.from(arrayBuf);
-                        isPng = bgImageUrl.toLowerCase().endsWith(".png");
-                        this.assetCache.set(bgImageUrl, { buffer: bgImgBuffer, isPng, cachedAt: Date.now() });
-                        if (options?.assetCache) {
-                            options.assetCache.set(bgImageUrl, { buffer: bgImgBuffer, isPng });
-                        }
-                    }
-                }
-
-                if (bgImgBuffer) {
-                    const embeddedBg = isPng ? await doc.embedPng(bgImgBuffer) : await doc.embedJpg(bgImgBuffer);
+                const asset = await this.prefetchAsset(bgImageUrl, options?.assetCache, options?.failedAssetUrls);
+                if (asset) {
+                    const embeddedBg = asset.isPng ? await doc.embedPng(asset.buffer) : await doc.embedJpg(asset.buffer);
                     const fitMode = bg.fit || "cover";
                     const imgW = embeddedBg.width || width;
                     const imgH = embeddedBg.height || height;
@@ -652,23 +661,9 @@ export class CertificatePdfService {
                 }
             } else if (elem.type === "image" && elem.imageUrl) {
                 try {
-                    if (elem.imageUrl.startsWith("data:image/png;base64,")) {
-                        const base64Data = elem.imageUrl.replace("data:image/png;base64,", "");
-                        const imgBuffer = Buffer.from(base64Data, "base64");
-                        const embeddedImg = await doc.embedPng(imgBuffer);
-                        page.drawImage(embeddedImg, {
-                            x: pdfX,
-                            y: pdfY,
-                            width: elem.width,
-                            height: elem.height,
-                        });
-                    } else if (
-                        elem.imageUrl.startsWith("data:image/jpeg;base64,") ||
-                        elem.imageUrl.startsWith("data:image/jpg;base64,")
-                    ) {
-                        const base64Data = elem.imageUrl.replace(/^data:image\/(jpeg|jpg);base64,/, "");
-                        const imgBuffer = Buffer.from(base64Data, "base64");
-                        const embeddedImg = await doc.embedJpg(imgBuffer);
+                    const asset = await this.prefetchAsset(elem.imageUrl, options?.assetCache, options?.failedAssetUrls);
+                    if (asset) {
+                        const embeddedImg = asset.isPng ? await doc.embedPng(asset.buffer) : await doc.embedJpg(asset.buffer);
                         page.drawImage(embeddedImg, {
                             x: pdfX,
                             y: pdfY,

@@ -1,10 +1,11 @@
 import NavBar from '../../NavBar/Landing';
 import Hero from '../Hero/Landing';
 import { lazyWithRetry } from '../../../utils/lazyWithRetry';
+import { loadCardShowcase, preloadedLanding } from '../../../seo/initialLandingChunks';
 import { DeferredSection as ShowcaseSection } from '../DeferredSection';
 import { OrbixOverview } from '../../../seo/PublicAnswers';
 
-const Card = lazyWithRetry(() => import('./Card').then(m => ({ default: m.Card })));
+const LazyCard = lazyWithRetry(loadCardShowcase);
 const Platform = lazyWithRetry(() => import('./Platform').then(m => ({ default: m.Platform })));
 const Events = lazyWithRetry(() => import('./Events').then(m => ({ default: m.Events })));
 const Leaderboard = lazyWithRetry(() => import('./Leaderboard').then(m => ({ default: m.LeaderboardShowcase })));
@@ -12,6 +13,8 @@ const Clubs = lazyWithRetry(() => import('./clubs').then(m => ({ default: m.Club
 const Footer = lazyWithRetry(() => import('../Footer').then(m => ({ default: m.Footer })));
 
 export default function MainLanding() {
+  const ResolvedCard = preloadedLanding.Card || LazyCard;
+
   return (
     <div className="bg-[#FAF6EE] text-slate-900 selection:bg-slate-900 selection:text-white relative overflow-x-clip font-sans min-h-screen">
       {/* Eye-friendly subtle canvas dot grid across the entire page flow */}
@@ -21,9 +24,9 @@ export default function MainLanding() {
 
       <Hero mode="developer" />
 
-      <ShowcaseSection height={520}>
-        <section className="w-full">
-          <Card />
+      <ShowcaseSection height={520} eager>
+        <section className="w-full" data-orbix-below-hero="true">
+          <ResolvedCard />
         </section>
       </ShowcaseSection>
 

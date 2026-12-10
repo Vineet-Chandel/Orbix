@@ -5955,8 +5955,10 @@ clubRouter.get("/certificates/issued", authenticate, requireClubAccount, async (
                 c.signer_role AS "signerRole",
                 c.issue_date AS "issueDate",
                 c.created_at AS "createdAt",
+                c.public_verification_id AS "publicVerificationId",
                 c.event_id AS "eventId",
                 e.title AS "eventTitle",
+                e.starts_at AS "eventDate",
                 u.username AS "recipientUsername",
                 COALESCE(u.photo_url, u.avatar_url) AS "recipientAvatarUrl"
              FROM club_certificates c

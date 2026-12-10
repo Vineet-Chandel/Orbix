@@ -25,14 +25,19 @@ export function DeferredSection({
   children,
   height = 700,
   contentVisibility = true,
+  eager = false,
 }: {
   children: ReactNode;
   height?: number;
   contentVisibility?: boolean;
+  eager?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window));
+  const [ready, setReady] = useState(
+    () => typeof window !== 'undefined' && (eager || !('IntersectionObserver' in window))
+  );
   useEffect(() => {
+    if (ready) return;
     const element = ref.current;
     if (!element || !('IntersectionObserver' in window)) return;
     const reveal = () => {
@@ -46,7 +51,7 @@ export function DeferredSection({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [ready]);
   const placeholder = <div style={{ height }} aria-hidden="true" />;
   return (
     <div ref={ref} className="w-full">

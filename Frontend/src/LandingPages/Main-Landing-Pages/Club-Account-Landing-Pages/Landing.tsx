@@ -3,11 +3,15 @@ import type { PageData } from "../../../../../shared/seo/metadata";
 import NavBar from '../../NavBar/Landing';
 import Hero from '../Hero/Landing';
 import { lazyWithRetry } from '../../../utils/lazyWithRetry';
+import { loadClubEcosystem, preloadedLanding } from '../../../seo/initialLandingChunks';
 import { DeferredSection as ShowcaseSection } from '../DeferredSection';
-const ClubEcosystemShowcase = lazyWithRetry(() => import('./ClubEcosystem').then(m => ({ default: m.ClubEcosystemShowcase })));
+const LazyClubEcosystemShowcase = lazyWithRetry(loadClubEcosystem);
 const Footer = lazyWithRetry(() => import('../Footer').then(m => ({ default: m.Footer })));
 
 export default function ClubLanding({ initialData }: { initialData?: PageData }) {
+  const ResolvedClubEcosystemShowcase =
+    preloadedLanding.ClubEcosystemShowcase || LazyClubEcosystemShowcase;
+
   return (
     <div className="bg-[#FAF6EE] text-slate-900 selection:bg-slate-900 selection:text-white relative overflow-x-clip font-sans min-h-screen">
       {/* Eye-friendly subtle canvas dot grid across the entire page flow */}
@@ -20,9 +24,9 @@ export default function ClubLanding({ initialData }: { initialData?: PageData })
       <Hero mode="club" />
 
       {/* Flagship Club Operating System Showcase */}
-      <ShowcaseSection height={580}>
-        <section className="w-full">
-          <ClubEcosystemShowcase />
+      <ShowcaseSection height={580} eager>
+        <section className="w-full" data-orbix-below-hero="true">
+          <ResolvedClubEcosystemShowcase />
         </section>
       </ShowcaseSection>
 

@@ -975,7 +975,7 @@ export class CertificateIssuanceService {
                             u.id,
                             u.email,
                             u.username,
-                            COALESCE(TRIM(CONCAT(u.firstname, ' ', COALESCE(u.lastname, ''))), u.username) AS name,
+                            COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.firstname, ''), ' ', COALESCE(u.lastname, ''))), ''), u.username, 'Participant') AS name,
                             COALESCE(inst.official_name, u.college) AS "collegeName",
                             reg.status AS "eventRegistrationStatus",
                             reg.checked_in_at AS "eventCheckedInAt"
@@ -1028,7 +1028,7 @@ export class CertificateIssuanceService {
                             u.id,
                             u.email,
                             u.username,
-                            COALESCE(TRIM(CONCAT(u.firstname, ' ', COALESCE(u.lastname, ''))), u.username) AS name,
+                            COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.firstname, ''), ' ', COALESCE(u.lastname, ''))), ''), u.username, 'Participant') AS name,
                             COALESCE(inst.official_name, u.college) AS "collegeName",
                             NULL AS "eventRegistrationStatus",
                             NULL AS "eventCheckedInAt"
@@ -1915,6 +1915,6 @@ export class CertificateIssuanceService {
             userAwardsMap: Map<string, UserAwardsEntry>;
         }
     ): Promise<void> {
-        return CertificateNotificationService.dispatchCertificateNotifications(dbClient, params);
+        await CertificateNotificationService.dispatchCertificateNotifications(dbClient, params);
     }
 }

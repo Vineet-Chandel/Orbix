@@ -1382,6 +1382,9 @@ export const ClubEventDetailWorkspace: React.FC<ClubEventDetailWorkspaceProps> =
                         <IssuanceConsoleView
                             preselectedEventId={event.id}
                             preselectedEventTitle={event.title}
+                            onBatchSettled={() => {
+                                loadApplications();
+                            }}
                             onBatchIssued={() => {
                                 toast.success("Certificate batch successfully issued!");
                                 loadApplications();

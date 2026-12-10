@@ -14,6 +14,11 @@ import {
 } from "../../redis/cache/cache-profile.js";
 import { verifyAndFetchPortal, extractPortalUsername } from "../portals/portals.js";
 import { syncLeaderboardForUser } from "../leaderboard/leaderboard.js";
+import {
+    LEADERBOARD_RANK_ORDER,
+    leaderboardParticipants,
+} from "../../services/verification/leaderboardRankingPolicy.js";
+import { leaderboardDemoEnabled } from "../../redis/cache/cache-leaderboard.js";
 import { checkVerificationSchemaStatus } from "../../services/verification/schemaCompatibility.js";
 import photoRouter from "./photo.js";
 import resumeRouter, { generateSignedResumeUrl } from "./resume.js";
@@ -25,6 +30,39 @@ import { DEFAULT_AVATAR_URL } from "../../constants/avatar.js";
 
 const profileRouter = express.Router();
 const cachedExploreMetadata = createReadThroughCache(redis);
+const EXPLORE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function resolveExploreLeaderboardRanksBatch(userIds: string[]): Promise<Record<string, number>> {
+    const validIds = Array.from(new Set(userIds.filter((id) => typeof id === "string" && EXPLORE_UUID_RE.test(id))));
+    if (validIds.length === 0) return {};
+    try {
+        const participantsSql = leaderboardParticipants(leaderboardDemoEnabled);
+        const rankRes = await query(
+            `WITH ranked AS (
+                SELECT
+                    user_id,
+                    DENSE_RANK() OVER (ORDER BY ${LEADERBOARD_RANK_ORDER}) AS rank
+                FROM leaderboard_entries
+                WHERE is_public = true AND user_id IN (${participantsSql})
+            )
+            SELECT user_id, rank::int AS rank
+            FROM ranked
+            WHERE user_id = ANY($1::uuid[]);`,
+            [validIds]
+        );
+        const ranks: Record<string, number> = {};
+        for (const row of rankRes.rows) {
+            const rank = Number(row.rank);
+            if (row.user_id && Number.isFinite(rank) && rank >= 1) {
+                ranks[String(row.user_id)] = Math.floor(rank);
+            }
+        }
+        return ranks;
+    } catch (rankErr) {
+        console.error("Explore batch leaderboard rank lookup error:", rankErr);
+        return {};
+    }
+}
 
 // Mount dedicated profile photo management router (/api/profile/photo & /profile/photo)
 profileRouter.use("/photo", photoRouter);
@@ -1518,17 +1556,20 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
 
         const pageRows = usersRes.rows.slice(0, limitNum);
 
-        // Pre-resolve relationship states for all returned developers in ONE single batch query
-        // This eliminates the N+1 API call storm on the client when browsing explore
+        // Pre-resolve relationship states and authoritative global leaderboard ranks in parallel.
+        const targetIds = pageRows.map((r: any) => r.id).filter(Boolean);
         let relationshipMap: Record<string, any> = {};
-        if (authUser?.id && pageRows.length > 0) {
-            try {
-                const targetIds = pageRows.map((r: any) => r.id).filter(Boolean);
-                relationshipMap = await resolveRelationshipStatesBatch(authUser.id, targetIds);
-            } catch (relErr) {
+        const rankPromise: Promise<Record<string, number>> = targetIds.length > 0
+            ? resolveExploreLeaderboardRanksBatch(targetIds)
+            : Promise.resolve({});
+        const relationshipPromise = authUser?.id && targetIds.length > 0
+            ? resolveRelationshipStatesBatch(authUser.id, targetIds).catch((relErr) => {
                 console.error("Explore batch relationship resolution error:", relErr);
-            }
-        }
+                return {};
+            })
+            : Promise.resolve({});
+        const [resolvedRelationships, rankMap] = await Promise.all([relationshipPromise, rankPromise]);
+        relationshipMap = resolvedRelationships;
 
         const users = pageRows.map((row: any) => {
             const fullName = `${row.firstName || ""} ${row.lastName || ""}`.trim();
@@ -1557,6 +1598,7 @@ export const handleExploreProfiles = async (req: Request, res: Response) => {
                 isVerifiedCoder: row.isVerifiedCoder === true,
                 hasResume: row.hasResume === true,
                 orbixScore: row.orbixScore || 0,
+                leaderboardRank: typeof rankMap[row.id] === "number" ? rankMap[row.id] : null,
                 totalSolved: row.totalSolved || 0,
                 totalContests: row.totalContests || 0,
                 streak: row.streak || 0,

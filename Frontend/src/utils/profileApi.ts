@@ -999,6 +999,7 @@ export interface ExploreDeveloper {
     isVerifiedCoder: boolean;
     hasResume: boolean;
     orbixScore: number;
+    leaderboardRank?: number | null;
     totalSolved: number;
     totalContests: number;
     streak: number;

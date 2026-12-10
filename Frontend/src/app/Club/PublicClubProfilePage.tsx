@@ -35,6 +35,7 @@ import { VerifiedBadge } from "../../components/VerifiedBadge";
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { isDemoClubSlug, getDemoClubProfileBundle } from "../../data/demoClubProfileData";
 import { ClubEventCard } from "./ClubEventCard";
+import { markBootMilestone } from "../../seo/landingBootReadiness";
 
 interface PublicCoordinator {
     id: string;
@@ -204,6 +205,12 @@ export default function PublicClubProfilePage({
     const navigate = useNavigate();
     const [eventFilter, setEventFilter] = useState<"all" | "upcoming" | "past">("all");
     const [eventSearch, setEventSearch] = useState<string>("");
+
+    useEffect(() => {
+        if (isEmbedded && !loading && club) {
+            markBootMilestone("demo-profile-mounted", 82);
+        }
+    }, [club, isEmbedded, loading]);
 
     useEffect(() => {
         if (!slug) return;

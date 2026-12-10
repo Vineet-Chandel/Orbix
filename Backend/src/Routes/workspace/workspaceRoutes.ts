@@ -1520,6 +1520,7 @@ workspaceRouter.post("/invitations/accept", authenticate, async (req: Request, r
             message: `Successfully joined ${workspace.name}!`,
         });
     } catch (err: any) {
+        console.error("Workspace invitation accept error:", err);
         return res.status(400).json({ success: false, message: err.message || "Failed to accept invitation." });
     }
 });

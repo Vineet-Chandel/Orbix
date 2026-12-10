@@ -19,12 +19,14 @@ import { invalidatePublicProfileClientCache, type ExploreDeveloper } from "../..
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 const PublicProfilePage = lazyWithRetry(() => import("../Profile/PublicProfilePage"));
 import { EducatorDirectory } from "./EducatorDirectory";
-import { ConnectButton } from "../../components/ConnectButton";
+import { ConnectButton } from "../../components/buttons";
 import { DeveloperCardProfileButton } from "./DeveloperCardProfileButton";
 import { personalWorkspaceFrameClass } from "../Dashboard/personalWorkspaceStyles";
 import "./exploreCards.css";
 import { DeveloperIdentityHeader } from "./DeveloperIdentityHeader";
-import { exploreCardClass, exploreCardGridClass } from "./exploreCardStyles";
+import { exploreCardClass, exploreCardFooterClass, exploreCardGridClass } from "./exploreCardStyles";
+import { ExploreScoreTag } from "./ExploreScoreTag";
+import { resolveExploreLeaderboardRank } from "./exploreRank";
 import { RecentDevelopersCarousel } from "./RecentDevelopersCarousel";
 import { useToast } from "../../context/ToastContext";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -59,6 +61,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
     const dispatch = useAppDispatch();
     const { user } = useAppSelector((state) => state.user);
     const { explore } = useAppSelector((state) => state.network);
+    const globalLeaderboardCache = useAppSelector((state) => state.leaderboard.globalCache);
     const [developerPageSize, setDeveloperPageSize] = useState(getDeveloperPageSize);
 
     useEffect(() => {
@@ -739,6 +742,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                 : (candidate.avatarUrl || candidate.photoUrl || DEFAULT_AVATAR_URL);
 
                                         const isConnecting = connectingIds.has(candidate.id || candidate.username);
+                                        const leaderboardRank = resolveExploreLeaderboardRank(candidate, globalLeaderboardCache);
 
                                         return (
                                             <article
@@ -747,7 +751,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                             >
                                                 <DeveloperCardProfileButton candidate={candidate} onSelect={selectCandidate} />
                                                 <div className="explore-card-body space-y-4">
-                                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} menu={renderCardActionMenu(`explore-${candidate.id || candidate.username}`, {
+                                                    <DeveloperIdentityHeader candidate={candidate} avatar={avatar} rank={leaderboardRank} menu={renderCardActionMenu(`explore-${candidate.id || candidate.username}`, {
                                                         userId: candidate.id || candidate.username,
                                                         username: candidate.username,
                                                         displayName: candidate.displayName,
@@ -828,14 +832,17 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onOpenMobileSidebar })
                                                     )}
                                                 </div>
 
-                                                {/* Connection action */}
-                                                <div className="p-3 bg-[#FAF6EE] border-t-2 border-black flex max-md:flex-wrap items-center gap-2">
-                                                    <div className="relative z-10 inline-flex">
+                                                {/* Connection action & Orbix Score */}
+                                                <div className={exploreCardFooterClass}>
+                                                    <div className="relative z-10 inline-flex shrink-0">
                                                         <ConnectButton
                                                             name={candidate.displayName}
                                                             connecting={isConnecting}
                                                             onConnect={() => void handleConnect(candidate)}
                                                         />
+                                                    </div>
+                                                    <div className="relative z-10 inline-flex ml-auto shrink-0">
+                                                        <ExploreScoreTag candidate={candidate} rank={leaderboardRank} />
                                                     </div>
                                                 </div>
                                             </article>

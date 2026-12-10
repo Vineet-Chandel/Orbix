@@ -20,7 +20,7 @@ test("ready starts the exit immediately, without artificial minimum or completio
   run.ready();
   assert.equal(run.counter.textContent, "100");
   assert.equal(run.leaving(), true);
-  assert.deepEqual([...run.timers.values()].map(t => t.ms), [240]);
+  assert.deepEqual([...run.timers.values()].map(t => t.ms), [1000]);
   [...run.timers.values()][0].fn();
   assert.equal(run.removed(), true);
 });

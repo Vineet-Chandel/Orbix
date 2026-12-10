@@ -217,16 +217,27 @@ test("NavBar renders three-dot account trigger for logged-in personal, club, and
     assert.doesNotMatch(guestHtml, /aria-label="Open club account menu"/);
     assert.doesNotMatch(guestHtml, /aria-label="Open creator account menu"/);
     assert.doesNotMatch(guestHtml, />Workspace</);
+    assert.match(guestHtml, /(>Sign in<|>Checking…<)/);
+    assert.match(guestHtml, /data-pixel-color="blue"/);
 
     const personalNavHtml = await renderNav(personalUser);
     assert.match(personalNavHtml, />Workspace</);
     assert.match(personalNavHtml, /aria-label="Open personal account menu"/);
+    assert.match(personalNavHtml, /<button[^>]*aria-label="Open personal account menu"[^>]*class="[^"]*bg-transparent border-0 shadow-none[^"]*"/);
+    assert.doesNotMatch(personalNavHtml, /<button[^>]*aria-label="Open personal account menu"[^>]*class="[^"]*border-2[^"]*"/);
+    assert.match(personalNavHtml, /data-pixel-color="black"/);
 
     const clubNavHtml = await renderNav(approvedClubUser);
     assert.match(clubNavHtml, />Workspace</);
     assert.match(clubNavHtml, /aria-label="Open club account menu"/);
+    assert.match(clubNavHtml, /data-pixel-color="green"/);
+
+    const pendingClubNavHtml = await renderNav(pendingClubUser);
+    assert.match(pendingClubNavHtml, />Workspace</);
+    assert.match(pendingClubNavHtml, /data-pixel-color="yellow"/);
 
     const creatorNavHtml = await renderNav(null, true);
     assert.match(creatorNavHtml, />Workspace</);
     assert.match(creatorNavHtml, /aria-label="Open creator account menu"/);
+    assert.match(creatorNavHtml, /data-pixel-color="purple"/);
 });

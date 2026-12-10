@@ -7,7 +7,7 @@
 .explore-identity-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "avatar identity menu" "avatar score menu";
+  grid-template-areas: "avatar identity menu";
   gap: 6px 10px;
   align-items: start;
   min-width: 0;
@@ -15,7 +15,6 @@
 .explore-identity-avatar { grid-area: avatar; width: 48px; }
 .explore-identity-avatar img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .explore-identity-text { grid-area: identity; min-width: 0; overflow-wrap: anywhere; }
-.explore-identity-score { grid-area: score; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 .explore-identity-menu { grid-area: menu; }
 .explore-educator-header { display:grid; grid-template-columns: auto minmax(0,1fr); gap:10px; align-items:start; }
 @container explore-card (min-width: 360px) {
@@ -24,17 +23,16 @@
 }
 @container explore-card (min-width: 500px) {
   .explore-identity-header {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0,auto) auto;
-    grid-template-areas: "avatar identity score menu";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "avatar identity menu";
     align-items: start;
   }
   .explore-identity-avatar { width: 72px; }
-  .explore-identity-score { max-width: 9rem; }
 }
 @container explore-card (max-width: 265px) {
   .explore-identity-header {
     grid-template-columns: minmax(0,1fr) auto;
-    grid-template-areas: "avatar menu" "identity identity" "score score";
+    grid-template-areas: "avatar menu" "identity identity";
   }
 }
 

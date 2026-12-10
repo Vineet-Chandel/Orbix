@@ -280,47 +280,95 @@ export function buildBatchesCsv(batches: CertificateBatchRecord[]): string {
     );
 }
 
-/** Triggers browser download of the issued certificates CSV report. */
-export function downloadCertificatesCsv(certificates: CertificateItem[]): void {
-    const csv = buildCertificatesCsv(certificates);
-    const dateStr = new Date().toISOString().slice(0, 10);
-    triggerBlobDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `orbix-certificates-${dateStr}.csv`);
+function slugifyEventFilenamePart(eventTitle?: string | null): string {
+    const cleaned = String(eventTitle || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 64);
+    return cleaned;
 }
 
-/** Triggers browser download of the sent batches CSV report. */
-export function downloadBatchesCsv(batches: CertificateBatchRecord[]): void {
-    const csv = buildBatchesCsv(batches);
-    const dateStr = new Date().toISOString().slice(0, 10);
-    triggerBlobDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `orbix-certificate-batches-${dateStr}.csv`);
-}
-
-/** Generates and downloads a formatted PDF report of issued certificates. */
-export async function downloadCertificatesPdf(certificates: CertificateItem[], searchQuery?: string): Promise<void> {
+/** Resolves the title, subtitle, rows, and filenames for certificate PDF/CSV exports. */
+export function buildCertificatesExportConfig(
+    certificates: CertificateItem[],
+    searchQuery?: string,
+    eventTitle?: string | null
+) {
+    const trimmedEvent = String(eventTitle || "").trim();
+    const reportTitle = trimmedEvent ? `Orbix - ${trimmedEvent} Certificates` : "Orbix - All Certificates";
     const filterNote = searchQuery?.trim() ? `  |  Filter: "${searchQuery.trim()}"` : "";
-    const bytes = await buildTablePdf({
-        title: "Orbix - All Certificates",
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const eventSlug = slugifyEventFilenamePart(trimmedEvent);
+
+    return {
+        title: reportTitle,
         subtitle: `Exported ${new Date().toLocaleDateString()}  |  ${certificates.length} certificate(s)${filterNote}`,
         columns: CERTIFICATE_COLUMNS,
         rows: mapCertificateRows(certificates),
-    });
+        csvFilename: eventSlug ? `orbix-${eventSlug}-certificates-${dateStr}.csv` : `orbix-certificates-${dateStr}.csv`,
+        pdfFilename: eventSlug ? `orbix-${eventSlug}-certificates-${dateStr}.pdf` : `orbix-certificates-${dateStr}.pdf`,
+    };
+}
+
+/** Triggers browser download of the issued certificates CSV report. */
+export function downloadCertificatesCsv(certificates: CertificateItem[], eventTitle?: string | null): void {
+    const csv = buildCertificatesCsv(certificates);
+    const { csvFilename } = buildCertificatesExportConfig(certificates, undefined, eventTitle);
+    triggerBlobDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), csvFilename);
+}
+
+/** Triggers browser download of the sent batches CSV report. */
+export function downloadBatchesCsv(batches: CertificateBatchRecord[], eventTitle?: string | null): void {
+    const csv = buildBatchesCsv(batches);
     const dateStr = new Date().toISOString().slice(0, 10);
+    const eventSlug = slugifyEventFilenamePart(eventTitle);
+    const filename = eventSlug
+        ? `orbix-${eventSlug}-batches-${dateStr}.csv`
+        : `orbix-certificate-batches-${dateStr}.csv`;
+    triggerBlobDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), filename);
+}
+
+/** Generates and downloads a formatted PDF report of issued certificates. */
+export async function downloadCertificatesPdf(
+    certificates: CertificateItem[],
+    searchQuery?: string,
+    eventTitle?: string | null
+): Promise<void> {
+    const config = buildCertificatesExportConfig(certificates, searchQuery, eventTitle);
+    const bytes = await buildTablePdf({
+        title: config.title,
+        subtitle: config.subtitle,
+        columns: config.columns,
+        rows: config.rows,
+    });
     triggerBlobDownload(
         new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
-        `orbix-certificates-${dateStr}.pdf`
+        config.pdfFilename
     );
 }
 
 /** Generates and downloads a formatted PDF report of sent certificate batches. */
-export async function downloadBatchesPdf(batches: CertificateBatchRecord[]): Promise<void> {
+export async function downloadBatchesPdf(
+    batches: CertificateBatchRecord[],
+    eventTitle?: string | null
+): Promise<void> {
+    const trimmedEvent = String(eventTitle || "").trim();
+    const reportTitle = trimmedEvent ? `Orbix - ${trimmedEvent} Sent Batches` : "Orbix - Sent Batches";
     const bytes = await buildTablePdf({
-        title: "Orbix - Sent Batches",
+        title: reportTitle,
         subtitle: `Exported ${new Date().toLocaleDateString()}  |  ${batches.length} batch(es)`,
         columns: BATCH_COLUMNS,
         rows: mapBatchRows(batches),
     });
     const dateStr = new Date().toISOString().slice(0, 10);
+    const eventSlug = slugifyEventFilenamePart(trimmedEvent);
+    const filename = eventSlug
+        ? `orbix-${eventSlug}-batches-${dateStr}.pdf`
+        : `orbix-certificate-batches-${dateStr}.pdf`;
     triggerBlobDownload(
         new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
-        `orbix-certificate-batches-${dateStr}.pdf`
+        filename
     );
 }

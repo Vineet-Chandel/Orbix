@@ -15,7 +15,7 @@ import {
     FolderKanban,
 } from "lucide-react";
 import { ProjectCard } from "../../../../components/projects/ProjectCard";
-import { ConnectButton } from "../../../../components/ConnectButton";
+import { ConnectButton } from "../../../../components/buttons";
 import {
     demoPublicProfile,
     demoConnectedPortals,
@@ -46,6 +46,7 @@ import { DevelopmentContributionsView } from "../../../../app/Dashboard/Developm
 import { DevelopmentAnalyticsView } from "../../../../app/Dashboard/DevelopmentAnalytics/DevelopmentAnalyticsSection";
 import { ConnectedAccountsSection } from "../../../../app/Profile/ConnectedAccountsSection";
 import { BioPreviewBody, getCleanDisplayHandle } from "../../../../app/Profile/profileShowcaseShared";
+import { markBootMilestone } from "../../../../seo/landingBootReadiness";
 
 /**
  * Pure static-data developer profile showcase rendered inside the personal-account landing hero.
@@ -91,6 +92,12 @@ export function ProfileShowcase() {
 
     const cardScale = Math.min(containerWidth / 1200, 1);
 
+    useEffect(() => {
+        if (containerWidth > 0) {
+            markBootMilestone("demo-profile-mounted", 82);
+        }
+    }, [containerWidth]);
+
     const publishedProjects = useMemo(
         () => demoProjects.filter((p) => p.isPublished && (p.showOnProfile ?? true)),
         []
@@ -125,7 +132,10 @@ export function ProfileShowcase() {
     const contentWidth = "w-full max-w-[1600px] mx-auto";
 
     return (
-        <div className="public-profile-page pb-4 embedded-showcase-container bg-[#FAF6EE] text-neutral-900 font-sans antialiased selection:bg-black selection:text-white">
+        <div
+            data-orbix-demo-ready={containerWidth > 0 ? "true" : undefined}
+            className="public-profile-page pb-4 embedded-showcase-container bg-[#FAF6EE] text-neutral-900 font-sans antialiased selection:bg-black selection:text-white"
+        >
             <main className="w-full min-w-0 px-2.5 xs:px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4">
                 {/* 3/4 Main Card + 1/4 Sidebar Card Section */}
                 <div className={`${contentWidth} mb-10`}>

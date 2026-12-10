@@ -16,6 +16,7 @@ export interface CertificateItem {
     recipientEmail?: string;
     description: string;
     credentialCode: string;
+    publicVerificationId?: string | null;
     signerName?: string;
     signerRole?: string;
     issueDate: string;
