@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { OrbixLogo } from '../components/OrbixLogo';
+import { FaqIllustration, faqModelForIndex } from '../components/FaqIllustrations';
 import {
     ArrowUpRight,
     Award,
@@ -274,6 +275,7 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
     const headingId = useId();
     const prefersReducedMotion = useReducedMotion();
     const activeCluster = FAQ_CLUSTERS.find((c) => c.id === activeClusterId) ?? FAQ_CLUSTERS[0];
+    const modelOffset = FAQ_CLUSTERS.slice(0, FAQ_CLUSTERS.indexOf(activeCluster)).reduce((count, cluster) => count + cluster.items.length, 0);
 
     const handleSelectCluster = (cluster: FaqCluster) => {
         setActiveClusterId(cluster.id);
@@ -287,70 +289,63 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
     return (
         <section
             aria-labelledby={headingId}
-            className="w-full pt-14 sm:pt-20 relative z-10 font-sans"
+            className="w-full bg-[#FAF6EE] relative z-10 font-sans"
         >
-            <div className="w-full bg-white overflow-hidden">
+            <div className="w-full bg-[#FAF6EE] overflow-hidden">
                 {/* Crawlable Brand Overview & Quick Product Links (SSR + SEO) */}
-                <div
-                    aria-labelledby="orbix-overview"
-                    className="w-full bg-white p-6 sm:p-8 space-y-5"
-                >
-                    <div className="space-y-2.5 max-w-4xl">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] text-[11px] font-black uppercase tracking-wider text-black">
-                            <OrbixLogo className="w-3.5 h-3.5 text-black" />
-                            <span>The Orbix World</span>
+                <section aria-labelledby="orbix-overview" className="w-full bg-[#FAF6EE] px-5 sm:px-10 lg:px-12 2xl:px-16 pt-10 sm:pt-16 lg:pt-20 pb-14 sm:pb-20">
+                    <div className="max-w-[1550px] mx-auto space-y-8 sm:space-y-10">
+                        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-end gap-5 lg:gap-16">
+                            <div className="space-y-4">
+                                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] text-[11px] font-black uppercase tracking-wider text-black">
+                                    <OrbixLogo className="w-3.5 h-3.5 text-black" />
+                                    <span>The Orbix World</span>
+                                </div>
+                                <h2 id="orbix-overview" className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-black tracking-tight leading-[1.1]">
+                                    What is Orbix?
+                                </h2>
+                            </div>
+                            <p className="max-w-3xl text-sm sm:text-base lg:text-lg font-medium leading-relaxed text-neutral-700">
+                                Orbix, also known as The Orbix World, lets developers connect coding accounts like GitHub and LeetCode in one shareable profile. Use it to track coding progress, compare global and college rankings, find campus events, and explore educator notes.
+                            </p>
                         </div>
 
-                        <h3
-                            id="orbix-overview"
-                            className="text-xl sm:text-2xl lg:text-3xl font-semibold text-black tracking-tight"
-                        >
-                            What is Orbix?
-                        </h3>
-
-                        <p className="max-w-3xl text-xs sm:text-sm lg:text-base font-medium leading-relaxed text-neutral-700">
-                            Orbix, also known as The Orbix World, lets developers connect coding accounts like GitHub and LeetCode in one shareable profile. Use it to track coding progress, compare global and college rankings, find campus events, and explore educator notes.
-                        </p>
-                    </div>
-
-                    <nav
-                        aria-label="Orbix features"
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t-2 border-black/10"
-                    >
-                        {OVERVIEW_LINKS.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                                <Link
-                                    key={item.to}
-                                    to={item.to}
-                                    className="group flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-[#FAF6EE] hover:bg-[#a2ff86] border-2 border-black shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#000] transition-all text-black"
-                                >
-                                    <span className="flex items-center gap-2.5 min-w-0">
-                                        <span className={`w-8 h-8 rounded-xl ${item.accent} border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0`}>
-                                            <Icon className="w-4 h-4 text-black stroke-[2.5]" aria-hidden="true" />
+                        <nav aria-label="Orbix features" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            {OVERVIEW_LINKS.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <Link
+                                        key={item.to}
+                                        to={item.to}
+                                        className="group flex flex-col justify-between gap-5 min-w-0 min-h-[108px] sm:min-h-[132px] p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[4px_4px_0px_#000] motion-safe:hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                                    >
+                                        <span className="flex items-start justify-between gap-2">
+                                            <span className={`w-10 h-10 rounded-xl ${item.accent} border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0`}>
+                                                <Icon className="w-5 h-5 text-black stroke-[2.5]" aria-hidden="true" />
+                                            </span>
+                                            <ArrowUpRight className="w-5 h-5 text-black shrink-0 stroke-[2.5] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
                                         </span>
-                                        <span className="text-xs sm:text-sm font-black tracking-tight truncate">
+                                        <span className="text-sm sm:text-base font-black tracking-tight leading-snug break-words">
                                             {item.label}
                                         </span>
-                                    </span>
-                                    <ArrowUpRight className="w-4 h-4 text-black shrink-0 stroke-[2.5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                </div>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                </section>
 
                 {/* Continuous upward-facing black scallops, joining the light and dark surfaces. */}
                 <div
                     aria-hidden="true"
-                    className="w-full h-7 sm:h-9 relative -mb-px pointer-events-none bg-white bg-repeat-x bg-bottom"
+                    className="w-full h-7 sm:h-9 relative -mb-px pointer-events-none bg-[#FAF6EE] bg-repeat-x bg-bottom"
                     style={{
                         backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36A36 36 0 0 1 72 36Z' fill='%23000000'/%3E%3C/svg%3E")`,
                         backgroundSize: '72px 100%',
                     }}
                 />
 
-                <div className="w-full bg-black text-white px-4 sm:px-8 pt-9 sm:pt-12 pb-7 sm:pb-10 space-y-8">
+                <div className="w-full bg-black text-white px-4 sm:px-8 pt-10 sm:pt-16 pb-12 sm:pb-16 space-y-10">
                     {/* Centered Hero Header */}
                     <div className="flex flex-col items-center text-center max-w-5xl mx-auto space-y-3.5">
                         <h2
@@ -410,18 +405,18 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                         >
                                             <polygon
                                                 points="18,2 182,2 198,25 182,48 18,48 2,25"
-                                                stroke={isActive ? "#a2ff86" : "#a3a3a3"}
+                                                stroke={isActive ? "#a2ff86" : "#ffffff"}
                                                 strokeWidth="2.2"
                                                 vectorEffect="non-scaling-stroke"
                                                 className={`transition-colors duration-150 ${
                                                     isActive
                                                         ? 'fill-[#a2ff86]'
-                                                        : 'fill-[#171717] group-hover:fill-[#262626]'
+                                                        : 'fill-white group-hover:fill-[#FAF6EE]'
                                                 }`}
                                             />
                                         </svg>
 
-                                        <span className={`relative z-10 inline-flex items-center gap-2 ${isActive ? "text-black" : "text-white"}`}>
+                                        <span className="relative z-10 inline-flex items-center gap-2 text-black">
                                             <Icon className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                                             <span>{cluster.label}</span>
                                         </span>
@@ -446,9 +441,9 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                             animate={{ opacity: 1, y: 0 }}
                             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                             transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: FAQ_EASE }}
-                            className="w-full space-y-3"
+                            className="w-full max-w-5xl mx-auto space-y-2.5"
                         >
-                            {activeCluster.items.map((item) => {
+                            {activeCluster.items.map((item, index) => {
                                 const Icon = item.icon;
                                 const isOpen = openItemId === item.id;
                                 const answerId = `faq-answer-${item.id}`;
@@ -457,12 +452,8 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                 return (
                                     <motion.div
                                         key={item.id}
-                                        animate={{
-                                            boxShadow: isOpen ? '4px 4px 0px #262626' : '2px 2px 0px #262626',
-                                        }}
-                                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: FAQ_EASE }}
-                                        className={`w-full rounded-2xl border-2 transition-colors duration-200 overflow-hidden ${
-                                            isOpen ? 'bg-[#171717] border-[#a2ff86]' : 'bg-[#111111] border-neutral-700 hover:bg-[#1a1a1a] hover:border-neutral-500'
+                                        className={`w-full rounded-2xl border transition-colors duration-300 overflow-hidden ${
+                                            isOpen ? 'bg-[#171717] border-[#a2ff86]/60' : 'bg-[#101010] border-neutral-800 hover:bg-[#171717] hover:border-neutral-600'
                                         }`}
                                     >
                                         <button
@@ -471,7 +462,7 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                             aria-expanded={isOpen}
                                             aria-controls={answerId}
                                             onClick={() => toggleItem(item.id)}
-                                            className="w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:px-6 sm:py-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a2ff86]"
+                                            className="w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:px-5 sm:py-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a2ff86]"
                                         >
                                             <span className="flex items-center gap-3 sm:gap-4 min-w-0">
                                                 <motion.span
@@ -561,22 +552,27 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                                                 : { duration: 0.24, ease: FAQ_EASE },
                                                         }}
                                                         style={{ transformOrigin: 'top' }}
-                                                        className="px-4 sm:px-6 pb-5 pl-16 sm:pl-[4.75rem] space-y-3"
+                                                        className="px-4 sm:px-6 pb-6 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] gap-4 md:gap-8 items-center"
                                                     >
-                                                        <p className="text-xs sm:text-sm lg:text-base font-medium text-neutral-300 leading-relaxed max-w-5xl">
-                                                            {item.answer}
-                                                        </p>
-                                                        {item.link && (
-                                                            <div>
-                                                                <Link
-                                                                    to={item.link.to}
-                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#262626] hover:bg-[#a2ff86] hover:text-black border-2 border-neutral-500 shadow-[2px_2px_0px_#000] text-xs font-black text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a2ff86]"
-                                                                >
-                                                                    <span>{item.link.label}</span>
-                                                                    <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                                                                </Link>
-                                                            </div>
-                                                        )}
+                                                        <div className="min-w-0 space-y-4 sm:pl-[3.25rem]">
+                                                            <p className="text-sm sm:text-base font-medium text-neutral-300 leading-relaxed max-w-xl">
+                                                                {item.answer}
+                                                            </p>
+                                                            {item.link && (
+                                                                <div>
+                                                                    <Link
+                                                                        to={item.link.to}
+                                                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#262626] hover:bg-[#a2ff86] hover:text-black border-2 border-neutral-500 shadow-[2px_2px_0px_#000] text-xs font-black text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a2ff86]"
+                                                                    >
+                                                                        <span>{item.link.label}</span>
+                                                                        <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                                                    </Link>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0 flex justify-center items-center py-1 md:py-0">
+                                                            <FaqIllustration model={faqModelForIndex(modelOffset + index)} />
+                                                        </div>
                                                     </motion.div>
                                                 </motion.div>
                                             )}

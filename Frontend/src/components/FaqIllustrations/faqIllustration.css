@@ -1,0 +1,23 @@
+.faq-art-svg { overflow: visible; }
+.faq-art-float { animation: faq-art-float 5.8s ease-in-out infinite; transform-origin: center; }
+.faq-art-key { animation: faq-art-key 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.faq-art-delay { animation-delay: .55s; }
+.faq-art-wiggle { animation: faq-art-wiggle 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.faq-art-spark { animation: faq-art-spark 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.faq-art-blink { animation: faq-art-blink 6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.faq-art-load { animation: faq-art-load 4s steps(6,end) infinite; transform-origin: left; transform-box: fill-box; }
+.faq-art-liquid { animation: faq-art-liquid 3.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.faq-art-bubbles { animation: faq-art-bubbles 3.4s ease-in-out infinite; }
+.faq-art-steam { animation: faq-art-steam 3s ease-in-out infinite; }
+@keyframes faq-art-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+@keyframes faq-art-key { 0%,18%,100% { transform: translateY(0) } 8% { transform: translateY(5px) } }
+@keyframes faq-art-wiggle { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(4deg) } }
+@keyframes faq-art-spark { 0%,100% { transform: scale(.78) rotate(-8deg); opacity: .75 } 50% { transform: scale(1.12) rotate(8deg); opacity: 1 } }
+@keyframes faq-art-blink { 0%,45%,52%,100% { transform: scaleY(1) } 48% { transform: scaleY(.12) } }
+@keyframes faq-art-load { from { transform: scaleX(.16) } to { transform: scaleX(1) } }
+@keyframes faq-art-liquid { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(.8) } }
+@keyframes faq-art-bubbles { 0%,100% { transform: translateY(0); opacity:.8 } 50% { transform: translateY(-8px); opacity:1 } }
+@keyframes faq-art-steam { 0%,100% { transform: translateY(2px); opacity:.25 } 50% { transform: translateY(-5px); opacity:.8 } }
+@media (prefers-reduced-motion: reduce) {
+  .faq-art-svg *, .faq-art-svg { animation: none !important; }
+}
