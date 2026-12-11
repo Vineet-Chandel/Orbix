@@ -40,6 +40,7 @@ export interface StudentCampusClubsPureViewProps {
     onRetry?: () => void;
     onOpenMobileSidebar?: () => void;
     disableRemoteModalFetch?: boolean;
+    showcaseContent?: boolean;
     showBottomIllustration?: boolean;
     headingAs?: "h1" | "h2";
     sectionClassName?: string;
@@ -61,6 +62,7 @@ export const StudentCampusClubsPureView: React.FC<StudentCampusClubsPureViewProp
     onRetry,
     onOpenMobileSidebar,
     disableRemoteModalFetch = false,
+    showcaseContent = false,
     showBottomIllustration = true,
     headingAs = "h1",
     sectionClassName = DEFAULT_SECTION_CLASS,
@@ -207,7 +209,7 @@ export const StudentCampusClubsPureView: React.FC<StudentCampusClubsPureViewProp
                             </HeadingTag>
                         </div>
                         <p className="text-xs sm:text-sm font-bold text-neutral-700">
-                            Explore verified student organizations, technical chapters, and developer societies at your college.
+                            {showcaseContent ? "Discover example student communities, technical chapters, and developer societies across institutions." : "Explore verified student organizations, technical chapters, and developer societies at your college."}
                         </p>
                     </div>
 
@@ -519,7 +521,7 @@ export const StudentCampusClubsPureView: React.FC<StudentCampusClubsPureViewProp
                     <div className="space-y-4">
                         <div className="flex items-center justify-between px-1">
                             <span className="text-xs font-bold text-neutral-600">
-                                Showing <strong>{filteredClubs.length}</strong> of <strong>{clubs.length}</strong> student organization{clubs.length === 1 ? "" : "s"} at <strong className="text-black">{displayCollegeName}</strong>
+                                Showing <strong>{filteredClubs.length}</strong> of <strong>{clubs.length}</strong> student organization{clubs.length === 1 ? "" : "s"} {showcaseContent ? "· Illustrative examples" : <>at <strong className="text-black">{displayCollegeName}</strong></>}
                             </span>
                         </div>
 

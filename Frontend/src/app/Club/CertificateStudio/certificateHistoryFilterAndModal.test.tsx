@@ -200,3 +200,18 @@ test("BatchesAndRegistryView replaces Refresh button with Event Filter and dynam
     assert.match(source, /downloadCertificatesCsv\(filteredCerts,\s*selectedEventLabel\)/);
     assert.match(source, /downloadCertificatesPdf\(filteredCerts,\s*searchQuery,\s*selectedEventLabel\)/);
 });
+
+test("Certificate History uses a viewport backdrop and responsive independent ledger", () => {
+    const root = path.join(process.cwd(), "src/app/Club/CertificateStudio");
+    const workspace = fs.readFileSync(path.join(root, "CertificateStudioWorkspace.tsx"), "utf8");
+    const history = fs.readFileSync(path.join(root, "BatchesAndRegistryView.tsx"), "utf8");
+    assert.match(workspace, /isHistoryModalOpen && createPortal\(/);
+    assert.match(workspace, /fixed inset-0 z-\[9990\]/);
+    assert.match(workspace, /fixed inset-x-0 bottom-0 top-6/);
+    assert.match(workspace, /document\.body/);
+    assert.equal((history.match(/md:hidden divide-y divide-black\/10/g) || []).length, 2);
+    assert.equal((history.match(/hidden md:block/g) || []).length, 2);
+    assert.match(history, /Search name, ID, or award/);
+    assert.match(history, /Direct Issue/);
+    assert.doesNotMatch(history, /@\{c\.recipientEmail/);
+});

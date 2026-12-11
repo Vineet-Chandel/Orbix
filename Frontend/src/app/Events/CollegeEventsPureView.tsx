@@ -811,7 +811,7 @@ export const CollegeEventsPureView: React.FC<CollegeEventsPureViewProps> = ({
                                 College &amp; National Events Hub
                             </HeadingTag>
                             <p className="mt-1 text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
-                                Discover flagship hackathons, hands-on club workshops, and inter-college competitions.
+                                {staticEngagement ? "Illustrative examples of hackathons, hands-on workshops, and inter-college competitions." : "Discover flagship hackathons, hands-on club workshops, and inter-college competitions."}
                             </p>
                         </div>
                     </div>

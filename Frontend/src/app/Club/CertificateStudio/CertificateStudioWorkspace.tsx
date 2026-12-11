@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import {
     Award,
@@ -280,8 +281,13 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") setIsHistoryModalOpen(false);
         };
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
         window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
     }, [isHistoryModalOpen]);
 
     // Active design document and template reference
@@ -807,21 +813,21 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
             </AnimatePresence>
 
             {/* Full-screen modal displaying Certificate History centered */}
-            {isHistoryModalOpen && (
+            {isHistoryModalOpen && createPortal(
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-label="Certificate History"
-                    className="fixed inset-0 z-[9990] bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 md:p-10"
+                    className="fixed inset-0 z-[9990] bg-black/55 backdrop-blur-xs"
                     onClick={() => setIsHistoryModalOpen(false)}
                 >
                     <div
-                        className="w-full max-w-6xl max-h-[88vh] flex flex-col rounded-2xl border-4 border-black bg-[#FAF6EE] shadow-[8px_8px_0px_#000] overflow-hidden"
+                        className="fixed inset-x-0 bottom-0 top-6 rounded-t-3xl sm:inset-6 sm:rounded-3xl bg-[#FAF8F5] border-2 border-black shadow-[0_-4px_0px_#000] sm:shadow-[6px_6px_0px_#000] flex flex-col overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="bg-white border-b-3 border-black px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                        <div className="px-4 py-3 sm:px-6 sm:py-4 bg-white border-b-2 border-black flex items-center justify-between gap-3 shrink-0">
                             <div className="flex items-center gap-2">
-                                <span className="px-3.5 py-1.5 rounded-xl border-2 border-black bg-[#FFE566] shadow-[2px_2px_0px_#000] text-xs font-black text-black flex items-center gap-1.5">
+                                <span className="px-3.5 py-1.5 rounded-xl border-2 border-black bg-[#FDE047] shadow-[2px_2px_0px_#000] text-xs font-black text-black flex items-center gap-1.5">
                                     <History className="w-3.5 h-3.5 stroke-[2.5]" />
                                     <span>Certificate History</span>
                                 </span>
@@ -838,13 +844,13 @@ export const CertificateStudioWorkspace: React.FC<CertificateStudioWorkspaceProp
                             </button>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                        <div className="flex-1 min-h-0 flex flex-col">
                             <Suspense fallback={<WorkspacePanelLoader label="Loading records…" />}>
                                 <BatchesAndRegistryView />
                             </Suspense>
                         </div>
                     </div>
-                </div>
+                </div>, document.body
             )}
         </div>
     );

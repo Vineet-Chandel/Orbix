@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
     Search,
+    Copy,
     Download,
     Share2,
     Trash2,
@@ -48,7 +49,6 @@ import {
     type CertificateBatchRecord,
 } from "../../../api/certificateStudioApi";
 import { CertificateModal } from "../../common/CertificateModal";
-import { ConfirmationModal } from "../../../components/ConfirmationModal";
 
 export const BatchesAndRegistryView: React.FC = () => {
     const toast = useToast();
@@ -334,17 +334,119 @@ export const BatchesAndRegistryView: React.FC = () => {
         }
     };
 
+    const batchActions = (b: CertificateBatchRecord) => (
+        <div className="flex items-center justify-end gap-1.5">
+            {/* Download CSV Generation Report */}
+            <button
+                type="button"
+                onClick={() => handleDownloadReport(b.id)}
+                className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 text-neutral-800 shadow-[1px_1px_0px_#000] cursor-pointer"
+                title="Download Audit Report (CSV)"
+            >
+                <Download className="w-3.5 h-3.5" />
+            </button>
+
+            {/* View Item Errors */}
+            {b.failedCount > 0 && (
+                <button
+                    type="button"
+                    onClick={() => handleInspectErrors(b.id, b.title)}
+                    disabled={loadingErrorsBatchId === b.id}
+                    className="p-1.5 rounded-lg border border-black bg-red-50 hover:bg-red-100 text-red-700 shadow-[1px_1px_0px_#000] cursor-pointer"
+                    title="Inspect Generation Errors"
+                >
+                    <FileText className="w-3.5 h-3.5" />
+                </button>
+            )}
+
+            {/* Retry Failed */}
+            {b.failedCount > 0 && (
+                <button
+                    type="button"
+                    onClick={() => handleRetryBatch(b.id)}
+                    className="p-1.5 rounded-lg border border-black bg-[#FDE047] hover:bg-[#ebd04e] text-black shadow-[1px_1px_0px_#000] cursor-pointer"
+                    title="Retry Failed Recipients"
+                >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+            )}
+
+            {/* Cancel active batch */}
+            {(b.status === "processing" || b.status === "queued") && (
+                <button
+                    type="button"
+                    onClick={() => handleCancelBatch(b.id)}
+                    className="p-1.5 rounded-lg border border-black bg-red-100 hover:bg-red-200 text-red-800 shadow-[1px_1px_0px_#000] cursor-pointer"
+                    title="Cancel Batch Processing"
+                >
+                    <XCircle className="w-3.5 h-3.5" />
+                </button>
+            )}
+        </div>
+    );
+    const credentialActions = (c: CertificateItem) => (
+        <NeoSelect
+            variant="menu"
+            triggerClassName="w-8 h-8 rounded-lg border-[1.5px] border-black"
+            align="right"
+            portal
+            dropdownWidth={190}
+            aria-label={`Actions for ${c.recipientName}`}
+            triggerContent={<MoreVertical className="w-4 h-4 text-black" />}
+            onChange={(action) => {
+                if (action === "preview") setInspectCert(c);
+                else if (action === "download") handleDownloadSingleCert(c.id);
+                else if (action === "share") handleCopyVerifyLink(c.credentialCode);
+                else if (action === "delete") setRevokingCert(c);
+            }}
+            options={[
+                {
+                    value: "preview",
+                    label: "Preview",
+                    icon: <Eye className="w-4 h-4 text-black" />,
+                },
+                {
+                    value: "download",
+                    label: "Download",
+                    icon: <Download className="w-4 h-4 text-black" />,
+                },
+                {
+                    value: "share",
+                    label: "Share",
+                    icon: <Share2 className="w-4 h-4 text-black" />,
+                },
+                {
+                    value: "delete",
+                    label: "Delete",
+                    icon: <Trash2 className="w-4 h-4 text-red-600" />,
+                    destructive: true,
+                },
+            ]}
+        />
+    );
+    const email = (c: CertificateItem) => c.recipientEmail?.replace(/^@+/, "") || "student";
+    const date = (value: string) => new Date(value).toLocaleDateString("en-GB");
+    const copyCode = async (code: string) => {
+        try {
+            await navigator.clipboard.writeText(code);
+            toast.success("Credential ID copied!");
+        } catch {
+            toast.error("Could not copy credential ID.");
+        }
+    };
+
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col flex-1 min-h-0 min-w-0">
             {/* Sub-tabs header */}
-            <div className="p-4 bg-white rounded-2xl border-3 border-black shadow-[3px_3px_0px_#000] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+            <div className="mx-3 mt-3 sm:mx-6 sm:mt-5 p-3 sm:p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] shrink-0">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                <div className="grid grid-cols-2 lg:inline-flex gap-2">
                     <button
                         type="button"
                         onClick={() => setActiveSubTab("registry")}
-                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer max-w-[260px] sm:max-w-[360px] truncate ${
+                        className={`h-10 px-2 sm:px-4 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                             activeSubTab === "registry"
-                                ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
+                                ? "bg-[#86EFAC] text-black shadow-[2px_2px_0px_#000]"
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                         title={
@@ -353,45 +455,45 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 : `All Certificates (${certificates.length})`
                         }
                     >
-                        {selectedEventLabel
-                            ? `${formatEventCertificatesLabel(selectedEventLabel)} (${eventScopedCerts.length})`
-                            : `All Certificates (${certificates.length})`}
+                        <span className="sm:hidden">All ({eventScopedCerts.length})</span>
+                        <span className="hidden sm:inline">All Certificates ({eventScopedCerts.length})</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => setActiveSubTab("batches")}
-                        className={`px-4 py-2 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer ${
+                        className={`h-10 px-2 sm:px-4 rounded-xl border-2 border-black text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                             activeSubTab === "batches"
-                                ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
+                                ? "bg-[#86EFAC] text-black shadow-[2px_2px_0px_#000]"
                                 : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                     >
-                        Sent Batches ({eventScopedBatches.length})
+                        <span className="sm:hidden">Batches ({eventScopedBatches.length})</span>
+                        <span className="hidden sm:inline">Sent Batches ({eventScopedBatches.length})</span>
                     </button>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="grid grid-cols-[1fr_1fr_auto] lg:flex items-center gap-2">
                     <button
                         type="button"
                         onClick={handleExportDataCsv}
                         disabled={activeRowCount === 0}
-                        className="px-3 py-2 rounded-xl border-2 border-black bg-[#FAF6EE] hover:bg-[#FFE566] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                        className="h-9 px-3 rounded-xl border-[1.5px] border-black bg-[#FAF8F5] hover:bg-[#FDE047] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed transition-colors"
                         title="Download current table data as CSV"
                     >
                         <FileSpreadsheet className="w-3.5 h-3.5 text-black stroke-[2.3]" />
-                        <span>Download CSV</span>
+                        <span className="sm:hidden">CSV</span><span className="hidden sm:inline">Download CSV</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => void handleExportDataPdf()}
                         disabled={activeRowCount === 0 || exportingPdf}
-                        className="px-3 py-2 rounded-xl border-2 border-black bg-[#FFE566] hover:bg-[#FDD835] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                        className="h-9 px-3 rounded-xl border-[1.5px] border-black bg-[#FDE047] hover:bg-[#FDD835] disabled:opacity-40 text-xs font-black text-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed transition-colors"
                         title="Download current table data as PDF"
                     >
                         <FileText className="w-3.5 h-3.5 text-black stroke-[2.3]" />
-                        <span>{exportingPdf ? "Generating PDF..." : "Download PDF"}</span>
+                        <span className="sm:hidden">{exportingPdf ? "Wait…" : "PDF"}</span><span className="hidden sm:inline">{exportingPdf ? "Generating PDF..." : "Download PDF"}</span>
                     </button>
 
                     <NeoSelect
@@ -402,7 +504,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                         align="right"
                         dropdownWidth={300}
                         aria-label="Filter certificates by event"
-                        triggerClassName={`px-3 py-2 rounded-xl border-2 border-black text-xs font-black gap-1.5 shadow-[2px_2px_0px_#000] transition-colors ${
+                        triggerClassName={`h-9 px-3 rounded-xl border-[1.5px] border-black text-xs font-black gap-1.5 shadow-[2px_2px_0px_#000] transition-colors ${
                             selectedEventLabel
                                 ? "bg-[#E9D5FF] text-black hover:bg-[#DEC0FF]"
                                 : "bg-white text-black hover:bg-neutral-100"
@@ -413,28 +515,26 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 title={selectedEventLabel ? `Filtered by: ${selectedEventLabel}` : "Filter by event"}
                             >
                                 <Filter className="w-3.5 h-3.5 text-black shrink-0" />
-                                <span className="truncate">{selectedEventLabel || "Filter"}</span>
+                                <span className="whitespace-nowrap">Filter</span>
                             </span>
                         }
                     />
                 </div>
+                </div>
+                {selectedEventLabel && <p className="mt-2 text-xs text-neutral-600 break-words">Filtered by: {selectedEventLabel}</p>}
+                {activeSubTab === "registry" && (
+                    <div className="mt-2.5 pt-2.5 border-t border-black/10 flex items-center gap-3">
+                        <label className="h-10 w-full md:max-w-md rounded-xl bg-[#FAF8F5] border border-black/20 focus-within:border-black focus-within:bg-white px-3 flex items-center gap-2">
+                            <Search className="w-4 h-4 text-neutral-500 shrink-0" />
+                            <input type="search" aria-label="Search certificates" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search name, ID, or award..." className="min-w-0 w-full bg-transparent text-xs outline-none" />
+                        </label>
+                    </div>
+                )}
             </div>
 
             {/* SUB-TAB 1: ISSUED CREDENTIALS REGISTRY */}
             {activeSubTab === "registry" && (
-                <div className="p-5 sm:p-6 bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                    {/* Search */}
-                    <div className="relative max-w-md">
-                        <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by student name, credential ID, or title..."
-                            className="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-black text-xs font-bold focus:outline-none bg-[#FAF6EE]"
-                        />
-                    </div>
-
+                <div className="mx-3 my-3 sm:mx-6 sm:my-5 flex-1 min-h-0 overflow-auto rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
                     {loadingCerts ? (
                         <div className="p-12 text-center text-xs font-bold text-neutral-500">
                             Loading issued credentials...
@@ -444,10 +544,11 @@ export const BatchesAndRegistryView: React.FC = () => {
                             No credentials found. Issue certificates from an event roster or template to populate this registry.
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                        <div className="hidden md:block">
                             <table className="w-full text-left text-xs">
-                                <thead>
-                                    <tr className="border-b-2 border-black/15 bg-[#FAF6EE] text-black">
+                                <thead className="sticky top-0 z-10">
+                                    <tr className="border-b-2 border-black bg-[#FAF8F5] text-black">
                                         <th className="p-3 font-black">Credential ID</th>
                                         <th className="p-3 font-black">Recipient</th>
                                         <th className="p-3 font-black">Award Title</th>
@@ -458,77 +559,64 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 </thead>
                                 <tbody className="divide-y divide-neutral-200">
                                     {filteredCerts.map((c) => (
-                                        <tr key={c.id} className="hover:bg-neutral-50 transition-colors">
-                                            <td className="p-3 font-mono font-black text-black">
-                                                {c.credentialCode}
+                                        <tr key={c.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
+                                            <td className="p-3 font-mono text-xs font-bold whitespace-nowrap text-black">
+                                                <button type="button" onClick={() => void copyCode(c.credentialCode)} className="inline-flex items-center gap-1" title="Copy credential ID">{c.credentialCode}<Copy className="w-3 h-3 opacity-50" /></button>
                                             </td>
                                             <td className="p-3">
                                                 <div className="font-black text-black">{c.recipientName}</div>
-                                                <div className="text-[10px] text-neutral-500">@{c.recipientEmail || "student"}</div>
+                                                <div className="text-[10px] text-neutral-500">{email(c)}</div>
                                             </td>
                                             <td className="p-3">
                                                 <div className="font-bold text-black">{c.title}</div>
-                                                <span className="px-1.5 py-0.5 text-[9px] font-black rounded uppercase bg-[#FAF6EE] border border-black/20">
+                                                <span className="px-1.5 py-0.5 text-[9px] font-black rounded uppercase bg-[#FAF8F5] border border-black/20">
                                                     {c.certificateType}
                                                 </span>
                                             </td>
                                             <td className="p-3 font-medium text-neutral-700">
-                                                {c.eventTitle || "—"}
+                                                {c.eventTitle || "Direct Issue"}
                                             </td>
                                             <td className="p-3 text-neutral-500 whitespace-nowrap">
-                                                {new Date(c.issueDate).toLocaleDateString()}
+                                                {date(c.issueDate)}
                                             </td>
                                             <td className="p-3 text-right">
-                                                <NeoSelect
-                                                    variant="menu"
-                                                    align="right"
-                                                    portal
-                                                    dropdownWidth={190}
-                                                    aria-label={`Actions for ${c.recipientName}`}
-                                                    triggerContent={<MoreVertical className="w-4 h-4 text-black" />}
-                                                    onChange={(action) => {
-                                                        if (action === "preview") setInspectCert(c);
-                                                        else if (action === "download") handleDownloadSingleCert(c.id);
-                                                        else if (action === "share") handleCopyVerifyLink(c.credentialCode);
-                                                        else if (action === "delete") setRevokingCert(c);
-                                                    }}
-                                                    options={[
-                                                        {
-                                                            value: "preview",
-                                                            label: "Preview",
-                                                            icon: <Eye className="w-4 h-4 text-black" />,
-                                                        },
-                                                        {
-                                                            value: "download",
-                                                            label: "Download",
-                                                            icon: <Download className="w-4 h-4 text-black" />,
-                                                        },
-                                                        {
-                                                            value: "share",
-                                                            label: "Share",
-                                                            icon: <Share2 className="w-4 h-4 text-black" />,
-                                                        },
-                                                        {
-                                                            value: "delete",
-                                                            label: "Delete",
-                                                            icon: <Trash2 className="w-4 h-4 text-red-600" />,
-                                                            destructive: true,
-                                                        },
-                                                    ]}
-                                                />
+                                                {credentialActions(c)}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
+                        <div className="md:hidden divide-y divide-black/10">
+                            {filteredCerts.map((c) => (
+                                <article key={c.id} className="p-3.5 min-w-0">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <button type="button" onClick={() => void copyCode(c.credentialCode)} title="Copy credential ID" className="px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-black/20 font-mono text-[11px] font-bold whitespace-nowrap">{c.credentialCode}</button>
+                                        <div className="flex items-center gap-2 ml-auto">
+                                            <span className="text-xs text-neutral-500 whitespace-nowrap">{date(c.issueDate)}</span>
+                                            {credentialActions(c)}
+                                        </div>
+                                    </div>
+                                    <div className="mt-2 min-w-0">
+                                        <div className="text-sm font-extrabold text-neutral-950 break-words">{c.recipientName}</div>
+                                        <div className="text-xs text-neutral-500 truncate" title={email(c)}>{email(c)}</div>
+                                    </div>
+                                    <div className="mt-2.5 pt-2 border-t border-black/5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                                        <span className="px-2 py-1 rounded-md bg-[#FAF8F5] border border-black/20 font-bold break-words max-w-full">{c.title}</span>
+                                        <span className="px-2 py-1 rounded-md bg-[#86EFAC] border border-black/20 font-bold uppercase">{c.certificateType}</span>
+                                        <span className="px-2 py-1 rounded-md bg-[#FAF8F5] border border-black/20 break-words max-w-full">{c.eventTitle || "Direct Issue"}</span>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                        </>
                     )}
                 </div>
             )}
 
             {/* SUB-TAB 2: BATCH ISSUANCE HISTORY */}
             {activeSubTab === "batches" && (
-                <div className="p-5 sm:p-6 bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_#000] space-y-4">
+                <div className="mx-3 my-3 sm:mx-6 sm:my-5 flex-1 min-h-0 overflow-auto rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000]">
                     {eventScopedBatches.length === 0 ? (
                         <div className="p-12 text-center text-xs font-bold text-neutral-500 border-2 border-dashed border-neutral-300 rounded-2xl">
                             {selectedEventLabel
@@ -536,10 +624,11 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 : "No batches recorded. When you issue event or bulk certificates, batch progress logs appear here."}
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                        <div className="hidden md:block">
                             <table className="w-full text-left text-xs">
-                                <thead>
-                                    <tr className="border-b-2 border-black/15 bg-[#FAF6EE] text-black">
+                                <thead className="sticky top-0 z-10">
+                                    <tr className="border-b-2 border-black bg-[#FAF8F5] text-black">
                                         <th className="p-3 font-black">Batch Title</th>
                                         <th className="p-3 font-black">Event / Source</th>
                                         <th className="p-3 font-black">Template</th>
@@ -551,7 +640,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 </thead>
                                 <tbody className="divide-y divide-neutral-200">
                                     {eventScopedBatches.map((b) => (
-                                        <tr key={b.id} className="hover:bg-neutral-50">
+                                        <tr key={b.id} className="hover:bg-[#FAF8F5]/80">
                                             <td className="p-3 font-black text-black">
                                                 {b.title}
                                             </td>
@@ -568,7 +657,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                                                 <span
                                                     className={`px-2 py-0.5 rounded text-[10px] font-black uppercase border ${
                                                         b.status === "completed"
-                                                            ? "bg-[#a2ff86] border-emerald-800 text-black"
+                                                            ? "bg-[#86EFAC] border-emerald-800 text-black"
                                                             : b.status === "processing"
                                                             ? "bg-blue-100 border-blue-400 text-blue-800"
                                                             : b.status === "cancelled"
@@ -583,60 +672,29 @@ export const BatchesAndRegistryView: React.FC = () => {
                                                 {new Date(b.createdAt).toLocaleDateString()}
                                             </td>
                                             <td className="p-3 text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    {/* Download CSV Generation Report */}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDownloadReport(b.id)}
-                                                        className="p-1.5 rounded-lg border border-black bg-white hover:bg-neutral-100 text-neutral-800 shadow-[1px_1px_0px_#000] cursor-pointer"
-                                                        title="Download Audit Report (CSV)"
-                                                    >
-                                                        <Download className="w-3.5 h-3.5" />
-                                                    </button>
-
-                                                    {/* View Item Errors */}
-                                                    {b.failedCount > 0 && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleInspectErrors(b.id, b.title)}
-                                                            disabled={loadingErrorsBatchId === b.id}
-                                                            className="p-1.5 rounded-lg border border-black bg-red-50 hover:bg-red-100 text-red-700 shadow-[1px_1px_0px_#000] cursor-pointer"
-                                                            title="Inspect Generation Errors"
-                                                        >
-                                                            <FileText className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    )}
-
-                                                    {/* Retry Failed */}
-                                                    {b.failedCount > 0 && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleRetryBatch(b.id)}
-                                                            className="p-1.5 rounded-lg border border-black bg-[#FFE566] hover:bg-[#ebd04e] text-black shadow-[1px_1px_0px_#000] cursor-pointer"
-                                                            title="Retry Failed Recipients"
-                                                        >
-                                                            <RotateCcw className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    )}
-
-                                                    {/* Cancel active batch */}
-                                                    {(b.status === "processing" || b.status === "queued") && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleCancelBatch(b.id)}
-                                                            className="p-1.5 rounded-lg border border-black bg-red-100 hover:bg-red-200 text-red-800 shadow-[1px_1px_0px_#000] cursor-pointer"
-                                                            title="Cancel Batch Processing"
-                                                        >
-                                                            <XCircle className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    )}
-                                                </div>
+                                                {batchActions(b)}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
+                        <div className="md:hidden divide-y divide-black/10">
+                            {eventScopedBatches.map((b) => (
+                                <article key={b.id} className="p-3.5 text-xs space-y-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <strong className="text-sm break-words">{b.title}</strong>
+                                        <span className={`rounded-md border border-black/20 px-2 py-1 font-bold uppercase ${b.status === "completed" ? "bg-[#86EFAC]" : "bg-[#FAF8F5]"}`}>{b.status}</span>
+                                    </div>
+                                    <p className="break-words">{b.eventTitle || b.issuanceSource.toUpperCase()} · {b.templateName || "Standard Design"} (v{b.templateVersion})</p>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span>{b.successfulCount} / {b.totalRecipients} Issued · {date(b.createdAt)}</span>
+                                        {batchActions(b)}
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                        </>
                     )}
                 </div>
             )}
@@ -681,7 +739,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                                 value={revocationReason}
                                 onChange={(e) => setRevocationReason(e.target.value)}
                                 placeholder="e.g. Administrative error, Attendance falsification"
-                                className="w-full p-2 text-xs font-bold border-2 border-black rounded-xl bg-[#FAF6EE]"
+                                className="w-full p-2 text-xs font-bold border-2 border-black rounded-xl bg-[#FAF8F5]"
                             />
                         </div>
 
@@ -758,7 +816,7 @@ export const BatchesAndRegistryView: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => setInspectingErrorsBatch(null)}
-                                className="px-4 py-1.5 rounded-xl border-2 border-black bg-[#FFE566] text-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer"
+                                className="px-4 py-1.5 rounded-xl border-2 border-black bg-[#FDE047] text-black text-xs font-black shadow-[2px_2px_0px_#000] cursor-pointer"
                             >
                                 Close
                             </button>
@@ -767,17 +825,18 @@ export const BatchesAndRegistryView: React.FC = () => {
                 </div>
             )}
             {/* Cancel Batch Confirmation Modal */}
-            <ConfirmationModal
-                isOpen={Boolean(batchToCancel)}
-                onClose={() => setBatchToCancel(null)}
-                onConfirm={handleConfirmCancelBatch}
-                title="Cancel Generation Batch"
-                description="Are you sure you want to cancel this certificate issuance batch? Any pending or unprocessed certificates in this batch will be aborted."
-                confirmText="Cancel Batch"
-                confirmLabel="Abort Batch"
-                variant="danger"
-                isLoading={isCancellingBatch}
-            />
+            {batchToCancel && (
+                <div role="alertdialog" aria-modal="true" aria-label="Cancel Generation Batch" className="fixed inset-0 z-[140] flex items-center justify-center p-4 bg-black/70">
+                    <div className="w-full max-w-md bg-white border-2 border-black rounded-2xl shadow-[6px_6px_0px_#000] p-5 space-y-4">
+                        <h3 className="font-black text-black">Cancel Generation Batch</h3>
+                        <p className="text-sm text-neutral-700">Are you sure you want to cancel this certificate issuance batch? Any pending or unprocessed certificates in this batch will be aborted.</p>
+                        <div className="flex justify-end gap-2">
+                            <button type="button" disabled={isCancellingBatch} onClick={() => setBatchToCancel(null)} className="px-3 py-2 rounded-xl border-2 border-black font-bold text-xs">Close</button>
+                            <button type="button" disabled={isCancellingBatch} onClick={() => void handleConfirmCancelBatch()} className="px-3 py-2 rounded-xl border-2 border-black bg-red-500 text-white font-bold text-xs">{isCancellingBatch ? "Aborting…" : "Abort Batch"}</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

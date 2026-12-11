@@ -10,10 +10,10 @@ import {
 import { StudentCampusClubsPureView } from "../../../../app/Club/CollegeClubs/StudentCampusClubsPureView";
 import { CollegeEventsPureView } from "../../../../app/Events/CollegeEventsPureView";
 import {
-    MOCK_COLLEGES,
-    MOCK_CLUBS_DATA,
-    MOCK_COLLEGE_EVENTS_DATA,
-} from "./mockClubs";
+    SHOWCASE_COLLEGE,
+    SHOWCASE_CLUBS,
+    SHOWCASE_EVENTS,
+} from "./landingShowcaseData";
 import type { CollegeEventItem } from "../../../../api/collegeEventsApi";
 
 const SHOWCASE_FRAME_CLASS =
@@ -21,9 +21,9 @@ const SHOWCASE_FRAME_CLASS =
 
 export const ClubsShowcase: React.FC = () => {
     const navigate = useNavigate();
-    const defaultCollege = MOCK_COLLEGES[0];
+    const defaultCollege = SHOWCASE_COLLEGE;
 
-    const [eventsList, setEventsList] = useState<CollegeEventItem[]>(MOCK_COLLEGE_EVENTS_DATA);
+    const [eventsList, setEventsList] = useState<CollegeEventItem[]>(SHOWCASE_EVENTS);
 
     const handleToggleHeart = (ev: CollegeEventItem) => {
         setEventsList((prev) =>
@@ -70,7 +70,7 @@ export const ClubsShowcase: React.FC = () => {
                         </h2>
 
                         <p className="text-neutral-700 font-medium text-base sm:text-lg md:text-xl max-w-xl leading-relaxed">
-                            Explore verified student chapters, pan-India hackathons, and campus sessions. Connect with leads and never miss a college meetup.
+                            Explore verified student chapters, pan-India hackathons, and campus sessions. Connect with leads and discover learning opportunities across institutions.
                         </p>
 
                         <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -110,7 +110,7 @@ export const ClubsShowcase: React.FC = () => {
                                         Campus Clubs &amp; Chapters
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
-                                        Explore verified student organizations, technical chapters, and developer societies at your college.
+                                        Explore verified student organizations, technical chapters, and developer societies across institutions.
                                     </p>
                                 </div>
                             </div>
@@ -126,7 +126,7 @@ export const ClubsShowcase: React.FC = () => {
                                         Pan-India &amp; Campus Events
                                     </h3>
                                     <p className="text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
-                                        Restricted college workshops or open national hackathon arenas. Direct RSVPs with live pass synchronization.
+                                        Hands-on community workshops and open national hackathon arenas. Direct RSVPs with live pass synchronization.
                                     </p>
                                 </div>
                             </div>
@@ -154,7 +154,7 @@ export const ClubsShowcase: React.FC = () => {
             {/* EXACT CLUBS & EVENTS HUB COMPONENTS RENDERED WITH DUMMY DATA */}
             <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto space-y-10 relative z-10">
                 <StudentCampusClubsPureView
-                    clubs={MOCK_CLUBS_DATA}
+                    clubs={SHOWCASE_CLUBS}
                     collegeData={{
                         collegeName: defaultCollege.officialName,
                         collegeId: defaultCollege.id,
@@ -163,6 +163,7 @@ export const ClubsShowcase: React.FC = () => {
                         collegeAisheCode: defaultCollege.aisheCode,
                     }}
                     disableRemoteModalFetch={true}
+                    showcaseContent={true}
                     showBottomIllustration={false}
                     headingAs="h2"
                     sectionClassName={SHOWCASE_FRAME_CLASS}
