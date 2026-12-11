@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { ToastProvider } from "../../context/ToastContext.js";
 import type { CollegeEventItem } from "../../api/collegeEventsApi.js";
+import { EventCard, adaptClubEvent, clubEventOrganizerOptions } from "../../components/EventCard/index.js";
 import { CollegeEventsPureView } from "./CollegeEventsPureView.js";
 import { partitionHubEvents } from "./collegeEventsHubUtils.js";
 
@@ -262,7 +263,7 @@ describe("College & National Events Hub - Redesign, Quick Filters & Horizontal C
         assert.ok(html.includes("flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"));
         assert.ok(html.includes("flex items-start gap-3 min-w-0 lg:flex-1"));
         assert.ok(html.includes("w-11 h-11 shrink-0 mt-0.5 rounded-xl bg-[#FDE047]"));
-        assert.ok(html.includes("Discover flagship hackathons, hands-on club workshops, and inter-college competitions."));
+        assert.ok(html.includes("Illustrative examples of hackathons, hands-on workshops, and inter-college competitions."));
         assert.ok(!html.includes("Campus: <strong"));
         assert.ok(!html.includes("Pan India</span>"));
 
@@ -436,4 +437,61 @@ describe("College & National Events Hub - Redesign, Quick Filters & Horizontal C
         assert.ok(closedHtml.includes('data-pixel-color="red" data-pixel-animation="matrix"'), "Reg Closed uses red matrix PixelButton");
         assert.ok(closedHtml.includes(">Reg Closed<"));
     });
+});
+
+
+test("EventCard renders independently of the event hub", () => {
+    const event = makeEvent({
+        id: "reusable-card",
+        title: "Standalone Event",
+        scope: "PAN_INDIA",
+        status: "published",
+        startsAt: "2099-03-01T10:00:00+05:30",
+        endsAt: "2099-03-01T18:00:00+05:30",
+        registrationsCount: 12,
+        registrationUrl: "https://example.com/register",
+    });
+    const html = renderToStaticMarkup(createElement(
+        ToastProvider, null,
+        createElement(MemoryRouter, null, createElement(EventCard, {
+            event,
+            staticEngagement: true,
+        }))
+    ));
+    assert.ok(html.includes("Standalone Event"));
+    assert.ok(html.includes("12 registered"));
+    assert.ok(html.includes('id="IN-AN"'));
+    assert.ok(html.includes(">Register<"));
+    assert.ok(html.includes('href="https://example.com/register"'));
+    assert.ok(!html.includes("College &amp; National Events Hub"));
+
+    const source = readFileSync(new URL("./CollegeEventsPureView.tsx", import.meta.url), "utf8");
+    assert.ok(source.includes("<EventCard"));
+    assert.ok(!source.includes("Pinned Action Footer"));
+    assert.ok(!source.includes("Compact Logistics Box"));
+});
+
+test("shared EventCard preserves organizer workflow and metrics, including draft and cancelled events", () => {
+    for (const status of ["draft", "cancelled", "completed"] as const) {
+        const event = {
+            ...makeEvent({ id: "organizer-event", title: "Organizer Event", status }),
+            registrationsCount: 30, attendeesCount: 24, rejectedCount: 4, isOptimistic: true,
+        };
+        const adapted = adaptClubEvent(event, { name: "Example Club", slug: "example-club" });
+        const html = renderToStaticMarkup(createElement(
+            ToastProvider, null, createElement(MemoryRouter, null, createElement(EventCard, {
+                event: adapted, staticEngagement: true, organizer: clubEventOrganizerOptions(event),
+                onSelectEvent: () => {},
+            }))
+        ));
+        assert.ok(html.includes(status.toUpperCase()));
+        assert.ok(html.includes(">Open Event<"));
+        assert.ok(html.includes("30 RSVPs"));
+        assert.ok(html.includes("24 Attended"));
+        assert.ok(html.includes("4 Rejected"));
+        assert.ok(html.includes("80% Turnout"));
+        assert.ok(html.includes("Syncing..."));
+        assert.ok(html.includes("Example Club"));
+        assert.ok(html.includes("w-full aspect-[16/10] sm:aspect-[16/9]"));
+    }
 });

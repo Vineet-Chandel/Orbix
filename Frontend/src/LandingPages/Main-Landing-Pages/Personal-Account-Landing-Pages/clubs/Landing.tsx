@@ -164,6 +164,7 @@ export const ClubsShowcase: React.FC = () => {
                     }}
                     disableRemoteModalFetch={true}
                     showcaseContent={true}
+                    hideDirectoryControls={true}
                     showBottomIllustration={false}
                     headingAs="h2"
                     sectionClassName={SHOWCASE_FRAME_CLASS}
@@ -174,6 +175,7 @@ export const ClubsShowcase: React.FC = () => {
                     collegeName={defaultCollege.officialName}
                     collegeId={defaultCollege.id}
                     staticEngagement={true}
+                    hideHubControls={true}
                     onToggleLike={handleToggleHeart}
                     onSelectEvent={handleSelectEvent}
                     onInitiateRegistration={handleApplyEvent}

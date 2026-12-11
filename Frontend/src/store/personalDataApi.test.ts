@@ -118,3 +118,25 @@ test("Event Tracker deduplicates background refresh while keeping existing event
         assert.equal(calendar.getState().events.fetching, false);
     } finally { globalThis.fetch = original; }
 });
+
+test("club dashboard caches by club and deduplicates concurrent analytics subscribers", async () => {
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return Response.json({ success: true, clubId: "club-a" }); };
+    try {
+        store.dispatch(setUser({ ...user }));
+        const endpoint = personalDataApi.endpoints.clubDashboard;
+        const a = store.dispatch(endpoint.initiate("club-a"));
+        const b = store.dispatch(endpoint.initiate("club-a"));
+        await Promise.all([a.unwrap(), b.unwrap()]);
+        assert.equal(calls, 1);
+        assert.equal(endpoint.select("club-b")(store.getState()).data, undefined);
+        a.unsubscribe(); b.unsubscribe();
+        store.dispatch(clearUser());
+        assert.equal(endpoint.select("club-a")(store.getState()).data, undefined);
+    } finally {
+        store.dispatch(clearUser());
+        store.dispatch(personalDataApi.util.resetApiState());
+        globalThis.fetch = original;
+    }
+});

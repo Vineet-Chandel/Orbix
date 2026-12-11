@@ -4,30 +4,29 @@ import {
     ArrowRight,
     ShieldCheck,
     Mail,
-    Heart,
 } from 'lucide-react';
 import { OrbixLogo } from '../../../components/OrbixLogo';
 import { GravityLogoTrail, type GravityLogoTrailHandle } from './GravityLogoTrail';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC<{ flushTop?: boolean }> = ({ flushTop = false }) => {
     const ctaBannerRef = useRef<HTMLDivElement>(null);
     const gravityTrailRef = useRef<GravityLogoTrailHandle>(null);
 
     return (
-        <footer className="relative w-full bg-[#FAF6EE] text-neutral-900 pt-12 sm:pt-16 pb-0 overflow-hidden font-sans select-none flex flex-col items-center">
+        <footer className={`relative w-full bg-[#FAF6EE] text-neutral-900 ${flushTop ? "" : "pt-12 sm:pt-16"} pb-0 overflow-hidden font-sans select-none flex flex-col`}>
             {/* Warm dot grid matching Orbix platform canvas */}
             <div className="absolute inset-0 bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:20px_20px] pointer-events-none -z-10 opacity-70" />
 
             {/* =========================================================================
-                1. HERO CTA BANNER: Exact reproduction of user's uploaded banner
+                1. FULL-WIDTH HERO CTA BANNER
             ========================================================================= */}
-            <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto relative z-10 mb-16 sm:mb-20">
+            <div className="w-full relative z-10">
                 <div
                     ref={ctaBannerRef}
                     onPointerEnter={(e) => gravityTrailRef.current?.handlePointerEnter(e)}
                     onPointerMove={(e) => gravityTrailRef.current?.handlePointerMove(e)}
                     onPointerLeave={() => gravityTrailRef.current?.handlePointerLeave()}
-                    className="relative rounded-[24px] sm:rounded-[36px] bg-[#FFE566] border-2 border-black shadow-[8px_8px_0px_#000] p-8 sm:p-12 md:p-16 lg:p-20 overflow-hidden text-center flex flex-col items-center justify-center"
+                    className="relative w-full bg-[#FFE566] px-6 py-12 sm:px-12 sm:py-16 md:px-16 lg:py-20 overflow-hidden text-center flex flex-col items-center justify-center"
                 >
                     <GravityLogoTrail ref={gravityTrailRef} containerRef={ctaBannerRef} />
                     {/* Decorative subtle background concentric arcs on bottom left */}
@@ -36,7 +35,7 @@ export const Footer: React.FC = () => {
                     <div className="absolute -right-20 -top-24 w-72 h-72 rounded-full border border-dashed border-black/15 pointer-events-none" />
 
                     {/* Orbix Brand Logo Badge */}
-                    <div className="relative md:absolute md:right-12 lg:right-16 md:top-1/2 md:-translate-y-1/2 z-10 mb-6 md:mb-0">
+                    <div className="relative xl:absolute xl:right-12 2xl:right-16 xl:top-1/2 xl:-translate-y-1/2 z-10 mb-6 xl:mb-0">
                         <div
                             className="w-16 h-16 sm:w-20 sm:h-20 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-full border-[3px] border-black bg-white p-3 sm:p-4 md:p-7 shadow-[4px_4px_0px_#000] md:shadow-[5px_5px_0px_#000] flex items-center justify-center hover:scale-105 hover:rotate-6 transition-all duration-300 cursor-pointer"
                             title="Orbix"
@@ -59,22 +58,31 @@ export const Footer: React.FC = () => {
 
                         <div className="pt-2 sm:pt-4 relative z-30">
                             <Link
-                                to="/login"
+                                to="/auth/signup"
                                 className="inline-flex items-center gap-2.5 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-black text-white hover:bg-neutral-900 font-black text-sm sm:text-base border-2 border-black shadow-[3px_3px_0px_#000] hover:shadow-[5px_5px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer group"
                             >
-                                <span>Login / Sign up</span>
+                                <span>Register Now</span>
                                 <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1.5 transition-transform stroke-[2.5]" />
                             </Link>
                         </div>
                     </div>
+                    {/* Decorative cream wave joins the CTA directly to the navigation footer. */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 -bottom-px z-20 h-5 sm:h-6 bg-repeat-x bg-bottom"
+                        style={{
+                            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24' preserveAspectRatio='none'%3E%3Cpath fill='%23FAF6EE' d='M0 12C20 12 20 0 40 0S60 12 80 12V24H0Z'/%3E%3C/svg%3E")`,
+                            backgroundSize: '80px 100%',
+                        }}
+                    />
                 </div>
             </div>
 
             {/* =========================================================================
                 2. MAIN NAVIGATION FOOTER: Comprehensive Neo-Brutalist Layout
             ========================================================================= */}
-            <div className="w-[96%] sm:w-[94%] max-w-[1550px] mx-auto relative z-10 pb-12 sm:pb-16 border-t-2 border-black/15 pt-12 sm:pt-16">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="w-full relative z-10 bg-[#FAF6EE] px-5 sm:px-10 lg:px-12 2xl:px-16 pt-10 sm:pt-14 pb-12 sm:pb-16">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                     {/* Brand Column (Spans 4 cols on Desktop) */}
                     <div className="lg:col-span-4 space-y-6">
                         {/* Logo & Title */}
@@ -141,7 +149,7 @@ export const Footer: React.FC = () => {
                     </div>
 
                     {/* Footer Nav Links: Responsive 2-column grid on mobile (eliminates dead space), 4-column on desktop */}
-                    <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-6 lg:gap-8 items-start">
+                    <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8 items-start min-w-0">
                         {/* Nav Links Column 1: Product */}
                         <div className="space-y-3">
                             <h4 className="text-xs font-semibold uppercase tracking-wider text-black bg-[#FFE566] px-2.5 py-1 rounded-md border-2 border-black shadow-[1.5px_1.5px_0px_#000] inline-block">
@@ -276,15 +284,6 @@ export const Footer: React.FC = () => {
                                 </li>
                             </ul>
                         </div>
-                    </div>
-                </div>
-
-                {/* Sub-footer Row */}
-                <div className="mt-12 pt-6 border-t-2 border-black/15 flex items-center justify-center text-xs font-bold text-neutral-600">
-                    <div className="flex items-center gap-2">
-                        <span>Crafted with</span>
-                        <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-                        <span>for the global competitive programming community.</span>
                     </div>
                 </div>
             </div>

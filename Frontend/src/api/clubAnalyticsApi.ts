@@ -64,6 +64,7 @@ export interface EventPerformanceRow {
     cancelledCount: number;
     attendanceRate: number | null;
     isEnded: boolean;
+    lifecycle?: "completed" | "upcoming" | "ongoing" | "draft" | "cancelled";
 }
 
 export interface AttentionItem {
@@ -96,6 +97,7 @@ export interface ClubDashboardIntelligenceResponse {
     clubId: string;
     kpis: DashboardKpis;
     trends: MonthlyTrendPoint[];
+    recentCohorts?: Omit<MonthlyTrendPoint, "eventsCount">[];
     eventPerformance: EventPerformanceRow[];
     upcomingEvents: EventPerformanceRow[];
     attentionRequired: AttentionItem[];

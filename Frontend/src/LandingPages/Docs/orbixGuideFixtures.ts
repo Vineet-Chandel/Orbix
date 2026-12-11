@@ -13,7 +13,7 @@ const toSvgDataUri = (svg: string): string => {
 
 /**
  * Generates an edge-to-edge 1200x500 (2.4:1) Neo-Brutalist event banner that matches
- * ClubEventCard's aspect-[2.4/1] cover container with zero cropping or black bars.
+ * the shared EventCard's cover artwork area.
  */
 function buildClubEventBannerDataUrl(options: {
     bg: string;

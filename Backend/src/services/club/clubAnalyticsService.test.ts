@@ -135,6 +135,36 @@ describe("ClubAnalyticsService authorization and club isolation", () => {
         await pool.end();
     });
 
+    test("dashboard excludes upcoming and cancelled events from completed attendance conversion", async () => {
+        ClubTeamService.resolveUserClubPermissions = async () => ({
+            clubId: CLUB_A_ID, clubName: "Club A", clubSlug: "club-a", userRole: "owner",
+            isOwner: true, isAdmin: true, isTeamLead: false, canManageTeams: true,
+            canInviteMembers: true, canManageMembers: true, canTransferOwnership: true, assignedTeamIds: [],
+        });
+        const past = new Date(Date.now() - 86400000).toISOString();
+        const future = new Date(Date.now() + 86400000).toISOString();
+        const row = (eventId: string, status: string, startsAt: string, confirmedCount: number, attendeesCount: number) => ({
+            eventId, status, startsAt, endsAt: startsAt, title: eventId, timezone: "UTC",
+            registrationsCount: confirmedCount, confirmedCount, attendeesCount,
+            registeredOnlyCount: confirmedCount - attendeesCount, pendingCount: 0, cancelledCount: 0,
+        });
+        (pool as any).query = async (sql: string, params: unknown[]) => {
+            assert.equal(params[0], CLUB_A_ID);
+            if (sql.includes('AS "registeredOnlyCount"')) return { rows: [
+                row("past", "published", past, 10, 8),
+                row("future", "published", future, 20, 0),
+                row("cancelled", "cancelled", past, 10, 0),
+            ] };
+            return { rows: [] };
+        };
+        const result = await ClubAnalyticsService.getClubDashboardIntelligence(USER_A_ID, { requestedClubId: CLUB_A_ID });
+        assert.equal(result.kpis.averageAttendanceRate, 80);
+        assert.equal(result.eventPerformance.find(e => e.eventId === "past")?.isEnded, true);
+        assert.equal(result.eventPerformance.find(e => e.eventId === "future")?.attendanceRate, null);
+        assert.equal(result.eventPerformance.find(e => e.eventId === "cancelled")?.isEnded, false);
+        assert.deepEqual(result.upcomingEvents.map(e => e.eventId), ["future"]);
+    });
+
     test("rejects non-member or regular member without admin/lead permissions", async () => {
         ClubTeamService.resolveUserClubPermissions = async () => ({
             clubId: CLUB_A_ID,

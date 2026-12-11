@@ -1,5 +1,5 @@
 import { setupListeners } from "@reduxjs/toolkit/query";
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, createListenerMiddleware, isAnyOf } from "@reduxjs/toolkit";
 import { type TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import userReducer from "./userSlice";
 import submissionsReducer from "./submissionsSlice";
@@ -11,11 +11,17 @@ import developmentAnalyticsReducer from "./developmentAnalyticsSlice";
 import eventsReducer from "./eventsSlice";
 import networkReducer from "./networkSlice";
 import clubReducer from "./clubSlice";
-import clubEventsReducer from "./clubEventsSlice";
+import clubEventsReducer, { createClubEvent, updateClubEvent, changeClubEventStatus, deleteClubEvent } from "./clubEventsSlice";
 import leaderboardReducer from "./leaderboardSlice";
 import { educatorApi } from "./educatorApi";
 import { personalDataApi } from "./personalDataApi";
 import { clubCertificatesApi } from "./clubCertificatesApi";
+
+const clubDashboardInvalidation = createListenerMiddleware();
+clubDashboardInvalidation.startListening({
+    matcher: isAnyOf(createClubEvent.fulfilled, updateClubEvent.fulfilled, changeClubEventStatus.fulfilled, deleteClubEvent.fulfilled),
+    effect: (_action, api) => { api.dispatch(personalDataApi.util.invalidateTags(["ClubDashboard"])); },
+});
 
 export const store = configureStore({
     reducer: {
@@ -36,7 +42,7 @@ export const store = configureStore({
         [clubCertificatesApi.reducerPath]: clubCertificatesApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(
+        getDefaultMiddleware().prepend(clubDashboardInvalidation.middleware).concat(
             personalDataApi.middleware,
             educatorApi.middleware,
             clubCertificatesApi.middleware

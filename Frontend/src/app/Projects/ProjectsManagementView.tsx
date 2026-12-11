@@ -140,17 +140,23 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
         }
     };
 
+    const openCreateProject = () => {
+        if (isCapacityReached || isLoading) return;
+        setEditingProject(null);
+        setIsCreateModalOpen(true);
+    };
+
     return (
         <section
             aria-label="Orbix Projects Showcase Workspace"
-            className="flex-1 w-full min-h-0 bg-[#FAF6EE] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
+            className="flex-1 w-full min-h-0 bg-[#FAF8F5] bg-[radial-gradient(#d3cbbe_1.2px,transparent_1.2px)] [background-size:18px_18px] rounded-2xl border-2 border-black shadow-[6px_6px_0px_#000] overflow-y-auto scrollbar-none flex flex-col justify-between"
         >
             <div className="p-4 sm:p-6 lg:p-8 pb-[var(--mobile-dock-clearance)] lg:pb-8 space-y-6">
                 {/* Header Card */}
-                <div className="rounded-3xl bg-white border-[3px] border-black p-4 sm:p-6 lg:p-8 shadow-[6px_6px_0px_#000] space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-black">
+                <div className="rounded-3xl bg-white border-2 border-black p-4 sm:p-6 lg:p-8 shadow-[6px_6px_0px_#000]">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b-2 border-black">
                         <div className="space-y-1.5 flex-1 min-w-0">
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <div className="flex items-start gap-3 min-w-0">
                                 {onOpenMobileSidebar && (
                                     <button
                                         type="button"
@@ -165,10 +171,10 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                         </svg>
                                     </button>
                                 )}
-                                <div className="orbix-page-heading-icon orbix-page-heading-icon--card-p4-b3 p-2 rounded-xl bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
+                                <div className="w-11 h-11 shrink-0 mt-0.5 rounded-xl bg-[#FDE047] border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center">
                                     <FolderKanban className="w-5 h-5 text-black stroke-[2.5]" />
                                 </div>
-                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight truncate">
+                                <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight self-center">
                                     Projects
                                 </h1>
                             </div>
@@ -178,19 +184,16 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                         </div>
 
                         {/* Top Actions: New Project Button */}
-                        <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
-                            <div className="relative group">
+                        <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
+                            <div className="relative group w-full sm:w-auto">
                                 <button
                                     type="button"
-                                    disabled={isCapacityReached}
-                                    onClick={() => {
-                                        setEditingProject(null);
-                                        setIsCreateModalOpen(true);
-                                    }}
-                                    className={`px-5 py-2.5 rounded-xl text-xs font-black border-2 border-black shadow-[3px_3px_0px_#000] flex items-center gap-2 transition-all ${
-                                        isCapacityReached
+                                    disabled={isCapacityReached || isLoading}
+                                    onClick={openCreateProject}
+                                    className={`w-full sm:w-auto h-11 px-5 rounded-xl sm:rounded-full text-xs font-black border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 transition-all ${
+                                        (isCapacityReached || isLoading)
                                             ? "bg-neutral-200 text-neutral-400 border-neutral-400 cursor-not-allowed shadow-none"
-                                            : "bg-black text-[#a2ff86] hover:bg-neutral-900 active:translate-y-0.5 cursor-pointer"
+                                            : "bg-black text-[#86EFAC] hover:bg-neutral-900 active:translate-y-0.5 cursor-pointer"
                                     }`}
                                 >
                                     <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -199,7 +202,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
 
                                 {isCapacityReached && (
                                     <div className="absolute right-0 top-full mt-2 w-64 p-2.5 rounded-xl bg-black text-white text-[11px] font-bold shadow-[4px_4px_0px_rgba(0,0,0,0.3)] hidden group-hover:block z-20 pointer-events-none">
-                                        Maximum project capacity reached (4/4). Delete an existing project or unpublish to replace.
+                                        Maximum project capacity reached (4/4). Delete an existing project to free a slot.
                                     </div>
                                 )}
                             </div>
@@ -207,13 +210,13 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                     </div>
 
                     {/* Capacity Indicator Bar (1.1: Displays number of projects already added) */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="mt-4 p-3.5 sm:p-4 rounded-2xl bg-[#FAF8F5] border-[1.5px] border-black/20 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
                         <div className="space-y-2 sm:space-y-1">
-                            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-2.5 sm:gap-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 sm:gap-2">
                                 <span className="text-xs font-black uppercase tracking-wider text-black">
                                     Showcase Capacity:
                                 </span>
-                                <span className="inline-flex items-center justify-center text-center whitespace-nowrap w-fit shrink-0 px-4 py-1.5 sm:px-2.5 sm:py-0.5 rounded-full text-[length:clamp(0.7rem,3vw,0.75rem)] leading-none sm:text-xs font-black font-mono bg-white text-black border-2 border-black shadow-[1px_1px_0px_#000]">
+                                <span className="inline-flex items-center justify-center text-center whitespace-nowrap max-w-full w-fit px-2.5 py-1.5 sm:px-2.5 sm:py-0.5 rounded-full text-[length:clamp(0.7rem,3vw,0.75rem)] leading-none sm:text-xs font-black font-mono bg-white text-black border-2 border-black shadow-[1px_1px_0px_#000]">
                                     {count} / {maxCapacity} Projects Added
                                 </span>
                             </div>
@@ -225,30 +228,26 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                         </div>
 
                         {/* Visual 4-slot progress indicators */}
-                        <div className="flex items-center gap-2">
+                        <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0">
                             {[0, 1, 2, 3].map((slotIdx) => {
                                 const isFilled = slotIdx < count;
                                 const isDraftSlot = isFilled && !projects[slotIdx]?.isPublished;
                                 return (
-                                    <div
+                                    <button
+                                        type="button"
                                         key={slotIdx}
-                                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-black flex items-center justify-center font-mono font-black text-xs shadow-[2px_2px_0px_#000] transition-all ${
+                                        disabled={isLoading || (!isFilled && isCapacityReached) || (isFilled && !projects[slotIdx])}
+                                        onClick={() => isFilled ? setViewingProject(projects[slotIdx]) : openCreateProject()}
+                                        aria-label={isFilled ? `View project in slot ${slotIdx + 1}` : `Add project to slot ${slotIdx + 1}`}
+                                        title={isFilled ? projects[slotIdx]?.title : `Slot ${slotIdx + 1}: Available`}
+                                        className={`h-12 sm:w-12 sm:h-12 rounded-xl border-2 flex flex-col items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 font-mono font-black text-xs ${
                                             isFilled
-                                                ? isDraftSlot
-                                                    ? "bg-[#FFE566] text-black"
-                                                    : "bg-black text-[#a2ff86]"
-                                                : "bg-white text-neutral-300 border-dashed"
+                                                ? isDraftSlot ? "bg-[#FDE047] text-black border-black" : "bg-black text-[#86EFAC] border-black"
+                                                : "border-dashed border-black/40 bg-white hover:border-black hover:bg-[#FDE047]/30 hover:-translate-y-0.5 text-neutral-700"
                                         }`}
-                                        title={
-                                            isFilled
-                                                ? `Slot ${slotIdx + 1}: ${projects[slotIdx]?.title} (${
-                                                      projects[slotIdx]?.isPublished ? "Published" : "Draft"
-                                                  })`
-                                                : `Slot ${slotIdx + 1}: Available`
-                                        }
                                     >
-                                        {isFilled ? slotIdx + 1 : "+"}
-                                    </div>
+                                        {isFilled ? slotIdx + 1 : <Plus className="w-4 h-4" aria-hidden="true" />}
+                                    </button>
                                 );
                             })}
                         </div>
@@ -256,7 +255,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
 
                     {/* Explanatory callout when capacity is full */}
                     {isCapacityReached && (
-                        <div className="p-4 rounded-2xl bg-[#FFE566]/30 border-2 border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
+                        <div className="p-4 rounded-2xl bg-[#FDE047]/30 border-2 border-black shadow-[3px_3px_0px_#000] flex items-start gap-3">
                             <Info className="w-5 h-5 text-amber-800 flex-shrink-0 mt-0.5" />
                             <div className="space-y-0.5 text-xs text-amber-950 font-bold leading-relaxed">
                                 <p className="font-black text-black">
@@ -282,7 +281,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                     /* DESCRIPTIVE ONBOARDING & EMPTY COMPONENT (HOW TO ADD A PROJECT) */
                     <div className="space-y-6">
                         {errorMessage && (
-                            <div className="p-4 rounded-2xl bg-[#FFE566]/40 border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="p-4 rounded-2xl bg-[#FDE047]/40 border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex items-center gap-2.5">
                                     <AlertCircle className="w-4 h-4 text-amber-900 flex-shrink-0" />
                                     <p className="text-xs font-bold text-neutral-900">
@@ -292,7 +291,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => loadProjects()}
-                                    className="px-3.5 py-1.5 rounded-xl bg-black text-[#a2ff86] text-xs font-black border border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-900 self-start sm:self-auto cursor-pointer"
+                                    className="px-3.5 py-1.5 rounded-xl bg-black text-[#86EFAC] text-xs font-black border border-black shadow-[2px_2px_0px_#000] hover:bg-neutral-900 self-start sm:self-auto cursor-pointer"
                                 >
                                     Retry Sync
                                 </button>
@@ -310,26 +309,16 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                         Orbix gives you 4 flagship slots on your public profile to highlight your best engineering repositories and live deployments.
                                     </p>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setEditingProject(null);
-                                        setIsCreateModalOpen(true);
-                                    }}
-                                    className="min-h-[42px] px-5 py-2.5 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black shadow-[3px_3px_0px_#000] text-xs font-black flex items-center gap-2 cursor-pointer active:translate-y-0.5 transition-all self-start md:self-auto whitespace-nowrap"
-                                >
-                                    <Plus className="w-4 h-4" />
-                                    <span>New Project</span>
-                                </button>
+
                             </div>
 
                             {/* 4 Process Step Cards */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
                                 {/* Step 1 */}
-                                <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
+                                <div className="p-5 rounded-2xl bg-[#FAF8F5] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="w-9 h-9 rounded-xl bg-black text-[#a2ff86] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
+                                            <span className="w-9 h-9 rounded-xl bg-black text-[#86EFAC] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
                                                 01
                                             </span>
                                             <span className="p-2 rounded-xl bg-white border border-black shadow-[2px_2px_0px_#000]">
@@ -351,13 +340,13 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 </div>
 
                                 {/* Step 2 */}
-                                <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
+                                <div className="p-5 rounded-2xl bg-[#FAF8F5] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="w-9 h-9 rounded-xl bg-black text-[#a2ff86] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
+                                            <span className="w-9 h-9 rounded-xl bg-black text-[#86EFAC] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
                                                 02
                                             </span>
-                                            <span className="p-2 rounded-xl bg-[#FFE566] border border-black shadow-[2px_2px_0px_#000]">
+                                            <span className="p-2 rounded-xl bg-[#FDE047] border border-black shadow-[2px_2px_0px_#000]">
                                                 <Zap className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
@@ -376,10 +365,10 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 </div>
 
                                 {/* Step 3 */}
-                                <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
+                                <div className="p-5 rounded-2xl bg-[#FAF8F5] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="w-9 h-9 rounded-xl bg-black text-[#a2ff86] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
+                                            <span className="w-9 h-9 rounded-xl bg-black text-[#86EFAC] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
                                                 03
                                             </span>
                                             <span className="p-2 rounded-xl bg-white border border-black shadow-[2px_2px_0px_#000]">
@@ -401,13 +390,13 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 </div>
 
                                 {/* Step 4 */}
-                                <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
+                                <div className="p-5 rounded-2xl bg-[#FAF8F5] border-2 border-black shadow-[4px_4px_0px_#000] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-transform">
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="w-9 h-9 rounded-xl bg-black text-[#a2ff86] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
+                                            <span className="w-9 h-9 rounded-xl bg-black text-[#86EFAC] flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-mono font-black">
                                                 04
                                             </span>
-                                            <span className="p-2 rounded-xl bg-[#a2ff86] border border-black shadow-[2px_2px_0px_#000]">
+                                            <span className="p-2 rounded-xl bg-[#86EFAC] border border-black shadow-[2px_2px_0px_#000]">
                                                 <Rocket className="w-4 h-4 text-black" />
                                             </span>
                                         </div>
@@ -427,7 +416,7 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                             </div>
 
                             {/* Informational Guidance Footer */}
-                            <div className="p-5 rounded-2xl bg-[#FAF6EE] border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div className="mt-4 p-3 sm:px-4 rounded-xl bg-[#FAF8F5] border border-black/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div className="flex items-start gap-3">
                                     <Info className="w-5 h-5 text-black flex-shrink-0 mt-0.5" />
                                     <div className="space-y-0.5">
@@ -441,11 +430,9 @@ export const ProjectsManagementView: React.FC<ProjectsManagementViewProps> = ({
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        setEditingProject(null);
-                                        setIsCreateModalOpen(true);
-                                    }}
-                                    className="px-5 py-2.5 rounded-xl bg-black text-[#a2ff86] hover:bg-neutral-900 border-2 border-black shadow-[3px_3px_0px_#000] text-xs font-black flex items-center gap-2 cursor-pointer active:translate-y-0.5 transition-all whitespace-nowrap self-stretch sm:self-auto justify-center"
+                                    onClick={openCreateProject}
+                                    disabled={isCapacityReached || isLoading}
+                                    className="px-4 py-2.5 rounded-xl bg-[#86EFAC] hover:bg-[#4ADE80] text-black border-2 border-black font-extrabold text-xs shadow-[2px_2px_0px_#000] whitespace-nowrap flex items-center gap-2 self-stretch sm:self-auto justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Plus className="w-4 h-4" />
                                     <span>Add Your First Project</span>

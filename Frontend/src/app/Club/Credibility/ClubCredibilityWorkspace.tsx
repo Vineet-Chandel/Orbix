@@ -93,7 +93,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
     const renderLedgerCard = (entry: CredibilityLedgerEntry) => (
         <div
             key={entry.id}
-            className="p-4 sm:p-5 rounded-2xl bg-[#FAF6EE] dark:bg-[#1a1a1a] border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0 max-w-full"
+            className="py-3 border-b border-black/10 flex flex-wrap items-start justify-between gap-3 min-w-0 max-w-full"
         >
             <div className="space-y-1.5 max-w-2xl min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -145,27 +145,8 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
 
             {/* Score Transition Box & Action */}
             <div className="flex items-center gap-3 sm:gap-4 shrink-0 flex-wrap">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-white dark:bg-[#121212] border-2 border-black shadow-[2px_2px_0px_#000] text-left sm:text-right space-y-0.5 min-w-[120px]">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-neutral-500">
-                        Score Impact
-                    </div>
-                    <div className="flex items-center justify-start sm:justify-end gap-1.5 font-black text-sm">
-                        <span className="text-neutral-500">{Math.round(entry.scoreBefore)}</span>
-                        <span
-                            className={`px-1.5 py-0.5 rounded text-xs font-black ${
-                                entry.scoreDelta > 0
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : entry.scoreDelta < 0
-                                    ? "bg-rose-100 text-rose-800"
-                                    : "bg-neutral-100 text-neutral-600"
-                            }`}
-                        >
-                            {entry.scoreDelta > 0 ? `+${entry.scoreDelta}` : entry.scoreDelta}
-                        </span>
-                        <span className="text-black dark:text-white font-black">
-                            {Math.round(entry.scoreAfter)}
-                        </span>
-                    </div>
+                <div className="text-xs font-black tabular-nums whitespace-nowrap" aria-label="Score impact">
+                    {Math.round(entry.scoreBefore)} → {Math.round(entry.scoreAfter)} · <span className={entry.scoreDelta < 0 ? "text-rose-800" : "text-emerald-800"}>{entry.scoreDelta > 0 ? "+" : ""}{entry.scoreDelta}</span>
                 </div>
 
                 {/* Appeal Button for negative deductions */}
@@ -211,7 +192,8 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
     const badge = getScoreBadge(snapshot.currentScore, snapshot.scoreLevel, snapshot.isProvisional);
 
     return (
-        <div className="w-full space-y-6 text-neutral-900 dark:text-neutral-100">
+        <div className="w-full min-w-0 space-y-5 text-neutral-900 dark:text-neutral-100">
+            <section id="club-credibility" tabIndex={-1} className="min-w-0 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] p-3 sm:p-5 space-y-4">
             {/* Header: Title, Score Badge, and Recalculate CTA */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black/10 dark:border-white/10 pb-5">
                 <div>
@@ -225,7 +207,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                             </span>
                         )}
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-semibold text-black dark:text-white tracking-tight mt-1.5">
+                    <h2 className="text-lg font-black text-black dark:text-white tracking-tight mt-1.5">
                         Club Credibility & Accountability Standing
                     </h2>
                     <p className="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1 max-w-3xl">
@@ -259,13 +241,13 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
             {/* Top Tier Summary Matrix */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Score Hero Card (4 cols) */}
-                <div className="lg:col-span-4 p-6 rounded-3xl bg-[#FAF6EE] dark:bg-[#141414] border-3 border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between space-y-4">
+                <div className="lg:col-span-4 min-w-0 flex flex-col gap-3">
                     <div>
                         <span className="text-[11px] font-black uppercase tracking-wider text-neutral-500">
                             Current Standing
                         </span>
                         <div className="flex items-baseline gap-1 mt-1">
-                            <span className="text-5xl sm:text-6xl font-black text-black dark:text-white tracking-tight">
+                            <span className="text-4xl font-black text-black dark:text-white tracking-tight">
                                 {Math.round(snapshot.currentScore)}
                             </span>
                             <span className="text-xl font-black text-neutral-400">/100</span>
@@ -281,7 +263,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                         </div>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1c1c1c] border-2 border-black shadow-[2px_2px_0px_#000] space-y-1 text-xs">
+                    <div className="border-t border-black/10 pt-3 space-y-2 text-xs">
                         <div className="flex items-center justify-between font-bold text-neutral-600 dark:text-neutral-400">
                             <span>Lifetime Credibility (70%):</span>
                             <span className="font-black text-black dark:text-white">{Math.round(snapshot.lifetimeScore)}/100</span>
@@ -297,7 +279,7 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                 </div>
 
                 {/* 6 Dimensional Performance Meters (8 cols) */}
-                <div className="lg:col-span-8 p-6 rounded-3xl bg-white dark:bg-[#141414] border-3 border-black shadow-[5px_5px_0px_#000] flex flex-col justify-between space-y-4">
+                <div className="lg:col-span-8 min-w-0 lg:pl-5 lg:border-l lg:border-black/10 flex flex-col space-y-4">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between border-b-2 border-black/10 dark:border-white/10 pb-3">
                             <h4 className="text-sm font-semibold uppercase tracking-wider text-black dark:text-white flex items-center gap-2">
@@ -434,8 +416,9 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                 </div>
             </div>
 
+            </section>
             {/* Section 2: Credibility Ledger (Immutable Audit History) */}
-            <div className="p-4 sm:p-6 md:p-7 rounded-3xl bg-white dark:bg-[#141414] border-3 border-black shadow-[6px_6px_0px_#000] space-y-5 min-w-0 max-w-full">
+            <div className="p-3 sm:p-5 rounded-2xl bg-white dark:bg-[#141414] border-2 border-black shadow-[4px_4px_0px_#000] space-y-3 min-w-0 max-w-full">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black/10 dark:border-white/10 pb-4">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2.5 flex-wrap">
@@ -470,28 +453,10 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
                             {history.slice(0, 4).map((entry) => renderLedgerCard(entry))}
                         </div>
 
-                        {/* Bottom Shader & View More CTA */}
-                        {totalHistoryCount > 4 && (
-                            <div className="relative pt-6 -mt-14 pointer-events-none">
-                                {/* Gradient Shader Overlay */}
-                                <div className="h-32 bg-gradient-to-t from-white dark:from-[#141414] via-white/95 dark:via-[#141414]/95 to-transparent" />
-
-                                {/* View More Button */}
-                                <div className="absolute inset-x-0 bottom-2 flex flex-col items-center justify-center gap-1.5 pointer-events-auto">
-                                    <button
-                                        type="button"
-                                        onClick={handleOpenLedgerModal}
-                                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-[#FFE566] hover:bg-[#ebce48] text-black border-2 border-black font-black text-xs sm:text-sm shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000] hover:translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 cursor-pointer transition-all"
-                                    >
-                                        <span>View More ({totalHistoryCount} entries)</span>
-                                        <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                                    </button>
-                                    <span className="text-[11px] font-bold text-neutral-500">
-                                        Showing latest 4 of {totalHistoryCount} ledger records
-                                    </span>
-                                </div>
-                            </div>
-                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
+                            <span className="text-xs text-neutral-500">Showing {history.length} of {totalHistoryCount} records</span>
+                            <button type="button" onClick={handleOpenLedgerModal} className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFE566] border-2 border-black font-black text-xs shadow-[2px_2px_0px_#000]">View Full Ledger <ArrowRight className="w-4 h-4"/></button>
+                        </div>
                     </div>
                 )}
             </div>
@@ -665,3 +630,11 @@ export const ClubCredibilityWorkspace: React.FC<{ clubId: string }> = ({ clubId 
         </div>
     );
 };
+
+export function ClubCredibilityHeaderIndicator({ clubId }: { clubId: string }) {
+    const { currentData } = useClubCredibilityQuery(clubId, { refetchOnMountOrArgChange: false });
+    const snapshot = currentData?.overview.snapshot;
+    if (!snapshot) return null;
+    const badge = getScoreBadge(snapshot.currentScore, snapshot.scoreLevel, snapshot.isProvisional);
+    return <button type="button" onClick={() => { const target = document.getElementById("club-credibility"); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: "start" }); }} className={`self-start inline-flex items-center gap-2 rounded-xl border-2 border-black px-3 py-2 font-black text-xs shadow-[2px_2px_0px_#000] ${badge.color}`}><CheckCircle2 className="w-4 h-4"/> {Math.round(snapshot.currentScore)}/100 · {badge.label}</button>;
+}

@@ -6,6 +6,7 @@ import { useAppSelector } from "../../store";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { personalWorkspaceFrameClass, personalWorkspaceInsetClass } from "./personalWorkspaceStyles";
 import { getWorkspaceTab } from "./workspaceTabs";
+import "./PracticeAnalytics/PersonalProblemsSolvedCard.css";
 const CodingSubmissionsTable = lazyWithRetry(() => import("./CodingSubmissionsTable").then((m) => ({ default: m.CodingSubmissionsTable })));
 const DevelopmentGate = lazyWithRetry(() => import("./DevelopmentGate").then(m => ({default: m.DevelopmentGate})));
 const ContestPerformanceSection = lazyWithRetry(() => import("./ContestPerformanceSection").then((m) => ({ default: m.ContestPerformanceSection })));
@@ -247,6 +248,7 @@ export default function Dashboard() {
                                     username={user?.username || ""}
                                 />
                                 <PracticeAnalyticsSection
+                                    personalDashboard
                                     connectedPortals={connectedPortals}
                                     username={user?.username || ""}
                                 />

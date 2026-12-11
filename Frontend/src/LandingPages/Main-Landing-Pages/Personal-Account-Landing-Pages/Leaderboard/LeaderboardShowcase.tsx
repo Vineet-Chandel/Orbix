@@ -8,6 +8,9 @@ import {
     BookOpen,
 } from "lucide-react";
 import { LeaderboardView } from "../../../../app/Leaderboard/LeaderboardView";
+import { LeaderboardPodium } from "../../../../app/Leaderboard/LeaderboardPodium";
+import { LeaderboardTable } from "../../../../app/Leaderboard/LeaderboardTable";
+import { AlgorithmModal } from "../../../../app/Leaderboard/AlgorithmModal";
 import type {
     LeaderboardEntry,
     ParticipatingCollege,
@@ -316,6 +319,7 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
     const [searchQuery, setSearchQuery] = useState("");
     const [page, setPage] = useState(1);
     const [isSyncing, setIsSyncing] = useState(false);
+    const [isPreviewAlgorithmOpen, setIsPreviewAlgorithmOpen] = useState(false);
 
     const handleTabChange = (tab: "global" | "college") => {
         setActiveTab(tab);
@@ -515,36 +519,62 @@ export const LeaderboardShowcase: React.FC<LeaderboardShowcaseProps> = ({ embedd
                 </div>
             </div>
 
-            {/* EXACT LEADERBOARD UI COMPONENT RENDERED WITH DUMMY DATA */}
-            <LeaderboardView
-                activeTab={activeTab}
-                onTabChange={handleTabChange}
-                searchQuery={searchQuery}
-                onSearchChange={handleSearchChange}
-                debouncedSearch={searchQuery}
-                filter="all"
-                onSyncNow={handleSyncNow}
-                isSyncing={isSyncing}
-                isLoading={false}
-                metadata={metadata}
-                podium={podium}
-                entries={pagedEntries}
-                currentUserRank={null}
-                currentUsername={null}
-                page={safePage}
-                limit={DEMO_PAGE_SIZE}
-                onPageChange={setPage}
-                participatingColleges={DEMO_PARTICIPATING_COLLEGES}
-                collegesRepresentedCount={DEMO_PARTICIPATING_COLLEGES.length}
-                selectedCollege={selectedCollege}
-                selectedCollegeMeta={selectedCollege}
-                onSelectCollege={handleSelectCollege}
-                showLinkCollegePrompt={false}
-                disableRemoteCollegeSearch={true}
-                showBottomIllustration={false}
-                headingAs="h2"
-                sectionClassName={showcaseSectionClass}
-            />
+            {/* Keep the full interactive demo in documentation only. */}
+            {embedded ? (
+                <LeaderboardView
+                    activeTab={activeTab}
+                    onTabChange={handleTabChange}
+                    searchQuery={searchQuery}
+                    onSearchChange={handleSearchChange}
+                    debouncedSearch={searchQuery}
+                    filter="all"
+                    onSyncNow={handleSyncNow}
+                    isSyncing={isSyncing}
+                    isLoading={false}
+                    metadata={metadata}
+                    podium={podium}
+                    entries={pagedEntries}
+                    currentUserRank={null}
+                    currentUsername={null}
+                    page={safePage}
+                    limit={DEMO_PAGE_SIZE}
+                    onPageChange={setPage}
+                    participatingColleges={DEMO_PARTICIPATING_COLLEGES}
+                    collegesRepresentedCount={DEMO_PARTICIPATING_COLLEGES.length}
+                    selectedCollege={selectedCollege}
+                    selectedCollegeMeta={selectedCollege}
+                    onSelectCollege={handleSelectCollege}
+                    showLinkCollegePrompt={false}
+                    disableRemoteCollegeSearch={true}
+                    showBottomIllustration={false}
+                    headingAs="h2"
+                    sectionClassName={showcaseSectionClass}
+                />
+            ) : (
+                <section aria-label="Global leaderboard preview" className={showcaseSectionClass}>
+                    <div className="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+                        <div className="pt-2 pb-6">
+                            <LeaderboardPodium podium={DEMO_LEADERBOARD_ENTRIES.slice(0, 3)} scope="global" />
+                        </div>
+                        <div className="space-y-4 pt-6 sm:pt-8 border-t-2 border-black/15">
+                            <div className="flex items-center gap-2">
+                                <Trophy className="w-4 h-4 text-black stroke-[2.5]" />
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black">
+                                    Global Standings
+                                </h3>
+                            </div>
+                            <LeaderboardTable
+                                entries={DEMO_LEADERBOARD_ENTRIES.slice(0, DEMO_PAGE_SIZE)}
+                                scope="global"
+                                onOpenAlgorithm={() => setIsPreviewAlgorithmOpen(true)}
+                            />
+                        </div>
+                    </div>
+                    {isPreviewAlgorithmOpen && (
+                        <AlgorithmModal isOpen={isPreviewAlgorithmOpen} onClose={() => setIsPreviewAlgorithmOpen(false)} />
+                    )}
+                </section>
+            )}
         </section>
     );
 };

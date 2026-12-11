@@ -61,7 +61,7 @@ export default function MainLanding() {
 
       {/* Flagship Footer with CTA Banner and Full Width Desk Image */}
       <ShowcaseSection height={340}>
-        <Footer />
+        <Footer flushTop />
       </ShowcaseSection>
     </div>
   );

@@ -287,249 +287,13 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
     return (
         <section
             aria-labelledby={headingId}
-            className="w-full px-3 sm:px-6 lg:px-10 pt-14 sm:pt-20 pb-4 relative z-10 font-sans"
+            className="w-full pt-14 sm:pt-20 relative z-10 font-sans"
         >
-            <div className="w-full space-y-8">
-                {/* Centered Hero Header */}
-                <div className="flex flex-col items-center text-center max-w-5xl mx-auto space-y-3.5">
-                    <h2
-                        id={headingId}
-                        className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-black tracking-tight"
-                    >
-                        Frequently asked questions
-                    </h2>
-
-                    <p className="text-sm sm:text-base font-medium leading-relaxed text-neutral-600">
-                        Targeted answers across Personal, Club, and Creator workspaces on Orbix.
-                    </p>
-
-                    {/* Wide Hexagon Cluster Tabs */}
-                    <div
-                        role="tablist"
-                        aria-label="FAQ categories"
-                        className="pt-3 w-full grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-4"
-                    >
-                        {FAQ_CLUSTERS.map((cluster) => {
-                            const Icon = cluster.icon;
-                            const isActive = cluster.id === activeCluster.id;
-                            return (
-                                <button
-                                    key={cluster.id}
-                                    type="button"
-                                    role="tab"
-                                    id={`faq-tab-${cluster.id}`}
-                                    aria-selected={isActive}
-                                    aria-controls={`faq-panel-${cluster.id}`}
-                                    onClick={() => handleSelectCluster(cluster)}
-                                    className="group relative inline-flex items-center justify-center gap-2.5 sm:min-w-[165px] lg:min-w-[190px] px-6 sm:px-8 py-3 sm:py-3.5 text-xs sm:text-sm font-black text-black cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
-                                >
-                                    {/* Offset Hard Neo-Brutalist Hexagon Shadow */}
-                                    <svg
-                                        aria-hidden="true"
-                                        viewBox="0 0 200 50"
-                                        preserveAspectRatio="none"
-                                        className={`pointer-events-none absolute inset-0 h-full w-full transition-transform duration-150 ${
-                                            isActive
-                                                ? 'translate-x-[3px] translate-y-[3px]'
-                                                : 'translate-x-[2px] translate-y-[2px] group-hover:translate-x-[3px] group-hover:translate-y-[3px]'
-                                        }`}
-                                    >
-                                        <polygon
-                                            points="18,2 182,2 198,25 182,48 18,48 2,25"
-                                            fill="#000000"
-                                        />
-                                    </svg>
-
-                                    {/* Hexagon Button Face */}
-                                    <svg
-                                        aria-hidden="true"
-                                        viewBox="0 0 200 50"
-                                        preserveAspectRatio="none"
-                                        className="pointer-events-none absolute inset-0 h-full w-full"
-                                    >
-                                        <polygon
-                                            points="18,2 182,2 198,25 182,48 18,48 2,25"
-                                            stroke="#000000"
-                                            strokeWidth="2.2"
-                                            vectorEffect="non-scaling-stroke"
-                                            className={`transition-colors duration-150 ${
-                                                isActive
-                                                    ? 'fill-[#a2ff86]'
-                                                    : 'fill-white group-hover:fill-[#d6ffca]'
-                                            }`}
-                                        />
-                                    </svg>
-
-                                    <span className="relative z-10 inline-flex items-center gap-2 text-black">
-                                        <Icon className="w-4 h-4 text-black stroke-[2.5]" aria-hidden="true" />
-                                        <span>{cluster.label}</span>
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    <p className="text-xs sm:text-sm font-bold text-neutral-600 pt-1">
-                        {activeCluster.description}
-                    </p>
-                </div>
-
-                {/* Full-Screen-Width FAQ Accordion Stack */}
-                <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                        key={activeCluster.id}
-                        role="tabpanel"
-                        id={`faq-panel-${activeCluster.id}`}
-                        aria-labelledby={`faq-tab-${activeCluster.id}`}
-                        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: FAQ_EASE }}
-                        className="w-full space-y-3"
-                    >
-                        {activeCluster.items.map((item) => {
-                            const Icon = item.icon;
-                            const isOpen = openItemId === item.id;
-                            const answerId = `faq-answer-${item.id}`;
-                            const triggerId = `faq-trigger-${item.id}`;
-
-                            return (
-                                <motion.div
-                                    key={item.id}
-                                    animate={{
-                                        boxShadow: isOpen ? '4px 4px 0px #000000' : '2px 2px 0px #000000',
-                                    }}
-                                    transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: FAQ_EASE }}
-                                    className={`w-full rounded-2xl border-2 border-black transition-colors duration-200 overflow-hidden ${
-                                        isOpen ? 'bg-white' : 'bg-white/95 hover:bg-white'
-                                    }`}
-                                >
-                                    <button
-                                        type="button"
-                                        id={triggerId}
-                                        aria-expanded={isOpen}
-                                        aria-controls={answerId}
-                                        onClick={() => toggleItem(item.id)}
-                                        className="w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:px-6 sm:py-5 text-left cursor-pointer"
-                                    >
-                                        <span className="flex items-center gap-3 sm:gap-4 min-w-0">
-                                            <motion.span
-                                                animate={{ scale: isOpen ? 1.05 : 1 }}
-                                                transition={
-                                                    prefersReducedMotion
-                                                        ? { duration: 0 }
-                                                        : { type: 'spring', stiffness: 420, damping: 26 }
-                                                }
-                                                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${
-                                                    isOpen ? 'bg-[#a2ff86]' : item.iconBg
-                                                } border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0 transition-colors duration-200`}
-                                            >
-                                                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-black stroke-[2.5]" aria-hidden="true" />
-                                            </motion.span>
-                                            <span className="text-sm sm:text-base lg:text-lg font-semibold text-black leading-snug">
-                                                {item.question}
-                                            </span>
-                                        </span>
-
-                                        <span
-                                            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 border-black flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                                                isOpen ? 'bg-[#a2ff86] text-black' : 'bg-[#FAF6EE] text-black'
-                                            }`}
-                                            aria-hidden="true"
-                                        >
-                                            <motion.span
-                                                animate={{ rotate: isOpen ? 180 : 0 }}
-                                                transition={
-                                                    prefersReducedMotion
-                                                        ? { duration: 0 }
-                                                        : { duration: 0.34, ease: FAQ_EASE }
-                                                }
-                                                className="inline-flex items-center justify-center"
-                                            >
-                                                <ChevronDown className="w-4 h-4 stroke-[2.5]" />
-                                            </motion.span>
-                                        </span>
-                                    </button>
-
-                                    <AnimatePresence initial={false}>
-                                        {isOpen && (
-                                            <motion.div
-                                                key="answer"
-                                                id={answerId}
-                                                role="region"
-                                                aria-labelledby={triggerId}
-                                                initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
-                                                animate={{
-                                                    height: 'auto',
-                                                    opacity: 1,
-                                                    transition: prefersReducedMotion
-                                                        ? { duration: 0 }
-                                                        : {
-                                                              height: { duration: 0.38, ease: FAQ_EASE },
-                                                              opacity: { duration: 0.26, ease: 'easeOut', delay: 0.05 },
-                                                          },
-                                                }}
-                                                exit={{
-                                                    height: 0,
-                                                    opacity: 0,
-                                                    transition: prefersReducedMotion
-                                                        ? { duration: 0 }
-                                                        : {
-                                                              height: { duration: 0.3, ease: FAQ_EASE },
-                                                              opacity: { duration: 0.16, ease: 'easeIn' },
-                                                          },
-                                                }}
-                                                className="overflow-hidden"
-                                            >
-                                                <motion.div
-                                                    initial={
-                                                        prefersReducedMotion ? false : { y: -8, scaleY: 0.94 }
-                                                    }
-                                                    animate={{
-                                                        y: 0,
-                                                        scaleY: 1,
-                                                        transition: prefersReducedMotion
-                                                            ? { duration: 0 }
-                                                            : { duration: 0.36, ease: FAQ_EASE },
-                                                    }}
-                                                    exit={{
-                                                        y: -6,
-                                                        scaleY: 0.94,
-                                                        transition: prefersReducedMotion
-                                                            ? { duration: 0 }
-                                                            : { duration: 0.24, ease: FAQ_EASE },
-                                                    }}
-                                                    style={{ transformOrigin: 'top' }}
-                                                    className="px-4 sm:px-6 pb-5 pl-16 sm:pl-[4.75rem] space-y-3"
-                                                >
-                                                    <p className="text-xs sm:text-sm lg:text-base font-medium text-neutral-700 leading-relaxed max-w-5xl">
-                                                        {item.answer}
-                                                    </p>
-                                                    {item.link && (
-                                                        <div>
-                                                            <Link
-                                                                to={item.link.to}
-                                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FAF6EE] hover:bg-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black text-black transition-colors"
-                                                            >
-                                                                <span>{item.link.label}</span>
-                                                                <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                                                            </Link>
-                                                        </div>
-                                                    )}
-                                                </motion.div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </motion.div>
-                            );
-                        })}
-                    </motion.div>
-                </AnimatePresence>
-
+            <div className="w-full bg-white overflow-hidden">
                 {/* Crawlable Brand Overview & Quick Product Links (SSR + SEO) */}
                 <div
                     aria-labelledby="orbix-overview"
-                    className="w-full rounded-[20px] sm:rounded-[28px] bg-white border-2 border-black shadow-[6px_6px_0px_#000] p-6 sm:p-8 space-y-5"
+                    className="w-full bg-white p-6 sm:p-8 space-y-5"
                 >
                     <div className="space-y-2.5 max-w-4xl">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE566] border-2 border-black shadow-[2px_2px_0px_#000] text-[11px] font-black uppercase tracking-wider text-black">
@@ -574,6 +338,254 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                             );
                         })}
                     </nav>
+                </div>
+
+                {/* Continuous upward-facing black scallops, joining the light and dark surfaces. */}
+                <div
+                    aria-hidden="true"
+                    className="w-full h-7 sm:h-9 relative -mb-px pointer-events-none bg-white bg-repeat-x bg-bottom"
+                    style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36A36 36 0 0 1 72 36Z' fill='%23000000'/%3E%3C/svg%3E")`,
+                        backgroundSize: '72px 100%',
+                    }}
+                />
+
+                <div className="w-full bg-black text-white px-4 sm:px-8 pt-9 sm:pt-12 pb-7 sm:pb-10 space-y-8">
+                    {/* Centered Hero Header */}
+                    <div className="flex flex-col items-center text-center max-w-5xl mx-auto space-y-3.5">
+                        <h2
+                            id={headingId}
+                            className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-tight"
+                        >
+                            Frequently asked questions
+                        </h2>
+
+                        <p className="text-sm sm:text-base font-medium leading-relaxed text-neutral-300">
+                            Targeted answers across Personal, Club, and Creator workspaces on Orbix.
+                        </p>
+
+                        {/* Wide Hexagon Cluster Tabs */}
+                        <div
+                            role="tablist"
+                            aria-label="FAQ categories"
+                            className="pt-3 w-full grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-4"
+                        >
+                            {FAQ_CLUSTERS.map((cluster) => {
+                                const Icon = cluster.icon;
+                                const isActive = cluster.id === activeCluster.id;
+                                return (
+                                    <button
+                                        key={cluster.id}
+                                        type="button"
+                                        role="tab"
+                                        id={`faq-tab-${cluster.id}`}
+                                        aria-selected={isActive}
+                                        aria-controls={`faq-panel-${cluster.id}`}
+                                        onClick={() => handleSelectCluster(cluster)}
+                                        className="group relative inline-flex items-center justify-center gap-2.5 sm:min-w-[165px] lg:min-w-[190px] px-3 sm:px-8 py-3 sm:py-3.5 text-xs sm:text-sm font-black cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a2ff86]"
+                                    >
+                                        {/* Offset Hard Neo-Brutalist Hexagon Shadow */}
+                                        <svg
+                                            aria-hidden="true"
+                                            viewBox="0 0 200 50"
+                                            preserveAspectRatio="none"
+                                            className={`pointer-events-none absolute inset-0 h-full w-full transition-transform duration-150 ${
+                                                isActive
+                                                    ? 'translate-x-[3px] translate-y-[3px]'
+                                                    : 'translate-x-[2px] translate-y-[2px] group-hover:translate-x-[3px] group-hover:translate-y-[3px]'
+                                            }`}
+                                        >
+                                            <polygon
+                                                points="18,2 182,2 198,25 182,48 18,48 2,25"
+                                                fill="#404040"
+                                            />
+                                        </svg>
+
+                                        {/* Hexagon Button Face */}
+                                        <svg
+                                            aria-hidden="true"
+                                            viewBox="0 0 200 50"
+                                            preserveAspectRatio="none"
+                                            className="pointer-events-none absolute inset-0 h-full w-full"
+                                        >
+                                            <polygon
+                                                points="18,2 182,2 198,25 182,48 18,48 2,25"
+                                                stroke={isActive ? "#a2ff86" : "#a3a3a3"}
+                                                strokeWidth="2.2"
+                                                vectorEffect="non-scaling-stroke"
+                                                className={`transition-colors duration-150 ${
+                                                    isActive
+                                                        ? 'fill-[#a2ff86]'
+                                                        : 'fill-[#171717] group-hover:fill-[#262626]'
+                                                }`}
+                                            />
+                                        </svg>
+
+                                        <span className={`relative z-10 inline-flex items-center gap-2 ${isActive ? "text-black" : "text-white"}`}>
+                                            <Icon className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                                            <span>{cluster.label}</span>
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <p className="text-xs sm:text-sm font-bold text-neutral-400 pt-1">
+                            {activeCluster.description}
+                        </p>
+                    </div>
+
+                    {/* Full-Screen-Width FAQ Accordion Stack */}
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                            key={activeCluster.id}
+                            role="tabpanel"
+                            id={`faq-panel-${activeCluster.id}`}
+                            aria-labelledby={`faq-tab-${activeCluster.id}`}
+                            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: FAQ_EASE }}
+                            className="w-full space-y-3"
+                        >
+                            {activeCluster.items.map((item) => {
+                                const Icon = item.icon;
+                                const isOpen = openItemId === item.id;
+                                const answerId = `faq-answer-${item.id}`;
+                                const triggerId = `faq-trigger-${item.id}`;
+
+                                return (
+                                    <motion.div
+                                        key={item.id}
+                                        animate={{
+                                            boxShadow: isOpen ? '4px 4px 0px #262626' : '2px 2px 0px #262626',
+                                        }}
+                                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: FAQ_EASE }}
+                                        className={`w-full rounded-2xl border-2 transition-colors duration-200 overflow-hidden ${
+                                            isOpen ? 'bg-[#171717] border-[#a2ff86]' : 'bg-[#111111] border-neutral-700 hover:bg-[#1a1a1a] hover:border-neutral-500'
+                                        }`}
+                                    >
+                                        <button
+                                            type="button"
+                                            id={triggerId}
+                                            aria-expanded={isOpen}
+                                            aria-controls={answerId}
+                                            onClick={() => toggleItem(item.id)}
+                                            className="w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:px-6 sm:py-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a2ff86]"
+                                        >
+                                            <span className="flex items-center gap-3 sm:gap-4 min-w-0">
+                                                <motion.span
+                                                    animate={{ scale: isOpen ? 1.05 : 1 }}
+                                                    transition={
+                                                        prefersReducedMotion
+                                                            ? { duration: 0 }
+                                                            : { type: 'spring', stiffness: 420, damping: 26 }
+                                                    }
+                                                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${
+                                                        isOpen ? 'bg-[#a2ff86]' : item.iconBg
+                                                    } border-2 border-black shadow-[1.5px_1.5px_0px_#000] flex items-center justify-center shrink-0 transition-colors duration-200`}
+                                                >
+                                                    <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-black stroke-[2.5]" aria-hidden="true" />
+                                                </motion.span>
+                                                <span className="text-sm sm:text-base lg:text-lg font-semibold text-white leading-snug">
+                                                    {item.question}
+                                                </span>
+                                            </span>
+
+                                            <span
+                                                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                                                    isOpen ? 'bg-[#a2ff86] text-black border-[#a2ff86]' : 'bg-[#262626] text-white border-neutral-600'
+                                                }`}
+                                                aria-hidden="true"
+                                            >
+                                                <motion.span
+                                                    animate={{ rotate: isOpen ? 180 : 0 }}
+                                                    transition={
+                                                        prefersReducedMotion
+                                                            ? { duration: 0 }
+                                                            : { duration: 0.34, ease: FAQ_EASE }
+                                                    }
+                                                    className="inline-flex items-center justify-center"
+                                                >
+                                                    <ChevronDown className="w-4 h-4 stroke-[2.5]" />
+                                                </motion.span>
+                                            </span>
+                                        </button>
+
+                                        <AnimatePresence initial={false}>
+                                            {isOpen && (
+                                                <motion.div
+                                                    key="answer"
+                                                    id={answerId}
+                                                    role="region"
+                                                    aria-labelledby={triggerId}
+                                                    initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                                                    animate={{
+                                                        height: 'auto',
+                                                        opacity: 1,
+                                                        transition: prefersReducedMotion
+                                                            ? { duration: 0 }
+                                                            : {
+                                                                  height: { duration: 0.38, ease: FAQ_EASE },
+                                                                  opacity: { duration: 0.26, ease: 'easeOut', delay: 0.05 },
+                                                              },
+                                                    }}
+                                                    exit={{
+                                                        height: 0,
+                                                        opacity: 0,
+                                                        transition: prefersReducedMotion
+                                                            ? { duration: 0 }
+                                                            : {
+                                                                  height: { duration: 0.3, ease: FAQ_EASE },
+                                                                  opacity: { duration: 0.16, ease: 'easeIn' },
+                                                              },
+                                                    }}
+                                                    className="overflow-hidden"
+                                                >
+                                                    <motion.div
+                                                        initial={
+                                                            prefersReducedMotion ? false : { y: -8, scaleY: 0.94 }
+                                                        }
+                                                        animate={{
+                                                            y: 0,
+                                                            scaleY: 1,
+                                                            transition: prefersReducedMotion
+                                                                ? { duration: 0 }
+                                                                : { duration: 0.36, ease: FAQ_EASE },
+                                                        }}
+                                                        exit={{
+                                                            y: -6,
+                                                            scaleY: 0.94,
+                                                            transition: prefersReducedMotion
+                                                                ? { duration: 0 }
+                                                                : { duration: 0.24, ease: FAQ_EASE },
+                                                        }}
+                                                        style={{ transformOrigin: 'top' }}
+                                                        className="px-4 sm:px-6 pb-5 pl-16 sm:pl-[4.75rem] space-y-3"
+                                                    >
+                                                        <p className="text-xs sm:text-sm lg:text-base font-medium text-neutral-300 leading-relaxed max-w-5xl">
+                                                            {item.answer}
+                                                        </p>
+                                                        {item.link && (
+                                                            <div>
+                                                                <Link
+                                                                    to={item.link.to}
+                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#262626] hover:bg-[#a2ff86] hover:text-black border-2 border-neutral-500 shadow-[2px_2px_0px_#000] text-xs font-black text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a2ff86]"
+                                                                >
+                                                                    <span>{item.link.label}</span>
+                                                                    <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                                                                </Link>
+                                                            </div>
+                                                        )}
+                                                    </motion.div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </motion.div>
+                                );
+                            })}
+                        </motion.div>
+                    </AnimatePresence>
                 </div>
             </div>
         </section>

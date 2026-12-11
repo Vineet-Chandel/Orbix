@@ -34,7 +34,7 @@ import { Sidebar } from "../Dashboard/Sidebar";
 import { VerifiedBadge } from "../../components/VerifiedBadge";
 import { EnlargeableAvatar } from "../../components/media/EnlargeableAvatar";
 import { isDemoClubSlug, getDemoClubProfileBundle } from "../../data/demoClubProfileData";
-import { ClubEventCard } from "./ClubEventCard";
+import { EventCard, adaptClubEvent, clubEventOrganizerOptions } from "../../components/EventCard";
 import { markBootMilestone } from "../../seo/landingBootReadiness";
 
 interface PublicCoordinator {
@@ -1254,18 +1254,17 @@ export default function PublicClubProfilePage({
                                 </p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                            <div className="flex flex-wrap items-stretch gap-5 sm:gap-6">
                                 {filteredEvents.map((evt) => (
-                                    <ClubEventCard
+                                    <EventCard
                                         key={evt.id}
-                                        event={evt}
-                                        onSelect={(id, eventSlug) => handleSelectEvent(id, eventSlug)}
-                                        actionLabel="Open Event"
-                                        footerSubtitle={
+                                        event={adaptClubEvent(evt, { name: club.name, slug: club.slug, logoUrl: club.logoUrl, coverImageUrl: club.coverImageUrl, collegeName: club.collegeName })}
+                                        onSelectEvent={(event) => handleSelectEvent(event.id, event.slug)}
+                                        organizer={{ ...clubEventOrganizerOptions(evt), actionLabel: "Open Event", footerSubtitle:
                                             user?.accountType === "club" && (isManagerOrMember || club?.authUserId === user?.id)
                                                 ? "Manage roster, agenda & analytics"
                                                 : "View schedule, roster & registration"
-                                        }
+                                        }}
                                     />
                                 ))}
                             </div>

@@ -25,7 +25,7 @@ import {
     Users,
 } from "lucide-react";
 import { ClubCredibilityOverviewCard } from "../../app/Club/Credibility/ClubCredibilityOverviewCard";
-import { ClubEventCard } from "../../app/Club/ClubEventCard";
+import { EventCard, adaptClubEvent, clubEventOrganizerOptions } from "../../components/EventCard";
 import { ClubCard } from "../../components/ClubCard";
 import { CatalogueEditorSteps } from "../../app/Educator/CatalogueEditorSteps";
 import { CollectionCardArt, MarketplaceProductCard, NoteCover } from "../../app/Educator/MarketplaceProducts";
@@ -885,7 +885,7 @@ function ClubEventPortalPreview() {
     return (
         <ExampleFrame
             title="An Event in the Club Portal"
-            badge="Live ClubEventCard Component"
+            badge="Live EventCard Component"
             subtitle="Switch between Campus Exclusive and Pan-India event scopes"
         >
             <div className="space-y-4">
@@ -919,11 +919,10 @@ function ClubEventPortalPreview() {
                 </div>
 
                 <div className="mx-auto max-w-2xl">
-                    <ClubEventCard
-                        event={activeEvent}
-                        onSelect={() => setShowOpsDrawer((prev) => !prev)}
-                        actionLabel={showOpsDrawer ? "Hide Club Ops Drawer" : "Inspect Event Workflow"}
-                        footerSubtitle="Roster, Form Builder, QR Scanner & Certificate Studio"
+                    <EventCard
+                        event={adaptClubEvent(activeEvent, { name: "Club Portal" })}
+                        onSelectEvent={() => setShowOpsDrawer((prev) => !prev)}
+                        organizer={{ ...clubEventOrganizerOptions(activeEvent), actionLabel: showOpsDrawer ? "Hide Club Ops Drawer" : "Inspect Event Workflow", footerSubtitle: "Roster, Form Builder, QR Scanner & Certificate Studio" }}
                     />
                 </div>
 

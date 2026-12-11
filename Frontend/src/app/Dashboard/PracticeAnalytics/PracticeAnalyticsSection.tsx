@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useAppDispatch, useAppSelector, fetchPracticeAnalytics, type PracticeAnalyticsData, type UnifiedBadgesData } from "../../../store";
 import { ProblemsSolvedCard } from "./ProblemsSolvedCard";
+import { PersonalProblemsSolvedCard } from "./PersonalProblemsSolvedCard";
 import { RecentlySolvedCard } from "./RecentlySolvedCard";
 import { DsaTopicAnalysisCard } from "./DsaTopicAnalysisCard";
 import { TopicStrengthCard } from "./TopicStrengthCard";
@@ -8,11 +9,13 @@ import { BadgesCard, BadgesCardView } from "../BadgesCard";
 import { isDemoProfileUsername, demoPracticeAnalytics } from "../../../data/demoProfileData";
 
 interface PracticeAnalyticsSectionProps {
+    personalDashboard?: boolean;
     connectedPortals?: Record<string, any>;
     username?: string;
 }
 
 export interface PracticeAnalyticsViewProps {
+    personalDashboard?: boolean;
     data?: PracticeAnalyticsData | null;
     isLoading?: boolean;
     badgesData?: UnifiedBadgesData | null;
@@ -28,6 +31,7 @@ export const PracticeAnalyticsView: React.FC<PracticeAnalyticsViewProps> = ({
     connectedPortals,
     username,
     staticBadges = false,
+    personalDashboard = false,
 }) => {
     return (
         <section
@@ -54,7 +58,7 @@ export const PracticeAnalyticsView: React.FC<PracticeAnalyticsViewProps> = ({
                         <DsaTopicAnalysisCard data={data} isLoading={isLoading} />
                     </div>
                     <div className="flex flex-col min-w-0 h-full xl:border-l xl:border-black/15 xl:pl-6 pt-5 xl:pt-0 border-t xl:border-t-0 border-black/15">
-                        <ProblemsSolvedCard data={data} isLoading={isLoading} />
+                        {personalDashboard ? <PersonalProblemsSolvedCard data={data} isLoading={isLoading} /> : <ProblemsSolvedCard data={data} isLoading={isLoading} />}
                     </div>
                 </div>
 
@@ -79,6 +83,7 @@ export const PracticeAnalyticsView: React.FC<PracticeAnalyticsViewProps> = ({
 };
 
 export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> = ({
+    personalDashboard = false,
     connectedPortals,
     username,
 }) => {
@@ -102,6 +107,7 @@ export const PracticeAnalyticsSection: React.FC<PracticeAnalyticsSectionProps> =
 
     return (
         <PracticeAnalyticsView
+            personalDashboard={personalDashboard}
             data={data}
             isLoading={isLoading}
             connectedPortals={connectedPortals}

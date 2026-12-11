@@ -1,3 +1,4 @@
+import { fetchClubDashboardIntelligence } from "../api/clubAnalyticsApi";
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchCollegeEvents, fetchStudentApplications, type CollegeEventsResponse, type StudentApplicationItem } from "../api/collegeEventsApi";
 import { fetchStudentCertificates, type CertificateItem } from "../api/clubCertificatesApi";
@@ -24,14 +25,18 @@ export const personalDataApi = createApi({
     baseQuery: fakeBaseQuery<{ message: string }>(),
     keepUnusedDataFor: 300,
     refetchOnMountOrArgChange: 60,
-    tagTypes: ["CampusEvents", "Applications", "ClubCredibility"],
+    tagTypes: ["CampusEvents", "Applications", "ClubCredibility", "ClubDashboard"],
     endpoints: (build) => ({
+        clubDashboard: build.query<Awaited<ReturnType<typeof fetchClubDashboardIntelligence>>, string>({
+            queryFn: (clubId) => result(() => fetchClubDashboardIntelligence(clubId)),
+            providesTags: (_result, _error, clubId) => [{ type: "ClubDashboard", id: clubId }],
+        }),
         clubCredibility: build.query<{
             overview: Awaited<ReturnType<typeof fetchClubCredibility>>;
             ledger: Awaited<ReturnType<typeof fetchClubCredibilityHistory>>;
         }, string>({
             queryFn: () => result(async () => {
-                const [overview, ledger] = await Promise.all([fetchClubCredibility(), fetchClubCredibilityHistory(1, 15)]);
+                const [overview, ledger] = await Promise.all([fetchClubCredibility(), fetchClubCredibilityHistory(1, 4)]);
                 return { overview, ledger };
             }),
             keepUnusedDataFor: 900,
@@ -73,3 +78,5 @@ export const personalDataApi = createApi({
 export const { useCampusEventsQuery, useCampusClubsQuery, useMyWorkspacesQuery,
     useApplicationsQuery, useCertificatesQuery, useClubCredibilityQuery, useClubCredibilityLedgerQuery,
     useSyncClubCredibilityMutation, useAppealClubCredibilityMutation } = personalDataApi;
+
+export const { useClubDashboardQuery } = personalDataApi;

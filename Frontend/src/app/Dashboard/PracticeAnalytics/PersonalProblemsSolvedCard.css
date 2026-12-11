@@ -1,0 +1,31 @@
+/* The dashboard card occupies half of the analytics grid on large screens.
+   Use actual card width rather than viewport width to avoid squeezed labels. */
+.personal-problems-solved {
+    container: personal-problems / inline-size;
+}
+
+@container personal-problems (min-width: 390px) and (max-width: 559px) {
+    .personal-problems-donut-layout {
+        flex-direction: row;
+    }
+}
+
+@container personal-problems (min-width: 560px) {
+    .personal-problems-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .personal-problems-difficulty {
+        grid-column: span 5 / span 5;
+    }
+    .personal-problems-platforms {
+        grid-column: span 7 / span 7;
+        padding-left: 1.5rem;
+        border-left: 2px solid rgb(0 0 0 / 10%);
+    }
+}
+
+@container personal-problems (min-width: 930px) {
+    .personal-problems-donut-layout {
+        flex-direction: row;
+    }
+}

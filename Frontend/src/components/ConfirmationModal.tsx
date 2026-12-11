@@ -22,6 +22,7 @@ export interface ConfirmationModalProps {
     requiredInputText?: string;
     inputLabel?: React.ReactNode;
     inputPlaceholder?: string;
+    zIndex?: number;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -42,6 +43,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     requiredInputText,
     inputLabel,
     inputPlaceholder,
+    zIndex,
 }) => {
     const [typedText, setTypedText] = React.useState("");
 
@@ -100,6 +102,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             aria-modal="true"
             aria-labelledby="confirmModalTitle"
             onClick={handleBackdropClick}
+            style={zIndex === undefined ? undefined : { zIndex }}
             className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-fadeIn"
         >
             <div

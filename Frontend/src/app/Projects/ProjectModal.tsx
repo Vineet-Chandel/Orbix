@@ -1,5 +1,6 @@
 import { SquarePressButton } from "../../components/ui/button/SquarePressAction";
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
     X,
     Sparkles,
@@ -264,7 +265,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         }
     };
 
-    useModalDismiss({ isOpen, onClose: handleAttemptClose });
+    useModalDismiss({ isOpen, onClose: handleAttemptClose, disableEscape: showUnsavedWarning || isSyncModalOpen });
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => { document.body.style.overflow = previousOverflow; };
+    }, [isOpen]);
 
     const markFieldOverridden = (field: string) => {
         setFieldOverrides((prev) => {
@@ -358,7 +366,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                         </button>
                     </>
                 ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-[#a2ff86]/30 text-emerald-900 border border-emerald-400">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-[#86EFAC]/30 text-emerald-900 border border-emerald-400">
                         <Sparkles className="w-2.5 h-2.5 text-emerald-700" />
                         GitHub Synced
                     </span>
@@ -602,6 +610,16 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             );
         } else {
             setProviderWarning(null);
+        }
+    };
+
+    const handlePasteRepo = async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (text.trim()) handleRepoInputChange(text.trim());
+            else toast.warning("Clipboard is empty.");
+        } catch {
+            toast.error("Clipboard access unavailable. Paste the repository URL manually.");
         }
     };
 
@@ -1048,44 +1066,45 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
         }
     };
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === "undefined") return null;
 
     // Badges calculation for navigation tabs
     const totalTechCount = Object.values(categorizedTech).reduce((s, l) => s + l.length, 0);
     const totalMediaCount = (imageUrl ? 1 : 0) + galleryImages.length;
     const totalLinksCount = [repoUrl, liveUrl, documentationUrl, apiDocUrl, demoVideoUrl, figmaUrl].filter(Boolean).length + customLinks.length;
 
-    return (
+    return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+            className="fixed inset-0 z-[9995] bg-black/60 backdrop-blur-sm animate-fadeIn"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="project-showcase-modal-title"
         >
-            <div className="relative w-full max-w-4xl max-h-[92vh] bg-[#FAF6EE] border-[3px] border-black rounded-3xl shadow-[8px_8px_0px_#000] flex flex-col overflow-hidden">
+            <div className={`fixed inset-x-0 bottom-0 top-10 rounded-t-3xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[calc(100%_-_3rem)] sm:max-h-[calc(100dvh_-_3rem)] sm:rounded-3xl bg-white border-2 border-black shadow-[0_-4px_0px_#000] sm:shadow-[6px_6px_0px_#000] flex flex-col overflow-hidden ${lifecycleStage === "input_repo" ? "sm:max-w-lg" : "sm:max-w-4xl"}`}>
                 {/* Modal Header */}
-                <div className="flex items-center justify-between p-5 sm:p-6 bg-white border-b-2 border-black shrink-0">
-                    <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-black uppercase tracking-wider bg-black text-[#a2ff86] px-2 py-0.5">
+                <div className="flex items-center justify-between gap-3 px-4 py-3 sm:p-6 bg-white border-b-2 border-black shrink-0">
+                    <div className="space-y-0.5 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-black uppercase tracking-wider bg-black text-[#86EFAC] px-2 py-0.5 rounded-md">
                                 {isEditMode ? "Edit Project" : "Project Showcase Studio"}
                             </span>
                             {developmentStatus && (
-                                <span className="text-xs font-bold bg-[#FAF6EE] text-black border border-black px-2 py-0.5 hidden sm:inline-block">
+                                <span className="rounded-xl text-xs font-bold bg-[#FAF8F5] text-black border border-black px-2 py-0.5 hidden sm:inline-block">
                                     {developmentStatus}
                                 </span>
                             )}
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-semibold text-black tracking-tight">
+                        <h2 id="project-showcase-modal-title" className="text-lg sm:text-2xl font-semibold text-black tracking-tight">
                             {isEditMode ? `Edit "${title || initialProject?.title}"` : "Add Project to Showcase"}
                         </h2>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                         {isEditMode && initialProject?.repoUrl && (
                             <button
                                 type="button"
                                 onClick={() => setIsSyncModalOpen(true)}
-                                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF6EE] text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF8F5] text-black border-2 border-black text-xs font-black shadow-[2px_2px_0px_#000] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
                                 title="Inspect upstream GitHub changes & merge with non-destructive diff engine"
                             >
                                 <GitCompare className="w-3.5 h-3.5" />
@@ -1095,8 +1114,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                         <SquarePressButton
                             pressDepth={2}
+                            type="button"
                             onClick={handleAttemptClose}
-                            className="p-2 border-2 border-black bg-white hover:bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
+                            className="rounded-xl p-2 border-2 border-black bg-white hover:bg-[#86EFAC] text-black shadow-[2px_2px_0px_#000] transition-all cursor-pointer"
                             aria-label="Close modal"
                         >
                             <X className="w-5 h-5" />
@@ -1106,14 +1126,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                 {/* Sub-Header Tabs (Active when in reviewed_and_editing) */}
                 {lifecycleStage === "reviewed_and_editing" && (
-                    <div className="bg-[#FAF6EE] border-b-2 border-black px-4 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
+                    <div className="bg-[#FAF8F5] border-b-2 border-black px-4 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
                         <SquarePressButton
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("identity")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "identity"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1123,9 +1143,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("story")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "story"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1135,9 +1155,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("features")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "features"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1147,9 +1167,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("tech")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "tech"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1159,9 +1179,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("links")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "links"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1171,9 +1191,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("media")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "media"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1183,9 +1203,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("contribution")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "contribution"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1195,9 +1215,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("details")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "details"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
                                     : "bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000]"
                             }`}
                         >
@@ -1207,10 +1227,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             pressDepth={2}
                             type="button"
                             onClick={() => setActiveTab("privacy")}
-                            className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
+                            className={`rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-wider border-2 border-black transition-all shrink-0 ${
                                 activeTab === "privacy"
-                                    ? "bg-black text-white shadow-[2px_2px_0px_#a2ff86]"
-                                    : "bg-[#a2ff86] text-black hover:bg-[#8ee673] shadow-[2px_2px_0px_#000]"
+                                    ? "bg-black text-white shadow-[2px_2px_0px_#86EFAC]"
+                                    : "bg-[#86EFAC] text-black hover:bg-[#4ADE80] shadow-[2px_2px_0px_#000]"
                             }`}
                         >
                             Privacy & Audit
@@ -1219,14 +1239,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 )}
 
                 {/* Modal Body Container */}
-                <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#FAF8F5] p-3 sm:p-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-6">
                     {/* STAGE 1: Input Repository */}
                     {lifecycleStage === "input_repo" && (
                         <div className="space-y-6">
-                            <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000]">
+                            <div className="rounded-2xl bg-white border-2 border-black p-3 sm:p-5 shadow-[4px_4px_0px_#000]">
                                 <div className="flex items-center gap-2 mb-2">
-                                    <Sparkles className="w-5 h-5 text-black" />
-                                    <h3 className="text-base font-semibold uppercase tracking-wide text-black">
+                                    <span className="w-7 h-7 shrink-0 rounded-lg bg-[#FDE047] border-[1.5px] border-black flex items-center justify-center"><Sparkles className="w-4 h-4 text-black" /></span>
+                                    <h3 className="text-xs sm:text-base font-black uppercase tracking-wide text-black">
                                         Intelligent GitHub Extraction
                                     </h3>
                                 </div>
@@ -1237,24 +1257,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                                 <form onSubmit={handleAnalyzeRepo} className="space-y-4">
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-wider text-black mb-1.5">
+                                        <label htmlFor="project-repo-input" className="block text-xs font-black uppercase tracking-wider text-black mb-1.5">
                                             GitHub Repository URL
                                         </label>
-                                        <div className="relative">
+                                        <div className="h-11 min-w-0 rounded-xl bg-white border-2 border-black px-3 flex items-center gap-2 shadow-[2px_2px_0px_#000] focus-within:ring-2 focus-within:ring-black/15">
+                                            <Globe className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
                                             <input
+                                                id="project-repo-input"
                                                 type="text"
                                                 value={repoInput}
                                                 onChange={(e) => handleRepoInputChange(e.target.value)}
-                                                placeholder="https://github.com/username/repository or owner/repo"
-                                                className="w-full pl-3 pr-10 py-3 bg-[#FAF6EE] text-black font-mono text-sm border-2 border-black focus:bg-white focus:outline-none shadow-[2px_2px_0px_#000]"
-                                                autoFocus
+                                                placeholder="https://github.com/username/repo"
+                                                className="flex-1 min-w-0 bg-transparent text-black font-mono text-xs sm:text-sm outline-none"
                                             />
-                                            <Globe className="absolute right-3 top-3.5 w-4 h-4 text-neutral-500" />
+                                            <button type="button" onClick={handlePasteRepo} className="px-2 py-1 rounded-md bg-[#FAF8F5] hover:bg-[#FDE047] border border-black/25 text-[11px] font-bold shrink-0">Paste</button>
                                         </div>
                                     </div>
 
                                     {providerWarning && (
-                                        <div className="bg-amber-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
+                                        <div className="rounded-xl bg-amber-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
                                             <AlertTriangle className="w-5 h-5 text-amber-900 shrink-0 mt-0.5" />
                                             <div className="space-y-1">
                                                 <p className="text-xs font-bold text-amber-950">
@@ -1268,7 +1289,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                     )}
 
                                     {analysisError && (
-                                        <div className="bg-red-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
+                                        <div className="rounded-xl bg-red-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
                                             <AlertCircle className="w-5 h-5 text-red-900 shrink-0 mt-0.5" />
                                             <div className="space-y-1">
                                                 <p className="text-xs font-bold text-red-950">
@@ -1281,20 +1302,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </div>
                                     )}
 
-                                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                                    <div className="flex flex-col gap-3 pt-2">
                                         <SquarePressButton
                                             type="submit"
                                             disabled={!repoInput.trim()}
-                                            className="w-full sm:w-auto px-6 py-3 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center gap-2 transition-all"
+                                            className={`w-full h-11 rounded-xl px-2 border-2 font-extrabold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-all ${repoInput.trim() ? "bg-[#86EFAC] hover:bg-[#4ADE80] text-neutral-950 border-black shadow-[3px_3px_0px_#000]" : "bg-neutral-200 text-neutral-500 border-black/30 shadow-none cursor-not-allowed"}`}
                                         >
-                                            <Sparkles className="w-4 h-4" />
+                                            <Sparkles className="w-4 h-4 shrink-0" />
                                             Extract Repository Intelligence
                                         </SquarePressButton>
-
+                                        <div className="flex items-center gap-3 text-[10px] font-bold text-neutral-500" aria-hidden="true">
+                                            <span className="h-px flex-1 bg-black/15" />OR<span className="h-px flex-1 bg-black/15" />
+                                        </div>
                                         <SquarePressButton
                                             type="button"
                                             onClick={handleManualEntryFallback}
-                                            className="w-full sm:w-auto px-5 py-3 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] transition-all"
+                                            className="w-full h-11 rounded-xl bg-white hover:bg-[#FAF8F5] text-neutral-950 border-2 border-black font-bold text-xs sm:text-sm shadow-[2px_2px_0px_#000] transition-all"
                                         >
                                             Create Project Manually
                                         </SquarePressButton>
@@ -1307,7 +1330,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     {/* STAGE 2: Analyzing (Animated 6-Step Visualizer) */}
                     {lifecycleStage === "analyzing" && (
                         <div className="py-8 space-y-6 text-center">
-                            <div className="w-16 h-16 bg-[#a2ff86] border-2 border-black rounded-full flex items-center justify-center mx-auto shadow-[4px_4px_0px_#000]">
+                            <div className="w-16 h-16 bg-[#86EFAC] border-2 border-black rounded-full flex items-center justify-center mx-auto shadow-[4px_4px_0px_#000]">
                                 <OrbixLoaderIcon size="md" color="#000" />
                             </div>
 
@@ -1320,7 +1343,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 </p>
                             </div>
 
-                            <div className="max-w-md mx-auto text-left space-y-2.5 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000]">
+                            <div className="rounded-2xl max-w-md mx-auto text-left space-y-2.5 bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000]">
                                 {EXTRACTION_STEPS.map((step, idx) => {
                                     const isDone = idx < activeStepIndex;
                                     const isCurrent = idx === activeStepIndex;
@@ -1329,7 +1352,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                             key={idx}
                                             className={`flex items-start gap-3 p-2 transition-all ${
                                                 isCurrent
-                                                    ? "bg-[#FAF6EE] border border-black"
+                                                    ? "bg-[#FAF8F5] border border-black"
                                                     : "opacity-70"
                                             }`}
                                         >
@@ -1354,9 +1377,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     {/* STAGE 3: Private Repository Detected (Phase 3.1) */}
                     {lifecycleStage === "private_detected" && (
                         <div className="space-y-6">
-                            <div className="bg-amber-50 border-2 border-black p-5 shadow-[4px_4px_0px_#000] space-y-3">
+                            <div className="rounded-xl bg-amber-50 border-2 border-black p-5 shadow-[4px_4px_0px_#000] space-y-3">
                                 <div className="flex items-start gap-3">
-                                    <div className="p-2.5 bg-amber-300 border-2 border-black text-black shrink-0 shadow-[2px_2px_0px_#000]">
+                                    <div className="rounded-xl p-2.5 bg-amber-300 border-2 border-black text-black shrink-0 shadow-[2px_2px_0px_#000]">
                                         <Lock className="w-6 h-6" />
                                     </div>
                                     <div className="space-y-1">
@@ -1374,9 +1397,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+                                <div className="rounded-2xl bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
                                     <div>
-                                        <span className="text-xs font-black uppercase tracking-wider text-black bg-[#FAF6EE] px-2 py-0.5 border border-black">
+                                        <span className="rounded-xl text-xs font-black uppercase tracking-wider text-black bg-[#FAF8F5] px-2 py-0.5 border border-black">
                                             Option A (Recommended)
                                         </span>
                                         <h4 className="text-base font-semibold text-black mt-2">
@@ -1392,7 +1415,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                             type="button"
                                             onClick={handleConnectGithubApp}
                                             disabled={isConnectingGithub}
-                                            className="w-full py-2.5 px-4 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
+                                            className="rounded-xl w-full py-2.5 px-4 bg-[#86EFAC] hover:bg-[#4ADE80] disabled:opacity-50 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
                                         >
                                             {isConnectingGithub ? (
                                                 <OrbixLoaderIcon size="xs" color="#000" />
@@ -1404,9 +1427,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                     </div>
                                 </div>
 
-                                <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+                                <div className="rounded-2xl bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
                                     <div>
-                                        <span className="text-xs font-black uppercase tracking-wider text-black bg-[#FAF6EE] px-2 py-0.5 border border-black">
+                                        <span className="rounded-xl text-xs font-black uppercase tracking-wider text-black bg-[#FAF8F5] px-2 py-0.5 border border-black">
                                             Option B
                                         </span>
                                         <h4 className="text-base font-semibold text-black mt-2">
@@ -1421,7 +1444,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                             pressDepth={2}
                                             type="button"
                                             onClick={handleManualEntryFallback}
-                                            className="w-full py-2.5 px-4 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
+                                            className="rounded-xl w-full py-2.5 px-4 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all"
                                         >
                                             Proceed Manually
                                         </SquarePressButton>
@@ -1455,7 +1478,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     {lifecycleStage === "reviewed_and_editing" && (
                         <div className="space-y-6">
                             {isIncompleteAnalysis && (
-                                <div className="bg-amber-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
+                                <div className="rounded-xl bg-amber-100 border-2 border-black p-3.5 shadow-[2px_2px_0px_#000] flex items-start gap-2.5">
                                     <AlertTriangle className="w-5 h-5 text-amber-900 shrink-0 mt-0.5" />
                                     <div>
                                         <p className="text-xs font-bold text-amber-950">Incomplete Extraction Notice</p>
@@ -1469,7 +1492,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB A: Project Identity */}
                             {activeTab === "identity" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Layout className="w-4 h-4" />
@@ -1496,7 +1519,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         markFieldOverridden("title");
                                                     }}
                                                     placeholder="Project title (e.g. Orbix Protocol)"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-sm font-bold text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-sm font-bold text-black border-2 border-black focus:bg-white focus:outline-none"
                                                     required
                                                 />
                                             </div>
@@ -1516,7 +1539,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         markFieldOverridden("tagline");
                                                     }}
                                                     placeholder="One punchy line summarizing what it does"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-sm font-semibold text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-sm font-semibold text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1580,7 +1603,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     markFieldOverridden("description");
                                                 }}
                                                 placeholder="Concise 2-3 sentence summary of the project..."
-                                                className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
+                                                className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
                                             />
                                         </div>
 
@@ -1599,7 +1622,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     markFieldOverridden("fullOverview");
                                                 }}
                                                 placeholder="Deep-dive into the architectural scope, technical highlights, and system workflow..."
-                                                className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
+                                                className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
                                             />
                                         </div>
 
@@ -1643,7 +1666,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB B: Project Story */}
                             {activeTab === "story" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <BookOpen className="w-4 h-4" />
@@ -1664,7 +1687,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={problemStatement}
                                                     onChange={(e) => setProblemStatement(e.target.value)}
                                                     placeholder="What pain point or gap does this project address?"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1677,7 +1700,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={motivation}
                                                     onChange={(e) => setMotivation(e.target.value)}
                                                     placeholder="Why did you build this? What was the spark?"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1692,7 +1715,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={solution}
                                                     onChange={(e) => setSolution(e.target.value)}
                                                     placeholder="How does your architecture solve the problem?"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1705,7 +1728,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={targetAudience}
                                                     onChange={(e) => setTargetAudience(e.target.value)}
                                                     placeholder="Who uses this? (e.g. DevOps engineers, students, crypto devs)"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1719,7 +1742,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 value={differentiation}
                                                 onChange={(e) => setDifferentiation(e.target.value)}
                                                 placeholder="Unique value proposition or technical advantage..."
-                                                className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                             />
                                         </div>
 
@@ -1733,7 +1756,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={challenges}
                                                     onChange={(e) => setChallenges(e.target.value)}
                                                     placeholder="Technical bottlenecks, scaling hurdles, or debugging war stories..."
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1746,7 +1769,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={learnings}
                                                     onChange={(e) => setLearnings(e.target.value)}
                                                     placeholder="Key takeaways, skills mastered, or design patterns adopted..."
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1757,7 +1780,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB C: Features */}
                             {activeTab === "features" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <CheckCircle2 className="w-4 h-4" />
@@ -1772,7 +1795,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </div>
 
                                         {/* Add Feature Form */}
-                                        <div className="p-3 bg-[#FAF6EE] border border-black/30 space-y-2">
+                                        <div className="rounded-xl p-3 bg-[#FAF8F5] border border-black/30 space-y-2">
                                             <span className="text-[10px] font-black uppercase text-neutral-600 block">
                                                 Add New Feature
                                             </span>
@@ -1782,13 +1805,13 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newFeatureTitle}
                                                     onChange={(e) => setNewFeatureTitle(e.target.value)}
                                                     placeholder="Feature headline (e.g. Distributed Cache Invalidation)..."
-                                                    className="flex-1 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddFeature}
                                                     disabled={!newFeatureTitle.trim()}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-40 text-black text-xs font-black uppercase border border-black flex items-center justify-center gap-1"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] hover:bg-[#4ADE80] disabled:opacity-40 text-black text-xs font-black uppercase border border-black flex items-center justify-center gap-1"
                                                 >
                                                     <Plus className="w-3.5 h-3.5" />
                                                     Add Feature
@@ -1799,13 +1822,13 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 value={newFeatureDesc}
                                                 onChange={(e) => setNewFeatureDesc(e.target.value)}
                                                 placeholder="Optional feature description / how it works..."
-                                                className="w-full px-3 py-1.5 text-xs font-medium border border-black bg-white focus:outline-none"
+                                                className="rounded-xl w-full px-3 py-1.5 text-xs font-medium border border-black bg-white focus:outline-none"
                                             />
                                         </div>
 
                                         {/* Feature List */}
                                         {features.length === 0 ? (
-                                            <div className="text-center py-6 text-neutral-400 text-xs font-medium border border-dashed border-neutral-300">
+                                            <div className="rounded-xl text-center py-6 text-neutral-400 text-xs font-medium border border-dashed border-neutral-300">
                                                 No features added yet. Add feature highlights using the box above.
                                             </div>
                                         ) : (
@@ -1813,7 +1836,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 {features.map((feat, idx) => (
                                                     <div
                                                         key={idx}
-                                                        className="p-3 bg-[#FAF6EE] border-2 border-black flex items-start justify-between gap-3 shadow-[2px_2px_0px_#000]"
+                                                        className="rounded-xl p-3 bg-[#FAF8F5] border-2 border-black flex items-start justify-between gap-3 shadow-[2px_2px_0px_#000]"
                                                     >
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center gap-2">
@@ -1836,7 +1859,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                                 type="button"
                                                                 onClick={() => handleMoveFeature(idx, "up")}
                                                                 disabled={idx === 0}
-                                                                className="p-1 border border-black bg-white hover:bg-neutral-100 disabled:opacity-30"
+                                                                className="rounded-xl p-1 border border-black bg-white hover:bg-neutral-100 disabled:opacity-30"
                                                                 title="Move Up"
                                                             >
                                                                 <MoveUp className="w-3.5 h-3.5 text-black" />
@@ -1845,7 +1868,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                                 type="button"
                                                                 onClick={() => handleMoveFeature(idx, "down")}
                                                                 disabled={idx === features.length - 1}
-                                                                className="p-1 border border-black bg-white hover:bg-neutral-100 disabled:opacity-30"
+                                                                className="rounded-xl p-1 border border-black bg-white hover:bg-neutral-100 disabled:opacity-30"
                                                                 title="Move Down"
                                                             >
                                                                 <MoveDown className="w-3.5 h-3.5 text-black" />
@@ -1853,7 +1876,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRemoveFeature(idx)}
-                                                                className="p-1 border border-black bg-white hover:bg-red-50 text-red-600"
+                                                                className="rounded-xl p-1 border border-black bg-white hover:bg-red-50 text-red-600"
                                                                 title="Remove"
                                                             >
                                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1892,7 +1915,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB E: Project Links */}
                             {activeTab === "links" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <LinkIcon className="w-4 h-4" />
@@ -1913,7 +1936,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={repoUrl}
                                                     onChange={(e) => setRepoUrl(e.target.value)}
                                                     placeholder="https://github.com/..."
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1932,7 +1955,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         markFieldOverridden("liveUrl");
                                                     }}
                                                     placeholder="https://myproject.app"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1953,7 +1976,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         markFieldOverridden("documentationUrl");
                                                     }}
                                                     placeholder="https://docs.myproject.app"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1966,7 +1989,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={apiDocUrl}
                                                     onChange={(e) => setApiDocUrl(e.target.value)}
                                                     placeholder="https://api.myproject.app/docs or Swagger"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -1981,7 +2004,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={demoVideoUrl}
                                                     onChange={(e) => setDemoVideoUrl(e.target.value)}
                                                     placeholder="https://youtube.com/watch?v=..."
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -1994,7 +2017,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={figmaUrl}
                                                     onChange={(e) => setFigmaUrl(e.target.value)}
                                                     placeholder="https://figma.com/file/..."
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-mono text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -2011,20 +2034,20 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newCustomLinkLabel}
                                                     onChange={(e) => setNewCustomLinkLabel(e.target.value)}
                                                     placeholder="Link Label (e.g. Substack Post, Pitch Deck)..."
-                                                    className="w-full sm:w-1/3 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl w-full sm:w-1/3 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
                                                 />
                                                 <input
                                                     type="url"
                                                     value={newCustomLinkUrl}
                                                     onChange={(e) => setNewCustomLinkUrl(e.target.value)}
                                                     placeholder="URL https://..."
-                                                    className="flex-1 px-3 py-1.5 text-xs font-mono border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs font-mono border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddCustomLink}
                                                     disabled={!newCustomLinkLabel.trim() || !newCustomLinkUrl.trim()}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] hover:bg-[#8ee673] disabled:opacity-40 text-black text-xs font-black uppercase border border-black flex items-center justify-center gap-1"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] hover:bg-[#4ADE80] disabled:opacity-40 text-black text-xs font-black uppercase border border-black flex items-center justify-center gap-1"
                                                 >
                                                     <Plus className="w-3.5 h-3.5" />
                                                     Add Link
@@ -2036,7 +2059,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     {customLinks.map((link) => (
                                                         <div
                                                             key={link.id}
-                                                            className="p-2.5 bg-[#FAF6EE] border border-black flex items-center justify-between gap-3 text-xs"
+                                                            className="rounded-xl p-2.5 bg-[#FAF8F5] border border-black flex items-center justify-between gap-3 text-xs"
                                                         >
                                                             <div className="min-w-0">
                                                                 <span className="font-bold text-black">{link.label}</span>
@@ -2048,10 +2071,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleToggleLinkVisibility(link.id)}
-                                                                    className={`px-2 py-0.5 text-[10px] font-black uppercase border border-black flex items-center gap-1 ${
+                                                                    className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase border border-black flex items-center gap-1 ${
                                                                         link.isHidden
                                                                             ? "bg-neutral-200 text-neutral-700"
-                                                                            : "bg-[#a2ff86] text-black"
+                                                                            : "bg-[#86EFAC] text-black"
                                                                     }`}
                                                                     title="Toggle public visibility"
                                                                 >
@@ -2090,7 +2113,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB G: Contributor Information */}
                             {activeTab === "contribution" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Users className="w-4 h-4" />
@@ -2102,7 +2125,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </div>
 
                                         {/* Project Scope: Solo vs Team */}
-                                        <div className="p-3 bg-[#FAF6EE] border border-black/30 flex items-center justify-between">
+                                        <div className="rounded-xl p-3 bg-[#FAF8F5] border border-black/30 flex items-center justify-between">
                                             <div>
                                                 <span className="text-xs font-black uppercase text-black block">
                                                     Project Scope
@@ -2115,7 +2138,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsTeamProject(false)}
-                                                    className={`px-3 py-1 text-xs font-black uppercase border border-black transition-all ${
+                                                    className={`rounded-xl px-3 py-1 text-xs font-black uppercase border border-black transition-all ${
                                                         !isTeamProject ? "bg-black text-white" : "bg-white text-black"
                                                     }`}
                                                 >
@@ -2124,7 +2147,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsTeamProject(true)}
-                                                    className={`px-3 py-1 text-xs font-black uppercase border border-black transition-all ${
+                                                    className={`rounded-xl px-3 py-1 text-xs font-black uppercase border border-black transition-all ${
                                                         isTeamProject ? "bg-black text-white" : "bg-white text-black"
                                                     }`}
                                                 >
@@ -2143,7 +2166,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={myRole}
                                                     onChange={(e) => setMyRole(e.target.value)}
                                                     placeholder="e.g. Lead Architect, Full-Stack Developer"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-bold text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-bold text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
 
@@ -2156,7 +2179,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={myResponsibilities}
                                                     onChange={(e) => setMyResponsibilities(e.target.value)}
                                                     placeholder="e.g. Designed DB schema & API routes"
-                                                    className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-semibold text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                    className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-semibold text-black border-2 border-black focus:bg-white focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -2173,12 +2196,12 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         value={newTeamMemberInput}
                                                         onChange={(e) => setNewTeamMemberInput(e.target.value)}
                                                         placeholder="Team member name or @username..."
-                                                        className="flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
+                                                        className="rounded-xl flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={handleAddTeamMember}
-                                                        className="px-3 py-1.5 bg-[#a2ff86] text-black text-xs font-black uppercase border border-black"
+                                                        className="rounded-xl px-3 py-1.5 bg-[#86EFAC] text-black text-xs font-black uppercase border border-black"
                                                     >
                                                         Add Member
                                                     </button>
@@ -2189,7 +2212,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                         {teamMembers.map((member, i) => (
                                                             <span
                                                                 key={i}
-                                                                className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF6EE] border border-black text-xs font-bold text-black"
+                                                                className="rounded-xl inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF8F5] border border-black text-xs font-bold text-black"
                                                             >
                                                                 {member}
                                                                 <button
@@ -2215,7 +2238,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 value={contributionDescription}
                                                 onChange={(e) => setContributionDescription(e.target.value)}
                                                 placeholder="Explain exactly what you contributed to this codebase..."
-                                                className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
+                                                className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none leading-relaxed"
                                             />
                                         </div>
 
@@ -2229,7 +2252,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {/* TAB H: Additional Details */}
                             {activeTab === "details" && (
                                 <div className="space-y-4">
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Zap className="w-4 h-4" />
@@ -2251,19 +2274,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newMetricLabel}
                                                     onChange={(e) => setNewMetricLabel(e.target.value)}
                                                     placeholder="Metric (e.g. Throughput, Lighthouse)..."
-                                                    className="w-full sm:w-1/2 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl w-full sm:w-1/2 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
                                                 />
                                                 <input
                                                     type="text"
                                                     value={newMetricValue}
                                                     onChange={(e) => setNewMetricValue(e.target.value)}
                                                     placeholder="Value (e.g. 50k req/s, 99/100)..."
-                                                    className="flex-1 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddMetric}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] text-black text-xs font-black uppercase border border-black"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] text-black text-xs font-black uppercase border border-black"
                                                 >
                                                     Add Metric
                                                 </button>
@@ -2274,7 +2297,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     {performanceMetrics.map((m) => (
                                                         <div
                                                             key={m.id}
-                                                            className="p-2 bg-[#FAF6EE] border border-black flex items-center justify-between"
+                                                            className="rounded-xl p-2 bg-[#FAF8F5] border border-black flex items-center justify-between"
                                                         >
                                                             <div>
                                                                 <span className="text-[10px] uppercase font-bold text-neutral-500 block">
@@ -2308,12 +2331,12 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newAchievementInput}
                                                     onChange={(e) => setNewAchievementInput(e.target.value)}
                                                     placeholder="e.g. #1 on Product Hunt, Winner at ETHIndia..."
-                                                    className="flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddAchievement}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] text-black text-xs font-black uppercase border border-black"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] text-black text-xs font-black uppercase border border-black"
                                                 >
                                                     Add Achievement
                                                 </button>
@@ -2324,7 +2347,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     {achievements.map((ach, i) => (
                                                         <span
                                                             key={i}
-                                                            className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF6EE] border border-black text-xs font-bold text-black"
+                                                            className="rounded-xl inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF8F5] border border-black text-xs font-bold text-black"
                                                         >
                                                             <Award className="w-3 h-3 text-amber-600" />
                                                             {ach}
@@ -2352,12 +2375,12 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newFutureImprovementInput}
                                                     onChange={(e) => setNewFutureImprovementInput(e.target.value)}
                                                     placeholder="e.g. Migrate to WebAssembly, Add multi-region failover..."
-                                                    className="flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddFutureImprovement}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] text-black text-xs font-black uppercase border border-black"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] text-black text-xs font-black uppercase border border-black"
                                                 >
                                                     Add Roadmap
                                                 </button>
@@ -2368,7 +2391,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     {futureImprovements.map((imp, i) => (
                                                         <span
                                                             key={i}
-                                                            className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF6EE] border border-black text-xs font-bold text-black"
+                                                            className="rounded-xl inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FAF8F5] border border-black text-xs font-bold text-black"
                                                         >
                                                             {imp}
                                                             <button
@@ -2394,7 +2417,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 value={deploymentInfo}
                                                 onChange={(e) => setDeploymentInfo(e.target.value)}
                                                 placeholder="e.g. Dockerized container deployed on AWS ECS with Cloudflare CDN"
-                                                className="w-full px-3 py-2 bg-[#FAF6EE] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
+                                                className="rounded-xl w-full px-3 py-2 bg-[#FAF8F5] text-xs font-medium text-black border-2 border-black focus:bg-white focus:outline-none"
                                             />
                                         </div>
 
@@ -2409,19 +2432,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     value={newFieldKey}
                                                     onChange={(e) => setNewFieldKey(e.target.value)}
                                                     placeholder="Custom Key (e.g. Audit Firm)..."
-                                                    className="w-full sm:w-1/3 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl w-full sm:w-1/3 px-3 py-1.5 text-xs font-bold border border-black bg-white focus:outline-none"
                                                 />
                                                 <input
                                                     type="text"
                                                     value={newFieldValue}
                                                     onChange={(e) => setNewFieldValue(e.target.value)}
                                                     placeholder="Value (e.g. OpenZeppelin Certified)..."
-                                                    className="flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
+                                                    className="rounded-xl flex-1 px-3 py-1.5 text-xs border border-black bg-white focus:outline-none"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleAddCustomField}
-                                                    className="px-4 py-1.5 bg-[#a2ff86] text-black text-xs font-black uppercase border border-black"
+                                                    className="rounded-xl px-4 py-1.5 bg-[#86EFAC] text-black text-xs font-black uppercase border border-black"
                                                 >
                                                     Add Field
                                                 </button>
@@ -2432,7 +2455,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                     {customFields.map((cf) => (
                                                         <div
                                                             key={cf.id}
-                                                            className="p-2 bg-[#FAF6EE] border border-black flex items-center justify-between text-xs"
+                                                            className="rounded-xl p-2 bg-[#FAF8F5] border border-black flex items-center justify-between text-xs"
                                                         >
                                                             <span>
                                                                 <strong className="text-black font-black">{cf.key}:</strong>{" "}
@@ -2458,7 +2481,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                             {activeTab === "privacy" && (
                                 <div className="space-y-5">
                                     {/* Phase 3.2: Privacy Inspector */}
-                                    <div className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
+                                    <div className="rounded-2xl bg-white border-2 border-black p-4 shadow-[4px_4px_0px_#000] space-y-4">
                                         <div className="flex items-center justify-between border-b border-black/10 pb-3">
                                             <h3 className="text-xs font-semibold uppercase tracking-wider text-black flex items-center gap-2">
                                                 <Shield className="w-4 h-4 text-black" />
@@ -2469,7 +2492,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                             </span>
                                         </div>
 
-                                        <div className="p-3 bg-[#FAF6EE] border border-black flex items-center justify-between">
+                                        <div className="rounded-xl p-3 bg-[#FAF8F5] border border-black flex items-center justify-between">
                                             <div>
                                                 <span className="text-xs font-black uppercase text-black block">
                                                     Mark as Private Codebase
@@ -2486,7 +2509,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                             />
                                         </div>
 
-                                        <div className="p-3 bg-[#FAF6EE] border border-black flex items-center justify-between">
+                                        <div className="rounded-xl p-3 bg-[#FAF8F5] border border-black flex items-center justify-between">
                                             <div>
                                                 <span className="text-xs font-black uppercase text-black block">
                                                     Hide Repository Link From Visitors
@@ -2504,7 +2527,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                         </div>
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-black/10 text-xs">
-                                            <div className="p-3 bg-neutral-50 border border-black/20">
+                                            <div className="rounded-xl p-3 bg-neutral-50 border border-black/20">
                                                 <span className="font-black text-black uppercase text-[10px] block mb-1">
                                                     Visitor View (Public)
                                                 </span>
@@ -2524,7 +2547,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                                 </ul>
                                             </div>
 
-                                            <div className="p-3 bg-neutral-50 border border-black/20">
+                                            <div className="rounded-xl p-3 bg-neutral-50 border border-black/20">
                                                 <span className="font-black text-black uppercase text-[10px] block mb-1">
                                                     Owner View (Your Dashboard)
                                                 </span>
@@ -2556,13 +2579,13 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                 {/* Modal Footer / Action Bar */}
                 {lifecycleStage === "reviewed_and_editing" && (
-                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 bg-white border-t-2 border-black gap-3 shrink-0">
+                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 bg-white border-t-2 border-black gap-3 shrink-0">
                         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
                             {analysisResult && (
                                 <button
                                     type="button"
                                     onClick={() => setLifecycleStage("initial_review")}
-                                    className="px-3 py-1.5 bg-[#FAF6EE] hover:bg-neutral-200 text-black text-xs font-black uppercase border border-black flex items-center gap-1.5 transition-colors"
+                                    className="rounded-xl px-3 py-1.5 bg-[#FAF8F5] hover:bg-neutral-200 text-black text-xs font-black uppercase border border-black flex items-center gap-1.5 transition-colors"
                                 >
                                     <Sliders className="w-3.5 h-3.5" />
                                     Review Summary
@@ -2578,7 +2601,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 pressDepth={2}
                                 type="button"
                                 onClick={() => handleSave("draft")}
-                                className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
+                                className="rounded-xl flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-neutral-100 text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Save className="w-4 h-4" />
                                 Save Draft
@@ -2587,7 +2610,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                                 pressDepth={2}
                                 type="button"
                                 onClick={() => handleSave("published")}
-                                className="flex-1 sm:flex-none px-5 py-2 bg-[#a2ff86] hover:bg-[#8ee673] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
+                                className="rounded-xl flex-1 sm:flex-none px-5 py-2 bg-[#86EFAC] hover:bg-[#4ADE80] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center gap-1.5 transition-all"
                             >
                                 <Rocket className="w-4 h-4" />
                                 Publish Showcase
@@ -2625,6 +2648,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             {/* Unsaved Changes Confirmation Dialog */}
             <ConfirmationModal
                 isOpen={showUnsavedWarning}
+                zIndex={10001}
                 onClose={() => setShowUnsavedWarning(false)}
                 onConfirm={() => {
                     setShowUnsavedWarning(false);
@@ -2636,6 +2660,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 cancelText="Keep Editing"
                 variant="warning"
             />
-        </div>
+        </div>,
+        document.body
     );
 };

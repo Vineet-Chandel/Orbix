@@ -293,6 +293,7 @@ export class ClubAnalyticsService {
             eventPerfRes,
             activityRes,
             draftSummaryRes,
+            recentCohortsRes,
         ] = await Promise.all([
             // 1. All-time club KPI totals (single SQL pass)
             query(
@@ -300,10 +301,10 @@ export class ClubAnalyticsService {
                     SELECT
                         COUNT(*) FILTER (WHERE status IN ('published', 'completed'))::int AS "eventsOrganized",
                         COUNT(*)::int AS "totalEvents",
-                        COUNT(*) FILTER (WHERE status = 'published' AND COALESCE(ends_at, starts_at) >= NOW())::int AS "upcomingEvents",
+                        COUNT(*) FILTER (WHERE status = 'published' AND starts_at > NOW())::int AS "upcomingEvents",
                         COUNT(*) FILTER (WHERE status = 'published' AND starts_at <= NOW() AND COALESCE(ends_at, starts_at) >= NOW())::int AS "liveNowEvents",
-                        COUNT(*) FILTER (WHERE status = 'published')::int AS "activeEvents",
-                        COUNT(*) FILTER (WHERE status = 'completed')::int AS "completedEvents",
+                        COUNT(*) FILTER (WHERE status = 'published' AND COALESCE(ends_at, starts_at) >= NOW())::int AS "activeEvents",
+                        COUNT(*) FILTER (WHERE status = 'completed' OR (status = 'published' AND COALESCE(ends_at, starts_at) < NOW()))::int AS "completedEvents",
                         COUNT(*) FILTER (WHERE status = 'draft')::int AS "draftEvents",
                         COUNT(*) FILTER (WHERE status = 'cancelled')::int AS "cancelledEvents"
                     FROM club_events
@@ -331,29 +332,29 @@ export class ClubAnalyticsService {
                  WHERE club_id = $1;`,
                 [clubId]
             ),
-            // 3. Monthly registration & attendance trends (last 6 months, UTC month buckets)
+            // 3. Monthly registration & attendance trends (last 12 calendar months, registration cohorts)
             query(
                 `WITH months AS (
                     SELECT generate_series(
-                        date_trunc('month', NOW() - INTERVAL '5 months'),
-                        date_trunc('month', NOW()),
+                        date_trunc('month', NOW() AT TIME ZONE 'UTC' - INTERVAL '11 months'),
+                        date_trunc('month', NOW() AT TIME ZONE 'UTC'),
                         INTERVAL '1 month'
                     ) AS month_start
                 ),
                 ev_m AS (
-                    SELECT date_trunc('month', starts_at) AS m,
+                    SELECT date_trunc('month', starts_at AT TIME ZONE 'UTC') AS m,
                            COUNT(*) FILTER (WHERE status IN ('published', 'completed'))::int AS events_count
                     FROM club_events
-                    WHERE club_id = $1 AND starts_at >= date_trunc('month', NOW() - INTERVAL '5 months')
+                    WHERE club_id = $1 AND starts_at >= (date_trunc('month', NOW() AT TIME ZONE 'UTC' - INTERVAL '11 months') AT TIME ZONE 'UTC')
                     GROUP BY 1
                 ),
                 reg_m AS (
-                    SELECT date_trunc('month', r.registered_at) AS m,
+                    SELECT date_trunc('month', r.registered_at AT TIME ZONE 'UTC') AS m,
                            COUNT(*) FILTER (WHERE r.status IN ('pending', 'registered', 'attended', 'waitlisted'))::int AS registrations_count,
                            COUNT(*) FILTER (WHERE r.status IN ('registered', 'attended'))::int AS confirmed_count,
                            COUNT(*) FILTER (WHERE r.status = 'attended')::int AS attendees_count
                     FROM club_event_registrations r
-                    WHERE r.club_id = $1 AND r.registered_at >= date_trunc('month', NOW() - INTERVAL '5 months')
+                    WHERE r.club_id = $1 AND r.registered_at >= (date_trunc('month', NOW() AT TIME ZONE 'UTC' - INTERVAL '11 months') AT TIME ZONE 'UTC')
                     GROUP BY 1
                 )
                 SELECT
@@ -490,18 +491,32 @@ export class ClubAnalyticsService {
                  WHERE club_id = $1;`,
                 [clubId]
             ),
+            // Last 30 UTC calendar days including today, grouped into five non-overlapping buckets.
+            query(
+                `WITH bounds AS (
+                    SELECT (NOW() AT TIME ZONE 'UTC')::date - 29 AS first_day,
+                           (NOW() AT TIME ZONE 'UTC')::date + 1 AS last_day
+                ), buckets AS (
+                    SELECT first_day + offset_days AS start_day, LEAST(first_day + offset_days + 7, last_day) AS end_day
+                    FROM bounds CROSS JOIN generate_series(0, 28, 7) AS offset_days
+                )
+                SELECT to_char(b.start_day, 'YYYY-MM-DD') AS "monthKey",
+                       to_char(b.start_day, 'DD Mon') AS label,
+                       EXTRACT(YEAR FROM b.start_day)::int AS year,
+                       COUNT(r.id) FILTER (WHERE r.status IN ('pending','registered','attended','waitlisted'))::int AS "registrationsCount",
+                       COUNT(r.id) FILTER (WHERE r.status IN ('registered','attended'))::int AS "confirmedCount",
+                       COUNT(r.id) FILTER (WHERE r.status = 'attended')::int AS "attendeesCount"
+                FROM buckets b LEFT JOIN club_event_registrations r
+                    ON r.club_id = $1 AND r.registered_at >= (b.start_day::timestamp AT TIME ZONE 'UTC')
+                    AND r.registered_at < (b.end_day::timestamp AT TIME ZONE 'UTC')
+                GROUP BY b.start_day ORDER BY b.start_day`,
+                [clubId]
+            ),
         ]);
 
         const kpiRow = kpiRes.rows[0] || {};
         const periodEv = periodRes.rows[0] || {};
         const periodReg = draftSummaryRes.rows[0] || {};
-
-        const overallAttendanceRate = computeAttendanceRate(
-            kpiRow.totalAttendees || 0,
-            kpiRow.confirmedParticipants || 0
-        );
-        const curr30AttRate = computeAttendanceRate(periodReg.attCurr30 || 0, periodReg.confCurr30 || 0);
-        const prev30AttRate = computeAttendanceRate(periodReg.attPrev30 || 0, periodReg.confPrev30 || 0);
 
         const nowMs = Date.now();
         const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
@@ -511,8 +526,8 @@ export class ClubAnalyticsService {
             const effectiveCapacity = resolveEffectiveCapacity(row.capacity, row.formSettings);
             const occupiedSeats = Number(row.occupiedSeats ?? row.registrationsCount) || 0;
             const utilizationPct = computeCapacityUtilization(occupiedSeats, effectiveCapacity);
-            const attendanceRate = computeAttendanceRate(row.attendeesCount, row.confirmedCount);
-            const ended = isEventEnded(row.status, row.startsAt, row.endsAt, nowMs);
+            const ended = (row.status === "published" || row.status === "completed") && isEventEnded(row.status, row.startsAt, row.endsAt, nowMs);
+            const attendanceRate = ended ? computeAttendanceRate(row.attendeesCount, row.confirmedCount) : null;
 
             return {
                 eventId: row.eventId,
@@ -534,8 +549,15 @@ export class ClubAnalyticsService {
                 cancelledCount: row.cancelledCount,
                 attendanceRate,
                 isEnded: ended,
+                lifecycle: ended ? "completed" : row.status === "published" ? (new Date(row.startsAt).getTime() > nowMs ? "upcoming" : "ongoing") : row.status,
             };
         });
+
+        const endedEvents = eventPerformance.filter((ev) => ev.isEnded);
+        const overallAttendanceRate = computeAttendanceRate(
+            endedEvents.reduce((sum, ev) => sum + ev.attendeesCount, 0),
+            endedEvents.reduce((sum, ev) => sum + ev.confirmedCount, 0)
+        );
 
         // Build actionable attention items strictly backed by real data
         const attentionItems: Array<{
@@ -612,9 +634,19 @@ export class ClubAnalyticsService {
         attentionItems.sort((a, b) => (severityOrder[a.severity] ?? 9) - (severityOrder[b.severity] ?? 9));
 
         const upcomingEventsList = eventPerformance
-            .filter((ev) => ev.status === "published" && new Date(ev.endsAt || ev.startsAt).getTime() >= nowMs)
+            .filter((ev) => ev.status === "published" && new Date(ev.startsAt).getTime() > nowMs)
             .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
             .slice(0, 6);
+
+        // Keep enough rows for every dashboard filter without sending the full event catalogue.
+        const reconciled = eventPerformance.filter(ev => ev.isEnded && ev.attendanceRate !== null && ev.registeredOnlyCount === 0);
+        const candidateIds = new Set([
+            ...eventPerformance.slice(0, 6),
+            ...[...reconciled].sort((a, b) => b.attendanceRate! - a.attendanceRate!).slice(0, 6),
+            ...[...reconciled].sort((a, b) => a.attendanceRate! - b.attendanceRate!).slice(0, 6),
+            ...[...eventPerformance].sort((a, b) => b.attendeesCount - a.attendeesCount).slice(0, 6),
+            ...[...eventPerformance].sort((a, b) => b.registrationsCount - a.registrationsCount).slice(0, 6),
+        ].map(ev => ev.eventId));
 
         return {
             success: true,
@@ -649,13 +681,12 @@ export class ClubAnalyticsService {
                         periodReg.attPrev30 || 0
                     ),
                     attendanceRateDeltaPts:
-                        curr30AttRate !== null && prev30AttRate !== null
-                            ? round1(curr30AttRate - prev30AttRate)
-                            : null,
+                        null // Check-in timestamps and registration cohorts are not equivalent denominators.,
                 },
             },
             trends: monthlyTrendsRes.rows,
-            eventPerformance,
+            recentCohorts: recentCohortsRes.rows,
+            eventPerformance: eventPerformance.filter(ev => candidateIds.has(ev.eventId)),
             upcomingEvents: upcomingEventsList,
             attentionRequired: attentionItems.slice(0, 10),
             recentActivity: activityRes.rows,

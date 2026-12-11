@@ -12,7 +12,6 @@ import {
     Users,
     ArrowRight,
     Building2,
-    Mail,
     Settings,
     Award,
     Layers,
@@ -52,8 +51,9 @@ const OtherClubsSection = lazyWithRetry(() => import("./OtherClubsSection").then
 const ClubEventDetailWorkspace = lazyWithRetry(() => import("./ClubEventDetailPage").then((m) => ({ default: m.ClubEventDetailWorkspace })));
 const CertificateStudioWorkspace = lazyWithRetry(() => import("./CertificateStudio/CertificateStudioWorkspace").then((m) => ({ default: m.CertificateStudioWorkspace })));
 import { EventScopeSelectionModal } from "./EventScopeSelectionModal";
+const ClubCredibilityHeaderIndicator = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityHeaderIndicator })));
 const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityWorkspace })));
-import { ClubEventCard } from "./ClubEventCard";
+import { EventCard, adaptClubEvent, clubEventOrganizerOptions } from "../../components/EventCard";
 import { DashboardRouteSkeleton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
@@ -546,10 +546,10 @@ export default function ClubDashboardPage() {
                                             <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[11px] font-black text-black">
                                                 Today, {formattedDate}
                                             </span>
-                                            <span className="font-bold text-neutral-700 hidden sm:inline">
+                                            <span className="font-bold text-neutral-700">
                                                 · Verified Collegiate Club Space
                                             </span>
-                                            <span className="font-bold text-neutral-500 hidden md:inline">
+                                            <span className="font-bold text-neutral-500">
                                                 · {club.college_name}
                                             </span>
                                         </>
@@ -611,6 +611,7 @@ export default function ClubDashboardPage() {
                                 </div>
                             </div>
 
+                            {activeTab === "overview" && <ClubCredibilityHeaderIndicator clubId={club.id} />}
                             {activeTab === "events" && (
                                 <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
                                     <button
@@ -642,99 +643,12 @@ export default function ClubDashboardPage() {
                         {activeTab === "overview" && (
                             <div className="space-y-6">
                                 <OfficialAnnouncementsHost audience="club" />
-                                {/* Overview Metrics Grid (Top of Dashboard) */}
-                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                                    {/* Card 1: Upcoming Sessions */}
-                                    <button
-                                        type="button"
-                                        onClick={() => handleTabChange("events")}
-                                        className="p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] text-left transition-all cursor-pointer group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
-                                                Upcoming Sessions
-                                            </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#38BDF8] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
-                                                <CalendarDays className="w-4 h-4 text-black stroke-[2.5]" />
-                                            </div>
-                                        </div>
-                                        <div className="text-2xl sm:text-3xl font-black text-black mt-2">
-                                            {publishedEvents.length}
-                                        </div>
-                                        <span className="text-[11px] text-neutral-600 font-bold mt-1 block">
-                                            {events.length} total event{events.length === 1 ? "" : "s"} scheduled
-                                        </span>
-                                    </button>
-
-                                    {/* Card 2: Active Teams */}
-                                    <button
-                                        type="button"
-                                        onClick={() => handleTabChange("team")}
-                                        className="p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] text-left transition-all cursor-pointer group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
-                                                Active Teams
-                                            </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#a2ff86] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
-                                                <Building2 className="w-4 h-4 text-black stroke-[2.5]" />
-                                            </div>
-                                        </div>
-                                        <div className="text-2xl sm:text-3xl font-black text-black mt-2">
-                                            {teamStats?.activeTeams ?? 0}
-                                        </div>
-                                        <span className="text-[11px] text-neutral-600 font-bold mt-1 block">
-                                            Departments & divisions
-                                        </span>
-                                    </button>
-
-                                    {/* Card 3: Total Members */}
-                                    <button
-                                        type="button"
-                                        onClick={() => handleTabChange("team")}
-                                        className="p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] text-left transition-all cursor-pointer group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
-                                                Club Members
-                                            </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#FFE566] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
-                                                <Users className="w-4 h-4 text-black stroke-[2.5]" />
-                                            </div>
-                                        </div>
-                                        <div className="text-2xl sm:text-3xl font-black text-black mt-2">
-                                            {teamStats?.totalMembers ?? 0}
-                                        </div>
-                                        <span className="text-[11px] text-neutral-600 font-bold mt-1 block">
-                                            {teamPendingCount} pending invite{teamPendingCount === 1 ? "" : "s"}
-                                        </span>
-                                    </button>
-
-                                    {/* Card 4: Club Inquiries / Inbox */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsInboxModalOpen(true)}
-                                        className="p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#FAF6EE] border-2 border-black shadow-[4px_4px_0px_#000] text-left transition-all cursor-pointer group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-neutral-500">
-                                                Inbox & Inquiries
-                                            </span>
-                                            <div className="w-8 h-8 rounded-lg bg-[#FF80D7] border border-black flex items-center justify-center group-hover:rotate-6 transition-transform shrink-0">
-                                                <Mail className="w-4 h-4 text-black stroke-[2.5]" />
-                                            </div>
-                                        </div>
-                                        <div className="text-2xl sm:text-3xl font-black text-black mt-2">
-                                            {inboxCounts.unreadCount}
-                                        </div>
-                                        <span className="text-[11px] text-neutral-600 font-bold mt-1 block">
-                                            {inboxCounts.totalCount} total developer message{inboxCounts.totalCount === 1 ? "" : "s"}
-                                        </span>
-                                    </button>
-                                </div>
-
-                                {/* Club Intelligence Overview (KPIs, Trends, Event Performance, Alerts, Activity) */}
-                                <ClubDashboardIntelligence clubId={club.id} />
+                                <ClubDashboardIntelligence key={club.id} clubId={club.id} secondary={[
+                                    { label: "Active teams", value: teamStats?.activeTeams, action: () => handleTabChange("team") },
+                                    { label: "Club members", value: teamStats?.totalMembers, action: () => handleTabChange("team") },
+                                    { label: "Pending invitations", value: teamPendingCount, action: () => handleTabChange("recruitment") },
+                                    { label: "Inbox & inquiries", value: inboxCounts.unreadCount, action: () => setIsInboxModalOpen(true) },
+                                ]} onSchedule={() => handleTabChange("events")} />
 
                                 {/* Club Credibility & Accountability Standing (Full Width) */}
                                     <ClubCredibilityWorkspace clubId={club.id} />
@@ -775,12 +689,13 @@ export default function ClubDashboardPage() {
                                             </button>
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <div className="flex flex-wrap items-stretch gap-5">
                                             {events.slice(0, 4).map((ev) => (
-                                                <ClubEventCard
+                                                <EventCard
                                                     key={ev.id}
-                                                    event={ev}
-                                                    onSelect={(id) => navigate(`/club/events/${id}`)}
+                                                    event={adaptClubEvent(ev, { name: club.name, slug: club.slug, logoUrl: club.logo_url, coverImageUrl: club.cover_image_url, collegeName: club.college_name })}
+                                                    organizer={clubEventOrganizerOptions(ev)}
+                                                    onSelectEvent={(event) => navigate(`/club/events/${event.id}`)}
                                                 />
                                             ))}
                                         </div>
@@ -929,12 +844,13 @@ export default function ClubDashboardPage() {
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div className="flex flex-nowrap items-stretch gap-5 overflow-x-auto snap-x snap-proximity pb-3 pr-2 focus-visible:outline-2 focus-visible:outline-black" tabIndex={0} role="region" aria-label="Recent and upcoming sessions, scroll horizontally">
                                         {filteredEvents.map((ev) => (
-                                            <ClubEventCard
+                                            <EventCard
                                                 key={ev.id}
-                                                event={ev}
-                                                onSelect={(id) => navigate(`/club/events/${id}`)}
+                                                event={adaptClubEvent(ev, { name: club.name, slug: club.slug, logoUrl: club.logo_url, coverImageUrl: club.cover_image_url, collegeName: club.college_name })}
+                                                organizer={clubEventOrganizerOptions(ev)}
+                                                onSelectEvent={(event) => navigate(`/club/events/${event.id}`)}
                                             />
                                         ))}
                                     </div>
