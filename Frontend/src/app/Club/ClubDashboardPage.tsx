@@ -2,11 +2,14 @@ import "../common/sidebarIconMotion.css";
 import { createPortal, preload } from "react-dom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry";
 import { beginSignOut } from "../../api/authRequests";
-import { useEffect, useState, useMemo, useRef, Suspense } from "react";
+import { useEffect, useState, useRef, useId, Suspense, type ReactNode } from "react";
 import { useNavigate, useSearchParams, useLocation, useParams } from "react-router-dom";
 import {
     Calendar,
     CalendarDays,
+    ChevronLeft,
+    ChevronRight,
+    Funnel,
     Plus,
     Edit3,
     Users,
@@ -54,9 +57,11 @@ import { EventScopeSelectionModal } from "./EventScopeSelectionModal";
 const ClubCredibilityHeaderIndicator = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityHeaderIndicator })));
 const ClubCredibilityWorkspace = lazyWithRetry(() => import("./Credibility/ClubCredibilityWorkspace").then((m) => ({ default: m.ClubCredibilityWorkspace })));
 import { EventCard, adaptClubEvent, clubEventOrganizerOptions } from "../../components/EventCard";
+import { isEventCompleted } from "../../utils/collegeEventStatus";
 import { DashboardRouteSkeleton } from "../../components/ui/loader";
 import { WorkspacePanelLoader } from "../../components/ui/loader/WorkspacePanelLoader";
 import { OfficialAnnouncementsHost } from "../../components/OfficialAnnouncementsHost";
+import { NeoSelect } from "../../components/NeoSelect";
 
 const CLUB_SECTION_HEADERS: Partial<Record<ClubTab, {
     title: string;
@@ -116,6 +121,199 @@ interface ClubStats {
     total_count: string | number;
 }
 
+const EVENT_STATUS_OPTIONS = [
+    { value: "all", label: "All" },
+    { value: "published", label: "Published" },
+    { value: "completed", label: "Completed" },
+    { value: "draft", label: "Draft" },
+    { value: "cancelled", label: "Cancelled" },
+] satisfies { value: ClubEventFilter; label: string }[];
+
+const RECENT_EVENT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+function ClubEventRail({ club, events, title, description, regionLabel = title, headerAction, emptyState, variant = "boxed" }: {
+    club: VerifiedClub;
+    events: ClubEvent[];
+    title: string;
+    description?: string;
+    regionLabel?: string;
+    headerAction?: ReactNode;
+    emptyState?: ReactNode;
+    variant?: "boxed" | "plain";
+}) {
+    const navigate = useNavigate();
+    const headingId = useId();
+    const trackId = useId();
+    const trackRef = useRef<HTMLDivElement>(null);
+    const [scrollEdges, setScrollEdges] = useState({ canGoBack: false, canGoForward: false });
+    const cardCount = events.length;
+    const clubIdentity = { name: club.name, slug: club.slug, logoUrl: club.logo_url, coverImageUrl: club.cover_image_url, collegeName: club.college_name };
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
+        const updateEdges = () => {
+            const canGoBack = track.scrollLeft > 1;
+            const canGoForward = track.scrollLeft + track.clientWidth < track.scrollWidth - 1;
+            setScrollEdges(previous => previous.canGoBack === canGoBack && previous.canGoForward === canGoForward
+                ? previous
+                : { canGoBack, canGoForward });
+        };
+        const observer = new ResizeObserver(updateEdges);
+        observer.observe(track);
+        track.addEventListener("scroll", updateEdges, { passive: true });
+        updateEdges();
+        return () => {
+            observer.disconnect();
+            track.removeEventListener("scroll", updateEdges);
+        };
+    }, [cardCount]);
+
+    const scrollCards = (direction: -1 | 1) => {
+        const track = trackRef.current;
+        if (!track || track.children.length < 2) return;
+        const [first, second] = track.children;
+        track.scrollBy({ left: direction * (second.getBoundingClientRect().left - first.getBoundingClientRect().left) });
+    };
+    const arrowClass = "grid size-8 shrink-0 place-items-center rounded-lg border border-black/35 bg-white motion-safe:transition-colors hover:bg-[#FAF6EE] focus-visible:outline-2 focus-visible:outline-black disabled:opacity-35";
+    const isBoxed = variant === "boxed";
+
+    return (
+        <section className={`w-full min-w-0 space-y-4 ${isBoxed ? "rounded-2xl border-2 border-black bg-white p-3 shadow-[4px_4px_0px_#000] sm:p-5" : ""}`} aria-labelledby={headingId}>
+            <div className={`flex flex-wrap items-center justify-between gap-2 ${isBoxed ? "border-b border-black/15 pb-3" : ""}`}>
+                <div className="min-w-0">
+                    <h2 id={headingId} className={`flex items-center gap-2 font-black leading-tight ${isBoxed ? "text-base" : "text-xl sm:text-2xl"}`}><Calendar className="size-5 shrink-0" aria-hidden="true" />{title}</h2>
+                    {description && <p className="mt-1 text-xs text-neutral-600">{description}</p>}
+                </div>
+                {(headerAction || cardCount > 1) && (
+                    <div className="flex items-center gap-2">
+                        {headerAction}
+                        {cardCount > 1 && (
+                            <div className="flex gap-1">
+                                <button type="button" className={arrowClass} disabled={!scrollEdges.canGoBack} aria-label={`Scroll to previous session in ${title}`} aria-controls={trackId} onClick={() => scrollCards(-1)}><ChevronLeft className="size-4" aria-hidden="true" /></button>
+                                <button type="button" className={arrowClass} disabled={!scrollEdges.canGoForward} aria-label={`Scroll to next session in ${title}`} aria-controls={trackId} onClick={() => scrollCards(1)}><ChevronRight className="size-4" aria-hidden="true" /></button>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+            {cardCount === 0 ? (
+                emptyState
+            ) : (
+                <div
+                    ref={trackRef}
+                    id={trackId}
+                    role="region"
+                    aria-label={regionLabel}
+                    tabIndex={0}
+                    className="flex min-w-0 snap-x snap-mandatory flex-nowrap items-stretch gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-lg p-1 pb-2 scroll-px-1 focus-visible:outline-2 focus-visible:outline-black motion-safe:scroll-smooth sm:gap-4"
+                >
+                    {events.map(event => (
+                        <EventCard key={event.id} event={adaptClubEvent(event, clubIdentity)} organizer={clubEventOrganizerOptions(event)} onSelectEvent={card => navigate(`/club/events/${card.id}`)} />
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+}
+
+function RecentClubSessions({ club, events, onViewAll, onCreateEvent }: {
+    club: VerifiedClub;
+    events: ClubEvent[];
+    onViewAll: () => void;
+    onCreateEvent: () => void;
+}) {
+    const sessions = events
+        .filter(event => event.clubId === club.id && (event.status === "published" || event.status === "completed"))
+        .map(event => ({ event, completed: isEventCompleted(event) }))
+        .sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            const difference = Date.parse(a.event.startsAt) - Date.parse(b.event.startsAt);
+            return a.completed ? -difference : difference;
+        })
+        .slice(0, 4)
+        .map(({ event }) => event);
+
+    return (
+        <ClubEventRail
+            club={club}
+            events={sessions}
+            title="Recent & Upcoming Sessions"
+            regionLabel="Session cards"
+            headerAction={events.length > 0 && (
+                <button type="button" onClick={onViewAll} className="inline-flex items-center gap-1 text-xs font-black hover:underline">
+                    View All ({events.length}) <ArrowRight className="size-3" aria-hidden="true" />
+                </button>
+            )}
+            emptyState={(
+                <div className="space-y-2 py-8 text-center">
+                    <CalendarDays className="mx-auto size-8 text-neutral-400" aria-hidden="true" />
+                    <p className="text-xs font-bold text-neutral-700">No recent or upcoming sessions to show.</p>
+                    <button type="button" onClick={onCreateEvent} className="mt-2 inline-flex items-center gap-1.5 rounded-xl border-2 border-black bg-[#a2ff86] px-4 py-2 text-xs font-black shadow-[2px_2px_0px_#000] hover:bg-[#8ee673]">
+                        <Plus className="size-3.5" aria-hidden="true" /> Create Event
+                    </button>
+                </div>
+            )}
+        />
+    );
+}
+
+function ClubEventListings({ club, events, filter, loading }: {
+    club: VerifiedClub;
+    events: ClubEvent[];
+    filter: ClubEventFilter;
+    loading: boolean;
+}) {
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => {
+        const refreshClock = () => setNow(Date.now());
+        const initial = window.setTimeout(refreshClock, 0);
+        const timer = window.setInterval(refreshClock, 60_000);
+        return () => {
+            window.clearTimeout(initial);
+            window.clearInterval(timer);
+        };
+    }, [events]);
+
+    const filteredEvents = events.filter(event => event.clubId === club.id && (filter === "all" || event.status === filter));
+    const recentEvents = filteredEvents.flatMap(event => {
+        const ongoing = event.status === "published" && Date.parse(event.startsAt) <= now && !isEventCompleted(event, now);
+        const activityTime = Math.max(...[event.createdAt, event.publishedAt]
+            .map(timestamp => timestamp ? Date.parse(timestamp) : NaN)
+            .filter(timestamp => timestamp >= now - RECENT_EVENT_WINDOW_MS && timestamp <= now));
+        return ongoing || Number.isFinite(activityTime) ? [{ event, ongoing, activityTime }] : [];
+    }).sort((a, b) => {
+        if (a.ongoing !== b.ongoing) return a.ongoing ? -1 : 1;
+        return a.ongoing ? Date.parse(b.event.startsAt) - Date.parse(a.event.startsAt) : b.activityTime - a.activityTime;
+    }).map(({ event }) => event);
+    const emptyClass = "px-1 py-4 text-sm text-neutral-600";
+    const filterLabel = EVENT_STATUS_OPTIONS.find(option => option.value === filter)?.label;
+
+    return (
+        <div className="w-full min-w-0 space-y-7 sm:space-y-8" aria-busy={loading}>
+            {recentEvents.length > 0 && (
+                <ClubEventRail
+                    key={`recent-${filter}`}
+                    variant="plain"
+                    club={club}
+                    events={recentEvents}
+                    title="Recent & Ongoing Events"
+                    description="Live sessions and events created or published in the last 3 days."
+                />
+            )}
+            <ClubEventRail
+                key={`all-${filter}`}
+                variant="plain"
+                club={club}
+                events={filteredEvents}
+                title="All Events"
+                description={filter === "all" ? undefined : `Status: ${filterLabel}`}
+                emptyState={<p className={emptyClass}>{loading ? "Loading events…" : filter === "all" ? "No events yet." : "No events match this filter."}</p>}
+            />
+        </div>
+    );
+}
+
 export default function ClubDashboardPage() {
     const { eventId } = useParams<{ eventId?: string }>();
     const navigate = useNavigate();
@@ -125,7 +323,7 @@ export default function ClubDashboardPage() {
 
     // Centralized Redux club state
     const clubState = useAppSelector((state) => state.club);
-    const { events } = useAppSelector((state) => state.clubEvents);
+    const { events, loading: eventsLoading } = useAppSelector((state) => state.clubEvents);
 
     // Data States (initialized immediately from Redux if already in memory)
     const [club, setClub] = useState<VerifiedClub | null>(clubState.club as any);
@@ -203,10 +401,8 @@ export default function ClubDashboardPage() {
             setIsInboxModalOpen(true);
         }
         if (location.pathname === "/club/events") {
-            const filterParam = searchParams.get("filter") as ClubEventFilter | null;
-            if (filterParam && ["all", "published", "completed", "draft", "cancelled"].includes(filterParam)) {
-                setEventFilter(filterParam);
-            }
+            const option = EVENT_STATUS_OPTIONS.find(({ value }) => value === searchParams.get("filter"));
+            if (option) setEventFilter(option.value);
         }
     }, [location.pathname, searchParams]);
 
@@ -421,18 +617,6 @@ export default function ClubDashboardPage() {
         }
     };
 
-    // Event subsets
-    const publishedEvents = useMemo(() => events.filter((e) => e.status === "published"), [events]);
-    const completedEvents = useMemo(() => events.filter((e) => e.status === "completed"), [events]);
-    const draftEvents = useMemo(() => events.filter((e) => e.status === "draft"), [events]);
-    const cancelledEvents = useMemo(() => events.filter((e) => e.status === "cancelled"), [events]);
-
-    // Filtered Events for Events View
-    const filteredEvents = useMemo(() => {
-        if (eventFilter === "all") return events;
-        return events.filter((e) => e.status === eventFilter);
-    }, [events, eventFilter]);
-
     // Handle Logout
     const handleSignOut = () => {
         const revocation = beginSignOut();
@@ -440,13 +624,6 @@ export default function ClubDashboardPage() {
         navigate("/auth/signin?tab=club", { replace: true });
         void revocation.catch((error) => console.warn("[Auth]", error.message));
     };
-
-    // Date formatting matching Personal Account ("Today, 29 October 2026")
-    const formattedDate = new Intl.DateTimeFormat("en-US", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    }).format(new Date());
 
     preload("/orbix-pixel-loader.svg", { as: "image" });
 
@@ -510,14 +687,18 @@ export default function ClubDashboardPage() {
                     <div className="p-4 sm:p-6 lg:p-8 pb-[var(--mobile-dock-clearance)] lg:pb-8 flex-1 space-y-6">
                         {/* Dynamic Header Bar tailored to each tab */}
                         {activeTab !== "clubs" && activeTab !== "analytics" && ((!eventId && !isEventModalOpen) || activeTab !== "events") && (
-                            <div className="pb-5 border-b-2 border-black/55 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            {/* Tab-specific title and badges */}
-                            <div className="space-y-1">
+                            <div className={`flex justify-between gap-3 border-b-2 border-black/55 pb-5 ${activeTab === "overview" ? "items-center" : "flex-col sm:flex-row sm:items-center"}`}>
+                            {/* Tab-specific title and subtitle */}
+                            <div className="min-w-0 space-y-1">
                                 <div className="flex items-center gap-3">
                                     {activeTab === "overview" && (
-                                        <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
-                                            Welcome, {club.name}!
-                                        </h1>
+                                        <div className="min-w-0 space-y-0.5">
+                                            <p className="text-sm font-semibold text-neutral-700">Welcome</p>
+                                            <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-black sm:text-3xl">
+                                                {club.name}
+                                            </h1>
+                                            {club.college_name && <p className="break-words text-xs text-neutral-600 sm:text-sm">{club.college_name}</p>}
+                                        </div>
                                     )}
 
                                     {(() => {
@@ -531,7 +712,7 @@ export default function ClubDashboardPage() {
                                                 >
                                                     <SectionIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.5]" />
                                                 </div>
-                                                <h1 className="text-2xl sm:text-3xl font-semibold text-black tracking-tight">
+                                                <h1 className={`font-semibold leading-tight tracking-tight text-black ${activeTab === "events" ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"}`}>
                                                     {sectionHeader.title}
                                                 </h1>
                                             </div>
@@ -540,21 +721,7 @@ export default function ClubDashboardPage() {
                                 </div>
 
                                 {/* Dynamic Contextual Subtitle */}
-                                <div className="flex items-center gap-2 pt-0.5 flex-wrap text-xs font-medium text-neutral-600">
-                                    {activeTab === "overview" && (
-                                        <>
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFE566] border border-black text-[11px] font-black text-black">
-                                                Today, {formattedDate}
-                                            </span>
-                                            <span className="font-bold text-neutral-700">
-                                                · Verified Collegiate Club Space
-                                            </span>
-                                            <span className="font-bold text-neutral-500">
-                                                · {club.college_name}
-                                            </span>
-                                        </>
-                                    )}
-
+                                {activeTab !== "overview" && <div className="flex items-center gap-2 pt-0.5 flex-wrap text-xs font-medium text-neutral-600">
                                     {activeTab === "team" && (
                                         <span className="font-bold text-neutral-700">
                                             Overview of active student club leads and core team members
@@ -608,12 +775,12 @@ export default function ClubDashboardPage() {
                                             Organization credentials, collegiate verification, and showcase privacy
                                         </span>
                                     )}
-                                </div>
+                                </div>}
                             </div>
 
                             {activeTab === "overview" && <ClubCredibilityHeaderIndicator clubId={club.id} />}
                             {activeTab === "events" && (
-                                <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
+                                <div className="flex items-center gap-2.5 sm:gap-3">
                                     <button
                                         type="button"
                                         onClick={() => openCreateEventModal("published")}
@@ -622,6 +789,25 @@ export default function ClubDashboardPage() {
                                         <Plus className="w-4 h-4 stroke-[2.5]" />
                                         <span>Create New Event</span>
                                     </button>
+                                    <NeoSelect
+                                        aria-label={`Filter events by status. Current filter: ${EVENT_STATUS_OPTIONS.find(option => option.value === eventFilter)?.label}`}
+                                        value={eventFilter}
+                                        options={EVENT_STATUS_OPTIONS}
+                                        onChange={value => {
+                                            const option = EVENT_STATUS_OPTIONS.find(option => option.value === value);
+                                            if (!option) return;
+                                            setEventFilter(option.value);
+                                            if (searchParams.has("filter")) {
+                                                const next = new URLSearchParams(searchParams);
+                                                next.set("filter", option.value);
+                                                navigate({ search: next.toString() }, { replace: true });
+                                            }
+                                        }}
+                                        triggerContent={<Funnel className={`size-4 stroke-[2.5] ${eventFilter === "all" ? "" : "fill-[#a2ff86]"}`} aria-hidden="true" />}
+                                        triggerClassName="size-10"
+                                        align="right"
+                                        portal
+                                    />
                                 </div>
                             )}
                         </div>
@@ -653,54 +839,12 @@ export default function ClubDashboardPage() {
                                 {/* Club Credibility & Accountability Standing (Full Width) */}
                                     <ClubCredibilityWorkspace clubId={club.id} />
 
-                                {/* Recent Events Preview */}
-                                <div className="p-6 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] space-y-4">
-                                    <div className="flex items-center justify-between pb-3 border-b-2 border-black/10">
-                                        <div className="flex items-center gap-2">
-                                            <Calendar className="w-5 h-5 text-black" />
-                                            <h3 className="text-base font-semibold text-black">Recent & Upcoming Sessions</h3>
-                                        </div>
-                                        {events.length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => handleTabChange("events")}
-                                                className="text-xs font-black text-black hover:underline flex items-center gap-1 cursor-pointer"
-                                            >
-                                                <span>View All ({events.length})</span>
-                                                <ArrowRight className="w-3 h-3" />
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {events.length === 0 ? (
-                                        <div className="py-8 text-center space-y-2">
-                                            <CalendarDays className="w-8 h-8 text-neutral-400 mx-auto" />
-                                            <p className="text-xs font-bold text-neutral-700">No events or workshops published yet.</p>
-                                            <p className="text-[11px] text-neutral-500 max-w-sm mx-auto">
-                                                Begin scheduling sessions, coding meetups, or hackathons for your chapter.
-                                            </p>
-                                            <button
-                                                type="button"
-                                                onClick={() => openCreateEventModal("published")}
-                                                className="mt-2 px-4 py-2 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer inline-flex items-center gap-1.5"
-                                            >
-                                                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                                                <span>Create First Event</span>
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-wrap items-stretch gap-5">
-                                            {events.slice(0, 4).map((ev) => (
-                                                <EventCard
-                                                    key={ev.id}
-                                                    event={adaptClubEvent(ev, { name: club.name, slug: club.slug, logoUrl: club.logo_url, coverImageUrl: club.cover_image_url, collegeName: club.college_name })}
-                                                    organizer={clubEventOrganizerOptions(ev)}
-                                                    onSelectEvent={(event) => navigate(`/club/events/${event.id}`)}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                                <RecentClubSessions
+                                    club={club}
+                                    events={events}
+                                    onViewAll={() => handleTabChange("events")}
+                                    onCreateEvent={() => openCreateEventModal("published")}
+                                />
                             </div>
                         )}
 
@@ -758,104 +902,7 @@ export default function ClubDashboardPage() {
                                     initialStatus={initialModalStatus}
                                 />
                             ) : (
-                                <div className="space-y-6">
-                                    {/* Filter Pills Bar */}
-                                    <div className="p-3 sm:p-4 rounded-2xl bg-white border-3 border-black shadow-[3px_3px_0px_#000] flex flex-wrap items-center justify-between gap-3">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEventFilter("all")}
-                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                                eventFilter === "all"
-                                                    ? "bg-[#a2ff86] text-black shadow-[2px_2px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                            }`}
-                                        >
-                                            All ({events.length})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEventFilter("published")}
-                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                                eventFilter === "published"
-                                                    ? "bg-emerald-300 text-black shadow-[2px_2px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                            }`}
-                                        >
-                                            Published ({publishedEvents.length})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEventFilter("completed")}
-                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                                eventFilter === "completed"
-                                                    ? "bg-sky-300 text-black shadow-[2px_2px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                            }`}
-                                        >
-                                            Completed ({completedEvents.length})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEventFilter("draft")}
-                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                                eventFilter === "draft"
-                                                    ? "bg-amber-300 text-black shadow-[2px_2px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                            }`}
-                                        >
-                                            Drafts ({draftEvents.length})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEventFilter("cancelled")}
-                                            className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border-2 border-black cursor-pointer transition-all ${
-                                                eventFilter === "cancelled"
-                                                    ? "bg-rose-300 text-black shadow-[2px_2px_0px_#000]"
-                                                    : "bg-[#FAF6EE] text-neutral-700 hover:bg-neutral-100"
-                                            }`}
-                                        >
-                                            Cancelled ({cancelledEvents.length})
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Event Cards Grid */}
-                                {filteredEvents.length === 0 ? (
-                                    <div className="p-12 rounded-2xl bg-white border-2 border-black shadow-[4px_4px_0px_#000] text-center space-y-3">
-                                        <Calendar className="w-10 h-10 text-neutral-400 mx-auto" />
-                                        <h3 className="font-semibold text-base text-neutral-800">
-                                            No {eventFilter !== "all" ? eventFilter : ""} events found
-                                        </h3>
-                                        <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto">
-                                            {eventFilter === "cancelled"
-                                                ? "No sessions have been cancelled."
-                                                : eventFilter === "draft"
-                                                ? "You have no events saved as drafts."
-                                                : "Create workshops, hackathons, and guest speaker sessions for your chapter."}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            onClick={() => openCreateEventModal("published")}
-                                            className="mt-2 px-5 py-2.5 rounded-xl bg-[#a2ff86] text-black hover:bg-[#8ee673] text-xs font-black border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer inline-flex items-center gap-2"
-                                        >
-                                            <Plus className="w-4 h-4 stroke-[2.5]" />
-                                            <span>Create New Event</span>
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-nowrap items-stretch gap-5 overflow-x-auto snap-x snap-proximity pb-3 pr-2 focus-visible:outline-2 focus-visible:outline-black" tabIndex={0} role="region" aria-label="Recent and upcoming sessions, scroll horizontally">
-                                        {filteredEvents.map((ev) => (
-                                            <EventCard
-                                                key={ev.id}
-                                                event={adaptClubEvent(ev, { name: club.name, slug: club.slug, logoUrl: club.logo_url, coverImageUrl: club.cover_image_url, collegeName: club.college_name })}
-                                                organizer={clubEventOrganizerOptions(ev)}
-                                                onSelectEvent={(event) => navigate(`/club/events/${event.id}`)}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                                <ClubEventListings club={club} events={events} filter={eventFilter} loading={eventsLoading} />
                             )
                         )}
 

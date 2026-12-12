@@ -1,0 +1,1011 @@
+{
+  "glb_bytes": 1876484,
+  "gzip_bytes_estimate": 1234569,
+  "mesh_count": 34,
+  "unique_mesh_triangles": 101400,
+  "material_count": 10,
+  "images": [],
+  "skinned_mesh_count": 0,
+  "joint_count": 0,
+  "morph_targets": [],
+  "clip_channel_counts": {},
+  "rig_binding_issues": [],
+  "contract_errors": [
+    "Export a character mesh bound to skeletal joints with skin weights.",
+    "Missing position morph targets: eyeBlinkLeft, eyeBlinkRight, mouthFrown, mouthOpen, mouthSmile.",
+    "Missing skeletal clips: Greeting, Idle."
+  ],
+  "meshes": [
+    {
+      "name": "head.face",
+      "triangles": 6144,
+      "materials": [
+        "Warm porcelain"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.7233333587646484,
+          -0.6650000214576721,
+          -0.6361851692199707
+        ],
+        "max": [
+          0.7233333587646484,
+          0.699999988079071,
+          0.6691434979438782
+        ]
+      }
+    },
+    {
+      "name": "head.wool",
+      "triangles": 30364,
+      "materials": [
+        "Ivory wool"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.8611494302749634,
+          -0.6090149879455566,
+          -0.7597494721412659
+        ],
+        "max": [
+          0.8092608451843262,
+          1.306960105895996,
+          0.8688130378723145
+        ]
+      }
+    },
+    {
+      "name": "head.ear.-1",
+      "triangles": 3852,
+      "materials": [
+        "Warm porcelain"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -1.010135531425476,
+          -0.6424939036369324,
+          -0.26440319418907166
+        ],
+        "max": [
+          -0.4021686613559723,
+          -0.20845849812030792,
+          0.20585304498672485
+        ]
+      }
+    },
+    {
+      "name": "head.ear.1",
+      "triangles": 3852,
+      "materials": [
+        "Warm porcelain"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.4021686613559723,
+          -0.6424939036369324,
+          -0.26440319418907166
+        ],
+        "max": [
+          1.010135531425476,
+          -0.20845849812030792,
+          0.20585304498672485
+        ]
+      }
+    },
+    {
+      "name": "head.band.shell",
+      "triangles": 3984,
+      "materials": [
+        "Lacquer red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -1.0148345232009888,
+          0.0655534416437149,
+          -0.15000000596046448
+        ],
+        "max": [
+          1.0148345232009888,
+          1.3847527503967285,
+          0.09000000357627869
+        ]
+      }
+    },
+    {
+      "name": "head.band.padding",
+      "triangles": 3984,
+      "materials": [
+        "Soft charcoal"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.9198493361473083,
+          0.06710682064294815,
+          -0.10999999940395355
+        ],
+        "max": [
+          0.9198493361473083,
+          1.2877724170684814,
+          0.09000000357627869
+        ]
+      }
+    },
+    {
+      "name": "head.pad.-1",
+      "triangles": 3936,
+      "materials": [
+        "Soft charcoal"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -1.0202523469924927,
+          -0.30840471386909485,
+          -0.12571856379508972
+        ],
+        "max": [
+          -0.5482207536697388,
+          0.42840471863746643,
+          0.4038597047328949
+        ]
+      }
+    },
+    {
+      "name": "head.shell.-1",
+      "triangles": 3936,
+      "materials": [
+        "Lacquer red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -1.130490779876709,
+          -0.2835761308670044,
+          -0.006890911143273115
+        ],
+        "max": [
+          -0.708168625831604,
+          0.403576135635376,
+          0.4694778621196747
+        ]
+      }
+    },
+    {
+      "name": "head.pad.1",
+      "triangles": 3936,
+      "materials": [
+        "Soft charcoal"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.5482207536697388,
+          -0.30840471386909485,
+          -0.12571856379508972
+        ],
+        "max": [
+          1.0202523469924927,
+          0.42840471863746643,
+          0.4038597047328949
+        ]
+      }
+    },
+    {
+      "name": "head.shell.1",
+      "triangles": 3936,
+      "materials": [
+        "Lacquer red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.708168625831604,
+          -0.2835761308670044,
+          -0.006890911143273115
+        ],
+        "max": [
+          1.130490779876709,
+          0.403576135635376,
+          0.4694778621196747
+        ]
+      }
+    },
+    {
+      "name": "head.neck",
+      "triangles": 1600,
+      "materials": [
+        "Warm porcelain"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.21031250059604645,
+          -0.8299999833106995,
+          -0.15000000596046448
+        ],
+        "max": [
+          0.21031250059604645,
+          -0.5899999737739563,
+          0.20999999344348907
+        ]
+      }
+    },
+    {
+      "name": "body.shirt",
+      "triangles": 6144,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.37324073910713196,
+          -1.7200000286102295,
+          -0.2553645968437195
+        ],
+        "max": [
+          0.37324073910713196,
+          -0.699999988079071,
+          0.2851099669933319
+        ]
+      }
+    },
+    {
+      "name": "body.jacket.-1",
+      "triangles": 3290,
+      "materials": [
+        "Varsity scarlet"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.5634267926216125,
+          -1.7300000190734863,
+          -0.38586005568504333
+        ],
+        "max": [
+          -2.0708777655175368e-17,
+          -0.6700000166893005,
+          0.37962597608566284
+        ]
+      }
+    },
+    {
+      "name": "body.placket.-1",
+      "triangles": 1680,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.21871529519557953,
+          -1.7331819534301758,
+          0.1108996793627739
+        ],
+        "max": [
+          -0.10225822031497955,
+          -0.6633870005607605,
+          0.40662598609924316
+        ]
+      }
+    },
+    {
+      "name": "body.collar.-1",
+      "triangles": 144,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.3911260962486267,
+          -0.8553513288497925,
+          0.16500000655651093
+        ],
+        "max": [
+          -0.16169489920139313,
+          -0.6625423431396484,
+          0.2750000059604645
+        ]
+      }
+    },
+    {
+      "name": "body.collarstripe.-1",
+      "triangles": 144,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.3840840458869934,
+          -0.8899008631706238,
+          0.18000000715255737
+        ],
+        "max": [
+          -0.16779659688472748,
+          -0.7146949172019958,
+          0.2720000147819519
+        ]
+      }
+    },
+    {
+      "name": "body.sleeve.-1",
+      "triangles": 4428,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.7824712991714478,
+          -1.5571037530899048,
+          -0.27397215366363525
+        ],
+        "max": [
+          -0.2403571754693985,
+          -0.6363503932952881,
+          0.25077545642852783
+        ]
+      }
+    },
+    {
+      "name": "body.cuff.-1",
+      "triangles": 768,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.7684999704360962,
+          -1.5549999475479126,
+          -0.11500000208616257
+        ],
+        "max": [
+          -0.4514999985694885,
+          -1.4290624856948853,
+          0.23499999940395355
+        ]
+      }
+    },
+    {
+      "name": "body.cuffstripe.-1",
+      "triangles": 256,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.7680000066757202,
+          -1.5069999694824219,
+          -0.11400000005960464
+        ],
+        "max": [
+          -0.4519999921321869,
+          -1.4880000352859497,
+          0.23399999737739563
+        ]
+      }
+    },
+    {
+      "name": "body.glove.-1",
+      "triangles": 1112,
+      "materials": [
+        "Glove fabric"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.7515267729759216,
+          -1.8072863817214966,
+          -0.018450504168868065
+        ],
+        "max": [
+          -0.441440612077713,
+          -1.471753716468811,
+          0.19831152260303497
+        ]
+      }
+    },
+    {
+      "name": "body.button.-1.0",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.27314943075180054,
+          -1.018149495124817,
+          0.32366934418678284
+        ],
+        "max": [
+          -0.21685056388378143,
+          -0.9618505835533142,
+          0.35633063316345215
+        ]
+      }
+    },
+    {
+      "name": "body.button.-1.1",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.27314943075180054,
+          -1.2181494235992432,
+          0.32366934418678284
+        ],
+        "max": [
+          -0.21685056388378143,
+          -1.1618505716323853,
+          0.35633063316345215
+        ]
+      }
+    },
+    {
+      "name": "body.button.-1.2",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          -0.27314943075180054,
+          -1.418149471282959,
+          0.30366936326026917
+        ],
+        "max": [
+          -0.21685056388378143,
+          -1.361850619316101,
+          0.3363306522369385
+        ]
+      }
+    },
+    {
+      "name": "body.jacket.1",
+      "triangles": 3290,
+      "materials": [
+        "Varsity scarlet"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          2.0708777655175368e-17,
+          -1.7300000190734863,
+          -0.38586005568504333
+        ],
+        "max": [
+          0.5634267926216125,
+          -0.6700000166893005,
+          0.37962597608566284
+        ]
+      }
+    },
+    {
+      "name": "body.placket.1",
+      "triangles": 1680,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.10225822031497955,
+          -1.7331819534301758,
+          0.1108996793627739
+        ],
+        "max": [
+          0.21871529519557953,
+          -0.6633870005607605,
+          0.40662598609924316
+        ]
+      }
+    },
+    {
+      "name": "body.collar.1",
+      "triangles": 144,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.16169489920139313,
+          -0.8553513288497925,
+          0.16500000655651093
+        ],
+        "max": [
+          0.3911260962486267,
+          -0.6625423431396484,
+          0.2750000059604645
+        ]
+      }
+    },
+    {
+      "name": "body.collarstripe.1",
+      "triangles": 144,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.16779659688472748,
+          -0.8899008631706238,
+          0.18000000715255737
+        ],
+        "max": [
+          0.3840840458869934,
+          -0.7146949172019958,
+          0.2720000147819519
+        ]
+      }
+    },
+    {
+      "name": "body.sleeve.1",
+      "triangles": 4428,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.2403571754693985,
+          -1.5571037530899048,
+          -0.27397215366363525
+        ],
+        "max": [
+          0.7824712991714478,
+          -0.6363503932952881,
+          0.25077545642852783
+        ]
+      }
+    },
+    {
+      "name": "body.cuff.1",
+      "triangles": 768,
+      "materials": [
+        "Rib-knit red"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.4514999985694885,
+          -1.5549999475479126,
+          -0.11500000208616257
+        ],
+        "max": [
+          0.7684999704360962,
+          -1.4290624856948853,
+          0.23499999940395355
+        ]
+      }
+    },
+    {
+      "name": "body.cuffstripe.1",
+      "triangles": 256,
+      "materials": [
+        "Cotton ivory"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.4519999921321869,
+          -1.5069999694824219,
+          -0.11400000005960464
+        ],
+        "max": [
+          0.7680000066757202,
+          -1.4880000352859497,
+          0.23399999737739563
+        ]
+      }
+    },
+    {
+      "name": "body.glove.1",
+      "triangles": 1112,
+      "materials": [
+        "Glove fabric"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.441440612077713,
+          -1.8072863817214966,
+          -0.018450504168868065
+        ],
+        "max": [
+          0.7515267729759216,
+          -1.471753716468811,
+          0.19831152260303497
+        ]
+      }
+    },
+    {
+      "name": "body.button.1.0",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.21685056388378143,
+          -1.018149495124817,
+          0.32366934418678284
+        ],
+        "max": [
+          0.27314943075180054,
+          -0.9618505835533142,
+          0.35633063316345215
+        ]
+      }
+    },
+    {
+      "name": "body.button.1.1",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.21685056388378143,
+          -1.2181494235992432,
+          0.32366934418678284
+        ],
+        "max": [
+          0.27314943075180054,
+          -1.1618505716323853,
+          0.35633063316345215
+        ]
+      }
+    },
+    {
+      "name": "body.button.1.2",
+      "triangles": 348,
+      "materials": [
+        "Enamel"
+      ],
+      "position_morph_targets": [],
+      "local_bounds": {
+        "min": [
+          0.21685056388378143,
+          -1.418149471282959,
+          0.30366936326026917
+        ],
+        "max": [
+          0.27314943075180054,
+          -1.361850619316101,
+          0.3363306522369385
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "Warm porcelain",
+      "pbr": {
+        "baseColorFactor": [
+          1.0,
+          0.8713671191987972,
+          0.8148465722161012,
+          1
+        ],
+        "roughnessFactor": 0.57,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Ivory wool",
+      "pbr": {
+        "baseColorFactor": [
+          1.0,
+          0.938685728457888,
+          0.9046611743911496,
+          1
+        ],
+        "roughnessFactor": 0.87,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Lacquer red",
+      "pbr": {
+        "baseColorFactor": [
+          0.7758222183174236,
+          0.003346535763899161,
+          0.03688945040110004,
+          1
+        ],
+        "roughnessFactor": 0.23,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Shell edge",
+      "pbr": {
+        "baseColorFactor": [
+          0.27467731206038465,
+          0.0024282158683907,
+          0.018500220128379697,
+          1
+        ],
+        "roughnessFactor": 0.33,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Soft charcoal",
+      "pbr": {
+        "baseColorFactor": [
+          0.01520851442291271,
+          0.012286488356915872,
+          0.01599629336550963,
+          1
+        ],
+        "roughnessFactor": 0.82,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Varsity scarlet",
+      "pbr": {
+        "baseColorFactor": [
+          0.7083757798916868,
+          0.006995410187265387,
+          0.03433980680868217,
+          1
+        ],
+        "roughnessFactor": 0.68,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Cotton ivory",
+      "pbr": {
+        "baseColorFactor": [
+          1.0,
+          0.9473065367331999,
+          0.8962693533742664,
+          1
+        ],
+        "roughnessFactor": 0.8,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Rib-knit red",
+      "pbr": {
+        "baseColorFactor": [
+          0.4793201831008268,
+          0.003676507324047436,
+          0.02315336617811041,
+          1
+        ],
+        "roughnessFactor": 0.74,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Enamel",
+      "pbr": {
+        "baseColorFactor": [
+          1.0,
+          0.9301108583754237,
+          0.83879901174074,
+          1
+        ],
+        "roughnessFactor": 0.35,
+        "metallicFactor": 0
+      }
+    },
+    {
+      "name": "Glove fabric",
+      "pbr": {
+        "baseColorFactor": [
+          0.018500220128379697,
+          0.01520851442291271,
+          0.0202885630566524,
+          1
+        ],
+        "roughnessFactor": 0.64,
+        "metallicFactor": 0
+      }
+    }
+  ],
+  "joint_names": [],
+  "scene_nodes": [
+    {
+      "name": "head.face",
+      "mesh": 0
+    },
+    {
+      "name": "head.wool",
+      "mesh": 1
+    },
+    {
+      "name": "head.ear.-1",
+      "mesh": 2
+    },
+    {
+      "name": "head.ear.1",
+      "mesh": 3
+    },
+    {
+      "name": "head.band.shell",
+      "mesh": 4
+    },
+    {
+      "name": "head.band.padding",
+      "mesh": 5
+    },
+    {
+      "name": "head.pad.-1",
+      "mesh": 6
+    },
+    {
+      "name": "head.shell.-1",
+      "mesh": 7
+    },
+    {
+      "name": "head.pad.1",
+      "mesh": 8
+    },
+    {
+      "name": "head.shell.1",
+      "mesh": 9
+    },
+    {
+      "name": "head.neck",
+      "mesh": 10
+    },
+    {
+      "name": "body.shirt",
+      "mesh": 11
+    },
+    {
+      "name": "body.jacket.-1",
+      "mesh": 12
+    },
+    {
+      "name": "body.placket.-1",
+      "mesh": 13
+    },
+    {
+      "name": "body.collar.-1",
+      "mesh": 14
+    },
+    {
+      "name": "body.collarstripe.-1",
+      "mesh": 15
+    },
+    {
+      "name": "body.sleeve.-1",
+      "mesh": 16
+    },
+    {
+      "name": "body.cuff.-1",
+      "mesh": 17
+    },
+    {
+      "name": "body.cuffstripe.-1",
+      "mesh": 18
+    },
+    {
+      "name": "body.glove.-1",
+      "mesh": 19
+    },
+    {
+      "name": "body.button.-1.0",
+      "mesh": 20
+    },
+    {
+      "name": "body.button.-1.1",
+      "mesh": 21
+    },
+    {
+      "name": "body.button.-1.2",
+      "mesh": 22
+    },
+    {
+      "name": "body.jacket.1",
+      "mesh": 23
+    },
+    {
+      "name": "body.placket.1",
+      "mesh": 24
+    },
+    {
+      "name": "body.collar.1",
+      "mesh": 25
+    },
+    {
+      "name": "body.collarstripe.1",
+      "mesh": 26
+    },
+    {
+      "name": "body.sleeve.1",
+      "mesh": 27
+    },
+    {
+      "name": "body.cuff.1",
+      "mesh": 28
+    },
+    {
+      "name": "body.cuffstripe.1",
+      "mesh": 29
+    },
+    {
+      "name": "body.glove.1",
+      "mesh": 30
+    },
+    {
+      "name": "body.button.1.0",
+      "mesh": 31
+    },
+    {
+      "name": "body.button.1.1",
+      "mesh": 32
+    },
+    {
+      "name": "body.button.1.2",
+      "mesh": 33
+    }
+  ],
+  "scene_roots": [
+    {
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    }
+  ]
+}

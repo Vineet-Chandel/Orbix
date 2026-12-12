@@ -636,5 +636,22 @@ export function ClubCredibilityHeaderIndicator({ clubId }: { clubId: string }) {
     const snapshot = currentData?.overview.snapshot;
     if (!snapshot) return null;
     const badge = getScoreBadge(snapshot.currentScore, snapshot.scoreLevel, snapshot.isProvisional);
-    return <button type="button" onClick={() => { const target = document.getElementById("club-credibility"); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: "start" }); }} className={`self-start inline-flex items-center gap-2 rounded-xl border-2 border-black px-3 py-2 font-black text-xs shadow-[2px_2px_0px_#000] ${badge.color}`}><CheckCircle2 className="w-4 h-4"/> {Math.round(snapshot.currentScore)}/100 · {badge.label}</button>;
+    const score = Math.round(snapshot.currentScore);
+    const tier = snapshot.isProvisional && badge.label === "Provisional (Developing)" ? "Provisional" : badge.label;
+    return (
+        <button
+            type="button"
+            aria-label={`Club credibility score ${score} out of 100, ${badge.label}. View credibility details.`}
+            onClick={() => {
+                const target = document.getElementById("club-credibility");
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "start" });
+            }}
+            className={`flex size-[4.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 text-center font-black shadow-[2px_2px_0px_#000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-safe:transition-transform hover:-translate-y-px active:translate-y-px sm:size-20 ${badge.color}`}
+        >
+            <span className="text-[1.6875rem] leading-none tabular-nums">{score}</span>
+            <span className="text-[10px] leading-none">/100</span>
+            <span className="text-[10px] leading-tight">{tier}</span>
+        </button>
+    );
 }

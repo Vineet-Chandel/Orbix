@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { PixelButton } from '../../../components/buttons';
 import {
     ArrowRight,
     ShieldCheck,
@@ -9,6 +10,7 @@ import { OrbixLogo } from '../../../components/OrbixLogo';
 import { GravityLogoTrail, type GravityLogoTrailHandle } from './GravityLogoTrail';
 
 export const Footer: React.FC<{ flushTop?: boolean }> = ({ flushTop = false }) => {
+    const navigate = useNavigate();
     const ctaBannerRef = useRef<HTMLDivElement>(null);
     const gravityTrailRef = useRef<GravityLogoTrailHandle>(null);
 
@@ -57,13 +59,19 @@ export const Footer: React.FC<{ flushTop?: boolean }> = ({ flushTop = false }) =
                         </p>
 
                         <div className="pt-2 sm:pt-4 relative z-30">
-                            <Link
-                                to="/auth/signup"
-                                className="inline-flex items-center gap-2.5 px-8 sm:px-10 py-3.5 sm:py-4 rounded-full bg-black text-white hover:bg-neutral-900 font-black text-sm sm:text-base border-2 border-black shadow-[3px_3px_0px_#000] hover:shadow-[5px_5px_0px_#000] hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer group"
+                            <PixelButton
+                                type="button"
+                                size="lg"
+                                rounded="full"
+                                surface="brutal"
+                                color="black"
+                                animation="sparkle"
+                                className="px-8 sm:px-10"
+                                iconRight={<ArrowRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />}
+                                onClick={() => navigate("/auth/signup")}
                             >
-                                <span>Register Now</span>
-                                <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1.5 transition-transform stroke-[2.5]" />
-                            </Link>
+                                Register Now
+                            </PixelButton>
                         </div>
                     </div>
                     {/* Decorative cream wave joins the CTA directly to the navigation footer. */}

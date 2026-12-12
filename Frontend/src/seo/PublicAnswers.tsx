@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { OrbixLogo } from '../components/OrbixLogo';
 import { FaqIllustration, faqModelForIndex } from '../components/FaqIllustrations';
+import { Bixie } from '../components/Bixie';
 import {
     ArrowUpRight,
     Award,
@@ -289,11 +290,12 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
     return (
         <section
             aria-labelledby={headingId}
+            data-bixie-scope
             className="w-full bg-[#FAF6EE] relative z-10 font-sans"
         >
             <div className="w-full bg-[#FAF6EE] overflow-hidden">
                 {/* Crawlable Brand Overview & Quick Product Links (SSR + SEO) */}
-                <section aria-labelledby="orbix-overview" className="w-full bg-[#FAF6EE] px-5 sm:px-10 lg:px-12 2xl:px-16 pt-10 sm:pt-16 lg:pt-20 pb-14 sm:pb-20">
+                <section aria-labelledby="orbix-overview" className="w-full bg-[#FAF6EE] px-5 sm:px-10 lg:px-12 2xl:px-16 pt-10 sm:pt-16 lg:pt-20 pb-5 sm:pb-8">
                     <div className="max-w-[1550px] mx-auto space-y-8 sm:space-y-10">
                         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-end gap-5 lg:gap-16">
                             <div className="space-y-4">
@@ -317,6 +319,7 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                     <Link
                                         key={item.to}
                                         to={item.to}
+                                        data-bixie-context={item.to.slice(1)}
                                         className="group flex flex-col justify-between gap-5 min-w-0 min-h-[108px] sm:min-h-[132px] p-4 sm:p-5 rounded-2xl bg-white hover:bg-[#a2ff86] border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-[4px_4px_0px_#000] motion-safe:hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] transition-all text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
                                     >
                                         <span className="flex items-start justify-between gap-2">
@@ -335,15 +338,20 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                     </div>
                 </section>
 
-                {/* Continuous upward-facing black scallops, joining the light and dark surfaces. */}
-                <div
-                    aria-hidden="true"
-                    className="w-full h-7 sm:h-9 relative -mb-px pointer-events-none bg-[#FAF6EE] bg-repeat-x bg-bottom"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36A36 36 0 0 1 72 36Z' fill='%23000000'/%3E%3C/svg%3E")`,
-                        backgroundSize: '72px 100%',
-                    }}
-                />
+                {/* Bixie peeks over the seam; the scallops paint over the bottom of the jacket. */}
+                <div className="relative h-[190px] sm:h-[245px] lg:h-[280px] bg-[#FAF6EE] -mb-px">
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10">
+                        <Bixie />
+                    </div>
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 z-20 h-7 sm:h-9 pointer-events-none bg-repeat-x bg-bottom"
+                        style={{
+                            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36A36 36 0 0 1 72 36Z' fill='%23000000'/%3E%3C/svg%3E")`,
+                            backgroundSize: '72px 100%',
+                        }}
+                    />
+                </div>
 
                 <div className="w-full bg-black text-white px-4 sm:px-8 pt-10 sm:pt-16 pb-12 sm:pb-16 space-y-10">
                     {/* Centered Hero Header */}
@@ -374,6 +382,7 @@ export function OrbixOverview({ defaultCluster = 'personal' }: { defaultCluster?
                                         type="button"
                                         role="tab"
                                         id={`faq-tab-${cluster.id}`}
+                                        data-bixie-context="faq"
                                         aria-selected={isActive}
                                         aria-controls={`faq-panel-${cluster.id}`}
                                         onClick={() => handleSelectCluster(cluster)}

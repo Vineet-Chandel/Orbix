@@ -1,0 +1,44 @@
+.bixie-peek { --bixie-eye-x: 0px; --bixie-eye-y: 0px; --bixie-head-tilt: 0deg; }
+.bixie-head { transform-origin: 130px 155px; transform: none; }
+.bixie-gaze { transform: translate(var(--bixie-eye-x), var(--bixie-eye-y)); transition: transform 100ms ease-out; }
+.bixie-breathe { transform-origin: 130px 235px; animation: bixie-breathe 4.8s ease-in-out infinite; }
+.bixie-blink { animation: bixie-blink 5.5s ease-in-out infinite; transform-origin: 130px 120px; }
+.bixie-tears { animation: bixie-tears 950ms ease-in-out infinite; }
+.bixie-prop { animation: bixie-prop 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.bixie-steam { animation: bixie-steam 2s ease-in-out infinite; }
+.bixie-symbol { animation: bixie-symbol 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bixie-breathe { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+@keyframes bixie-blink { 0%,45%,51%,100% { opacity:1 } 48% { opacity:.08 } }
+@keyframes bixie-tears { 0% { opacity:.25; transform:translateY(-2px) } 40% { opacity:1 } 100% { opacity:.15; transform:translateY(8px) } }
+@keyframes bixie-prop { 0%,100% { rotate:-2deg } 50% { rotate:2deg } }
+@keyframes bixie-steam { 0%,100% { opacity:.15; translate:0 1px } 50% { opacity:.85; translate:0 -4px } }
+@keyframes bixie-symbol { 0%,100% { scale:.9; translate:0 0 } 50% { scale:1.06; translate:0 -3px } }
+@media (prefers-reduced-motion: reduce) { .bixie-peek *, .bixie-peek { animation:none!important; transition:none!important; } }
+
+/* Override global button chrome without removing keyboard focus feedback. */
+button.bixie-peek { appearance:none; border:0!important; background:transparent!important; box-shadow:none!important; outline:none!important; border-radius:50%; }
+button.bixie-peek:focus-visible:not([data-pointer-focus])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 32px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: #594741;
+    pointer-events: none;
+}
+
+@media (forced-colors: active) {
+    button.bixie-peek:focus-visible:not([data-pointer-focus])::after { background: Highlight; }
+}
+.bixie-3d-stage { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; opacity:0; }
+.bixie-peek[data-bixie-3d-ready="true"] .bixie-3d-stage { opacity:1; }
+.bixie-peek[data-bixie-3d-ready="true"] .bixie-fallback { visibility:hidden; }
+
+.bixie-static-render { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; visibility:hidden; }
+.bixie-peek[data-bixie-fallback-ready="true"][data-bixie-3d-ready="false"] .bixie-static-render { visibility:visible; }
+.bixie-peek[data-bixie-fallback-ready="true"] .bixie-fallback { visibility:hidden; animation:none; }
+
+.bixie-peek[data-bixie-3d-ready="true"] .bixie-fallback *, .bixie-peek[data-bixie-fallback-ready="true"] .bixie-fallback * { animation:none; }

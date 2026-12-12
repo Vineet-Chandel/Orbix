@@ -3,7 +3,7 @@ import type { CollegeEventItem } from "../api/collegeEventsApi";
 /**
  * Check whether an event has completed or been cancelled.
  */
-export function isEventCompleted(ev: CollegeEventItem, nowMs = Date.now()): boolean {
+export function isEventCompleted(ev: Pick<CollegeEventItem, "status" | "startsAt" | "endsAt">, nowMs = Date.now()): boolean {
     if (ev.status === "completed" || ev.status === "cancelled") return true;
 
     if (ev.endsAt) {
